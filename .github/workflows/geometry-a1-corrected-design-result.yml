@@ -1,0 +1,327 @@
+name: Record both independent A1 corrected design reviews
+on:
+  push:
+    branches: ['work/math-geometry-a1-corrected-review-20261130']
+    paths: ['.github/workflows/geometry-a1-corrected-design-result.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0712ba337a54ab15a61b599867e1c23602d32260
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e647d7435e64eacbca75e06040f8af58f44e997
+          path: materials
+          sparse-checkout: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-release-final-review-46286840440
+          run-id: 46286840440
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-formal-registration-delta
+          run-id: 46287581388
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/registration
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-source-recheck-delta
+          run-id: 46288172963
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recheck
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-targets-delta
+          run-id: 46288578806
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/targets
+      - name: Register the real source-first reviewers and submit C05
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 0712ba337a54ab15a61b599867e1c23602d32260
+          records="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          mkdir -p "$records"
+          for name in PROPOSAL.md A1_SOURCE_COVERAGE.json A1_DESIGN_PACKET_P002.json; do
+            cp "../materials/$records/$name" "$records/$name"
+          done
+          mkdir -p "$RUNNER_TEMP/current"
+          prior="$RUNNER_TEMP/prior/geometry-a1-release-final-review.tar.gz"
+          test "$(sha256sum "$prior" | cut -d ' ' -f1)" = "82e230679de8d446a33f1e3ebea746ee46f84e87cb5f2d3b84ff5d73a51db303"
+          tar -xzf "$prior" -C "$RUNNER_TEMP/current"
+          cat > "$RUNNER_TEMP/reviews.json" <<'REVIEWS'
+          {
+            "design": {
+              "assignment": {
+                "assignmentId": "A1-CORRECTED-C05-design",
+                "node": "C05_DESIGN@A1",
+                "block": "A1",
+                "facet": "design",
+                "claimRefs": [
+                  "teaching"
+                ],
+                "performerRef": "/root/corrected_c05_source",
+                "role": "reviewer",
+                "roleEpoch": 1,
+                "sourceSHA": "0712ba337a54ab15a61b599867e1c23602d32260",
+                "inputHash": "9b46062daeb6c7f38e45d402aeb09e96f2da690f4de61f66c71c80f3c8a7407f",
+                "artifactHashes": {
+                  "ir": "14deb7a46617074dd80ac17ddd859836e628a204dc4eb51337beeff38b1f2321",
+                  "packet": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3"
+                },
+                "targetManifestRef": "61d99f3b0ca3264f5af2d4503d9fde92324d973834bb9a7a893ac38ea98101de",
+                "writeMode": "READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX",
+                "allowedPaths": [],
+                "dependsOnTasks": [],
+                "budget": {
+                  "tokenBudget": null
+                },
+                "independent": true
+              },
+              "assignmentHash": "fa9fb035e775c47ae82794a4f6a41cb16747012138c8bbb1a8949a7b1e28e3f1",
+              "packet": {
+                "baseNodeInputHash": "9b46062daeb6c7f38e45d402aeb09e96f2da690f4de61f66c71c80f3c8a7407f",
+                "sourceRefs": [
+                  "math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json",
+                  "math-geometry-registration-46267953351/A1_KNOWLEDGE.local.json",
+                  "math-geometry-registration-46267953351/A1_ARGUMENT.local.json"
+                ],
+                "sourceFileHashes": {
+                  "math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json": "1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2",
+                  "math-geometry-registration-46267953351/A1_KNOWLEDGE.local.json": "7c894c06909f83f4f058f3b4eeb8a955b392f949d5e293db33551efaa314377a",
+                  "math-geometry-registration-46267953351/A1_ARGUMENT.local.json": "d43377fb309266f83a34ecc704e4fd82bb509e81da9dc77ddf0cc3e7b82eebd2"
+                },
+                "authorHistory": [
+                  {
+                    "block": "A1",
+                    "claimRef": "teaching",
+                    "facet": "design",
+                    "semanticContributorRefs": [
+                      "/root"
+                    ]
+                  }
+                ],
+                "contextExposure": {
+                  "forkMode": "none",
+                  "authorRationaleVisibleAtFirstPass": false
+                },
+                "priorExposureRefs": [],
+                "targetManifestRef": "61d99f3b0ca3264f5af2d4503d9fde92324d973834bb9a7a893ac38ea98101de",
+                "firstPassProtocol": "Read only listed sources, seal an independent initial report, and wait for target disclosure before evaluating the target.",
+                "packetHash": "96be063196374a74a7d61bb1ca200a09d0500aa75e32d8411424233e8bbd24ba"
+              },
+              "reviewObservation": {
+                "agentRef": "/root/corrected_c05_source",
+                "taskRef": "/root/corrected_c05_source",
+                "verdict": "PASS",
+                "firstPass": [
+                  "指定3資料と割当・パケットの正規化hashを照合。対象と著者説明を閲覧する前に所見を封印。",
+                  "直角と共通角からの相似、対応辺の倍率、固定鋭角での三比、三つの例の値を確認。"
+                ],
+                "review": [
+                  "P-002 learnerViewとexact TSで8画面の本文・候補24件・誤答ヒント16件・採点・説明・図の前後が一致。",
+                  "C/Eの直角、共通角A、A↔A/B↔D/C↔E、10÷5=2、3×2=6 m、三比の全値と例3の水平ABを確認。",
+                  "未処理JSONのdigestとスキーマ正規化後IR hashを区別。正式CODE receiptと実際のvalidateIRの正規化hashが固定値に一致。"
+                ],
+                "limitations": [
+                  "ブラウザ操作は表示担当の範囲。"
+                ]
+              }
+            },
+            "render": {
+              "assignment": {
+                "assignmentId": "A1-CORRECTED-C05-render",
+                "node": "C05_DESIGN@A1",
+                "block": "A1",
+                "facet": "render",
+                "claimRefs": [
+                  "layout"
+                ],
+                "performerRef": "/root/corrected_c05_display",
+                "role": "reviewer",
+                "roleEpoch": 1,
+                "sourceSHA": "0712ba337a54ab15a61b599867e1c23602d32260",
+                "inputHash": "9b46062daeb6c7f38e45d402aeb09e96f2da690f4de61f66c71c80f3c8a7407f",
+                "artifactHashes": {
+                  "packet": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3",
+                  "renderer": "7220f7e95d990bfae99371ea257fdbedb379715e1d5c564921c6a4c4d55e241d",
+                  "store": "c8d29aa3bb95b5cfd484e18f1cbcee7a246ff48061634380d4c62a8a2ebbfc3d",
+                  "test": "8811c7ef568bab85e989fa1ecfeb6415b153048dfc065ec6e797a4757f863f1f"
+                },
+                "targetManifestRef": "0e42b287506e05c1aa0f1ca6dd15821ca0d1c827c15ae51327966885a9f1066d",
+                "writeMode": "READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX",
+                "allowedPaths": [],
+                "dependsOnTasks": [],
+                "budget": {
+                  "tokenBudget": null
+                },
+                "independent": true
+              },
+              "assignmentHash": "834eba8c9e429e645fa8f63dfb62d410a3a82d036ece14b84231cf39e363b943",
+              "packet": {
+                "baseNodeInputHash": "9b46062daeb6c7f38e45d402aeb09e96f2da690f4de61f66c71c80f3c8a7407f",
+                "sourceRefs": [
+                  "qf01-prose-core/subjects/mathematics/textbook/SPEC.md",
+                  "math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json"
+                ],
+                "sourceFileHashes": {
+                  "qf01-prose-core/subjects/mathematics/textbook/SPEC.md": "a36959ae6f951e855c3e60d280d02a0f20c6e23185d9eb90b17ffbc889c63277",
+                  "math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json": "1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2"
+                },
+                "authorHistory": [
+                  {
+                    "block": "A1",
+                    "claimRef": "layout",
+                    "facet": "render",
+                    "semanticContributorRefs": [
+                      "/root"
+                    ]
+                  }
+                ],
+                "contextExposure": {
+                  "forkMode": "none",
+                  "authorRationaleVisibleAtFirstPass": false
+                },
+                "priorExposureRefs": [],
+                "targetManifestRef": "0e42b287506e05c1aa0f1ca6dd15821ca0d1c827c15ae51327966885a9f1066d",
+                "firstPassProtocol": "Read only listed sources, seal an independent initial report, and wait for target disclosure before evaluating the target.",
+                "packetHash": "1f703b945b7312e83e27c4e6f9c105324cae1d84b70aed4965834a7a95288678"
+              },
+              "reviewObservation": {
+                "agentRef": "/root/corrected_c05_display",
+                "taskRef": "/root/corrected_c05_display",
+                "verdict": "PASS",
+                "firstPass": [
+                  "指定2資料と割当・パケットの正規化hashを照合。画像、候補、実装は初回所見後に開示。",
+                  "答えの先出し、ヒントの最小化、方向の異なる図、狭幅、正答後の進み方と単元リセットを評価項目にした。"
+                ],
+                "review": [
+                  "画面3の正答前は本文の空欄、既知の3寸法と選択肢。正答後に6 mが本文・図・解説へ出る。2枚とも欠けや重なりなし。",
+                  "4幅の全8画面、Enterの正答後と次画面のフォーカス、数式9件の日本語名、中文時の日本語属性、リセットと例題の図を固定版の7件合格ログで確認。",
+                  "現在の保存領域のA1カーソルだけを追加で消すストア処理を候補とログで確認。"
+                ],
+                "limitations": [
+                  "実機スクリーンリーダーの音声、Tabだけの通し実機操作、独自のブラウザ再実行は検査していない。"
+                ]
+              }
+            }
+          }
+          REVIEWS
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'PY'
+          import json
+          import os
+          from hashlib import sha256
+          from pathlib import Path
+          from shutil import copyfile
+          from production import ai_request
+          from runtime import Runtime
+          from store import digest
+          from team_transport import capture_harness, register_task, record_output, reconcile_task
+
+          temp=Path(os.environ['RUNNER_TEMP'])
+          root=Path.cwd()
+          store=temp/'current/store'
+          def read(p): return json.loads(Path(p).read_bytes())
+          for basename in ('registration','recheck','targets'):
+              for folder in ('events','artifacts'):
+                  for p in (temp/basename/folder).glob('*.json'):
+                      assert not (store/folder/p.name).exists()
+                      copyfile(p,store/folder/p.name)
+          rt=Runtime(store,root)
+          target_data=read(temp/'targets/design-targets.json')
+          assert rt.store.head==target_data['head']=='608a5b0307e91aa070dd5698a68c7bfce0a3b1ba4e09b8a35bca206d35924faf'
+          original=rt.store.events()
+          old_artifacts={p.name for p in (store/'artifacts').glob('*.json')}
+          work=target_data['work']
+          node='C05_DESIGN@A1'
+          s=rt.state(work)
+          task=rt.next(work)['task']
+          assert task['node']['id']==node and task['input_hash']==target_data['inputHash']
+          assert s['candidate_sha']==target_data['source']=='0712ba337a54ab15a61b599867e1c23602d32260'
+          ofile=Path(task['node']['source_refs'][0]).with_name('A1_DESIGN_PACKET_P002.json')
+          packet_sha=sha256(ofile.read_bytes()).hexdigest()
+          assert packet_sha=='b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3'
+          design=read(ofile)
+          reviews=read(temp/'reviews.json')
+          refs=[]; results=[]; witnesses=[]
+          for facet,logical,claim,kind in [('design','A','teaching','source-review'),('render','B','layout','learner-visible-review')]:
+              item=reviews[facet]
+              packet=item['packet']
+              assignment=item['assignment']
+              observed=item['reviewObservation']
+              agent=assignment['performerRef']
+              target_ref=target_data['targets'][facet]['targetManifestRef']
+              target=rt.store.get(target_ref)
+              assert digest(assignment)==item['assignmentHash']
+              assert assignment['targetManifestRef']==target_ref==packet['targetManifestRef']
+              assert observed['agentRef']==agent and observed['verdict']=='PASS'
+              native=target['evidenceRefs']
+              witnesses.extend(native)
+              def capture(**fields):
+                  return capture_harness(rt,work,dict(agentRef=agent,taskRef=agent,parentRef='/root',
+                      attestationMethod='transcribed-tool-result',**fields))['artifactRef']
+              spawn=capture(toolName='collaboration.spawn_agent',rawResult=dict(task_name=agent))
+              registration=register_task(rt,work,assignment,packet,dict(agentRef=agent,taskRef=agent,parentRef='/root',
+                  logicalRole=logical,attestationMethod='transcribed-tool-result',toolResultRef=spawn))
+              ref=registration['registrationRef']
+              first=rt.store.put(dict(assignmentHash=registration['assignmentHash'],packetHash=packet['packetHash'],
+                  reviewerInputHash=item['assignmentHash'],agentRef=agent,
+                  observation=observed['firstPass'],attestation='transcribed source-first result'))
+              artifact='ir' if facet=='design' else 'renderer'
+              decision=dict(assignmentHash=registration['assignmentHash'],packetHash=packet['packetHash'],
+                  performerRef=agent,kind='review',claimRef=claim,facet=facet,reviewKind=kind,
+                  targetHash=target['artifactHashes'][artifact],verdict=observed['verdict'],findings=[],
+                  authorSeparation=True,sourceFirst=True,firstPass=True,firstPassArtifactRef=first,evidenceRefs=native,
+                  rationale=' '.join(observed['review']),limitations=observed['limitations'])
+              testimony=capture(channel='subagent-message',rawResult=observed,structuredOutputHash=digest(decision))
+              result=record_output(rt,work,ref,{**decision,'harnessOutputRef':testimony})
+              completed=capture(toolName='collaboration.list_agents',observedStatus='COMPLETED',
+                  rawResult=dict(agent_name=agent,agent_status='completed'))
+              reconcile_task(rt,work,ref,'COMPLETED',[completed])
+              refs.append(ref)
+              results.append(result['outputRef'])
+          claimed=rt.claim(work,node,'geometry-corrected-a1-design-collector')
+          req=ai_request(rt,work,node)
+          nodes=design['ir']['nodes']
+          old_cases=rt.store.get(s['results']['C03_PATTERN@A1']['artifact'])['case_dispositions']
+          rt.submit(work,node,claimed['claim_token'],dict(
+              verdict='PASS',evidence_refs=list(dict.fromkeys(witnesses)),capability_receipts=list(target_data['receipts'].values()),
+              blank_targets={n['id']:n['interaction']['answerInsertion'] for n in nodes},
+              learning_actions={n['id']:n['interaction']['whyHere'] for n in nodes},
+              distractors={n['id']:[c['id'] for c in n['interaction']['choices'] if c.get('misconception')] for n in nodes},
+              prose=dict(irHash=s['plan']['proposal']['contentDesignHash'],packetSha256=packet_sha),
+              figures=[f['id'] for f in design['figures']],protected_scope=s['plan']['scope']['preserve'],
+              case_dispositions=old_cases,
+              aiReview=dict(requestHash=req['requestHash'],inputHash=task['input_hash'],reviewer='/root',evidence=results),
+              teamCollection=dict(submissionActor='M',registrationRefs=refs,outputRefs=results)))
+          next_step=rt.next(work)
+          assert next_step['status']=='WAITING' and next_step['task']['node']['id']=='C06_APPROVAL@A1'
+          out=temp/'corrected-design-result'
+          (out/'events').mkdir(parents=True)
+          (out/'artifacts').mkdir()
+          for e in rt.store.events()[len(original):]:
+              name=f"{e['seq']:08d}-{e['id']}.json"
+              copyfile(store/'events'/name,out/'events'/name)
+          for p in (store/'artifacts').glob('*.json'):
+              if p.name not in old_artifacts: copyfile(p,out/'artifacts'/p.name)
+          (out/'design-result.json').write_text(json.dumps(dict(work=work,source=target_data['source'],
+              priorHead=original[-1]['hash'],head=rt.store.head,verdict='PASS',node=node,
+              next='C06_APPROVAL@A1',registrations=refs,reviews=results),indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-result-delta
+          path: ${{ runner.temp }}/corrected-design-result/
+          if-no-files-found: error

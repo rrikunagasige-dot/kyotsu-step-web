@@ -1,0 +1,67 @@
+{
+  "inputHead": "485db0e87f2ee486ab2462a7ac4e7c91aba0aa41151114b7d80365d36dbd5322",
+  "sourceSHA": "1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68",
+  "inputHash": "980333af1d560b8806dd2630e52dc00977324876029bfa5e9633a5aa8939f375",
+  "designTargets": {
+    "design": "d30da188315615c7b08b72e3db56af174224b7ef956809dc3a3cad23ff1d4474",
+    "render": "f754b4473da6a4751684ad83cf135e43419744e1a0caea0608d58d271b6003ba"
+  },
+  "artifactSHA256": "81eecbf29e7ed3da38154ca38b1edfde1d31ef13204a98a7c7112c255e85bb00",
+  "runID": 46285889953,
+  "packetSHA256": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3",
+  "reviews": {
+    "teaching": {
+      "sourceSHA": "1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68",
+      "checkedArtifactSHA256": "81eecbf29e7ed3da38154ca38b1edfde1d31ef13204a98a7c7112c255e85bb00",
+      "verdict": "PASS",
+      "agentRef": "/root/a1_p002_source",
+      "taskRef": "A1-RELEASE-TEACHING-20261130",
+      "sourceFirstRefs": [
+        "Designated guide pp.132–133 and the same fixed packet"
+      ],
+      "taskInstruction": "Independently compare the eight-screen source and mathematics with frozen P-002 and the designated guide.",
+      "sourceFirst": "原資料p.132〜133の固定鋭角と直角三角形、三角比の定義、問1の3問を起点に照合した。画面3の新しい撮影でも図と数量を確認した。",
+      "summary": "8画面の本文、選択肢24件、誤答ヒント16件、正答8件、解説9段落、図説明16件はP-002と一致。固定鋭角・直角三角形の条件、三角比の定義、問1の3答は原資料に照らして正確。"
+    },
+    "layout": {
+      "sourceSHA": "1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68",
+      "checkedArtifactSHA256": "81eecbf29e7ed3da38154ca38b1edfde1d31ef13204a98a7c7112c255e85bb00",
+      "verdict": "PASS",
+      "agentRef": "/root/a1_p002_display",
+      "taskRef": "A1-RELEASE-LAYOUT-20261130",
+      "sourceFirstRefs": [
+        "A1-03 before and after, read in source-bound artifact 15320172294"
+      ],
+      "taskInstruction": "Independently review the integrated candidate design from the original A1-03 images before inspecting the renderer.",
+      "sourceFirst": "画面3の回答前・正答後のPNGを順に比較。DEの寸法は回答前の図に出ず、正答後の図と空欄に6 mが出た。角印を判別でき、10 mの対象は本文でADと明記。",
+      "summary": "図、答え合わせ、解説、次の表示が計画通り。教材データ、レンダラー、CSSは先にP-002と照合した内容と同じ。画像は320px時の本文切り出し。"
+    },
+    "learner": {
+      "sourceSHA": "1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68",
+      "checkedArtifactSHA256": "81eecbf29e7ed3da38154ca38b1edfde1d31ef13204a98a7c7112c255e85bb00",
+      "verdict": "PASS",
+      "agentRef": "/root/a1_p002_display",
+      "taskRef": "A1-RELEASE-LEARNER-20261130",
+      "sourceFirstRefs": [
+        "CI run 46285889953 and artifact 15320172294, exact learner source"
+      ],
+      "taskInstruction": "Review the learner path and progression from the exact source-bound browser output.",
+      "sourceFirst": "候補画像とテストの成果物が同じソースSHAに結び付くこと、二枚の画像と出力一覧のhashが一致することを確認。画面3の解放順を確認した。",
+      "summary": "4画面幅で全8画面、選択別の誤答ヒント、正答後の解説、明示進行、再開、最終復帰を確認した。数式は測定範囲内で画面に収まり、タッチリセット・別教材進捗保持・既存入口も合格。実機、読み上げ、全画素比較、独立CI再実行は範囲外。"
+    },
+    "release": {
+      "sourceSHA": "1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68",
+      "checkedArtifactSHA256": "81eecbf29e7ed3da38154ca38b1edfde1d31ef13204a98a7c7112c255e85bb00",
+      "verdict": "PASS",
+      "agentRef": "/root/a1_p002_source",
+      "taskRef": "A1-RELEASE-INTEGRATION-20261130",
+      "sourceFirstRefs": [
+        "The active Pages release manifest and served bundle, current source 9e6d6798",
+        "Exact source-bound candidate run 46285889953 and artifact 15320172294"
+      ],
+      "taskInstruction": "Compare the live learner paths and released source with the exact eight-file A1 integration.",
+      "sourceFirst": "まず現行配信マニフェストと公開バンドルを確認。数学の学習・教科書ルート、集合とQF01が現行版で提供されることを確かめ、その後候補の差分を照合した。",
+      "summary": "候補は現行配信コミットにA1の8ファイルと検査専用設定1ファイルを追加。共通教材ページはA1用importと単元条件分岐のみ増加し、既存行は同順で同一。QF01データ、共有読解、進捗処理、起動ファイルは配信中のGit blobと一致。候補の操作試験5件と既存入口の試験1件が成功。"
+    }
+  }
+}

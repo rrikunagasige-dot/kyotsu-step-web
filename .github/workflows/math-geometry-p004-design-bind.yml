@@ -5,6 +5,8 @@ on:
     paths:
       - .github/workflows/math-geometry-p004-design-bind.yml
       - math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P004_BIND_DESIGN.py
+      - math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P003_DISPLAY_SPEC.md
+      - math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P004_REVIEW_PACKET.json
 permissions:
   contents: read
   actions: read

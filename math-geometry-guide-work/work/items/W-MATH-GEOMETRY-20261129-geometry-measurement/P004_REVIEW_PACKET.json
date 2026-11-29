@@ -3,7 +3,7 @@
   "references": {
     "sourceCommit": "1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68",
     "proposalSha256": "783b3ca41fd011b43ac8890d17dc738d304829da018acdb4c04b47ca2b9af907",
-    "displaySha256": "81d207fc37a2b4032c2ab07a99124479fb5cd3b789688d4b11b887912deb56f1",
+    "displaySha256": "adde465061fdc62928ef4f99747dde4069c03588d2fdbabdeb7046d0d41c0093",
     "irHash": "e01fbc7f23471d2d7bd263acaad58a45506229df4a265aad8a81578950b6363b"
   },
   "learnerCopyAuthority": "P-004_A2_A3_COPY.md and P003_DISPLAY_SPEC.md. The IR contains short test prompts for stage and visibility checks.",
@@ -1360,7 +1360,7 @@
     {
       "id": "p004-9-visual-2",
       "purpose": "画面9の高さの正答後、対辺の回答前で図または表を読む",
-      "howToRead": "「同じ三角形の高さは√3です。30°を基準とします。」図の寸法は1、2、√3。対辺・底辺の強調は回答後。",
+      "howToRead": "「底辺1、斜辺2、高さ√3の直角三角形。頂点側が30°、底辺側が60°です。30°を基準とします。」対辺・底辺の強調は回答後。",
       "sourceRef": "special-angles",
       "visibleWhen": "高さの正答後、対辺の回答前",
       "screen": 9
@@ -1408,7 +1408,7 @@
     {
       "id": "p004-12-visual-8",
       "purpose": "画面12の地面側の角の正答後で図または表を読む",
-      "howToRead": "「平行な水平線を視線が横切ります。Aの地面と視線の間も14°です。」次の式を答える間は、距離の値と屋上側の別解を伏せる。",
+      "howToRead": "「屋上Bと真下Cの高さは15 m。地面のAとCの距離はx mで、Cは直角です。平行な水平線を視線ABが横切るので、屋上Bに示した14°と、Aの地面と視線の間の角が等しくなります。」次の式を答える間は、距離の値と屋上側の別解を伏せる。",
       "sourceRef": "depression-question-5",
       "visibleWhen": "地面側の角の正答後",
       "screen": 12
@@ -1674,7 +1674,7 @@
           "special-angles"
         ],
         "nextUseIds": [],
-        "figureRef": "p004-9-visual-1",
+        "figureRef": "p004-9-visual-2",
         "repeated": false,
         "knownRule": false
       },
@@ -1916,7 +1916,7 @@
           "depression-question-5"
         ],
         "nextUseIds": [],
-        "figureRef": "p004-12-visual-7",
+        "figureRef": "p004-12-visual-8",
         "repeated": false,
         "knownRule": false
       },
@@ -1968,7 +1968,7 @@
           "grade-question-6"
         ],
         "nextUseIds": [],
-        "figureRef": "p004-13-visual-10",
+        "figureRef": "p004-13-visual-11",
         "repeated": false,
         "knownRule": false
       }
@@ -1979,5 +1979,27 @@
         "definitionRef": "A1 learner result"
       }
     ]
+  },
+  "keyboard": {
+    "tabNavigation": [
+      "choices",
+      "answer",
+      "next",
+      "alternate-solution"
+    ],
+    "choiceKeys": [
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "Space"
+    ],
+    "buttonKeys": [
+      "Enter",
+      "Space"
+    ],
+    "incorrectFeedback": "announce once; keep focus in the answer controls",
+    "nextQuestionFocus": "question heading",
+    "resumedFigureHasCurrentFacts": true
   }
 }

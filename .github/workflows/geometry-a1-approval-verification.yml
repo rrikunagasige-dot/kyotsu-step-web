@@ -17,7 +17,7 @@ jobs:
       run:
         working-directory: candidate
     env:
-      VITE_STORAGE_NAMESPACE: geometry-a1-reset-review
+      VITE_STORAGE_NAMESPACE: geometry-a1-profile-reset-review
       E2E_USE_PREVIEW: '1'
       WORK_ID: W-TECH-MATH-GEOMETRY-A1-PROFILE-RESET-20261130
       BASE_SHA: 5e647d7435e64eacbca75e06040f8af58f44e997
@@ -224,3 +224,4 @@ jobs:
           name: geometry-a1-reset-approval-verification
           path: ${{ runner.temp }}/geometry-approved/
           if-no-files-found: ignore
+

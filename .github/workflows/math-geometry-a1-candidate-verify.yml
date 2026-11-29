@@ -3,7 +3,10 @@ name: Record linked A1 candidate verification
 on:
   push:
     branches: [work/math-geometry-a1-20261130]
-    paths: [.github/workflows/math-geometry-a1-candidate-verify.yml]
+    paths:
+      - .github/workflows/math-geometry-a1-candidate-verify.yml
+      - math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_CANDIDATE_VERIFY_RECORD.json
+      - math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_CANDIDATE_VERIFY.py
 
 permissions:
   contents: read

@@ -32,6 +32,7 @@ def main():
     args = parser.parse_args()
     args.root = args.root.resolve()
     sys.path.insert(0, str(args.root / "workflow"))
+    from capabilities import run_stage
     from production import ai_request
     from runtime import Runtime
     from store import digest

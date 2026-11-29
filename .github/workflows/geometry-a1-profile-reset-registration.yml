@@ -1,0 +1,102 @@
+name: Geometry A1 profile reset registration
+
+on:
+  push:
+    branches: ['work/math-geometry-a1-profile-reset-20261130']
+    paths: ['.github/workflows/geometry-a1-profile-reset-registration.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e647d7435e64eacbca75e06040f8af58f44e997
+          path: candidate
+          persist-credentials: false
+      - name: Register the pinned technical correction
+        working-directory: candidate
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "5e647d7435e64eacbca75e06040f8af58f44e997"
+          cat > "$RUNNER_TEMP/geometry-reset-plan.json" <<'PLAN'
+          {
+            "work_id": "W-TECH-MATH-GEOMETRY-A1-PROFILE-RESET-20261130",
+            "parent_work": "W-MATH-GEOMETRY-A1-20261130",
+            "profile": "technical",
+            "command": "CMD-WORK-001",
+            "subject": "math",
+            "mode": "textbook",
+            "source_sha": "5e647d7435e64eacbca75e06040f8af58f44e997",
+            "rules": {
+              "AGENTS.md": "9934f0d14004a1eba95712e801630f1302f549f6a5e212151e127e64d772e459",
+              "governance/COMMAND_WORDS.md": "df12ca870ceefe169ad22960467b7f1b2c176f252abe5e5a965bf4a5634b7e1c",
+              "governance/CONSTITUTION.md": "35be8052dc18879f916769e7c7b3870f8b9b0ae0cf9398c1cc0ca8ec4f27b774",
+              "governance/INSTRUCTION_DICTIONARY.md": "ed3085ee25f56c367a9f081406432b9bff6dc4b0c6859986db90847686bf1997",
+              "governance/REVIEW_POLICY.json": "a71148f007a79b124385c7645e6bc01564bfa02b12152174883543f31f6ce72d",
+              "governance/TEAM_POLICY.json": "9f5ad8e24143e543741197ebaab6d4947fde48ab6d0d891b9a2eacc4f6f952f2",
+              "governance/WORK_SYSTEM.md": "37b0b0e0fecc79d7c067e17ec8dbeb53d53863f04369171d65ef652a176eb093",
+              "subjects/mathematics/textbook/SPEC.md": "a36959ae6f951e855c3e60d280d02a0f20c6e23185d9eb90b17ffbc889c63277"
+            },
+            "proposal": {
+              "id": "P-001",
+              "hash": "5d34ef15b229a97457776a722727b36d5a596e26160f26b114f236d7b749b23d",
+              "patch_hash": "e2e5acecfb86a2e32a5d1ab1fc0ad294a809f378844d16bc6e41bdb3fd52d434"
+            },
+            "scope": {
+              "paths": [
+                "src/stores/useAppStore.ts"
+              ],
+              "preserve": [
+                "src/components/textbook/AcuteTrigA1ReadingFlow.tsx",
+                "src/data/textbook/math/geometry/acuteTrigA1Lesson.ts",
+                "src/pages/ProfilePage.tsx"
+              ]
+            },
+            "source_manifest": {
+              "src/stores/useAppStore.ts": "d6e32cdeeed0f068496f654ce0086eb56c826c37484f97efe71e2311be06c000",
+              "src/components/textbook/AcuteTrigA1ReadingFlow.tsx": "0d4436ede2ae2ef0a96161c05d152820fe21686489154a7dcf27d99568ae19c9",
+              "src/data/textbook/math/geometry/acuteTrigA1Lesson.ts": "4b7f9209a05d5fa3921b77c0d2f0d1019034469a6d3c9c3722e2d43a0d508205",
+              "src/pages/ProfilePage.tsx": "18ad044647c104d10c1d16e4f634db6e4a89a0eb54b26c23ee10b6b9de9e7702"
+            },
+            "blocks": [
+              {
+                "id": "profile-reset",
+                "sources": [
+                  "src/stores/useAppStore.ts"
+                ]
+              }
+            ]
+          }
+          PLAN
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from runtime import Runtime
+
+          scratch = Path(os.environ["RUNNER_TEMP"])
+          plan = json.loads((scratch / "geometry-reset-plan.json").read_bytes())
+          work = plan["work_id"]
+          destination = scratch / "geometry-reset-registration"
+          runtime = Runtime(destination / "store", Path.cwd())
+          runtime.open(plan)
+          for step in ("S00_RECOVER", "S01_ROUTE"):
+              runtime.execute(work, step)
+          pending = runtime.next(work)
+          assert pending["status"] == "READY"
+          assert pending["task"]["node"]["id"] == "T01_ANALYSIS"
+          summary = dict(work=work, base=plan["source_sha"], head=runtime.store.head, next=pending)
+          (destination / "registration.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+          print(json.dumps(dict(work=work, base=plan["source_sha"], step="T01_ANALYSIS", head=runtime.store.head)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-profile-reset-registration
+          path: ${{ runner.temp }}/geometry-reset-registration/
+          if-no-files-found: error

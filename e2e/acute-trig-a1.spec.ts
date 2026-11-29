@@ -1,0 +1,122 @@
+import { expect, test } from '@playwright/test'
+import { acuteTrigA1UnitId, acuteTrigScreens } from '../src/data/textbook/math/geometry/acuteTrigA1Lesson'
+
+const setup = '/kyotsu-step-web/#/learning/setup?mode=textbook&subject=math-1a'
+
+for (const width of [320, 390, 430, 1440]) {
+  test(`A1 is reachable, answers stay in sequence and progress resumes at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(setup)
+    const chapter = page.getByTestId('math-textbook-chapter-4')
+    await expect(chapter.getByText('図形と計量')).toBeVisible()
+    await chapter.locator(`a[href*="${acuteTrigA1UnitId}"]`).click()
+    const lesson = page.getByTestId('acute-trig-a1')
+    const explanation = lesson.getByTestId('a1-explanation')
+    const figure = lesson.getByTestId('a1-figure')
+    const blank = lesson.locator('.a1-blank')
+    const choices = lesson.getByRole('radio')
+    const submit = lesson.getByRole('button', { name: '回答する' })
+
+    for (const [i, screen] of acuteTrigScreens.entries()) {
+      const heading = lesson.getByRole('heading', { name: screen.title })
+      await expect(heading).toBeVisible()
+      await expect(figure).toHaveAccessibleName(screen.figureBefore)
+      await expect(choices).toHaveCount(3)
+      await expect(blank).toHaveText('［　］')
+      await expect(explanation).toHaveCount(0)
+      if (i === 2) await expect(figure.getByText('6 m')).toHaveCount(0)
+      if (i === 4) await expect(lesson.locator('#a1-prompt')).toContainText('正弦 sin A')
+      if (i >= 5) {
+        await expect(lesson.locator('fieldset .a1-ratios__pair')).toHaveCount(9)
+        expect(await lesson.locator('.a1-ratios__pair').evaluateAll(elements => elements.every(element => {
+          const bounds = element.getBoundingClientRect()
+          return bounds.left >= 0 && bounds.right <= document.documentElement.clientWidth
+        }))).toBe(true)
+        await expect(lesson.locator('.katex-error')).toHaveCount(0)
+      }
+
+      for (const [option, choice] of screen.choices.entries()) {
+        if (!choice.hint) continue
+        await choices.nth(option).check()
+        await expect(lesson.locator('.a1-hint')).toBeEmpty()
+        await submit.click()
+        await expect(lesson.locator('.a1-hint')).toHaveText(choice.hint)
+        await expect(blank).toHaveText('［　］')
+        await expect(explanation).toHaveCount(0)
+        if (i === 0 && option === 0) {
+          await page.reload()
+          await expect(heading).toBeVisible()
+          await expect(lesson.locator('.a1-hint')).toBeEmpty()
+          await expect(lesson.locator('input[type=radio]:checked')).toHaveCount(0)
+        }
+      }
+
+      await choices.nth(screen.choices.findIndex(choice => choice.value === screen.answer)).check()
+      await submit.focus()
+      await submit.press('Enter')
+      await expect(explanation).toBeVisible()
+      await expect(figure).toHaveAccessibleName(screen.figureAfter)
+      await expect(blank).not.toHaveText('［　］')
+      if (i === 2) await expect(figure.getByText('6 m')).toBeVisible()
+      if (i === 0 || i === 7) {
+        await page.reload()
+        await expect(heading).toBeVisible()
+        await expect(explanation).toBeVisible()
+      }
+      if (i === acuteTrigScreens.length - 1) {
+        await expect(explanation).toContainText('基準となる鋭角が同じ直角三角形では')
+        await expect(lesson.getByRole('button', { name: '次へ' })).toHaveCount(0)
+        await lesson.getByRole('link', { name: '教材一覧へ戻る' }).click()
+        await expect(chapter).toBeVisible()
+      } else {
+        await lesson.getByRole('button', { name: '次へ' }).click()
+        const next = lesson.getByRole('heading', { name: acuteTrigScreens[i + 1].title })
+        await expect(next).toBeFocused()
+        if (i === 0) {
+          await page.reload()
+          await expect(next).toBeVisible()
+          await expect(explanation).toHaveCount(0)
+        }
+      }
+    }
+  })
+}
+
+test('A1 touch and reset preserve another textbook unit', async ({ browser }) => {
+  const context = await browser.newContext({
+    hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2,
+  })
+  const page = await context.newPage()
+  const namespace = process.env.VITE_STORAGE_NAMESPACE || 'kyotsu-step-store'
+  const existing = { unitId: 'math-sets', unitRevision: 2, startedAt: 1, updatedAt: 1, answers: {} }
+  await page.addInitScript(({ key, progress }) => {
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify({ version: 1, state: { textbookProgress: { 'math-sets': progress } } }))
+    }
+  }, { key: namespace, progress: existing })
+
+  try {
+    await page.goto(setup)
+    await expect(page.getByTestId('math-textbook-chapter-3')).toContainText('集合と命題')
+    await page.getByTestId('math-textbook-chapter-4').locator(`a[href*="${acuteTrigA1UnitId}"]`).tap()
+    const lesson = page.getByTestId('acute-trig-a1')
+    const submit = lesson.getByRole('button', { name: '回答する' })
+    await lesson.getByText('AB', { exact: true }).tap()
+    await submit.tap()
+    await expect(lesson.locator('.a1-hint')).toHaveText(acuteTrigScreens[0].choices[0].hint!)
+    await lesson.getByText('BC', { exact: true }).tap()
+    await submit.tap()
+    await lesson.getByRole('button', { name: '次へ' }).tap()
+    await expect(lesson.getByRole('heading', { name: acuteTrigScreens[1].title })).toBeVisible()
+    page.once('dialog', dialog => dialog.accept())
+    await lesson.getByRole('button', { name: 'この単元を最初からやり直す' }).tap()
+    await page.reload()
+    await expect(lesson.getByRole('heading', { name: acuteTrigScreens[0].title })).toBeVisible()
+    await expect(lesson.locator('.a1-blank')).toHaveText('［　］')
+    const records = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).state.textbookProgress, namespace)
+    expect(records[acuteTrigA1UnitId]).toBeUndefined()
+    expect(records['math-sets']).toEqual(existing)
+  } finally {
+    await context.close()
+  }
+})

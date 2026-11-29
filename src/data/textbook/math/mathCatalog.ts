@@ -1,3 +1,5 @@
+import { acuteTrigA1ChapterId, acuteTrigA1UnitId } from './geometry/acuteTrigA1Lesson'
+
 export type MathTextbookPracticeLink = {
   topicId: string
   questionNumbers: readonly number[]
@@ -23,6 +25,15 @@ export type MathTextbookTopicCatalogEntry = {
  * setup 統合時に最新 practice taxonomy と照合する。
  */
 export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
+  {
+    id: 'acute-trig-a1',
+    chapterId: acuteTrigA1ChapterId,
+    label: { ja: '鋭角の三角比', zh: '锐角三角比' },
+    flow: { ja: '辺の比が変わらない理由 → 三角比の定義 → 三つの例題', zh: '边长比保持不变的理由 → 三角比的定义 → 三道例题' },
+    practiceLinks: [],
+    unitIds: [acuteTrigA1UnitId],
+    learnerHeadings: [],
+  },
   {
     id: 'quadratic-functions-foundation', chapterId: 'math-ch02-functions',
     label: { ja: '関数とグラフ', zh: '函数与图像' },

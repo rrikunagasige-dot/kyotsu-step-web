@@ -1,0 +1,112 @@
+.a1-lesson {
+  max-inline-size: 46rem;
+  margin-inline: auto;
+}
+
+.a1-chapter {
+  margin-block-end: 0.25rem;
+  color: var(--muted-text, #536173);
+}
+
+.a1-stage {
+  min-inline-size: 0;
+  display: grid;
+  gap: 1rem;
+  line-height: 1.75;
+}
+
+.a1-stage h2,
+.a1-stage__text,
+.a1-feedback p {
+  margin: 0;
+}
+
+.a1-blank {
+  display: inline;
+  font-weight: 700;
+}
+
+.a1-drawing {
+  display: grid;
+  margin: 0;
+  justify-items: center;
+}
+
+.a1-geometry {
+  inline-size: min(100%, 25rem);
+  display: block;
+  justify-self: center;
+}
+
+.a1-geometry polyline,
+.a1-geometry path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.a1-geometry .a1-geometry__arc {
+  stroke: #4a73b1;
+}
+
+.a1-geometry .a1-geometry__highlight {
+  stroke: #23588e;
+  stroke-width: 4;
+}
+
+.a1-geometry text {
+  fill: currentColor;
+  font: 600 15px system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.a1-stage fieldset {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.a1-choice {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  gap: 0.65rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #8091a5;
+  border-radius: 0.65rem;
+  cursor: pointer;
+}
+
+.a1-choice:has(:checked) {
+  border-color: #386eac;
+  box-shadow: inset 0 0 0 1px #386eac;
+}
+
+.a1-ratios {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.65rem;
+}
+
+.a1-ratios__pair {
+  white-space: nowrap;
+}
+
+.a1-feedback {
+  display: grid;
+  gap: 0.65rem;
+  justify-items: start;
+}
+
+.a1-hint p {
+  margin-block: 0.65rem 0;
+}
+
+.a1-reset {
+  justify-self: start;
+}

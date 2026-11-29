@@ -1,0 +1,492 @@
+name: Verify the bound A1 label clearance candidate
+on:
+  push:
+    branches: ['work/math-geometry-a1-figure-spacing-review-20261130']
+    paths: ['.github/workflows/geometry-a1-figure-spacing-bound-verification.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CANDIDATE: 0712ba337a54ab15a61b599867e1c23602d32260
+      REVISION: a29de071907f84fff7d6ac912e646c7823bc0e31
+      PROPOSAL: 81eb8c2f59ecba8785b462a9fcf9e08d279ce84e7b463b86dd9228e10469eb31
+      MATERIALS: 5e647d7435e64eacbca75e06040f8af58f44e997
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.MATERIALS }}
+          path: materials
+          sparse-checkout: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-release-final-review-46286840440
+          run-id: 46286840440
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-formal-registration-delta
+          run-id: 46287581388
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/registration
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-source-recheck-delta
+          run-id: 46288172963
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recheck
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-targets-delta
+          run-id: 46288578806
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/targets
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-result-delta
+          run-id: 46289412870
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/design-result
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-exact-evidence-46286744785
+          run-id: 46286744785
+          github-token: ${{ github.token }}
+          path: source/a1-corrected-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-served-version-progress
+          run-id: 46288708454
+          github-token: ${{ github.token }}
+          path: source/a1-compatibility
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-implementation-verification-delta
+          run-id: 46289623205
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          path: revision
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-semantic-failure-delta
+          run-id: 46290650947
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/failure
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-evidence-46291636907
+          run-id: 46291636907
+          github-token: ${{ github.token }}
+          path: source/a1-figure-revision-preview
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-revision-registration-delta
+          run-id: 46291118098
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/revision-register
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-revision-design-failure-delta
+          run-id: 46291682073
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/revision-failure
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-registration-delta
+          run-id: 46292054200
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spacing-register
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-design-bind-delta
+          run-id: 46292574403
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spacing-bound
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-progress
+          run-id: 46291684213
+          github-token: ${{ github.token }}
+          path: source/a1-spacing-compatibility
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Record the bound design and same-version verification
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          test "$(git -C ../materials rev-parse HEAD)" = "$MATERIALS"
+          prior="$RUNNER_TEMP/prior/geometry-a1-release-final-review.tar.gz"
+          test "$(sha256sum "$prior" | cut -d ' ' -f1)" = "82e230679de8d446a33f1e3ebea746ee46f84e87cb5f2d3b84ff5d73a51db303"
+          mkdir -p "$RUNNER_TEMP/current"
+          tar -xzf "$prior" -C "$RUNNER_TEMP/current"
+          records="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          mkdir -p "$records"
+          for file in PROPOSAL.md A1_SOURCE_COVERAGE.json P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_ARGUMENT.json A1_KNOWLEDGE.json; do
+            cp "../materials/$records/$file" "$records/$file"
+          done
+          pnpm install --frozen-lockfile --ignore-scripts
+          for relative in 'src/components/textbook/AcuteTrigA1ReadingFlow.tsx' 'e2e/acute-trig-a1.spec.ts'; do
+            mkdir -p "a1-figure-revision-preview/$(dirname "$relative")"
+            cp "../revision/$relative" "a1-figure-revision-preview/$relative"
+          done
+          cat > "$RUNNER_TEMP/reviews.json" <<'REVIEWS'
+          {
+            "design": {
+              "assignment": {
+                "assignmentId": "A1-FIGURE-BOUND-C05-design",
+                "node": "C05_DESIGN@A1",
+                "block": "A1",
+                "facet": "design",
+                "claimRefs": [
+                  "teaching"
+                ],
+                "performerRef": "/root/figure_bound_design",
+                "role": "reviewer",
+                "roleEpoch": 1,
+                "sourceSHA": "0712ba337a54ab15a61b599867e1c23602d32260",
+                "inputHash": "fed6ae7b1858be00a3e4205d57ecb58c8a4bf54fa4f993e338720eb5858c7f71",
+                "artifactHashes": {
+                  "ir": "14deb7a46617074dd80ac17ddd859836e628a204dc4eb51337beeff38b1f2321",
+                  "packet": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3"
+                },
+                "targetManifestRef": "16dcab9ff9ad735c49c45dfc5bfe3f17b6c6550b24a195adac80f6b150f69df1",
+                "writeMode": "READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX",
+                "allowedPaths": [],
+                "dependsOnTasks": [],
+                "budget": {
+                  "tokenBudget": null
+                },
+                "independent": true
+              },
+              "assignmentHash": "2ab5eba63cabf98e4aae4f368c0d4e23c76825bb8ce683612150426848c4e4af",
+              "packet": {
+                "baseNodeInputHash": "fed6ae7b1858be00a3e4205d57ecb58c8a4bf54fa4f993e338720eb5858c7f71",
+                "sourceRefs": [
+                  "math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json",
+                  "math-geometry-registration-46267953351/A1_KNOWLEDGE.local.json",
+                  "math-geometry-registration-46267953351/A1_ARGUMENT.local.json"
+                ],
+                "sourceFileHashes": {
+                  "math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json": "1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2",
+                  "math-geometry-registration-46267953351/A1_KNOWLEDGE.local.json": "7c894c06909f83f4f058f3b4eeb8a955b392f949d5e293db33551efaa314377a",
+                  "math-geometry-registration-46267953351/A1_ARGUMENT.local.json": "d43377fb309266f83a34ecc704e4fd82bb509e81da9dc77ddf0cc3e7b82eebd2"
+                },
+                "authorHistory": [
+                  {
+                    "block": "A1",
+                    "claimRef": "teaching",
+                    "facet": "design",
+                    "semanticContributorRefs": [
+                      "/root"
+                    ]
+                  }
+                ],
+                "contextExposure": {
+                  "forkMode": "none",
+                  "authorRationaleVisibleAtFirstPass": false
+                },
+                "priorExposureRefs": [],
+                "targetManifestRef": "16dcab9ff9ad735c49c45dfc5bfe3f17b6c6550b24a195adac80f6b150f69df1",
+                "firstPassProtocol": "Read only listed sources, seal an independent initial report, and wait for target disclosure before evaluating the target.",
+                "packetHash": "2af2b00613dbd14f4e21f8d115be456bf88ec27d6f7c0461f810b052012c04ce"
+              },
+              "reviewObservation": {
+                "agentRef": "/root/figure_bound_design",
+                "verdict": "PASS",
+                "firstPass": [
+                  "The source packet and files match. The learner identifies vertical height, uses AA and the corresponding sides to establish scale 2 and 6 m, recognizes invariant ratios and defines the three ratios before three progressively reoriented examples.",
+                  "Each example is anchored at A with a right angle at C, correctly distinguishing the horizontal hypotenuse in the last problem."
+                ],
+                "review": [
+                  "All eight headings, prompts, choice orders, wrong-answer hints, answers, explanations and figure descriptions match the fixed design. The three P-002 wording requirements are present and the mathematical decisions were independently recomputed."
+                ],
+                "limitations": [
+                  "Static math and design check. Live rendering, answering and spoken audio were outside this reviewer role."
+                ]
+              }
+            },
+            "render": {
+              "assignment": {
+                "assignmentId": "A1-FIGURE-BOUND-C05-render",
+                "node": "C05_DESIGN@A1",
+                "block": "A1",
+                "facet": "render",
+                "claimRefs": [
+                  "layout"
+                ],
+                "performerRef": "/root/figure_bound_render",
+                "role": "reviewer",
+                "roleEpoch": 1,
+                "sourceSHA": "0712ba337a54ab15a61b599867e1c23602d32260",
+                "inputHash": "fed6ae7b1858be00a3e4205d57ecb58c8a4bf54fa4f993e338720eb5858c7f71",
+                "artifactHashes": {
+                  "packet": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3",
+                  "renderer": "fea838976aa8a1a8eb2b38d48f44a5af0c79cd6ba286bff7c838a4c8a77876d6",
+                  "store": "c8d29aa3bb95b5cfd484e18f1cbcee7a246ff48061634380d4c62a8a2ebbfc3d",
+                  "test": "4efa136ad85fad0f79d1488b79cbb53f75c240e19ea91b1baca18565f86187e0"
+                },
+                "targetManifestRef": "0fb61d3f65ebc39693461b67697962ab3bc6162063089a4ced7e28b2a33c1891",
+                "writeMode": "READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX",
+                "allowedPaths": [],
+                "dependsOnTasks": [],
+                "budget": {
+                  "tokenBudget": null
+                },
+                "independent": true
+              },
+              "assignmentHash": "288e5f1cea8c9bbf705a96258000df3ff6419c12a220c4bb26138f708265d8f8",
+              "packet": {
+                "baseNodeInputHash": "fed6ae7b1858be00a3e4205d57ecb58c8a4bf54fa4f993e338720eb5858c7f71",
+                "sourceRefs": [
+                  "qf01-prose-core/subjects/mathematics/textbook/SPEC.md",
+                  "math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json"
+                ],
+                "sourceFileHashes": {
+                  "qf01-prose-core/subjects/mathematics/textbook/SPEC.md": "a36959ae6f951e855c3e60d280d02a0f20c6e23185d9eb90b17ffbc889c63277",
+                  "math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json": "1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2"
+                },
+                "authorHistory": [
+                  {
+                    "block": "A1",
+                    "claimRef": "layout",
+                    "facet": "render",
+                    "semanticContributorRefs": [
+                      "/root"
+                    ]
+                  }
+                ],
+                "contextExposure": {
+                  "forkMode": "none",
+                  "authorRationaleVisibleAtFirstPass": false
+                },
+                "priorExposureRefs": [],
+                "targetManifestRef": "0fb61d3f65ebc39693461b67697962ab3bc6162063089a4ced7e28b2a33c1891",
+                "firstPassProtocol": "Read only listed sources, seal an independent initial report, and wait for target disclosure before evaluating the target.",
+                "packetHash": "6a06257d9d6bedc4cb703c1e135f94337c5d7e47db4750395d44d11125657d41"
+              },
+              "reviewObservation": {
+                "agentRef": "/root/figure_bound_render",
+                "verdict": "PASS",
+                "firstPass": [
+                  "The source records match. Each figure, right-angle marker, length label and visible prompt must be understandable in sequence at a narrow width; the answer to the current question should appear only after solving."
+                ],
+                "review": [
+                  "The three 320 px captures show AB＝5 m and AD＝10 m above the diagonal with clear space and no contact. The source and exact-head four-width checks confirm both labels remain within the figure and above the line.",
+                  "Screen 3 shows DE=6 m in the figure, prompt and explanation after a correct answer; screen 4 shows the previous answer as known data and reveals the new ratio conclusion after answering."
+                ],
+                "limitations": [
+                  "Three 320 px states were visually inspected. Other widths rely on the Chromium checks; physical screen-reader audio and other browsers were not verified."
+                ]
+              }
+            }
+          }
+          REVIEWS
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'PY'
+          import json
+          import os
+          from hashlib import sha256
+          from pathlib import Path
+          from subprocess import check_output
+          from adapters import apply_patch
+          from capabilities import run_capability, run_stage, implementation_hash
+          from tools.textbook.corpus.core import digest as corpus_digest
+          from team_transport import bind_target
+          from shutil import copyfile
+          from production import ai_request
+          from runtime import Runtime
+          from store import digest
+          from team_transport import capture_harness, register_task, record_output, reconcile_task
+          
+          temp=Path(os.environ['RUNNER_TEMP'])
+          root=Path.cwd()
+          store=temp/'current/store'
+          def read(p): return json.loads(Path(p).read_bytes())
+          for basename in ('registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure','spacing-register','spacing-bound'):
+              for folder in ('events','artifacts'):
+                  for p in (temp/basename/folder).glob('*.json'):
+                      assert not (store/folder/p.name).exists()
+                      copyfile(p,store/folder/p.name)
+          rt=Runtime(store,root)
+          bound_data=read(temp/'spacing-bound/design-result.json')
+          target_data=bound_data['postPatchDesign']
+          assert rt.store.head==bound_data['head']=='c0e2a7bde11d056267217afd61ec6f76b5864bda586e7157d1d391e1bd8ba9a6'
+          original=rt.store.events()
+          old_artifacts={p.name for p in (store/'artifacts').glob('*.json')}
+          work=bound_data['work']
+          node='C05_DESIGN@A1'
+          s=rt.state(work)
+          task=rt.next(work)['task']
+          assert task['node']['id']==node and task['input_hash']==target_data['inputHash']
+          assert s['candidate_sha']==bound_data['boundCandidate']==os.environ['REVISION']
+          ofile=Path(task['node']['source_refs'][0]).with_name('A1_DESIGN_PACKET_P002.json')
+          packet_sha=sha256(ofile.read_bytes()).hexdigest()
+          assert packet_sha=='b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3'
+          design=read(ofile)
+          reviews=read(temp/'reviews.json')
+          refs=[]; results=[]; witnesses=[]
+          for facet,logical,claim,kind in [('design','A','teaching','source-review'),('render','B','layout','learner-visible-review')]:
+              item=reviews[facet]
+              packet=item['packet']
+              assignment=item['assignment']
+              observed=item['reviewObservation']
+              agent=assignment['performerRef']
+              target_ref=target_data['targets'][facet]['targetManifestRef']
+              target=rt.store.get(target_ref)
+              assert digest(assignment)==item['assignmentHash']
+              assert assignment['targetManifestRef']==target_ref==packet['targetManifestRef']
+              assert observed['agentRef']==agent and observed['verdict']=='PASS'
+              native=target['evidenceRefs']
+              witnesses.extend(native)
+              def capture(**fields):
+                  return capture_harness(rt,work,dict(agentRef=agent,taskRef=agent,parentRef='/root',
+                      attestationMethod='transcribed-tool-result',**fields))['artifactRef']
+              spawn=capture(toolName='collaboration.spawn_agent',rawResult=dict(task_name=agent))
+              registration=register_task(rt,work,assignment,packet,dict(agentRef=agent,taskRef=agent,parentRef='/root',
+                  logicalRole=logical,attestationMethod='transcribed-tool-result',toolResultRef=spawn))
+              ref=registration['registrationRef']
+              first=rt.store.put(dict(assignmentHash=registration['assignmentHash'],packetHash=packet['packetHash'],
+                  reviewerInputHash=item['assignmentHash'],agentRef=agent,
+                  observation=observed['firstPass'],attestation='transcribed source-first result'))
+              artifact='ir' if facet=='design' else 'renderer'
+              closed=[]
+              if facet=='render':
+                  earlier=read(temp/'revision-failure/design-failure.json')
+                  before_output=earlier['reviewOutputs'][1]
+                  original_finding=rt.store.get(before_output)['output']['findings'][0]
+                  assert original_finding['findingId']==earlier['openFinding']=='A1-C05-SLOPE-LABEL-CLEARANCE'
+                  proof=rt.store.put(dict(targetHash=target['artifactHashes'][artifact],
+                      reason=observed['review'][0],evidenceRefs=native))
+                  closed.append(dict(findingId=original_finding['findingId'],claimRef=claim,facet=facet,
+                      reason=observed['review'][0],evidenceRefs=native,resolution='VERIFIED_FIXED',
+                      resolvesOutputRef=before_output,resolutionEvidenceRef=proof))
+              decision=dict(assignmentHash=registration['assignmentHash'],packetHash=packet['packetHash'],
+                  performerRef=agent,kind='review',claimRef=claim,facet=facet,reviewKind=kind,
+                  targetHash=target['artifactHashes'][artifact],verdict=observed['verdict'],findings=closed,
+                  authorSeparation=True,sourceFirst=True,firstPass=True,firstPassArtifactRef=first,evidenceRefs=native,
+                  rationale=' '.join(observed['review']),limitations=observed['limitations'])
+              testimony=capture(channel='subagent-message',rawResult=observed,structuredOutputHash=digest(decision))
+              result=record_output(rt,work,ref,{**decision,'harnessOutputRef':testimony})
+              completed=capture(toolName='collaboration.list_agents',observedStatus='COMPLETED',
+                  rawResult=dict(agent_name=agent,agent_status='completed'))
+              reconcile_task(rt,work,ref,'COMPLETED',[completed])
+              refs.append(ref)
+              results.append(result['outputRef'])
+          claimed=rt.claim(work,node,'geometry-corrected-a1-design-collector')
+          req=ai_request(rt,work,node)
+          nodes=design['ir']['nodes']
+          old_cases=rt.store.get(s['results']['C03_PATTERN@A1']['artifact'])['case_dispositions']
+          rt.submit(work,node,claimed['claim_token'],dict(
+              verdict='PASS',evidence_refs=list(dict.fromkeys(witnesses)),capability_receipts=list(target_data['receipts'].values()),
+              blank_targets={n['id']:n['interaction']['answerInsertion'] for n in nodes},
+              learning_actions={n['id']:n['interaction']['whyHere'] for n in nodes},
+              distractors={n['id']:[c['id'] for c in n['interaction']['choices'] if c.get('misconception')] for n in nodes},
+              prose=dict(irHash=s['plan']['proposal']['contentDesignHash'],packetSha256=packet_sha),
+              figures=[f['id'] for f in design['figures']],protected_scope=s['plan']['scope']['preserve'],
+              case_dispositions=old_cases,
+              aiReview=dict(requestHash=req['requestHash'],inputHash=task['input_hash'],reviewer='/root',evidence=results),
+              teamCollection=dict(submissionActor='M',registrationRefs=refs,outputRefs=results)))
+          candidate=os.environ['REVISION']
+          preview=Path('a1-figure-revision-preview')
+          migration=Path('a1-spacing-compatibility')
+          linked='https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46291636907'
+          migration_link='https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46291684213'
+          assert (preview/'source-sha.txt').read_text().strip()==candidate
+          assert (migration/'corrected-source-sha.txt').read_text().strip()==candidate
+          assert (migration/'served-source-sha.txt').read_text().strip()=='1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68'
+          assert (migration/'browser.log').read_text().startswith('PASS:')
+          checks=dict((name,h) for h,name in (line.split() for line in (preview/'candidate-files.sha256').read_text().splitlines()))
+          assert len(checks)==9 and checks=={path:rt.state(work)['candidate_manifest'][path] for path in checks}
+          assert all(sha256(Path(path).read_bytes()).hexdigest()==expected for path,expected in checks.items())
+          photo_digests=dict((name,h) for h,name in (line.split() for line in (preview/'capture-sha256.txt').read_text().splitlines()))
+          assert set(photo_digests)=={'a1-03-before-320.png','a1-03-after-320.png','a1-04-before-320.png'}
+          photo_paths={str(preview/name):h for name,h in photo_digests.items()}
+          assert all(sha256(Path(path).read_bytes()).hexdigest()==expected for path,expected in photo_paths.items())
+          ci=rt.evidence(work,'ci',dict(id=46291636907,status='completed',conclusion='success',
+              head_sha=candidate,html_url=linked),source_ref=linked,verification_level='tool_result_transcribed')
+          capture=rt.evidence(work,'capture',dict(ci_ref=ci,source_sha=candidate,files=photo_paths,
+              artifact_sha256='9119021e303e5e5ad4168f3d7ddadd867ec5de189164d35c072865592eab8b00'),source_ref=linked,verification_level='tool_result_transcribed')
+          visible=[rt.evidence(work,'screenshot',dict(capture_ref=capture,source_sha=candidate,path=path,
+              sha256=h,width=320,block='A1'),source_ref=linked,verification_level='local_execution') for path,h in photo_paths.items()]
+          for path,reference in [(preview/'a1-browser.log',linked),(preview/'existing-learning-entry.log',linked),
+               (preview/'dist-sha256.txt',linked),(migration/'browser.log',migration_link)]:
+              visible.append(rt.evidence(work,'file',dict(path=path.as_posix(),sha256=sha256(path.read_bytes()).hexdigest()),
+                  source_ref=reference,verification_level='local_execution'))
+          if rt.next(work)['task']['node']['id']=='C06_APPROVAL@A1':
+              approved=read(temp/'spacing-register/design-targets.json')['approval']
+              assert rt.approval(rt.state(work))['id']==approved
+              rt.accept(work,'C06_APPROVAL@A1',approved,visible)
+          def submit_stage(expected,input_data):
+              result=run_stage(rt,work,input_data)
+              assert result['node']==expected
+              status=[rt.store.get(ref)['status'] for ref in result['receipts']]
+              assert all(s in ('PASS','NEEDS_AI_REVIEW') for s in status)
+              payload=dict(verdict='PASS',evidence_refs=visible,sourceSHA=candidate,capability_receipts=result['receipts'])
+              if 'NEEDS_AI_REVIEW' in status:
+                  request=result['aiRequest']
+                  state=rt.state(work)
+                  payload.update(proofStatus='AI_ARGUMENT_REVIEWED',formalProof=False,aiReview=dict(
+                      requestHash=request['requestHash'],inputHash=request['task']['input_hash'],reviewer='/root',
+                      evidence=[state['results']['C04_SOLUTION@A1']['artifact'],*visible]))
+              rt.production_result(work,expected,result['claimToken'],payload)
+          ir=design['ir']
+          if rt.next(work)['task']['node']['id']=='C07_BUILD@A1':
+              submit_stage('C07_BUILD@A1',{'ir.compile':ir})
+          widths=[320,390,430,1440]
+          log=(preview/'a1-browser.log').read_text()
+          assert all(f'progress resumes at {width}px' in log for width in widths) and '7 passed' in log
+          assert '1 passed' in (preview/'existing-learning-entry.log').read_text()
+          coverage=read(ofile.with_name('A1_SOURCE_COVERAGE.json'))
+          argument=read(ofile.with_name('A1_ARGUMENT.json'))
+          submit_stage('C08_VERIFY@A1',{'math.verify':argument,'ir.verify':ir,
+               'browser.verify':{'browserReceipt':dict(status='PASS',sourceSHA=candidate,widths=widths,
+                  statesVerified=True,semanticIdsVerified=True,evidence=visible)},
+               'protected.verify':{}})
+          semantic=rt.next(work)['task']
+          assert semantic['node']['id']=='C09_SEMANTIC@A1'
+          inputs={'source.audit':dict(coverage=coverage['coverage'],sourceBlocks=coverage['blocks'],candidate=ir),
+                  'novice.audit':dict(ir=ir)}
+          receipts=[run_capability(rt,work,semantic['node'],name,value) for name,value in inputs.items()]
+          target=bind_target(rt,work,semantic['node']['id'],'render',receipts,visible,photo_digests)
+          out=temp/'figure-spacing-bound-verification'
+          (out/'events').mkdir(parents=True)
+          (out/'artifacts').mkdir()
+          for event in rt.store.events()[len(original):]:
+              name=f"{event['seq']:08d}-{event['id']}.json"
+              copyfile(store/'events'/name,out/'events'/name)
+          for path in (store/'artifacts').glob('*.json'):
+              if path.name not in old_artifacts:
+                  copyfile(path,out/'artifacts'/path.name)
+          current=rt.state(work)
+          assert all(current['results'][f'C0{i}_{stage}@A1']['verdict']=='PASS' for i,stage in [
+              (5,'DESIGN'),(6,'APPROVAL'),(7,'BUILD'),(8,'VERIFY')])
+          assert not current['external']
+          (out/'verification.json').write_text(json.dumps(dict(work=work,source=candidate,
+              priorHead=original[-1]['hash'],head=rt.store.head,next=semantic['node']['id'],
+              inputHash=semantic['input_hash'],target=target,receipts=receipts,olderFindings=['A1-C05-SLOPE-LABEL-CLEARANCE','A1-C09-AD-LENGTH']),indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-bound-verification-delta
+          path: ${{ runner.temp }}/figure-spacing-bound-verification/
+          if-no-files-found: error

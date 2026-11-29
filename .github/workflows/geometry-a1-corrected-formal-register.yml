@@ -1,0 +1,388 @@
+name: Register the corrected A1 candidate in the formal ledger
+
+on:
+  push:
+    branches: ['work/math-geometry-a1-corrected-review-20261130']
+    paths: ['.github/workflows/geometry-a1-corrected-formal-register.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0712ba337a54ab15a61b599867e1c23602d32260
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e647d7435e64eacbca75e06040f8af58f44e997
+          path: materials
+          sparse-checkout: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-release-final-review-46286840440
+          run-id: 46286840440
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/previous-ledger
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-exact-evidence-46286744785
+          run-id: 46286744785
+          github-token: ${{ github.token }}
+          path: source/a1-corrected-evidence
+      - name: Freeze the nine paths and attach matching-CI evidence
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "0712ba337a54ab15a61b599867e1c23602d32260"
+          test "$(git -C ../materials rev-parse HEAD)" = "5e647d7435e64eacbca75e06040f8af58f44e997"
+          prior="$RUNNER_TEMP/previous-ledger"
+          (cd "$prior" && sha256sum --check geometry-a1-release-final-review.sha256)
+          test "$(sha256sum "$prior/geometry-a1-release-final-review.tar.gz" | cut -d ' ' -f1)" = "82e230679de8d446a33f1e3ebea746ee46f84e87cb5f2d3b84ff5d73a51db303"
+          mkdir -p "$RUNNER_TEMP/registered-a1"
+          tar -xzf "$prior/geometry-a1-release-final-review.tar.gz" -C "$RUNNER_TEMP/registered-a1"
+          records="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          mkdir -p "$records"
+          cp "../materials/$records/PROPOSAL.md" "../materials/$records/A1_SOURCE_COVERAGE.json" "$records/"
+          out="$RUNNER_TEMP/corrected-registration-delta"
+          mkdir -p "$out"
+          cat > "$out/plan.json" <<'PLAN'
+          {
+            "agent_team": {
+              "allow_grandchildren": false,
+              "max_active_subagents": 2,
+              "required_scopes": [
+                {
+                  "claimRef": "teaching",
+                  "facet": "design",
+                  "firstPass": true,
+                  "independent": true,
+                  "reviewKind": "source-review",
+                  "sourceFirst": true,
+                  "stage_kind": "C05_DESIGN"
+                },
+                {
+                  "claimRef": "layout",
+                  "facet": "render",
+                  "firstPass": true,
+                  "independent": true,
+                  "reviewKind": "learner-visible-review",
+                  "sourceFirst": true,
+                  "stage_kind": "C05_DESIGN"
+                },
+                {
+                  "claimRef": "teaching",
+                  "facet": "design",
+                  "firstPass": true,
+                  "independent": true,
+                  "reviewKind": "source-review",
+                  "sourceFirst": true,
+                  "stage_kind": "R04_PROPOSAL"
+                },
+                {
+                  "claimRef": "layout",
+                  "facet": "render",
+                  "firstPass": true,
+                  "independent": true,
+                  "reviewKind": "learner-visible-review",
+                  "sourceFirst": true,
+                  "stage_kind": "R04_PROPOSAL"
+                },
+                {
+                  "claimRef": "implemented-visible",
+                  "facet": "render",
+                  "firstPass": true,
+                  "independent": true,
+                  "reviewKind": "learner-visible-review",
+                  "sourceFirst": true,
+                  "stage_kind": "C09_SEMANTIC"
+                },
+                {
+                  "claimRef": "implemented-visible",
+                  "facet": "render",
+                  "firstPass": true,
+                  "independent": true,
+                  "reviewKind": "learner-visible-review",
+                  "sourceFirst": true,
+                  "stage_kind": "R07_SEMANTIC"
+                },
+                {
+                  "claimRef": "integrated-release",
+                  "facet": "render",
+                  "firstPass": true,
+                  "independent": true,
+                  "reviewKind": "learner-visible-review",
+                  "sourceFirst": true,
+                  "stage_kind": "G2_AUDIT"
+                }
+              ],
+              "root_agent_ref": "/root",
+              "schema_version": "team/1",
+              "store_writer": "M"
+            },
+            "approval_bundles": [
+              {
+                "block_ids": [
+                  "A1"
+                ],
+                "content_hash": "14deb7a46617074dd80ac17ddd859836e628a204dc4eb51337beeff38b1f2321",
+                "id": "proposal",
+                "proposal_hash": "684eae4599a8c3c8465969969749089afe6960993fc1190852b7d5f7ea903181"
+              }
+            ],
+            "blocks": [
+              {
+                "change_facets": [
+                  "math",
+                  "design",
+                  "render"
+                ],
+                "depends_on_blocks": [],
+                "fact_dependencies": [],
+                "id": "A1",
+                "node_refs": [
+                  "A1-01",
+                  "A1-02",
+                  "A1-03",
+                  "A1-04",
+                  "A1-05",
+                  "A1-06",
+                  "A1-07",
+                  "A1-08"
+                ],
+                "release_unit": "acute-trig-a1",
+                "sources": [
+                  "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_SOURCE_COVERAGE.json"
+                ]
+              }
+            ],
+            "command": "CMD-WORK-002",
+            "mode": "textbook",
+            "parent_work": "W-MATH-GEOMETRY-A1-RELEASE-20261130",
+            "profile": "material",
+            "proposal": {
+              "id": "P-003-A1-CORRECTED-REVIEW",
+              "hash": "684eae4599a8c3c8465969969749089afe6960993fc1190852b7d5f7ea903181",
+              "contentDesignHash": "14deb7a46617074dd80ac17ddd859836e628a204dc4eb51337beeff38b1f2321",
+              "patch_hash": "dee09a7f9b97c148a2d303da82e8b4e51c61b9ee8918e3380090d1e555b91a66"
+            },
+            "protected_manifest": {
+              "AGENTS.md": "9934f0d14004a1eba95712e801630f1302f549f6a5e212151e127e64d772e459",
+              "governance/COMMAND_WORDS.md": "df12ca870ceefe169ad22960467b7f1b2c176f252abe5e5a965bf4a5634b7e1c",
+              "governance/CONSTITUTION.md": "35be8052dc18879f916769e7c7b3870f8b9b0ae0cf9398c1cc0ca8ec4f27b774",
+              "governance/INSTRUCTION_DICTIONARY.md": "ed3085ee25f56c367a9f081406432b9bff6dc4b0c6859986db90847686bf1997",
+              "governance/REVIEW_POLICY.json": "a71148f007a79b124385c7645e6bc01564bfa02b12152174883543f31f6ce72d",
+              "governance/TEAM_POLICY.json": "9f5ad8e24143e543741197ebaab6d4947fde48ab6d0d891b9a2eacc4f6f952f2",
+              "governance/WORK_SYSTEM.md": "37b0b0e0fecc79d7c067e17ec8dbeb53d53863f04369171d65ef652a176eb093",
+              "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_SOURCE_COVERAGE.json": "1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2",
+              "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md": "d4df229fd6c2c122be21c9cbab8d4699ecadf1d54c4ee47d27fabf9157800770",
+              "subjects/mathematics/textbook/SPEC.md": "a36959ae6f951e855c3e60d280d02a0f20c6e23185d9eb90b17ffbc889c63277"
+            },
+            "release_units": [
+              {
+                "block_ids": [
+                  "A1"
+                ],
+                "id": "acute-trig-a1",
+                "review_route": "#/learning/textbook/math-geometry-acute-trig-a1",
+                "published_baseline": "9e6d6798ac40624373db0a87e53e7d8938fb317a"
+              }
+            ],
+            "rules": {
+              "AGENTS.md": "9934f0d14004a1eba95712e801630f1302f549f6a5e212151e127e64d772e459",
+              "governance/COMMAND_WORDS.md": "df12ca870ceefe169ad22960467b7f1b2c176f252abe5e5a965bf4a5634b7e1c",
+              "governance/CONSTITUTION.md": "35be8052dc18879f916769e7c7b3870f8b9b0ae0cf9398c1cc0ca8ec4f27b774",
+              "governance/INSTRUCTION_DICTIONARY.md": "ed3085ee25f56c367a9f081406432b9bff6dc4b0c6859986db90847686bf1997",
+              "governance/REVIEW_POLICY.json": "a71148f007a79b124385c7645e6bc01564bfa02b12152174883543f31f6ce72d",
+              "governance/TEAM_POLICY.json": "9f5ad8e24143e543741197ebaab6d4947fde48ab6d0d891b9a2eacc4f6f952f2",
+              "governance/WORK_SYSTEM.md": "37b0b0e0fecc79d7c067e17ec8dbeb53d53863f04369171d65ef652a176eb093",
+              "subjects/mathematics/textbook/SPEC.md": "a36959ae6f951e855c3e60d280d02a0f20c6e23185d9eb90b17ffbc889c63277"
+            },
+            "scope": {
+              "paths": [
+                "src/pages/LearningSetupPage.tsx",
+                "src/pages/TextbookUnitPage.tsx",
+                "src/data/textbook/math/mathCatalog.ts",
+                "src/data/textbook/math/index.ts",
+                "src/data/textbook/math/geometry/acuteTrigA1Lesson.ts",
+                "src/components/textbook/AcuteTrigA1ReadingFlow.tsx",
+                "src/components/textbook/acute-trig-a1-reading.css",
+                "e2e/acute-trig-a1.spec.ts",
+                "src/stores/useAppStore.ts"
+              ],
+              "preserve": [
+                "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md",
+                "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_SOURCE_COVERAGE.json",
+                "AGENTS.md",
+                "governance/CONSTITUTION.md",
+                "governance/COMMAND_WORDS.md",
+                "governance/INSTRUCTION_DICTIONARY.md",
+                "governance/WORK_SYSTEM.md",
+                "governance/TEAM_POLICY.json",
+                "governance/REVIEW_POLICY.json",
+                "subjects/mathematics/textbook/SPEC.md"
+              ]
+            },
+            "source_manifest": {
+              "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_SOURCE_COVERAGE.json": "1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2",
+              "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md": "d4df229fd6c2c122be21c9cbab8d4699ecadf1d54c4ee47d27fabf9157800770",
+              "src/pages/LearningSetupPage.tsx": "e0c1ec698e18b0213d96d79624f4961f7afc97d2c03a331f1153ec989df7d20c",
+              "src/pages/TextbookUnitPage.tsx": "cff4b3b02aec21c991178e0ebea899926ca7390e4b936f6532cabea3519a5f29",
+              "src/data/textbook/math/mathCatalog.ts": "b2d2d8a2e51035d71bd166b3962029eb4f92378966df5bcf8df61116944da3da",
+              "src/data/textbook/math/index.ts": "43eac22e8552d50bb82f0fe042ee54110bdc8e7aaff8d5d21465639d6d33972a",
+              "src/data/textbook/math/geometry/acuteTrigA1Lesson.ts": "4b7f9209a05d5fa3921b77c0d2f0d1019034469a6d3c9c3722e2d43a0d508205",
+              "src/components/textbook/acute-trig-a1-reading.css": "9c6c37ab9a50f3a63aa8621a78d11a4aa3250039c3db9c2254c54f945be32ade",
+              "src/components/textbook/AcuteTrigA1ReadingFlow.tsx": "7220f7e95d990bfae99371ea257fdbedb379715e1d5c564921c6a4c4d55e241d",
+              "e2e/acute-trig-a1.spec.ts": "8811c7ef568bab85e989fa1ecfeb6415b153048dfc065ec6e797a4757f863f1f",
+              "src/stores/useAppStore.ts": "c8d29aa3bb95b5cfd484e18f1cbcee7a246ff48061634380d4c62a8a2ebbfc3d"
+            },
+            "source_sha": "0712ba337a54ab15a61b599867e1c23602d32260",
+            "subject": "math",
+            "work_id": "W-MATH-GEOMETRY-A1-CORRECTED-REVIEW-20261130",
+            "workflow_version": "production/2",
+            "releaseIntegration": {
+              "source": "0712ba337a54ab15a61b599867e1c23602d32260",
+              "materialsSource": "5e647d7435e64eacbca75e06040f8af58f44e997",
+              "servedBase": "9e6d6798ac40624373db0a87e53e7d8938fb317a",
+              "capture": {
+                "source_sha": "0712ba337a54ab15a61b599867e1c23602d32260",
+                "viewportWidth": 320,
+                "pngs": {
+                  "a1-03-before-320.png": "3c0a606d1285a8f470048598bb033a83723234a5480d29a4bc4d2c5ebdc84c45",
+                  "a1-03-after-320.png": "0928a7fe663566c09c0b7fb5bd42753512bc392d2673b73771145628fc391ad7"
+                },
+                "pngOnlyZipSHA256": "88ea43da1c13ab0100cc2ff0b0babc3c856441adce852c6465f8dcad80d7bd60"
+              },
+              "sourceRun": {
+                "id": 46286744785,
+                "jobId": 141420991264,
+                "head_sha": "0712ba337a54ab15a61b599867e1c23602d32260",
+                "status": "completed",
+                "conclusion": "success",
+                "artifactId": 15320805533,
+                "artifactSHA256": "863557a4f5961a1b42cd625bc0ec297018c9d5c46554d6e704e647112338688e"
+              },
+              "frozenCandidateHash": "7aed938544464e5664b5893db621234e3d662f4bec41e760359736034bfd9148",
+              "changedPaths": {
+                "src/pages/LearningSetupPage.tsx": "e0c1ec698e18b0213d96d79624f4961f7afc97d2c03a331f1153ec989df7d20c",
+                "src/pages/TextbookUnitPage.tsx": "cff4b3b02aec21c991178e0ebea899926ca7390e4b936f6532cabea3519a5f29",
+                "src/data/textbook/math/mathCatalog.ts": "b2d2d8a2e51035d71bd166b3962029eb4f92378966df5bcf8df61116944da3da",
+                "src/data/textbook/math/index.ts": "43eac22e8552d50bb82f0fe042ee54110bdc8e7aaff8d5d21465639d6d33972a",
+                "src/data/textbook/math/geometry/acuteTrigA1Lesson.ts": "4b7f9209a05d5fa3921b77c0d2f0d1019034469a6d3c9c3722e2d43a0d508205",
+                "src/components/textbook/acute-trig-a1-reading.css": "9c6c37ab9a50f3a63aa8621a78d11a4aa3250039c3db9c2254c54f945be32ade",
+                "src/components/textbook/AcuteTrigA1ReadingFlow.tsx": "7220f7e95d990bfae99371ea257fdbedb379715e1d5c564921c6a4c4d55e241d",
+                "e2e/acute-trig-a1.spec.ts": "8811c7ef568bab85e989fa1ecfeb6415b153048dfc065ec6e797a4757f863f1f",
+                "src/stores/useAppStore.ts": "c8d29aa3bb95b5cfd484e18f1cbcee7a246ff48061634380d4c62a8a2ebbfc3d"
+              },
+              "technicalClosures": [
+                {
+                  "work": "W-TECH-MATH-GEOMETRY-A1-PROFILE-RESET-20261130",
+                  "artifactRun": 46285527718,
+                  "candidate": "bb2f2f591c411a6774711f6d442fb006fb65717d",
+                  "closureHead": "cc30e0de97edbdded890e989fb90b37649979922a4965401e72ff53e79529e39",
+                  "patchSHA256": "e2e5acecfb86a2e32a5d1ab1fc0ad294a809f378844d16bc6e41bdb3fd52d434"
+                },
+                {
+                  "work": "W-TECH-MATH-GEOMETRY-A1-ACCESSIBILITY-20261130",
+                  "artifactRun": 46285487700,
+                  "candidate": "96e9c592112a5266f746eb42a7b4249feef03e11",
+                  "closureHead": "ea563c71d07a31e2877a729119bc7cef380e61b477d2bdc137a9a0ba37b6f9f5",
+                  "patchSHA256": "13d638bcec317010544333a060e2d0a8d01557c317edbaff04233bfbf585a2ef"
+                }
+              ],
+              "authorityScope": "Dedicated branch evidence and formal review",
+              "correctionDeltaBase": "4382b1a12a08d5d87841964a21db046a7f4b795e"
+            }
+          }
+          PLAN
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow python3 - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          from shutil import copyfile
+          from runtime import Runtime
+
+          temp = Path(os.environ['RUNNER_TEMP'])
+          store_path = temp / 'registered-a1/store'
+          out = temp / 'corrected-registration-delta'
+          evidence = Path('a1-corrected-evidence')
+          plan = json.loads((out/'plan.json').read_bytes())
+          packet = plan['releaseIntegration']
+          rt = Runtime(store_path, Path.cwd())
+          prior = 'a29f1034f149025250b181dfe4a68d57fdf6f27a690c358c70299682cd8fe10e'
+          assert rt.store.head == prior
+          work = plan['work_id']
+          parent_state = rt.state(plan['parent_work'])
+          assert parent_state['results']['G2_AUDIT@acute-trig-a1']['verdict'] == 'PASS'
+          original_events = rt.store.events()
+          original_artifacts = {p.name for p in (store_path/'artifacts').glob('*.json')}
+
+          assert (evidence/'source-sha.txt').read_text().strip() == plan['source_sha']
+          assert (evidence/'published-base-sha.txt').read_text().strip() == packet['servedBase']
+          actual = {name: digest for digest, name in [line.split() for line in (evidence/'candidate-files.sha256').read_text().splitlines()]}
+          assert actual == packet['changedPaths']
+          assert sha256((evidence/'dist-sha256.txt').read_bytes()).hexdigest() == '5fa4b5fb85a4506acec1b75ce8c859fd48c4c4f85e460c9c00c0d3c4457982fb'
+          assert b'7 passed' in (evidence/'a1-browser.log').read_bytes()
+          assert b'1 passed' in (evidence/'existing-learning-entry.log').read_bytes()
+
+          rt.open(plan)
+          pending = rt.next(work)
+          for step in ('S00_RECOVER','S01_ROUTE'):
+              pending = rt.next(work)
+              if pending.get('status') != 'READY' or pending.get('task',{}).get('node',{}).get('id') != step:
+                  break
+              rt.execute(work, step)
+          rt.bind_candidate(work, plan['source_sha'], release_units=['acute-trig-a1'])
+          run = packet['sourceRun']
+          linked = f"https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/{run['id']}"
+          ci = rt.evidence(work,'ci',dict(id=run['id'], status=run['status'], conclusion=run['conclusion'],
+              head_sha=run['head_sha'], html_url=linked), source_ref=linked, verification_level='tool_result_transcribed')
+          image_paths = {}
+          for name, sha in packet['capture']['pngs'].items():
+              file = evidence/name
+              assert sha256(file.read_bytes()).hexdigest() == sha
+              image_paths[str(file)] = sha
+          capture = rt.evidence(work,'capture',dict(ci_ref=ci,source_sha=plan['source_sha'],artifact_sha256=run['artifactSHA256'],
+              files=image_paths),source_ref=linked, verification_level='tool_result_transcribed')
+          images = [rt.evidence(work,'screenshot',dict(capture_ref=capture,source_sha=plan['source_sha'],path=name,sha256=sha,
+                 width=320,block='A1'),source_ref=linked,verification_level='local_execution') for name,sha in image_paths.items()]
+          browser = [rt.evidence(work,'file',dict(path=str(evidence/name),sha256=sha256((evidence/name).read_bytes()).hexdigest()),
+                     source_ref=linked,verification_level='local_execution')
+                     for name in ('a1-browser.log','existing-learning-entry.log','dist-sha256.txt')]
+          state = rt.state(work)
+          assert state['candidate_sha'] == state['release_versions']['acute-trig-a1'] == plan['source_sha']
+          assert not state['users']
+          assert not state['external']
+          pending = rt.next(work)
+          delta = rt.store.events()[len(original_events):]
+          assert delta[0]['previous'] == prior
+          assert all(event['work'] == work and event['kind'] != 'user' for event in delta)
+          (out/'events').mkdir()
+          (out/'artifacts').mkdir()
+          for event in delta:
+              name = f"{event['seq']:08d}-{event['id']}.json"
+              copyfile(store_path/'events'/name, out/'events'/name)
+          for file in (store_path/'artifacts').glob('*.json'):
+              if file.name not in original_artifacts:
+                  copyfile(file, out/'artifacts'/file.name)
+          (out/'registration.json').write_text(json.dumps(dict(work=work,source=plan['source_sha'],priorHead=prior,head=rt.store.head,
+              proposalHash=plan['proposal']['hash'],paths=plan['scope']['paths'],
+              evidence=dict(ci=ci,capture=capture,screenshots=images,browser=browser),
+              next=dict(status=pending['status'],reason=pending.get('reason'),node=pending.get('task',{}).get('node',{}).get('id'))),
+              indent=2) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-corrected-formal-registration-delta
+          path: ${{ runner.temp }}/corrected-registration-delta/
+          if-no-files-found: error

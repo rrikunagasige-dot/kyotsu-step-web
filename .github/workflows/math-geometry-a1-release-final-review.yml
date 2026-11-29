@@ -68,7 +68,7 @@ jobs:
           test "$(git -C source rev-parse HEAD)" = "$A1_SOURCE"
           test "$(git -C materials rev-parse HEAD)" = "$A1_MATERIALS"
           git -C runner merge-base --is-ancestor "$A1_RUNNER_BASE" HEAD
-          diff -u <(printf '%s\n' math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_RELEASE_FINAL_REVIEWS.json math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_RELEASE_FINAL_REVIEW.py .github/workflows/math-geometry-a1-release-work.yml | sort) <(git -C runner diff --name-only "$A1_RUNNER_BASE" HEAD | sort)
+          diff -u <(printf '%s\n' math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_RELEASE_FINAL_REVIEWS.json math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_RELEASE_FINAL_REVIEW.py .github/workflows/math-geometry-a1-release-final-review.yml | sort) <(git -C runner diff --name-only "$A1_RUNNER_BASE" HEAD | sort)
           records="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
           mkdir -p "source/$records"
           for item in A1_SOURCE_COVERAGE.json PROPOSAL.md P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_CANDIDATE_PATCH.json A1_KNOWLEDGE.json A1_ARGUMENT.json; do

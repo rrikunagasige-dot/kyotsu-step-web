@@ -1,0 +1,176 @@
+name: Publish the authorized C01 lesson from main
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/c01-main-deploy.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  C01_SOURCE: 2880369fc1c4f0f818310b74e15abb10c1c4f1a1
+  C01_PUBLIC_BASE: 1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68
+  C01_PUBLISHER_BASE: 26a01ad10770ab2ab2d5e8232f11ac127aa6ddb7
+  C01_APP_TREE: 7d1b71de04e60d412d6767644fdcf9993f1d2512
+  C01_AUDIT: 'ea92c4b6d784ac45b4cfa0947a00858ce7c209c89ce7e01e5b024935d94fb38a'
+  C01_AUTHORIZATION: '2da907b6c15b56c5ea6cdd0806282e8ad91bfafcdd957e8723bc66fdec7a4fe3'
+  C01_SITE: https://rrikunagasige-dot.github.io/kyotsu-step-web/
+  VITE_BASE_PATH: /kyotsu-step-web/
+  VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+  VITE_PREVIEW_COMMIT: 2880369fc1c4f0f818310b74e15abb10c1c4f1a1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      previous_manifest_sha: ${{ steps.baseline.outputs.previous_manifest_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          path: driver
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.C01_SOURCE }}
+          fetch-depth: 2
+          path: app
+          persist-credentials: false
+      - name: Verify the exact driver, release source and current public app
+        id: baseline
+        working-directory: app
+        run: |
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git -C ../driver rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../driver rev-parse HEAD^)" = "$C01_PUBLISHER_BASE"
+          test "$(git -C ../driver diff --name-only HEAD^ HEAD)" = .github/workflows/c01-main-deploy.yml
+          test "$(git rev-parse HEAD)" = "$C01_SOURCE"
+          test "$(git rev-parse HEAD^)" = "$C01_PUBLIC_BASE"
+          [[ "$C01_AUDIT" =~ ^[0-9a-f]{64}$ && "$C01_AUTHORIZATION" =~ ^[0-9a-f]{64}$ ]]
+          export GIT_INDEX_FILE="$RUNNER_TEMP/c01-publisher-index"
+          git read-tree HEAD
+          git update-index --force-remove -- .github/workflows/c01-browser-evidence.yml
+          test "$(git write-tree)" = "$C01_APP_TREE"
+          curl -fsS --max-time 25 "${C01_SITE}release.json?c01-preflight=$GITHUB_RUN_ID" > "$RUNNER_TEMP/c01-previous-release.json"
+          node - "$RUNNER_TEMP/c01-previous-release.json" <<'NODE'
+          const crypto = require('node:crypto')
+          const p = require(process.argv[2])
+          const e = process.env
+          if (p.sourceSHA !== e.C01_PUBLIC_BASE || p.source_sha !== e.C01_PUBLIC_BASE ||
+              p.a1?.sourceSHA !== e.C01_PUBLIC_BASE || p.workflowSHA !== e.C01_PUBLISHER_BASE ||
+              p.storageKey !== e.VITE_STORAGE_NAMESPACE) process.exit(1)
+          const request = {
+            applicationTree: e.C01_APP_TREE, baseline: e.C01_PUBLIC_BASE, candidate: e.C01_SOURCE,
+            materialAudit: e.C01_AUDIT, publisherParent: e.C01_PUBLISHER_BASE,
+            publisherWorkflow: '.github/workflows/c01-main-deploy.yml', releaseUnit: 'math-counting-c01',
+            route: '#/learning/textbook/math-counting-c01', site: e.C01_SITE, storageKey: e.VITE_STORAGE_NAMESPACE,
+          }
+          const authorization = crypto.createHash('sha256').update(JSON.stringify(request, Object.keys(request).sort())).digest('hex')
+          if (authorization !== e.C01_AUTHORIZATION) process.exit(1)
+          NODE
+          digest=$(sha256sum "$RUNNER_TEMP/c01-previous-release.json" | cut -d ' ' -f 1)
+          echo "previous_manifest_sha=$digest" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          package_json_file: app/package.json
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: app
+      - run: pnpm run typecheck && pnpm run build
+        working-directory: app
+      - run: pnpm exec vitest run src/data/textbook/math/counting/c01Lesson.test.ts src/data/textbook/math/mathCatalog.test.ts src/data/textbook/math/quadratic/qf01Lesson.test.tsx
+        working-directory: app
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: app
+      - name: Recheck both new and retained menu entries in the deployment build
+        working-directory: app
+        env:
+          E2E_USE_PREVIEW: '1'
+        run: pnpm exec playwright test e2e/math-counting-c01.spec.ts e2e/acute-trig-a1.spec.ts --workers=2 --retries=0 --reporter=list
+      - name: Keep public progress and retained release metadata
+        working-directory: app
+        run: |
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/c01-dist-sha256.txt"
+          node - "$RUNNER_TEMP/c01-previous-release.json" "$RUNNER_TEMP/c01-dist-sha256.txt" <<'NODE'
+          const fs = require('node:fs')
+          const crypto = require('node:crypto')
+          const prior = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
+          const distManifestSHA256 = crypto.createHash('sha256').update(fs.readFileSync(process.argv[3])).digest('hex')
+          const { C01_SOURCE, C01_PUBLIC_BASE, C01_APP_TREE, C01_AUDIT, C01_AUTHORIZATION, GITHUB_RUN_ID, GITHUB_SHA } = process.env
+          const release = {
+            ...prior, sourceSHA: C01_SOURCE, source_sha: C01_SOURCE, workflowSHA: GITHUB_SHA,
+            c01: {
+              work: 'W-MATH-A-COUNTING-C01-CURRENT-RELEASE', releaseUnit: 'math-counting-c01',
+              route: '#/learning/textbook/math-counting-c01', sourceSHA: C01_SOURCE,
+              previousSourceSHA: C01_PUBLIC_BASE, applicationTree: C01_APP_TREE,
+              audit: C01_AUDIT, authorization: C01_AUTHORIZATION,
+              evidenceRun: 46290091102, run: Number(GITHUB_RUN_ID), distManifestSHA256,
+            },
+          }
+          fs.writeFileSync('dist/release.json', JSON.stringify(release, null, 2) + '\n')
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c01-production-build-proof
+          path: |
+            ${{ runner.temp }}/c01-dist-sha256.txt
+            ${{ runner.temp }}/c01-previous-release.json
+            app/dist/release.json
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Recheck that no other release superseded the approved baseline
+        env:
+          PREVIOUS_MANIFEST_SHA: ${{ needs.build.outputs.previous_manifest_sha }}
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 25 "${C01_SITE}release.json?c01-immediate=$GITHUB_RUN_ID" > "$RUNNER_TEMP/c01-immediate-release.json"
+          printf '%s  %s\n' "$PREVIOUS_MANIFEST_SHA" "$RUNNER_TEMP/c01-immediate-release.json" | sha256sum --check
+      - uses: actions/deploy-pages@v4
+        id: pages
+      - name: Verify the served release identity and preservation of A1
+        run: |
+          for attempt in $(seq 1 24); do
+            if curl -fsS --max-time 15 "${C01_SITE}release.json?c01-hosted=$GITHUB_RUN_ID-$attempt" > "$RUNNER_TEMP/c01-hosted-release.json" &&
+              node - "$RUNNER_TEMP/c01-hosted-release.json" <<'NODE'
+          const p = require(process.argv[2])
+          const e = process.env
+          if (p.sourceSHA !== e.C01_SOURCE || p.source_sha !== e.C01_SOURCE ||
+              p.workflowSHA !== e.GITHUB_SHA || p.storageKey !== e.VITE_STORAGE_NAMESPACE ||
+              p.a1?.sourceSHA !== e.C01_PUBLIC_BASE || p.c01?.sourceSHA !== e.C01_SOURCE ||
+              p.c01?.applicationTree !== e.C01_APP_TREE || p.c01?.audit !== e.C01_AUDIT ||
+              p.c01?.authorization !== e.C01_AUTHORIZATION || p.c01?.run !== Number(e.GITHUB_RUN_ID)) process.exit(1)
+          NODE
+            then exit 0; fi
+            sleep 5
+          done
+          exit 1

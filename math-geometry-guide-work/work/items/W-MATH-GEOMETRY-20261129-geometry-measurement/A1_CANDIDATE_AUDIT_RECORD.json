@@ -1,0 +1,52 @@
+{
+  "inputHead": "4f469fa1942f84a94b4a4056b985a0d20fbd41a2c867cf76703c84dd3bf5078d",
+  "sourceSHA": "5e647d7435e64eacbca75e06040f8af58f44e997",
+  "semanticInputHash": "d1e4f5751ad922bda5ed7be48247c02c8521cad39a8f9154e22046a4df38cc11",
+  "packetSHA256": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3",
+  "browserRun": "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46282706446",
+  "learnerChecks": {
+    "screens": [
+      "A1-01",
+      "A1-02",
+      "A1-03",
+      "A1-04",
+      "A1-05",
+      "A1-06",
+      "A1-07",
+      "A1-08"
+    ],
+    "widths": [
+      320,
+      390,
+      430,
+      1440
+    ],
+    "reasoning": [
+      "高さ、相似、倍率、比の不変を順に判断する。",
+      "鋭角と直角を明示して三角比を定義し、図の向きが変わる3問で適用する。"
+    ],
+    "display": [
+      "画面3のADの既知寸法を本文で明示し、DEの寸法は正答まで伏せる。",
+      "画面6〜8の正答数式は4画面幅でそれぞれMathML 3件と照合した。",
+      "画面6〜8でキーボードによる誤答・選び直し・正答を確認し、答えの式の見切れは4画面幅で生じなかった。"
+    ],
+    "answers": [
+      "4画面幅で誤答16件と正答8件を確認。",
+      "正答後に解説を開き、自動遷移せず、8画面目から教材一覧に戻る。",
+      "途中再開、タッチエミュレーション、単元リセット、既存教材履歴の保持を検証した。"
+    ],
+    "limitations": [
+      "実機とスクリーンリーダーはこの証拠の範囲外。",
+      "キーボードとDOMの補足は手元のEdge、通常操作は固定コミットをLinux Chromiumで実行。"
+    ]
+  },
+  "distributionFit": {
+    "liveSourceSHA": "9e6d6798ac40624373db0a87e53e7d8938fb317a",
+    "mainSHA": "494b6b0322f68a2447feb14a1d3acf550793f296",
+    "manifestURL": "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json",
+    "sharedPage": "src/pages/TextbookUnitPage.tsx",
+    "liveSharedBlob": "041a9e9f67994a0c6c2ddfa52caa3b7b11f11ee0",
+    "isolatedCandidateParentSharedBlob": "103f4c78c2e028884cf4f3083aa033a15c7a2e2b",
+    "holdReason": "The scoped A1 overlay on the served source produces a different shared page and requires a new exact candidate SHA and its own regression evidence."
+  }
+}

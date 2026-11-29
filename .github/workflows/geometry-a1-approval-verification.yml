@@ -1,0 +1,226 @@
+name: Geometry A1 reset approval and candidate verification
+
+on:
+  push:
+    branches: ['work/math-geometry-a1-profile-reset-20261130']
+    paths: ['.github/workflows/geometry-a1-approval-verification.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: candidate
+    env:
+      VITE_STORAGE_NAMESPACE: geometry-a1-reset-review
+      E2E_USE_PREVIEW: '1'
+      WORK_ID: W-TECH-MATH-GEOMETRY-A1-PROFILE-RESET-20261130
+      BASE_SHA: 5e647d7435e64eacbca75e06040f8af58f44e997
+      PROPOSAL_SHA: 5d34ef15b229a97457776a722727b36d5a596e26160f26b114f236d7b749b23d
+      PATCH_SHA: e2e5acecfb86a2e32a5d1ab1fc0ad294a809f378844d16bc6e41bdb3fd52d434
+      REVIEW_HEAD: 0e616e84a277abaf9324ec388de9108182378cb403e2f6ac9ac035653d65e910
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e647d7435e64eacbca75e06040f8af58f44e997
+          path: candidate
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-profile-reset-review
+          run-id: 46283936608
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior-review
+      - name: Make an ephemeral receipt key
+        run: |
+          set -eu
+          umask 077
+          mkdir -p "$RUNNER_TEMP/approval-private" "$RUNNER_TEMP/approval-public"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/approval-private/key.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/approval-private/key.pem" -pubout -out "$RUNNER_TEMP/approval-public/key.pem"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-reset-approval-public-key
+          path: ${{ runner.temp }}/approval-public/key.pem
+          if-no-files-found: error
+          retention-days: 1
+      - name: Receive the encrypted approval and run the scoped patch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          private="$RUNNER_TEMP/approval-private"
+          evidence="$RUNNER_TEMP/geometry-approved"
+          mkdir -p "$evidence"
+          url="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/.github/geometry-a1-receipts/$GITHUB_RUN_ID.enc"
+          found=0
+          for attempt in $(seq 1 120); do
+            response=$(curl -sS --max-time 15 --get --data-urlencode "ref=$GITHUB_REF_NAME" -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github.raw+json' -o "$private/encrypted.b64" -w '%{http_code}' "$url")
+            if [ "$response" = 200 ]; then found=1; break; fi
+            if [ "$response" != 404 ]; then echo "Receipt lookup failed: $response"; exit 1; fi
+            sleep 5
+          done
+          test "$found" = 1
+          base64 --decode "$private/encrypted.b64" > "$private/receipt.bin"
+          openssl pkeyutl -decrypt -inkey "$private/key.pem" -in "$private/receipt.bin" -out "$private/receipt.json" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+          unset GH_TOKEN
+          test "$(git rev-parse HEAD)" = "$BASE_SHA"
+          mv "$RUNNER_TEMP/prior-review/store" "$evidence/store"
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow python3 - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          from subprocess import check_call, check_output
+          from adapters import apply_patch
+          from runtime import Runtime
+          from store import digest
+
+          temp = Path(os.environ['RUNNER_TEMP'])
+          work = os.environ['WORK_ID']
+          rt = Runtime(temp / 'geometry-approved/store', Path.cwd())
+          state = rt.state(work)
+          plan = state['plan']
+          assert rt.store.head == os.environ['REVIEW_HEAD']
+          assert rt.next(work)['task']['node']['id'] == 'T02_APPROVAL'
+          assert plan['source_sha'] == os.environ['BASE_SHA']
+          assert plan['proposal']['hash'] == os.environ['PROPOSAL_SHA']
+          assert plan['proposal']['patch_hash'] == os.environ['PATCH_SHA']
+          paths = plan['scope']['paths']
+          reviewed = temp / 'prior-review/reviewed.patch'
+          check_call(['git', 'apply', '--check', str(reviewed)])
+          check_call(['git', 'apply', str(reviewed)])
+          assert set(check_output(['git', 'diff', '--name-only', '-z']).decode().split('\0')[:-1]) == set(paths)
+          patch = {'files': [
+              {
+                  'path': path,
+                  'before_sha256': plan['source_manifest'][path],
+                  'after_sha256': sha256(Path(path).read_bytes()).hexdigest(),
+                  'after_text': Path(path).read_bytes().decode('utf-8'),
+              } for path in paths
+          ]}
+          check_call(['git', 'restore', '--', *paths])
+          assert not rt.integrity(state)
+          assert digest(patch) == os.environ['PATCH_SHA']
+          receipt = json.loads((temp / 'approval-private/receipt.json').read_bytes())
+          assert set(receipt) == {'quote', 'proposal_hash'}
+          assert receipt['proposal_hash'] == plan['proposal']['hash']
+          assert isinstance(receipt['quote'], str) and receipt['quote'].splitlines() == [receipt['quote']]
+          ref = rt.user(work, 'approve_proposal', receipt['quote'], receipt['proposal_hash'],
+              f"github-actions:{os.environ['GITHUB_RUN_ID']}:authorized-encrypted-approval")
+          rt.accept(work, 'T02_APPROVAL', ref)
+          claim = rt.claim(work, 'T03_BUILD', 'codex-geometry-scoped-patch')
+          proof = apply_patch(rt, work, 'T03_BUILD', claim['claim_token'], patch)
+          rt.tool_result(work, 'T03_BUILD', claim['claim_token'], proof)
+          check_call(['git', 'diff', '--check'])
+          check_call(['git', 'add', '--', *paths])
+          check_call(['git', '-c', 'user.name=Geometry Work verification', '-c', 'user.email=actions@users.noreply.github.com', 'commit', '-m', 'Build the approved geometry correction for verification'])
+          candidate = check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert check_output(['git', 'rev-parse', 'HEAD^'], text=True).strip() == plan['source_sha']
+          changed = check_output(['git', 'diff', '--name-only', '--no-renames', '-z', 'HEAD^', 'HEAD']).decode().split('\0')[:-1]
+          assert set(changed) == set(paths)
+          assert not check_output(['git', 'status', '--porcelain'])
+          state = rt.state(work)
+          for name, checksum in {**state['candidate_manifest'], **plan['rules']}.items():
+              actual = check_output(['git', 'show', f'HEAD:{name}'])
+              assert sha256(actual).hexdigest() == checksum
+              assert actual == Path(name).read_bytes()
+          rt.bind_candidate(work, candidate)
+          (temp / 'geometry-approved/candidate.json').write_text(json.dumps(dict(work=work, base=plan['source_sha'], candidate=candidate, paths=paths), indent=2) + "\n")
+          PY
+          rm -f "$private/key.pem" "$private/receipt.bin" "$private/receipt.json" "$private/encrypted.b64"
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: candidate/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify the committed candidate
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec vite build
+          cat > e2e/geometry-a1-profile-reset-review.spec.ts <<'TS'
+          import { expect, test } from '@playwright/test'
+
+          const namespace = 'geometry-a1-profile-reset-review'
+          const unit = 'math-geometry-acute-trig-a1'
+          const route = '/kyotsu-step-web/#/'
+          const key = `${namespace}:textbook:${unit}:r1:screen`
+          const oldKey = key.replace(':r1:', ':r2:')
+          const foreignKeys = [
+            key.replace(namespace, 'different-app'),
+            key.replace(unit, unit + '0'),
+            key + ':extra',
+            key.replace(':r1:', ':r1.5:'),
+          ]
+
+          test('profile clear isolates A1 cursor keys and preserves unrelated state', async ({ page }) => {
+            await page.goto(route + 'learning/textbook/' + unit)
+            await page.getByRole('radio').nth(1).check()
+            await page.getByRole('button', { name: '回答する' }).click()
+            await page.getByRole('button', { name: '次へ', exact: true }).click()
+            const read = (keys: string[]) => page.evaluate(keys => keys.map(key => localStorage.getItem(key)), keys)
+            expect(await read([key])).toEqual(['1'])
+            await page.evaluate(keys => keys.forEach(key => localStorage.setItem(key, '3')), [oldKey, ...foreignKeys])
+            const readState = () => page.evaluate(ns => JSON.parse(localStorage.getItem(ns)!).state, namespace)
+            const prior = await readState()
+            await page.goto(route + 'profile')
+            await page.getByRole('button', { name: '学習記録を消去' }).click()
+            await page.getByRole('button', { name: '記録を消去', exact: true }).click()
+            const after = await readState()
+            expect(after.textbookProgress).toEqual({})
+            expect(after.settings).toEqual(prior.settings)
+            expect(after.customQuestions).toEqual(prior.customQuestions)
+            expect(await read(foreignKeys)).toEqual(foreignKeys.map(() => '3'))
+            const expected = process.env.EXPECT_RESET_FIX === '1' ? [null, null] : ['1', '3']
+            expect(await read([key, oldKey])).toEqual(expected)
+            await page.goto(route + 'learning/textbook/' + unit)
+            await expect(page.locator('#a1-stage-title')).toHaveText('高さを見つける')
+          })
+          TS
+          EXPECT_RESET_FIX=1 pnpm exec playwright test e2e/geometry-a1-profile-reset-review.spec.ts e2e/acute-trig-a1.spec.ts --project desktop-chromium --reporter list --retries 0 | tee "$RUNNER_TEMP/geometry-approved/browser.log"
+          rm e2e/geometry-a1-profile-reset-review.spec.ts
+      - name: Record successful verification on the exact candidate
+        run: |
+          set -eu
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow python3 - <<'PY'
+          import json
+          import os
+          from hashlib import sha256
+          from pathlib import Path
+          from subprocess import check_output
+          from runtime import Runtime
+
+          out = Path(os.environ['RUNNER_TEMP']) / 'geometry-approved'
+          candidate = json.loads((out / 'candidate.json').read_bytes())
+          work = candidate['work']
+          rt = Runtime(out / 'store', Path.cwd())
+          commit = check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == rt.state(work)['candidate_sha'] == candidate['candidate']
+          assert not check_output(['git', 'status', '--porcelain'])
+          log = (out / 'browser.log').read_bytes()
+          assert b'6 passed' in log
+          check_ref = rt.evidence(work, 'check', {'status': 'PASS', 'source_sha': commit,
+              'checks': {'browser_log_sha256': sha256(log).hexdigest(), 'tests_passed': 6,
+                         'changed_paths': candidate['paths'], 'candidate_parent': candidate['base']}},
+              source_ref=f"github-actions:{os.environ['GITHUB_RUN_ID']}:browser.log", verification_level='local_execution')
+          claim = rt.claim(work, 'T04_VERIFY', 'codex-geometry-chromium')
+          rt.tool_result(work, 'T04_VERIFY', claim['claim_token'], [check_ref])
+          next_step = rt.next(work)
+          assert next_step['task']['node']['id'] == 'L01_LEARNING'
+          (out / 'verification.json').write_text(json.dumps(dict(**candidate, head=rt.store.head, next=next_step), indent=2) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-a1-reset-approval-verification
+          path: ${{ runner.temp }}/geometry-approved/
+          if-no-files-found: ignore

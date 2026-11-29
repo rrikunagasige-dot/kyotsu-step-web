@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="300" viewBox="0 0 408 300">
+  <rect width="408" height="300" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="23" y="21" font-size="16" text-anchor="start">境界未満の累積割合（%）</text>
+    <path d="M218 46H244" fill="none" stroke="#22658b" stroke-width="2.1"/>
+    <text x="256" y="51" font-size="15" text-anchor="middle">A</text>
+    <path d="M296 46H323" fill="none" stroke="#93601f" stroke-width="2.1" stroke-dasharray="5 3"/>
+    <text x="335" y="51" font-size="15" text-anchor="middle">B</text>
+    <path d="M64 230H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="234" font-size="13" text-anchor="end">0</text>
+    <path d="M64 213.6H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="217.6" font-size="13" text-anchor="end">10</text>
+    <path d="M64 197.2H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="201.2" font-size="13" text-anchor="end">20</text>
+    <path d="M64 180.8H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="184.8" font-size="13" text-anchor="end">30</text>
+    <path d="M64 164.4H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="168.4" font-size="13" text-anchor="end">40</text>
+    <path d="M64 148H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="152" font-size="13" text-anchor="end">50</text>
+    <path d="M64 131.60000000000002H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="135.60000000000002" font-size="13" text-anchor="end">60</text>
+    <path d="M64 115.2H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="119.2" font-size="13" text-anchor="end">70</text>
+    <path d="M64 98.80000000000001H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="102.80000000000001" font-size="13" text-anchor="end">80</text>
+    <path d="M64 82.4H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="86.4" font-size="13" text-anchor="end">90</text>
+    <path d="M64 66H367" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="70" font-size="13" text-anchor="end">100</text>
+    <path d="M64 66V230" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="64" y="251" font-size="15" text-anchor="middle">10</text>
+    <path d="M165 66V230" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="165" y="251" font-size="15" text-anchor="middle">20</text>
+    <path d="M266 66V230" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="266" y="251" font-size="15" text-anchor="middle">30</text>
+    <path d="M367 66V230" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="367" y="251" font-size="15" text-anchor="middle">40</text>
+    <path d="M64 66V230H367" fill="none" stroke="#687c91" stroke-width="1.5"/>
+    <path d="M64 230L165 180.8L266 115.2L367 66" fill="none" stroke="#22658b" stroke-width="3"/>
+    <path d="M64 230L165 197.2L266 115.2L367 66" fill="none" stroke="#93601f" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle cx="165" cy="180.8" r="4" fill="#22658b" stroke="#fff"/>
+    <circle cx="165" cy="197.2" r="4" fill="#93601f" stroke="#fff"/>
+    <circle cx="266" cy="115.2" r="4" fill="#203043" stroke="#fff"/>
+    <circle cx="367" cy="66" r="4" fill="#203043" stroke="#fff"/>
+    <text x="367" y="278" font-size="16" text-anchor="end">階級の境界</text>
+  </g>
+</svg>

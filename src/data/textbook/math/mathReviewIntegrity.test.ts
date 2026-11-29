@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { getTextbookChoices } from '../../../domain/textbook'
 import { mathTextbookUnits } from './index'
 
 function normalize(value: string) {
@@ -117,6 +118,10 @@ describe('math textbook review integrity', () => {
       if (unit.unitId === 'math-data-analysis-da01') {
         expect(items.map(item => item.scaffoldLevel)).toEqual(Array(7).fill('light'))
         expect(items.map(item => item.choices?.length)).toEqual(Array(7).fill(4))
+        continue
+      }
+      if (unit.unitId === 'math-data-analysis-da09') {
+        expect(items.map(item => getTextbookChoices(unit, item).length)).toEqual([3, 3, 4, 4])
         continue
       }
       expect(items[0]?.scaffoldLevel, `${unit.unitId}: first item should be strongly scaffolded`).toBe('strong')

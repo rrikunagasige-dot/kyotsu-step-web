@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="169" viewBox="0 0 408 169">
+  <rect width="408" height="169" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="27" font-size="18" text-anchor="middle">記録して比べる要因の候補</text>
+    <rect x="20" y="46" width="112" height="38" rx="8" fill="#f3f7fb" stroke="#a7b7c7"/>
+    <text x="76" y="71" font-size="17" text-anchor="middle">気温</text>
+    <rect x="148" y="46" width="112" height="38" rx="8" fill="#f3f7fb" stroke="#a7b7c7"/>
+    <text x="204" y="71" font-size="17" text-anchor="middle">曜日</text>
+    <rect x="276" y="46" width="112" height="38" rx="8" fill="#f3f7fb" stroke="#a7b7c7"/>
+    <text x="332" y="71" font-size="17" text-anchor="middle">来店者数</text>
+    <path d="M76 85V99H332V85M204 85V111" fill="none" stroke="#687c91" stroke-width="1.5"/>
+    <rect x="51" y="112" width="306" height="42" rx="8" fill="#f3f7fb" stroke="#a7b7c7"/>
+    <text x="204" y="139" font-size="17" text-anchor="middle">近い条件の日の販売数を比べる</text>
+  </g>
+</svg>

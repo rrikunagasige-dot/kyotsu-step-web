@@ -22,7 +22,15 @@ import { mathDataAnalysisDa02Unit } from './data-analysis/da02Lesson'
 import { mathDataAnalysisDa03Unit } from './data-analysis/da03Lesson'
 import { mathDataAnalysisDa04Unit } from './data-analysis/da04Lesson'
 import { mathDataAnalysisDa05Unit } from './data-analysis/da05Lesson'
+import { mathDataAnalysisDa06Unit } from './data-analysis/da06Lesson'
+import { mathDataAnalysisDa07Unit } from './data-analysis/da07Lesson'
+import { mathDataAnalysisDa08Unit } from './data-analysis/da08Lesson'
+import { mathDataAnalysisDa09Unit } from './data-analysis/da09Lesson'
+import { mathDataAnalysisDa10Unit } from './data-analysis/da10Lesson'
+import { mathDataAnalysisDa11Unit } from './data-analysis/da11Lesson'
+import { mathDataAnalysisDa12Unit } from './data-analysis/da12Lesson'
+import { mathDataAnalysisDa13Unit } from './data-analysis/da13Lesson'
 
-export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathDataAnalysisDa01Unit, mathDataAnalysisDa02Unit, mathDataAnalysisDa03Unit, mathDataAnalysisDa04Unit, mathDataAnalysisDa05Unit]
+export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathDataAnalysisDa01Unit, mathDataAnalysisDa02Unit, mathDataAnalysisDa03Unit, mathDataAnalysisDa04Unit, mathDataAnalysisDa05Unit, mathDataAnalysisDa06Unit, mathDataAnalysisDa07Unit, mathDataAnalysisDa08Unit, mathDataAnalysisDa09Unit, mathDataAnalysisDa10Unit, mathDataAnalysisDa11Unit, mathDataAnalysisDa12Unit, mathDataAnalysisDa13Unit]
 
 export { mathTextbookTopics, mathTextbookTopicForUnit, mathTextbookTopicHasAllUnits, mathTextbookNextUnitId } from './mathCatalog'

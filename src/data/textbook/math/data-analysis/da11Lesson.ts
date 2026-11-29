@@ -1,0 +1,206 @@
+import { validateTextbookUnits } from '../../../../domain/textbookSchema'
+
+const rawDa11Unit = {
+  schemaVersion: '1.1',
+  unitId: 'math-data-analysis-da11',
+  revision: 1,
+  status: 'review',
+  subject: 'math-1a',
+  chapter: {
+    chapterId: 'math-ch05-data-analysis',
+    chapterNumber: '5',
+    chapterTitle: 'データの分析',
+    unitCode: '5DA11',
+    orderInChapter: 11,
+    sourcePages: [166,167,168],
+  },
+  title: "章末の確認",
+  source: {
+    type: 'reference',
+    label: "啓林館版 深進数学Ⅰ 第5章 章末問題 A2・A5・B7",
+    rightsNote: "教科書p.166–168、準拠ガイドp.189–198を参照。事例、設問、数値、図表は新規制作。",
+  },
+  objectives: [
+    "同じ範囲の箱ひげ図から中央の散らばりを比較する",
+    "記録を訂正したときの散布図と計算結果を確認する",
+    "累積のグラフから割合を読み取り、言える範囲を判断する",
+  ],
+  sections: [{
+    id: 'lesson',
+    number: '01',
+    title: '本文',
+    role: 'concept',
+    figures: [
+      {
+        id: 'box-comparison',
+        src: '/assets/math/textbook/data-analysis/da11/box-comparison.svg',
+        alt: "同じ0から9の軸。Aの箱は2.5から6.5で中央値4.5、Bの箱は3.5から5.5で中央値4.5。両方のひげの端は1と8。",
+        overlays: [],
+      },
+      {
+        id: 'quartile-summary',
+        src: '/assets/math/textbook/data-analysis/da11/quartile-summary.svg',
+        alt: "集団Aの第1・第3四分位数は2.5と6.5で四分位範囲4。集団Bは3.5と5.5で四分位範囲2。範囲はいずれも7。",
+        overlays: [],
+      },
+      {
+        id: 'scatter-before-answer',
+        src: '/assets/math/textbook/data-analysis/da11/scatter-before-answer.svg',
+        alt: "同じ目盛りの散布図二つ。xは両方とも1から5。訂正前のyは順に2、4、16、8、10。訂正後のyは順に2、4、6、8、10。",
+        overlays: [],
+      },
+      {
+        id: 'scatter-after-answer',
+        src: '/assets/math/textbook/data-analysis/da11/scatter-after-answer.svg',
+        alt: "xが3の点のyを16から6に訂正すると、すべての点がy＝2x上に並ぶ。相関係数は約0.577から1。yの平均・中央値は8から6。",
+        overlays: [],
+      },
+      {
+        id: 'cumulative-graph',
+        src: '/assets/math/textbook/data-analysis/da11/cumulative-graph.svg',
+        alt: "横軸は階級の境界、縦軸は境界未満の累積割合。境界10、20、30、40の順に、Aの実線は0、30、70、100%。Bの破線は0、20、70、100%。",
+        overlays: [],
+      },
+      {
+        id: 'cumulative-table',
+        src: '/assets/math/textbook/data-analysis/da11/cumulative-table.svg',
+        alt: "10以上20未満、20以上30未満、30以上40未満の順に、Aの割合は30、40、30%、累積割合は30、70、100%。Bの割合は20、50、30%、累積割合は20、70、100%。",
+        overlays: [],
+      },
+    ],
+    readingFlow: [
+      { id: 'read-boxes', type: 'heading', text: "箱ひげ図で中央の散らばりを読む" },
+      {
+        id: 'box-intro', type: 'paragraph', parts: [
+          { type: 'text', text: "二つの集団のデータを、同じ目盛りで箱ひげ図にしました。箱の左右の端と、ひげの両端を見比べます。" },
+        ],
+      },
+      { id: 'box-comparison', type: 'figure', figureId: 'box-comparison' },
+      {
+        id: 'ask-da11-01', type: 'paragraph', parts: [
+          { type: 'text', text: "二つの集団の最大値と最小値が同じとき、中央の半分がより広く散らばるのはどちらですか？" },
+          { type: 'choice', itemId: 'da11-01' },
+        ],
+      },
+      {
+        id: 'explain-da11-01', type: 'paragraph', parts: [
+          { type: 'text', text: "両方の範囲は8−1＝7です。Aの箱は2.5から6.5で四分位範囲4、Bは3.5から5.5で四分位範囲2です。中央の半分はAの方が広く散らばります。" },
+        ],
+      },
+      { id: 'quartile-summary', type: 'figure', figureId: 'quartile-summary' },
+      { id: 'correct-record', type: 'heading', text: "記録を訂正して図を比べる" },
+      {
+        id: 'record-intro', type: 'paragraph', parts: [
+          { type: 'text', text: "五つの組のうち、xが3のときのyに入力違いが見つかりました。横と縦の目盛りをそろえ、訂正の前と後を比べます。" },
+        ],
+      },
+      { id: 'scatter-before-answer', type: 'figure', figureId: 'scatter-before-answer', hideAfterItemId: 'da11-02' },
+      {
+        id: 'ask-da11-02', type: 'paragraph', parts: [
+          { type: 'text', text: "記録の16を元の値6に訂正します。直線的な傾向がより強いのは、どの散布図ですか？" },
+          { type: 'choice', itemId: 'da11-02' },
+        ],
+      },
+      {
+        id: 'explain-da11-02', type: 'paragraph', parts: [
+          { type: 'text', text: "訂正後は5点すべてがy＝2x上に並びます。yの中央値と平均はいずれも8から6に変わり、相関係数は約0.577から1に変わります。" },
+        ],
+      },
+      { id: 'scatter-after-answer', type: 'figure', figureId: 'scatter-after-answer' },
+      { id: 'read-cumulative', type: 'heading', text: "累積のグラフを読む" },
+      {
+        id: 'grouped-intro', type: 'paragraph', parts: [
+          { type: 'text', text: "別々の100人の集団AとBを調べました。階級は10以上20未満、20以上30未満、30以上40未満です。各境界より小さい値の割合をグラフに表します。" },
+        ],
+      },
+      { id: 'cumulative-graph', type: 'figure', figureId: 'cumulative-graph' },
+      {
+        id: 'ask-da11-03', type: 'paragraph', parts: [
+          { type: 'text', text: "二つの累積のグラフで、30未満の割合はそれぞれ何%ですか？" },
+          { type: 'choice', itemId: 'da11-03' },
+        ],
+      },
+      {
+        id: 'explain-da11-03', type: 'paragraph', parts: [
+          { type: 'text', text: "30未満の割合はAで30%＋40%、Bで20%＋50%です。どちらも70%になります。" },
+        ],
+      },
+      { id: 'cumulative-table', type: 'figure', figureId: 'cumulative-table' },
+      {
+        id: 'ask-da11-04', type: 'paragraph', parts: [
+          { type: 'text', text: "二つの線が30の位置で同じ高さになることから、どこまで判断できますか？" },
+          { type: 'choice', itemId: 'da11-04' },
+        ],
+      },
+      {
+        id: 'explain-da11-04', type: 'paragraph', parts: [
+          { type: 'text', text: "同じ高さが示すのは、その境界までに含まれる割合です。一人ひとりの変化を調べるには、同じ人の二つの値を組にした記録を集めます。" },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: 'da11-01', label: "箱の長さを比べる",
+        prompt: "二つの集団の最大値と最小値が同じとき、中央の半分がより広く散らばるのはどちらですか？", answer: "集団A", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'strong',
+        choices: [
+          "集団A",
+          "集団B",
+        ],
+        wrongChoiceHints: {
+          "集団B": "中央の半分を含む箱の左右の端を見比べましょう。",
+        },
+        hints: ["端から端の長さではなく、第1四分位数から第3四分位数までの長さを読みます。"],
+      },
+      {
+        id: 'da11-02', label: "訂正前後の傾向を比べる",
+        prompt: "記録の16を元の値6に訂正します。直線的な傾向がより強いのは、どの散布図ですか？", answer: "訂正した後", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'medium',
+        choices: [
+          "訂正した後",
+          "訂正する前",
+          "どちらも同じ",
+        ],
+        wrongChoiceHints: {
+          "訂正する前": "真ん中の点が、ほかの点を通る直線にどれくらい近いか見ましょう。",
+          "どちらも同じ": "訂正で真ん中の点の縦の値だけが変わります。",
+        },
+        hints: ["真ん中の点とほかの四点が、一つの直線上に並ぶか見比べましょう。"],
+      },
+      {
+        id: 'da11-03', label: "30未満の割合を読む",
+        prompt: "二つの累積のグラフで、30未満の割合はそれぞれ何%ですか？", answer: "AもBも70%", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'medium',
+        choices: [
+          "AもBも70%",
+          "AもBも40%",
+          "Aは30%、Bは20%",
+        ],
+        wrongChoiceHints: {
+          "AもBも40%": "30未満には、10以上20未満の階級も入ります。",
+          "Aは30%、Bは20%": "10以上20未満の値に、次の階級を加えましょう。",
+        },
+        hints: ["横軸の30に対応する二つの線をたどり、縦の値を読みます。"],
+      },
+      {
+        id: 'da11-04', label: "グラフから言える範囲を選ぶ",
+        prompt: "二つの線が30の位置で同じ高さになることから、どこまで判断できますか？", answer: "30未満の割合は等しい。個人ごとの変化には、同じ人を対応させた記録が必要", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: [
+          "30未満の割合は等しい。個人ごとの変化には、同じ人を対応させた記録が必要",
+          "一人ひとりの値は変わっていない",
+          "すべての階級で割合が等しい",
+          "平均と中央値の両方が等しい",
+        ],
+        wrongChoiceHints: {
+          "一人ひとりの値は変わっていない": "この二集団で個人を対応させた記録はありますか。",
+          "すべての階級で割合が等しい": "横軸の20では、二つの線の高さは同じですか。",
+          "平均と中央値の両方が等しい": "30未満の割合一つで、すべての値の並び方が決まりますか。",
+        },
+        hints: ["線が重なる一つの位置で分かることと、個人を追って分かることを分けましょう。"],
+      },
+    ],
+  }],
+}
+
+export const [mathDataAnalysisDa11Unit] = validateTextbookUnits([rawDa11Unit])

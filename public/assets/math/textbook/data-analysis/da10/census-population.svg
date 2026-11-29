@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="195" viewBox="0 0 408 195">
+  <rect width="408" height="195" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="27" font-size="19" text-anchor="middle">国勢調査の人口（人）</text>
+    <rect x="14" y="42" width="380" height="36" rx="7" fill="#f1f6fa" stroke="#a7b7c7"/>
+    <text x="65" y="66" font-size="16" text-anchor="middle">地域</text>
+    <text x="201" y="66" font-size="16" text-anchor="middle">2015年</text>
+    <text x="330" y="66" font-size="16" text-anchor="middle">2020年</text>
+    <text x="65" y="105" font-size="17" text-anchor="middle">北海道</text>
+    <text x="201" y="105" font-size="17" text-anchor="middle">5,381,733</text>
+    <text x="330" y="105" font-size="17" text-anchor="middle">5,224,614</text>
+    <path d="M14 115H394" fill="none" stroke="#c7d2dc"/>
+    <text x="65" y="140" font-size="17" text-anchor="middle">秋田県</text>
+    <text x="201" y="140" font-size="17" text-anchor="middle">1,023,119</text>
+    <text x="330" y="140" font-size="17" text-anchor="middle">959,502</text>
+    <path d="M14 150H394" fill="none" stroke="#c7d2dc"/>
+    <text x="204" y="180" font-size="14" text-anchor="middle">出典　総務省統計局・各年10月1日現在</text>
+  </g>
+</svg>

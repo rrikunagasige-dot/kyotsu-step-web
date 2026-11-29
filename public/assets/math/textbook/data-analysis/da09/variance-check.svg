@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="216" viewBox="0 0 408 216">
+  <rect width="408" height="216" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="23" font-size="18" text-anchor="middle">平均4からの偏差を確かめる</text>
+    <rect x="14" y="36" width="380" height="34" rx="7" fill="#f1f6fa" stroke="#a7b7c7"/>
+    <text x="64" y="59" font-size="15" text-anchor="middle">得点</text>
+    <text x="179" y="59" font-size="15" text-anchor="middle">偏差</text>
+    <text x="319" y="59" font-size="15" text-anchor="middle">偏差の二乗</text>
+    <path d="M14 105H394" fill="none" stroke="#c7d2dc"/>
+    <text x="64" y="96" font-size="17" text-anchor="middle">2</text>
+    <text x="179" y="96" font-size="17" text-anchor="middle">−2</text>
+    <text x="319" y="96" font-size="17" text-anchor="middle">4</text>
+    <path d="M14 137H394" fill="none" stroke="#c7d2dc"/>
+    <text x="64" y="128" font-size="17" text-anchor="middle">4</text>
+    <text x="179" y="128" font-size="17" text-anchor="middle">0</text>
+    <text x="319" y="128" font-size="17" text-anchor="middle">0</text>
+    <path d="M14 169H394" fill="none" stroke="#c7d2dc"/>
+    <text x="64" y="160" font-size="17" text-anchor="middle">6</text>
+    <text x="179" y="160" font-size="17" text-anchor="middle">2</text>
+    <text x="319" y="160" font-size="17" text-anchor="middle">4</text>
+    <text x="204" y="196" font-size="17" text-anchor="middle">偏差の二乗の平均　(4＋0＋4)/3＝8/3</text>
+  </g>
+</svg>

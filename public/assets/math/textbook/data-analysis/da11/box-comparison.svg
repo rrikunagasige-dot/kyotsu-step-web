@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="193" viewBox="0 0 408 193">
+  <rect width="408" height="193" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="27" font-size="19" text-anchor="middle">二つの集団の箱ひげ図</text>
+    <path d="M56 46V156" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="56" y="178" font-size="14" text-anchor="middle">0</text>
+    <path d="M92 46V156" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="92" y="178" font-size="14" text-anchor="middle">1</text>
+    <path d="M128 46V156" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="128" y="178" font-size="14" text-anchor="middle">2</text>
+    <path d="M164 46V156" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="164" y="178" font-size="14" text-anchor="middle">3</text>
+    <path d="M200 46V156" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="200" y="178" font-size="14" text-anchor="middle">4</text>
+    <path d="M236 46V156" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="236" y="178" font-size="14" text-anchor="middle">5</text>
+    <path d="M272 46V156" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="272" y="178" font-size="14" text-anchor="middle">6</text>
+    <path d="M308 46V156" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="308" y="178" font-size="14" text-anchor="middle">7</text>
+    <path d="M344 46V156" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="344" y="178" font-size="14" text-anchor="middle">8</text>
+    <path d="M380 46V156" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="380" y="178" font-size="14" text-anchor="middle">9</text>
+    <path d="M56 156H380" fill="none" stroke="#687c91" stroke-width="1.5"/>
+    <text x="26" y="80" font-size="17" text-anchor="middle">A</text>
+    <path d="M92 75H344M92 64V86M344 64V86" fill="none" stroke="#22658b" stroke-width="2"/>
+    <rect x="146" y="60" width="144" height="30" rx="0" fill="#e3f1f8" stroke="#22658b"/>
+    <path d="M218 60V90" fill="none" stroke="#22658b" stroke-width="2"/>
+    <text x="26" y="131" font-size="17" text-anchor="middle">B</text>
+    <path d="M92 126H344M92 115V137M344 115V137" fill="none" stroke="#93601f" stroke-width="2"/>
+    <rect x="182" y="111" width="72" height="30" rx="0" fill="#fcf0dc" stroke="#93601f"/>
+    <path d="M218 111V141" fill="none" stroke="#93601f" stroke-width="2"/>
+  </g>
+</svg>

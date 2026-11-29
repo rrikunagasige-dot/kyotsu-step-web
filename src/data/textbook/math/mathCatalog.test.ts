@@ -148,6 +148,14 @@ describe('math textbook catalog', () => {
       'math-data-analysis-da03',
       'math-data-analysis-da04',
       'math-data-analysis-da05',
+      'math-data-analysis-da06',
+      'math-data-analysis-da07',
+      'math-data-analysis-da08',
+      'math-data-analysis-da09',
+      'math-data-analysis-da10',
+      'math-data-analysis-da11',
+      'math-data-analysis-da12',
+      'math-data-analysis-da13',
     ])
   })
 

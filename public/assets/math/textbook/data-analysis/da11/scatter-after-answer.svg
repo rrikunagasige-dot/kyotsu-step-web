@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="492" viewBox="0 0 408 492">
+  <rect width="408" height="492" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="57" y="34" font-size="15" text-anchor="middle">y</text>
+    <text x="218" y="34" font-size="18" text-anchor="middle">訂正前</text>
+    <path d="M56 189H376" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="46" y="194" font-size="14" text-anchor="end">0</text>
+    <path d="M56 158.6H376" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="46" y="163.6" font-size="14" text-anchor="end">4</text>
+    <path d="M56 128.2H376" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="46" y="133.2" font-size="14" text-anchor="end">8</text>
+    <path d="M56 97.80000000000001H376" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="46" y="102.80000000000001" font-size="14" text-anchor="end">12</text>
+    <path d="M56 67.4H376" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="46" y="72.4" font-size="14" text-anchor="end">16</text>
+    <path d="M56 55V189" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="56" y="208" font-size="14" text-anchor="middle">0</text>
+    <path d="M120 55V189" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="120" y="208" font-size="14" text-anchor="middle">1</text>
+    <path d="M184 55V189" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="184" y="208" font-size="14" text-anchor="middle">2</text>
+    <path d="M248 55V189" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="248" y="208" font-size="14" text-anchor="middle">3</text>
+    <path d="M312 55V189" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="312" y="208" font-size="14" text-anchor="middle">4</text>
+    <path d="M376 55V189" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="376" y="208" font-size="14" text-anchor="middle">5</text>
+    <path d="M56 55V189H376" fill="none" stroke="#687c91" stroke-width="1.5"/>
+    <text x="394" y="208" font-size="14" text-anchor="middle">x</text>
+    <path d="M56 189L376 113" fill="none" stroke="#22658b" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <circle cx="120" cy="173.8" r="5" fill="#22658b" stroke="#fff"/>
+    <circle cx="184" cy="158.6" r="5" fill="#22658b" stroke="#fff"/>
+    <circle cx="248" cy="67.4" r="5" fill="#93601f" stroke="#fff"/>
+    <circle cx="312" cy="128.2" r="5" fill="#22658b" stroke="#fff"/>
+    <circle cx="376" cy="113" r="5" fill="#22658b" stroke="#fff"/>
+    <text x="57" y="254" font-size="15" text-anchor="middle">y</text>
+    <text x="218" y="254" font-size="18" text-anchor="middle">訂正後</text>
+    <path d="M56 409H376" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="46" y="414" font-size="14" text-anchor="end">0</text>
+    <path d="M56 378.6H376" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="46" y="383.6" font-size="14" text-anchor="end">4</text>
+    <path d="M56 348.2H376" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="46" y="353.2" font-size="14" text-anchor="end">8</text>
+    <path d="M56 317.8H376" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="46" y="322.8" font-size="14" text-anchor="end">12</text>
+    <path d="M56 287.4H376" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="46" y="292.4" font-size="14" text-anchor="end">16</text>
+    <path d="M56 275V409" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="56" y="428" font-size="14" text-anchor="middle">0</text>
+    <path d="M120 275V409" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="120" y="428" font-size="14" text-anchor="middle">1</text>
+    <path d="M184 275V409" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="184" y="428" font-size="14" text-anchor="middle">2</text>
+    <path d="M248 275V409" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="248" y="428" font-size="14" text-anchor="middle">3</text>
+    <path d="M312 275V409" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="312" y="428" font-size="14" text-anchor="middle">4</text>
+    <path d="M376 275V409" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="376" y="428" font-size="14" text-anchor="middle">5</text>
+    <path d="M56 275V409H376" fill="none" stroke="#687c91" stroke-width="1.5"/>
+    <text x="394" y="428" font-size="14" text-anchor="middle">x</text>
+    <path d="M56 409L376 333" fill="none" stroke="#22658b" stroke-width="1.6"/>
+    <circle cx="120" cy="393.8" r="5" fill="#22658b" stroke="#fff"/>
+    <circle cx="184" cy="378.6" r="5" fill="#22658b" stroke="#fff"/>
+    <circle cx="248" cy="363.4" r="5" fill="#93601f" stroke="#fff"/>
+    <circle cx="312" cy="348.2" r="5" fill="#22658b" stroke="#fff"/>
+    <circle cx="376" cy="333" r="5" fill="#22658b" stroke="#fff"/>
+    <text x="204" y="455" font-size="17" text-anchor="middle">相関係数　約0.577 → 1</text>
+    <text x="204" y="479" font-size="17" text-anchor="middle">yの平均・中央値　8 → 6</text>
+  </g>
+</svg>

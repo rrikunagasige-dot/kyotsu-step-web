@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="236" viewBox="0 0 408 236">
+  <rect width="408" height="236" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <rect x="16" y="14" width="376" height="36" rx="8" fill="#f3f7fb" stroke="#a7b7c7"/>
+    <text x="50" y="38" font-size="16" text-anchor="middle">日</text>
+    <text x="134.5" y="38" font-size="16" text-anchor="middle">気温（℃）</text>
+    <text x="239.5" y="38" font-size="16" text-anchor="middle">飲み物（本）</text>
+    <text x="343" y="38" font-size="16" text-anchor="middle">帽子（個）</text>
+    <path d="M16 83H392" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="50" y="74" font-size="17" text-anchor="middle">1日目</text>
+    <text x="134.5" y="74" font-size="17" text-anchor="middle">18</text>
+    <text x="239.5" y="74" font-size="17" text-anchor="middle">18</text>
+    <text x="343" y="74" font-size="17" text-anchor="middle">3</text>
+    <path d="M16 118H392" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="50" y="109" font-size="17" text-anchor="middle">2日目</text>
+    <text x="134.5" y="109" font-size="17" text-anchor="middle">21</text>
+    <text x="239.5" y="109" font-size="17" text-anchor="middle">24</text>
+    <text x="343" y="109" font-size="17" text-anchor="middle">5</text>
+    <path d="M16 153H392" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="50" y="144" font-size="17" text-anchor="middle">3日目</text>
+    <text x="134.5" y="144" font-size="17" text-anchor="middle">24</text>
+    <text x="239.5" y="144" font-size="17" text-anchor="middle">31</text>
+    <text x="343" y="144" font-size="17" text-anchor="middle">4</text>
+    <path d="M16 188H392" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="50" y="179" font-size="17" text-anchor="middle">4日目</text>
+    <text x="134.5" y="179" font-size="17" text-anchor="middle">27</text>
+    <text x="239.5" y="179" font-size="17" text-anchor="middle">36</text>
+    <text x="343" y="179" font-size="17" text-anchor="middle">8</text>
+    <path d="M16 223H392" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="50" y="214" font-size="17" text-anchor="middle">5日目</text>
+    <text x="134.5" y="214" font-size="17" text-anchor="middle">30</text>
+    <text x="239.5" y="214" font-size="17" text-anchor="middle">45</text>
+    <text x="343" y="214" font-size="17" text-anchor="middle">10</text>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="156" viewBox="0 0 408 156">
+  <rect width="408" height="156" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="27" font-size="18" text-anchor="middle">補助カードの実験結果</text>
+    <rect x="12" y="42" width="384" height="37" rx="7" fill="#f1f6fa" stroke="#a7b7c7"/>
+    <text x="84" y="66" font-size="14" text-anchor="middle">組</text>
+    <text x="216" y="66" font-size="14" text-anchor="middle">参加者</text>
+    <text x="336" y="66" font-size="14" text-anchor="middle">達成者</text>
+    <path d="M12 113H396" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="84" y="104" font-size="15" text-anchor="middle">カードあり</text>
+    <text x="216" y="104" font-size="15" text-anchor="middle">4人</text>
+    <text x="336" y="104" font-size="15" text-anchor="middle">4人</text>
+    <path d="M12 146H396" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="84" y="137" font-size="15" text-anchor="middle">カードなし</text>
+    <text x="216" y="137" font-size="15" text-anchor="middle">4人</text>
+    <text x="336" y="137" font-size="15" text-anchor="middle">0人</text>
+  </g>
+</svg>

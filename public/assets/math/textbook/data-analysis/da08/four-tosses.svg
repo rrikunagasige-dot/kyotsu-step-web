@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="485" viewBox="0 0 408 485">
+  <rect width="408" height="485" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="26" font-size="19" text-anchor="middle">4回の樹形図と結果（16通り）</text>
+    <rect x="237" y="44" width="155" height="31" rx="7" fill="#f1f6fa" stroke="#a7b7c7"/>
+    <text x="304" y="65" font-size="15" text-anchor="middle">出た順</text>
+    <text x="371" y="65" font-size="15" text-anchor="middle">表</text>
+    <text x="26" y="65" font-size="13" text-anchor="middle">開始</text>
+    <text x="69" y="65" font-size="13" text-anchor="middle">1回目</text>
+    <text x="115" y="65" font-size="13" text-anchor="middle">2回目</text>
+    <text x="161" y="65" font-size="13" text-anchor="middle">3回目</text>
+    <text x="207" y="65" font-size="13" text-anchor="middle">4回目</text>
+    <rect x="238" y="83" width="154" height="23" rx="7" fill="#e7f3fb" stroke="#4c819c"/>
+    <path d="M26 268.5L69 176.5" fill="none" stroke="#23688b" stroke-width="2.5"/>
+    <path d="M26 268.5L69 360.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M69 176.5L115 130.5" fill="none" stroke="#23688b" stroke-width="2.5"/>
+    <path d="M69 176.5L115 222.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M69 360.5L115 314.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M69 360.5L115 406.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M115 130.5L161 107.5" fill="none" stroke="#23688b" stroke-width="2.5"/>
+    <path d="M115 130.5L161 153.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M115 222.5L161 199.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M115 222.5L161 245.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M115 314.5L161 291.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M115 314.5L161 337.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M115 406.5L161 383.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M115 406.5L161 429.5" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 107.5L207 96" fill="none" stroke="#23688b" stroke-width="2.5"/>
+    <path d="M161 107.5L207 119" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 153.5L207 142" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 153.5L207 165" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 199.5L207 188" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 199.5L207 211" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 245.5L207 234" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 245.5L207 257" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 291.5L207 280" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 291.5L207 303" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 337.5L207 326" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 337.5L207 349" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 383.5L207 372" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 383.5L207 395" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 429.5L207 418" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <path d="M161 429.5L207 441" fill="none" stroke="#b0bdc8" stroke-width="1"/>
+    <circle cx="69" cy="176.5" r="9" fill="#e7f3fb" stroke="#23688b"/>
+    <text x="69" y="180.5" font-size="12" text-anchor="middle">表</text>
+    <circle cx="69" cy="360.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="69" y="364.5" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="115" cy="130.5" r="9" fill="#e7f3fb" stroke="#23688b"/>
+    <text x="115" y="134.5" font-size="12" text-anchor="middle">表</text>
+    <circle cx="115" cy="222.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="115" y="226.5" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="115" cy="314.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="115" y="318.5" font-size="12" text-anchor="middle">表</text>
+    <circle cx="115" cy="406.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="115" y="410.5" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="161" cy="107.5" r="9" fill="#e7f3fb" stroke="#23688b"/>
+    <text x="161" y="111.5" font-size="12" text-anchor="middle">表</text>
+    <circle cx="161" cy="153.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="161" y="157.5" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="161" cy="199.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="161" y="203.5" font-size="12" text-anchor="middle">表</text>
+    <circle cx="161" cy="245.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="161" y="249.5" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="161" cy="291.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="161" y="295.5" font-size="12" text-anchor="middle">表</text>
+    <circle cx="161" cy="337.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="161" y="341.5" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="161" cy="383.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="161" y="387.5" font-size="12" text-anchor="middle">表</text>
+    <circle cx="161" cy="429.5" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="161" y="433.5" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="207" cy="96" r="9" fill="#e7f3fb" stroke="#23688b"/>
+    <text x="207" y="100" font-size="12" text-anchor="middle">表</text>
+    <circle cx="207" cy="119" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="123" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="207" cy="142" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="146" font-size="12" text-anchor="middle">表</text>
+    <circle cx="207" cy="165" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="169" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="207" cy="188" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="192" font-size="12" text-anchor="middle">表</text>
+    <circle cx="207" cy="211" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="215" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="207" cy="234" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="238" font-size="12" text-anchor="middle">表</text>
+    <circle cx="207" cy="257" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="261" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="207" cy="280" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="284" font-size="12" text-anchor="middle">表</text>
+    <circle cx="207" cy="303" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="307" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="207" cy="326" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="330" font-size="12" text-anchor="middle">表</text>
+    <circle cx="207" cy="349" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="353" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="207" cy="372" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="376" font-size="12" text-anchor="middle">表</text>
+    <circle cx="207" cy="395" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="399" font-size="12" text-anchor="middle">裏</text>
+    <circle cx="207" cy="418" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="422" font-size="12" text-anchor="middle">表</text>
+    <circle cx="207" cy="441" r="9" fill="#fff" stroke="#a9b8c7"/>
+    <text x="207" y="445" font-size="12" text-anchor="middle">裏</text>
+    <text x="302" y="102" font-size="15" text-anchor="middle">表 表 表 表</text>
+    <text x="371" y="102" font-size="15" text-anchor="middle">4</text>
+    <text x="302" y="125" font-size="15" text-anchor="middle">表 表 表 裏</text>
+    <text x="371" y="125" font-size="15" text-anchor="middle">3</text>
+    <text x="302" y="148" font-size="15" text-anchor="middle">表 表 裏 表</text>
+    <text x="371" y="148" font-size="15" text-anchor="middle">3</text>
+    <text x="302" y="171" font-size="15" text-anchor="middle">表 表 裏 裏</text>
+    <text x="371" y="171" font-size="15" text-anchor="middle">2</text>
+    <text x="302" y="194" font-size="15" text-anchor="middle">表 裏 表 表</text>
+    <text x="371" y="194" font-size="15" text-anchor="middle">3</text>
+    <text x="302" y="217" font-size="15" text-anchor="middle">表 裏 表 裏</text>
+    <text x="371" y="217" font-size="15" text-anchor="middle">2</text>
+    <text x="302" y="240" font-size="15" text-anchor="middle">表 裏 裏 表</text>
+    <text x="371" y="240" font-size="15" text-anchor="middle">2</text>
+    <text x="302" y="263" font-size="15" text-anchor="middle">表 裏 裏 裏</text>
+    <text x="371" y="263" font-size="15" text-anchor="middle">1</text>
+    <text x="302" y="286" font-size="15" text-anchor="middle">裏 表 表 表</text>
+    <text x="371" y="286" font-size="15" text-anchor="middle">3</text>
+    <text x="302" y="309" font-size="15" text-anchor="middle">裏 表 表 裏</text>
+    <text x="371" y="309" font-size="15" text-anchor="middle">2</text>
+    <text x="302" y="332" font-size="15" text-anchor="middle">裏 表 裏 表</text>
+    <text x="371" y="332" font-size="15" text-anchor="middle">2</text>
+    <text x="302" y="355" font-size="15" text-anchor="middle">裏 表 裏 裏</text>
+    <text x="371" y="355" font-size="15" text-anchor="middle">1</text>
+    <text x="302" y="378" font-size="15" text-anchor="middle">裏 裏 表 表</text>
+    <text x="371" y="378" font-size="15" text-anchor="middle">2</text>
+    <text x="302" y="401" font-size="15" text-anchor="middle">裏 裏 表 裏</text>
+    <text x="371" y="401" font-size="15" text-anchor="middle">1</text>
+    <text x="302" y="424" font-size="15" text-anchor="middle">裏 裏 裏 表</text>
+    <text x="371" y="424" font-size="15" text-anchor="middle">1</text>
+    <text x="302" y="447" font-size="15" text-anchor="middle">裏 裏 裏 裏</text>
+    <text x="371" y="447" font-size="15" text-anchor="middle">0</text>
+    <text x="204" y="472" font-size="17" text-anchor="middle">表が4回の結果は1通り</text>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="193" viewBox="0 0 408 193">
+  <rect width="408" height="193" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="26" font-size="18" text-anchor="middle">二つの比較と次に調べる資料</text>
+    <rect x="14" y="43" width="380" height="38" rx="7" fill="#f1f6fa" stroke="#a7b7c7"/>
+    <rect x="14" y="91" width="380" height="38" rx="7" fill="#f1f6fa" stroke="#a7b7c7"/>
+    <rect x="14" y="139" width="380" height="38" rx="7" fill="#f1f6fa" stroke="#a7b7c7"/>
+    <text x="28" y="67" font-size="16" text-anchor="start">減少人数が多い</text>
+    <text x="377" y="67" font-size="17" text-anchor="end">北海道</text>
+    <text x="28" y="115" font-size="16" text-anchor="start">減少割合が大きい</text>
+    <text x="377" y="115" font-size="17" text-anchor="end">秋田県</text>
+    <text x="28" y="163" font-size="16" text-anchor="start">次に調べる資料</text>
+    <text x="377" y="163" font-size="16" text-anchor="end">出生・死亡、転入・転出</text>
+  </g>
+</svg>

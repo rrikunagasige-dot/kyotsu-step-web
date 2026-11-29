@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="171" viewBox="0 0 408 171">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#326489"/>
+    </marker>
+  </defs>
+  <rect width="408" height="171" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="26" font-size="18" text-anchor="middle">二つの説明の候補</text>
+    <rect x="20" y="43" width="124" height="38" rx="8" fill="#f3f7fb" stroke="#a7b7c7"/>
+    <text x="82" y="68" font-size="17" text-anchor="middle">練習</text>
+    <path d="M150 62H222" fill="none" stroke="#326489" stroke-width="2.3" marker-end="url(#arrow)"/>
+    <rect x="228" y="43" width="160" height="38" rx="8" fill="#f3f7fb" stroke="#a7b7c7"/>
+    <text x="308" y="68" font-size="17" text-anchor="middle">得点</text>
+    <rect x="20" y="104" width="124" height="38" rx="8" fill="#f3f7fb" stroke="#a7b7c7"/>
+    <text x="82" y="129" font-size="17" text-anchor="middle">得点</text>
+    <path d="M150 123H222" fill="none" stroke="#326489" stroke-width="2.3" marker-end="url(#arrow)"/>
+    <rect x="228" y="104" width="160" height="38" rx="8" fill="#f3f7fb" stroke="#a7b7c7"/>
+    <text x="308" y="129" font-size="17" text-anchor="middle">その後の練習</text>
+  </g>
+</svg>

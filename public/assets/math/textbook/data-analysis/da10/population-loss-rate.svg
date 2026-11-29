@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="222" viewBox="0 0 408 222">
+  <rect width="408" height="222" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="27" font-size="19" text-anchor="middle">減少割合（%）</text>
+    <path d="M96 58V170" fill="none" stroke="#657b90"/>
+    <text x="96" y="191" font-size="14" text-anchor="middle">0</text>
+    <path d="M163.5 58V170" fill="none" stroke="#c7d2dc"/>
+    <text x="163.5" y="191" font-size="14" text-anchor="middle">2</text>
+    <path d="M231 58V170" fill="none" stroke="#c7d2dc"/>
+    <text x="231" y="191" font-size="14" text-anchor="middle">4</text>
+    <path d="M298.5 58V170" fill="none" stroke="#c7d2dc"/>
+    <text x="298.5" y="191" font-size="14" text-anchor="middle">6</text>
+    <path d="M366 58V170" fill="none" stroke="#c7d2dc"/>
+    <text x="366" y="191" font-size="14" text-anchor="middle">8</text>
+    <path d="M96 170H366" fill="none" stroke="#657b90"/>
+    <text x="17" y="93" font-size="16" text-anchor="start">北海道</text>
+    <rect x="96" y="73" width="98.53" height="27" fill="#33779b"/>
+    <text x="201.53268919138128" y="68" font-size="15" text-anchor="start">約2.9%</text>
+    <text x="17" y="148" font-size="16" text-anchor="start">秋田県</text>
+    <rect x="96" y="128" width="209.86" height="27" fill="#785b2e"/>
+    <text x="312.8557205955515" y="123" font-size="15" text-anchor="end">約6.2%</text>
+    <text x="204" y="214" font-size="15" text-anchor="middle">2015年の人口を基準に比較</text>
+  </g>
+</svg>

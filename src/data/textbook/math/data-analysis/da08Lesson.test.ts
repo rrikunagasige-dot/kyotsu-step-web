@@ -1,0 +1,65 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { getTextbookChoices } from '../../../../domain/textbook'
+import { textbookRepository } from '../../../../repositories/textbookRepository'
+import { mathDataAnalysisDa08Unit as unit } from './da08Lesson'
+
+const section = unit.sections[0]
+const svg = (name: string) => readFileSync(`public/assets/math/textbook/data-analysis/da08/${name}.svg`, 'utf8')
+
+describe('DA08 the idea of hypothesis testing', () => {
+  it('uses the approved answers, choices and error-specific hints', () => {
+    expect(section.items.map(item => item.answer)).toEqual([
+      '各回の表の確率は1/2で、互いに独立', '結果を知る前', '1/16', 'この基準では棄却せず、判断を保留する',
+      '1/32なので棄却する', '100パーセントポイント', '1通り',
+    ])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4])
+    for (const item of section.items) {
+      expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
+        .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
+      expect(item.hints).toHaveLength(1)
+    }
+  })
+
+  it('shows the rules before outcomes and keeps the answers out of the early graphics', () => {
+    const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
+    expect(index('explain-da08-02')).toBeLessThan(index('ask-da08-03'))
+    expect(index('ask-da08-03')).toBeLessThan(index('four-tosses'))
+    expect(index('ask-da08-05')).toBeLessThan(index('coin-comparison'))
+    expect(index('card-rule')).toBeLessThan(index('card-counts'))
+    expect(index('card-counts')).toBeLessThan(index('ask-da08-06'))
+    expect(index('ask-da08-06')).toBeLessThan(index('card-rates'))
+    expect(index('allocation-example')).toBeLessThan(index('ask-da08-07'))
+    expect(index('ask-da08-07')).toBeLessThan(index('allocation-result'))
+    expect(svg('card-counts')).not.toMatch(/100%|パーセントポイント/)
+    expect(svg('allocation-example')).not.toMatch(/1\/70|棄却/)
+  })
+
+  it('enumerates the coin outcomes and the equal-sized group assignments independently', () => {
+    for (const [count, probability] of [[4, 1 / 16], [5, 1 / 32]]) {
+      const choices = Array.from({ length: 2 ** count }, (_, index) =>
+        index.toString(2).padStart(count, '0').replaceAll('0', '表').replaceAll('1', '裏'))
+      expect(choices.filter(choice => !choice.includes('裏')).length / choices.length).toBe(probability)
+      if (count === 4) {
+        const rendered = Array.from(svg('four-tosses').matchAll(/>([表裏](?: [表裏]){3})<\/text>/g),
+          match => match[1].replaceAll(' ', ''))
+        expect(rendered).toEqual(choices)
+      }
+    }
+    const subsets = Array.from({ length: 2 ** 8 }, (_, index) => index)
+      .filter(mask => mask.toString(2).replaceAll('0', '').length === 4)
+    const observedOrLarger = subsets.filter(mask => (mask & 0b1111) === 0b1111)
+    expect(subsets).toHaveLength(70)
+    expect(observedOrLarger).toHaveLength(1)
+    expect(1 / 16).toBeGreaterThan(0.05)
+    expect(1 / 32).toBeLessThan(0.05)
+    expect(observedOrLarger.length / subsets.length).toBeLessThan(0.05)
+  })
+
+  it('allows a direct review link and preserves the published and setup catalogs', async () => {
+    expect(await textbookRepository.getById(unit.unitId)).toEqual(unit)
+    expect(unit.status).toBe('review')
+    expect((await textbookRepository.listPublished()).map(entry => entry.unitId)).not.toContain(unit.unitId)
+    expect((await textbookRepository.listLearningSetup()).map(entry => entry.unitId)).not.toContain(unit.unitId)
+  })
+})

@@ -1,0 +1,216 @@
+import { validateTextbookUnits } from '../../../../domain/textbookSchema'
+
+const rawDa13Unit = {
+  schemaVersion: '1.1',
+  unitId: 'math-data-analysis-da13',
+  revision: 1,
+  status: 'review',
+  subject: 'math-1a',
+  chapter: {
+    chapterId: 'math-ch05-data-analysis',
+    chapterNumber: '5',
+    chapterTitle: 'データの分析',
+    unitCode: '5DA13',
+    orderInChapter: 13,
+    sourcePages: [198,199],
+  },
+  title: "都市を変えて同じ問いを調べる",
+  source: {
+    type: 'reference',
+    label: "啓林館版 深進数学Ⅰ 探究13 PPDACサイクル",
+    rightsNote: "教科書p.198–199、準拠ガイドp.234–236を参照。2024年の数値は気象庁の月別観測値と総務省統計局「家計調査」第4-1表。本文・設問と図表は新規制作。",
+  },
+  objectives: [
+    "同じ都市・年・月の気温と支出を一組にする",
+    "同じ目盛りの散布図で二都市の傾向を比べる",
+    "気温の影響を調べるための次の比較条件を考える",
+  ],
+  sections: [{
+    id: 'lesson',
+    number: '01',
+    title: '本文',
+    role: 'concept',
+    figures: [
+      {
+        id: 'sapporo-two-months',
+        src: '/assets/math/textbook/data-analysis/da13/sapporo-two-months.svg',
+        alt: "札幌市2024年の8月は日最高気温の月平均28.4℃、1世帯当たりの月間支出1,673円。12月は0.7℃、1,127円。",
+        overlays: [],
+      },
+      {
+        id: 'monthly-data',
+        src: '/assets/math/textbook/data-analysis/da13/monthly-data.svg',
+        alt: "気温（℃）と支出（円）の組。札幌市の1月から順に、(1.1, 846)、(1.5, 669)、(4.2, 707)、(15.7, 811)、(19.1, 1,024)、(23.9, 1,207)、(28, 1,480)、(28.4, 1,673)、(24.5, 1,088)、(18.3, 842)、(9.6, 1,052)、(0.7, 1,127)。名古屋市の1月から順に、(10.7, 601)、(13, 561)、(14, 714)、(22.6, 770)、(24.9, 1,046)、(28.8, 1,339)、(34.3, 1,679)、(35.8, 1,671)、(33.2, 858)、(26.2, 775)、(18.9, 528)、(11.7, 514)。",
+        overlays: [],
+      },
+      {
+        id: 'city-plots',
+        src: '/assets/math/textbook/data-analysis/da13/city-plots.svg',
+        alt: "二都市とも横軸0〜40℃、縦軸0〜1,800円。札幌市の1月から順に、(1.1, 846)、(1.5, 669)、(4.2, 707)、(15.7, 811)、(19.1, 1,024)、(23.9, 1,207)、(28, 1,480)、(28.4, 1,673)、(24.5, 1,088)、(18.3, 842)、(9.6, 1,052)、(0.7, 1,127)。名古屋市の1月から順に、(10.7, 601)、(13, 561)、(14, 714)、(22.6, 770)、(24.9, 1,046)、(28.8, 1,339)、(34.3, 1,679)、(35.8, 1,671)、(33.2, 858)、(26.2, 775)、(18.9, 528)、(11.7, 514)。札幌市の12月を別の印で示す。",
+        overlays: [],
+      },
+      {
+        id: 'city-correlations',
+        src: '/assets/math/textbook/data-analysis/da13/city-correlations.svg',
+        alt: "同じ24点と共通の目盛り。相関係数は札幌市で約0.706、名古屋市で約0.831。",
+        overlays: [],
+      },
+    ],
+    readingFlow: [
+      { id: 'choose-pairs', type: 'heading', text: "同じ月の気温と支出を組にする" },
+      {
+        id: 'inquiry-intro', type: 'paragraph', parts: [
+          { type: 'text', text: "気温が高い月には、アイスクリーム・シャーベットへの支出が多いでしょうか。札幌市と名古屋市で、同じ2024年の1月から12月までを調べます。" },
+        ],
+      },
+      {
+        id: 'ask-da13-01', type: 'paragraph', parts: [
+          { type: 'text', text: "一つの点にする気温と支出は、どう対応させますか？" },
+          { type: 'choice', itemId: 'da13-01' },
+        ],
+      },
+      {
+        id: 'explain-da13-01', type: 'paragraph', parts: [
+          { type: 'text', text: "それぞれの都市で、同じ年・月の気温と支出を一組にします。これは一つの月の記録です。" },
+        ],
+      },
+      {
+        id: 'ask-da13-02', type: 'paragraph', parts: [
+          { type: 'text', text: "比較に使う二つの値と単位はどれですか？" },
+          { type: 'choice', itemId: 'da13-02' },
+        ],
+      },
+      {
+        id: 'explain-da13-02', type: 'paragraph', parts: [
+          { type: 'text', text: "横軸は日最高気温の月平均（℃）、縦軸は二人以上の世帯の1世帯当たり月間支出（円）です。" },
+        ],
+      },
+      {
+        id: 'source-details', type: 'paragraph', parts: [
+          { type: 'text', text: "気温は気象庁の月別観測値から「日最高気温の月平均」を使います。支出は総務省統計局「家計調査」第4-1表の二人以上の世帯・都市別にある「アイスクリーム・シャーベット」の支出金額です。" },
+        ],
+      },
+      { id: 'sapporo-two-months', type: 'figure', figureId: 'sapporo-two-months' },
+      { id: 'place-december', type: 'heading', text: "表の1行を散布図の1点にする" },
+      {
+        id: 'ask-da13-03', type: 'paragraph', parts: [
+          { type: 'text', text: "札幌市の12月の行を散布図に表すと、どの点ですか？" },
+          { type: 'choice', itemId: 'da13-03' },
+        ],
+      },
+      {
+        id: 'explain-da13-03', type: 'paragraph', parts: [
+          { type: 'text', text: "札幌市の12月は気温0.7℃、支出1,127円なので、点は(0.7, 1,127)です。各都市のほかの月も同じ順で点にします。" },
+        ],
+      },
+      { id: 'monthly-data', type: 'figure', figureId: 'monthly-data' },
+      { id: 'city-plots', type: 'figure', figureId: 'city-plots', hideAfterItemId: 'da13-04' },
+      { id: 'compare-cities', type: 'heading', text: "同じ目盛りで二都市を比べる" },
+      {
+        id: 'ask-da13-04', type: 'paragraph', parts: [
+          { type: 'text', text: "二都市の12点の散布図と一致する説明はどれですか？" },
+          { type: 'choice', itemId: 'da13-04' },
+        ],
+      },
+      {
+        id: 'explain-da13-04', type: 'paragraph', parts: [
+          { type: 'text', text: "2024年の12組で、相関係数は札幌市が約0.706、名古屋市が約0.831です。どちらにも正の相関があり、名古屋市の方が直線的な傾向が強く見えます。" },
+        ],
+      },
+      { id: 'city-correlations', type: 'figure', figureId: 'city-correlations' },
+      { id: 'next-inquiry', type: 'heading', text: "気温の影響を調べる次の問い" },
+      {
+        id: 'ask-da13-05', type: 'paragraph', parts: [
+          { type: 'text', text: "気温の影響をさらに調べるには、次に何を比べますか？" },
+          { type: 'choice', itemId: 'da13-05' },
+        ],
+      },
+      {
+        id: 'explain-da13-05', type: 'paragraph', parts: [
+          { type: 'text', text: "月別の集計から分かるのは各都市での傾向です。気温と季節は重なるので、次は別年の同じ月も比べ、価格や世帯構成などを確かめます。" },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: 'da13-01', label: "同じ月の値を組にする",
+        prompt: "一つの点にする気温と支出は、どう対応させますか？", answer: "同じ都市・年・月の値を組にする", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'strong',
+        choices: [
+          "同じ都市・年・月の値を組にする",
+          "気温の1月と支出の8月を組にする",
+        ],
+        wrongChoiceHints: {
+          "気温の1月と支出の8月を組にする": "別の季節の値を一緒にすると、何月の点になるでしょうか。",
+        },
+        hints: ["一つの点が、ある都市の一つの月の記録になるようにそろえます。"],
+      },
+      {
+        id: 'da13-02', label: "二つの値と単位を選ぶ",
+        prompt: "比較に使う二つの値と単位はどれですか？", answer: "日最高気温の月平均（℃）と、二人以上の世帯の1世帯当たり月間支出（円）", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: [
+          "日最高気温の月平均（℃）と、二人以上の世帯の1世帯当たり月間支出（円）",
+          "年間で最も高い気温（℃）と1人当たり年間支出（円）",
+          "日最高気温の月平均（℃）と店の月間売上（円）",
+        ],
+        wrongChoiceHints: {
+          "年間で最も高い気温（℃）と1人当たり年間支出（円）": "1月から12月まで、一つずつ点を作れる資料でしょうか。",
+          "日最高気温の月平均（℃）と店の月間売上（円）": "店の売上と世帯の支出は何を数えているか考えましょう。",
+        },
+        hints: ["気温は日ごとの最高気温を月ごとに平均します。支出は、二人以上の世帯で何を単位に集計したか確かめます。"],
+      },
+      {
+        id: 'da13-03', label: "札幌市の12月を点にする",
+        prompt: "札幌市の12月の行を散布図に表すと、どの点ですか？", answer: "(0.7, 1,127)", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'medium',
+        choices: [
+          "(0.7, 1,127)",
+          "(1,127, 0.7)",
+          "(28.4, 1,673)",
+        ],
+        wrongChoiceHints: {
+          "(1,127, 0.7)": "横軸に置くのは気温と支出のどちらですか。",
+          "(28.4, 1,673)": "どの月の行の値かを表で見直しましょう。",
+        },
+        hints: ["札幌市の12月の行から気温を先に、支出を後に読みます。"],
+      },
+      {
+        id: 'da13-04', label: "二都市の散布図を比べる",
+        prompt: "二都市の12点の散布図と一致する説明はどれですか？", answer: "両都市とも正の相関が見え、名古屋市の方が直線的な傾向が強い", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: [
+          "両都市とも正の相関が見え、名古屋市の方が直線的な傾向が強い",
+          "札幌市では負の相関、名古屋市では正の相関が見える",
+          "両都市とも負の相関で、強さも同じ",
+          "両都市のアイス支出は、気温だけで決まる",
+        ],
+        wrongChoiceHints: {
+          "札幌市では負の相関、名古屋市では正の相関が見える": "札幌市の図の左右で、点の高さの傾向を比べましょう。",
+          "両都市とも負の相関で、強さも同じ": "二つの図で、右へ進んだときの点の高さを比べましょう。",
+          "両都市のアイス支出は、気温だけで決まる": "散布図から分かる傾向と、原因を判断するための資料を分けましょう。",
+        },
+        hints: ["二都市とも傾向の向きを読み、その後で点の並びの直線らしさを見比べます。"],
+      },
+      {
+        id: 'da13-05', label: "次に比べる条件を選ぶ",
+        prompt: "気温の影響をさらに調べるには、次に何を比べますか？", answer: "別年の同じ月も集め、価格や世帯構成が近い条件で比較する", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: [
+          "別年の同じ月も集め、価格や世帯構成が近い条件で比較する",
+          "2024年の二つの相関係数だけで決める",
+          "最も暑い月だけを取り出して決める",
+          "一人ひとりの購入量を月別支出から求める",
+        ],
+        wrongChoiceHints: {
+          "2024年の二つの相関係数だけで決める": "同じ年の二つの係数は、価格や世帯構成の違いを示しますか。",
+          "最も暑い月だけを取り出して決める": "一つの月だけで、さまざまな気温の違いを比べられますか。",
+          "一人ひとりの購入量を月別支出から求める": "資料に個々の人の購入記録は入っていますか。",
+        },
+        hints: ["気温以外に支出と関係しそうな条件を調べて、近い条件で比べます。"],
+      },
+    ],
+  }],
+}
+
+export const [mathDataAnalysisDa13Unit] = validateTextbookUnits([rawDa13Unit])

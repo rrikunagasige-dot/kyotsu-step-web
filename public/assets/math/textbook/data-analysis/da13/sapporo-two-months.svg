@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="157" viewBox="0 0 408 157">
+  <rect width="408" height="157" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="26" font-size="18" text-anchor="middle">札幌市　2024年の二つの月</text>
+    <rect x="14" y="38" width="380" height="33" rx="7" fill="#f1f6fa" stroke="#a7b7c7"/>
+    <text x="65" y="60" font-size="16" text-anchor="middle">月</text>
+    <text x="205" y="60" font-size="16" text-anchor="middle">気温（℃）</text>
+    <text x="333" y="60" font-size="16" text-anchor="middle">支出（円）</text>
+    <text x="65" y="96" font-size="16" text-anchor="middle">8月</text>
+    <text x="205" y="96" font-size="16" text-anchor="middle">28.4</text>
+    <text x="333" y="96" font-size="16" text-anchor="middle">1,673</text>
+    <path d="M14 104H394" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="65" y="128" font-size="16" text-anchor="middle">12月</text>
+    <text x="205" y="128" font-size="16" text-anchor="middle">0.7</text>
+    <text x="333" y="128" font-size="16" text-anchor="middle">1,127</text>
+    <path d="M14 136H394" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+  </g>
+</svg>

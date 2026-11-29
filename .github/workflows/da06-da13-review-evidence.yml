@@ -1,0 +1,49 @@
+name: DA06–DA13 review screenshots
+
+on:
+  push:
+    branches: ['work/w-math-da05-visual-da06-da13']
+    paths:
+      - '.github/workflows/da06-da13-review-evidence.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build
+      - name: Capture the eight units on mobile and desktop
+        run: >-
+          pnpm exec playwright test
+          e2e/math-textbook-data-analysis-correlation.spec.ts
+          e2e/math-textbook-data-analysis-causality.spec.ts
+          e2e/math-textbook-data-analysis-hypothesis.spec.ts
+          e2e/math-textbook-data-analysis-application.spec.ts
+          e2e/math-textbook-data-analysis-inquiry.spec.ts
+          e2e/math-textbook-data-analysis-chapter-review.spec.ts
+          e2e/math-textbook-data-analysis-spread-inquiry.spec.ts
+          e2e/math-textbook-data-analysis-city-inquiry.spec.ts
+          --workers=2
+      - name: Save screenshots from the checked-out commit
+        uses: actions/upload-artifact@v4
+        with:
+          name: da06-da13-review-${{ github.sha }}
+          path: test-results/**/math-textbook-data-analysi-*/**/*.png
+          if-no-files-found: error
+          retention-days: 14

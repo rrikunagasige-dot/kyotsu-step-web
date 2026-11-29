@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="200" viewBox="0 0 408 200">
+  <rect width="408" height="200" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="26" font-size="19" text-anchor="middle">二つの距離のまとめ方</text>
+    <rect x="14" y="44" width="380" height="38" rx="7" fill="#f1f6fa" stroke="#a7b7c7"/>
+    <text x="155" y="69" font-size="16" text-anchor="middle">まとめ方</text>
+    <text x="280" y="69" font-size="16" text-anchor="middle">基準3</text>
+    <text x="355" y="69" font-size="16" text-anchor="middle">基準1</text>
+    <path d="M14 116H394" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="146" y="107" font-size="16" text-anchor="middle">距離の平均</text>
+    <text x="280" y="107" font-size="15" text-anchor="middle">8/3</text>
+    <text x="355" y="107" font-size="15" text-anchor="middle">2</text>
+    <path d="M14 150H394" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="146" y="141" font-size="16" text-anchor="middle">距離の二乗</text>
+    <text x="280" y="141" font-size="15" text-anchor="middle">4、4、16</text>
+    <text x="355" y="141" font-size="15" text-anchor="middle">0、0、36</text>
+    <path d="M14 184H394" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="146" y="175" font-size="16" text-anchor="middle">二乗した値の平均</text>
+    <text x="280" y="175" font-size="15" text-anchor="middle">8</text>
+    <text x="355" y="175" font-size="15" text-anchor="middle">12</text>
+  </g>
+</svg>

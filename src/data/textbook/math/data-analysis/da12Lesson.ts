@@ -1,0 +1,184 @@
+import { validateTextbookUnits } from '../../../../domain/textbookSchema'
+
+const rawDa12Unit = {
+  schemaVersion: '1.1',
+  unitId: 'math-data-analysis-da12',
+  revision: 1,
+  status: 'review',
+  subject: 'math-1a',
+  chapter: {
+    chapterId: 'math-ch05-data-analysis',
+    chapterNumber: '5',
+    chapterTitle: 'データの分析',
+    unitCode: '5DA12',
+    orderInChapter: 12,
+    sourcePages: [196,197],
+  },
+  title: "散らばりの指標を選ぶ",
+  source: {
+    type: 'reference',
+    label: "啓林館版 深進数学Ⅰ 探究12 散らばりの指標",
+    rightsNote: "教科書p.196–197、準拠ガイドp.231–234を参照。事例、設問と図表は新規制作。",
+  },
+  objectives: [
+    "同じデータについて基準からの距離の平均を比べる",
+    "距離を二乗すると基準の比較が変わることを確かめる",
+    "中央付近を説明する目的に合う指標を選ぶ",
+  ],
+  sections: [{
+    id: 'lesson',
+    number: '01',
+    title: '本文',
+    role: 'concept',
+    figures: [
+      {
+        id: 'points-and-center',
+        src: '/assets/math/textbook/data-analysis/da12/points-and-center.svg',
+        alt: "0から8までの数直線。1に点が二つ、7に点が一つ。平均の3に縦の破線。",
+        overlays: [],
+      },
+      {
+        id: 'distance-from-three',
+        src: '/assets/math/textbook/data-analysis/da12/distance-from-three.svg',
+        alt: "平均3から、1にある各点までは2、7にある点までは4。距離は2、2、4で、平均は8/3。",
+        overlays: [],
+      },
+      {
+        id: 'distance-from-one',
+        src: '/assets/math/textbook/data-analysis/da12/distance-from-one.svg',
+        alt: "基準1から、1にある各点までは0、7にある点までは6。距離は0、0、6で、平均は2。基準3での平均8/3より小さい。",
+        overlays: [],
+      },
+      {
+        id: 'mean-comparison',
+        src: '/assets/math/textbook/data-analysis/da12/mean-comparison.svg',
+        alt: "基準3と1を比較した表。距離の平均は8/3と2。距離を二乗した値は基準3で4、4、16、基準1で0、0、36。その平均は8と12。",
+        overlays: [],
+      },
+    ],
+    readingFlow: [
+      { id: 'measuring-distance', type: 'heading', text: "基準からの距離を比べる" },
+      {
+        id: 'data-intro', type: 'paragraph', parts: [
+          { type: 'text', text: "三つの値は1、1、7です。数直線で1に点が二つあり、平均の3を基準にします。" },
+        ],
+      },
+      { id: 'points-and-center', type: 'figure', figureId: 'points-and-center', hideAfterItemId: 'da12-01' },
+      {
+        id: 'ask-da12-01', type: 'paragraph', parts: [
+          { type: 'text', text: "1、1、7の平均は3です。3からの距離の平均はいくつですか？" },
+          { type: 'choice', itemId: 'da12-01' },
+        ],
+      },
+      {
+        id: 'explain-da12-01', type: 'paragraph', parts: [
+          { type: 'text', text: "3からの距離は2、2、4です。その平均は(2＋2＋4)/3＝8/3です。この例で平均からの距離を平均した値を、絶対偏差の平均として考えます。" },
+        ],
+      },
+      { id: 'distance-from-three', type: 'figure', figureId: 'distance-from-three' },
+      {
+        id: 'ask-da12-02', type: 'paragraph', parts: [
+          { type: 'text', text: "基準を1に移すと、1からの距離の平均はいくつですか？" },
+          { type: 'choice', itemId: 'da12-02' },
+        ],
+      },
+      {
+        id: 'explain-da12-02', type: 'paragraph', parts: [
+          { type: 'text', text: "1からの距離は0、0、6で、その平均は2です。基準3での8/3より小さくなります。平均を基準にしても、絶対値で測った距離の平均が最小になるとは限りません。" },
+        ],
+      },
+      { id: 'distance-from-one', type: 'figure', figureId: 'distance-from-one' },
+      { id: 'squared-distance', type: 'heading', text: "距離を二乗してから平均する" },
+      {
+        id: 'ask-da12-03', type: 'paragraph', parts: [
+          { type: 'text', text: "基準からの距離を二乗して平均すると、基準3と基準1ではどちらが小さいですか？" },
+          { type: 'choice', itemId: 'da12-03' },
+        ],
+      },
+      {
+        id: 'explain-da12-03', type: 'paragraph', parts: [
+          { type: 'text', text: "基準3では(4＋4＋16)/3＝8、基準1では(0＋0＋36)/3＝12です。この例では、距離を二乗して平均すると基準3の方が小さくなります。" },
+        ],
+      },
+      { id: 'mean-comparison', type: 'figure', figureId: 'mean-comparison' },
+      { id: 'choose-measure', type: 'heading', text: "知りたいことに合わせて指標を選ぶ" },
+      {
+        id: 'ask-da12-04', type: 'paragraph', parts: [
+          { type: 'text', text: "少数の大きな値があるデータで、中央付近の位置と広がりを伝えるには、どの組が適切ですか？" },
+          { type: 'choice', itemId: 'da12-04' },
+        ],
+      },
+      {
+        id: 'explain-da12-04', type: 'paragraph', parts: [
+          { type: 'text', text: "中央値は真ん中の位置を、四分位範囲は中央の半分の広がりを表します。全件の値を使って平均からの散らばりを比較する問いなら、平均と標準偏差を使います。" },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: 'da12-01', label: "平均からの距離を平均する",
+        prompt: "1、1、7の平均は3です。3からの距離の平均はいくつですか？", answer: "8/3", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'strong',
+        choices: [
+          "8/3",
+          "0",
+        ],
+        wrongChoiceHints: {
+          "0": "3より左にある点も、3から離れた距離を持ちます。",
+        },
+        hints: ["数直線で、基準3から各点までの長さを一つずつ読みます。"],
+      },
+      {
+        id: 'da12-02', label: "基準を換えた距離を比べる",
+        prompt: "基準を1に移すと、1からの距離の平均はいくつですか？", answer: "2", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'medium',
+        choices: [
+          "2",
+          "6",
+          "0",
+        ],
+        wrongChoiceHints: {
+          "6": "6は三つの距離を足した値です。データはいくつありますか。",
+          "0": "7は1からどれだけ離れているでしょうか。",
+        },
+        hints: ["1から1、1、7までの距離を足し、3で割りましょう。"],
+      },
+      {
+        id: 'da12-03', label: "距離の二乗の平均を比べる",
+        prompt: "基準からの距離を二乗して平均すると、基準3と基準1ではどちらが小さいですか？", answer: "基準3の方が小さい", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: [
+          "基準3の方が小さい",
+          "基準1の方が小さい",
+          "二つとも同じ",
+          "どちらも計算できない",
+        ],
+        wrongChoiceHints: {
+          "基準1の方が小さい": "今回は、足す前に距離を一つずつ二乗します。",
+          "二つとも同じ": "3と1を基準にしたときの最大の距離を比べましょう。",
+          "どちらも計算できない": "どちらの基準からも、三つの距離が分かります。",
+        },
+        hints: ["3からの距離2、2、4と、1からの距離0、0、6をそれぞれ二乗して平均しましょう。"],
+      },
+      {
+        id: 'da12-04', label: "中央付近を表す指標を選ぶ",
+        prompt: "少数の大きな値があるデータで、中央付近の位置と広がりを伝えるには、どの組が適切ですか？", answer: "中央値と四分位範囲", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: [
+          "中央値と四分位範囲",
+          "最小値と最大値",
+          "平均と標準偏差",
+          "平均と最大値",
+        ],
+        wrongChoiceHints: {
+          "最小値と最大値": "両端の値は中央付近の広がりを表しますか。",
+          "平均と標準偏差": "大きな値が少数加わると、平均との差とその二乗はどう変わりますか。",
+          "平均と最大値": "最大値は中央の位置と広がりのどちらを表しますか。",
+        },
+        hints: ["並べたときの真ん中と、真ん中付近の半分を含む範囲を考えましょう。"],
+      },
+    ],
+  }],
+}
+
+export const [mathDataAnalysisDa12Unit] = validateTextbookUnits([rawDa12Unit])

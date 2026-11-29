@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="190" viewBox="0 0 408 190">
+  <rect width="408" height="190" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="14" y="24" font-size="15" text-anchor="start">変更前（14）</text>
+    <path d="M83 51H119 M167 51H179 M83 42v18 M179 42v18" fill="none" stroke="#203043" stroke-width="1.6"/>
+    <rect x="119" y="38" width="48" height="26" rx="2" fill="#dbeafe" stroke="#203043" stroke-width="1.5"/>
+    <path d="M143 38v26" fill="none" stroke="#203043" stroke-width="2.1"/>
+    <circle cx="371" cy="51" r="4.5" fill="#633e80" stroke="#203043" stroke-width="1"/>
+    <text x="14" y="90" font-size="15" text-anchor="start">変更後（8）</text>
+    <path d="M83 115H119 M167 115H227 M83 106v18 M227 106v18" fill="none" stroke="#203043" stroke-width="1.6"/>
+    <rect x="119" y="102" width="48" height="26" rx="2" fill="#dbeafe" stroke="#203043" stroke-width="1.5"/>
+    <path d="M143 102v26" fill="none" stroke="#203043" stroke-width="2.1"/>
+    <path d="M35 146H395" fill="none" stroke="#203043" stroke-width="1.6"/>
+    <path d="M35 146v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="35" y="168" font-size="13" text-anchor="middle">0</text>
+    <path d="M83 146v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="83" y="168" font-size="13" text-anchor="middle">2</text>
+    <path d="M131 146v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="131" y="168" font-size="13" text-anchor="middle">4</text>
+    <path d="M179 146v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="179" y="168" font-size="13" text-anchor="middle">6</text>
+    <path d="M227 146v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="227" y="168" font-size="13" text-anchor="middle">8</text>
+    <path d="M275 146v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="275" y="168" font-size="13" text-anchor="middle">10</text>
+    <path d="M323 146v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="323" y="168" font-size="13" text-anchor="middle">12</text>
+    <path d="M371 146v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="371" y="168" font-size="13" text-anchor="middle">14</text>
+    <text x="397" y="184" font-size="13" text-anchor="end">回</text>
+  </g>
+</svg>

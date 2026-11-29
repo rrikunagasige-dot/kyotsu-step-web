@@ -1,0 +1,64 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { getTextbookChoices } from '../../../../domain/textbook'
+import { textbookRepository } from '../../../../repositories/textbookRepository'
+import { mathDataAnalysisDa03Unit as unit } from './da03Lesson'
+
+const section = unit.sections[0]
+const figure = (name: string) => readFileSync(resolve(process.cwd(), 'public/assets/math/textbook/data-analysis/da03', name + '.svg'), 'utf8')
+
+describe('DA03 spread and quartiles', () => {
+  it('registers ten choices in order and a first hint for every distractor', () => {
+    expect(section.items.map(item => item.answer)).toEqual([
+      '12回', '3.5回', '5.5回', '2回', '4.5', '0.5と8.5', '14だけ', '2と6',
+      '範囲は小さくなり、四分位範囲は同じ', '元の記録や測定した状況を確かめる',
+    ])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4])
+    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph'
+      ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
+      : [])
+    expect(readingIds).toEqual(section.items.map(item => item.id))
+    for (const item of section.items) {
+      expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
+      expect(item.hints).toHaveLength(1)
+    }
+  })
+
+  it('draws the same boxes and different whiskers from the two validated datasets', () => {
+    const summarize = (data: number[]) => {
+      const q1 = (data[1] + data[2]) / 2
+      const q2 = (data[3] + data[4]) / 2
+      const q3 = (data[5] + data[6]) / 2
+      const iqr = q3 - q1
+      const low = q1 - 1.5 * iqr
+      const high = q3 + 1.5 * iqr
+      const inside = data.filter(value => low < value && value < high)
+      return { q1, q2, q3, iqr, low, high, range: data[7] - data[0], whiskers: [inside[0], inside.at(-1)], outside: data.filter(value => value <= low || value >= high) }
+    }
+    const first = summarize([2, 3, 4, 4, 5, 5, 6, 14])
+    const second = summarize([2, 3, 4, 4, 5, 5, 6, 8])
+    expect(first).toEqual({ q1: 3.5, q2: 4.5, q3: 5.5, iqr: 2, low: 0.5, high: 8.5, range: 12, whiskers: [2, 6], outside: [14] })
+    expect(second).toEqual({ ...first, range: 6, whiskers: [2, 8], outside: [] })
+    const x = (v: number) => 35 + 24 * v
+    expect(figure('box-outline')).not.toContain(`M${x(first.q2)} 46v26`)
+    expect(figure('full-box')).toContain(`M${x(first.q3)} 59H${x(14)}`)
+    expect(figure('outlier-fences')).toContain(`M${x(first.low)} 29V100`)
+    expect(figure('outlier-fences')).toContain(`M${x(first.high)} 29V100`)
+    expect(figure('flagged-box')).toContain(`M${x(first.q3)} 59H${x(first.whiskers[1]!)}`)
+    expect(figure('flagged-box')).toContain(`<circle cx="${x(first.outside[0])}" cy="59"`)
+    expect(figure('compare-boxes')).toContain(`M${x(second.q3)} 115H${x(second.whiskers[1]!)}`)
+    expect(section.figures).toHaveLength(8)
+    for (const { id, alt } of section.figures) {
+      expect(figure(id)).toContain('viewBox=')
+      expect(alt).toBeTruthy()
+    }
+  })
+
+  it('registers a direct review route without changing the published list or learning setup', async () => {
+    expect(await textbookRepository.getById(unit.unitId)).toEqual(unit)
+    expect(unit.status).toBe('review')
+    expect((await textbookRepository.listPublished()).map(entry => entry.unitId)).not.toContain(unit.unitId)
+    expect((await textbookRepository.listLearningSetup()).map(entry => entry.unitId)).not.toContain(unit.unitId)
+  })
+})

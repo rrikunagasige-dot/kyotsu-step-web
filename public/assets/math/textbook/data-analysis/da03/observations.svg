@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="94" viewBox="0 0 408 94">
+  <rect width="408" height="94" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="22" font-size="15" text-anchor="middle">8日分の記録（回）</text>
+    <rect x="10" y="38" width="38" height="39" rx="2" fill="#fff" stroke="#203043" stroke-width="1.5"/>
+    <text x="29" y="64" font-size="18" text-anchor="middle">2</text>
+    <rect x="60" y="38" width="38" height="39" rx="2" fill="#fff" stroke="#203043" stroke-width="1.5"/>
+    <text x="79" y="64" font-size="18" text-anchor="middle">3</text>
+    <rect x="110" y="38" width="38" height="39" rx="2" fill="#fff" stroke="#203043" stroke-width="1.5"/>
+    <text x="129" y="64" font-size="18" text-anchor="middle">4</text>
+    <rect x="160" y="38" width="38" height="39" rx="2" fill="#fff" stroke="#203043" stroke-width="1.5"/>
+    <text x="179" y="64" font-size="18" text-anchor="middle">4</text>
+    <rect x="210" y="38" width="38" height="39" rx="2" fill="#fff" stroke="#203043" stroke-width="1.5"/>
+    <text x="229" y="64" font-size="18" text-anchor="middle">5</text>
+    <rect x="260" y="38" width="38" height="39" rx="2" fill="#fff" stroke="#203043" stroke-width="1.5"/>
+    <text x="279" y="64" font-size="18" text-anchor="middle">5</text>
+    <rect x="310" y="38" width="38" height="39" rx="2" fill="#fff" stroke="#203043" stroke-width="1.5"/>
+    <text x="329" y="64" font-size="18" text-anchor="middle">6</text>
+    <rect x="360" y="38" width="38" height="39" rx="2" fill="#fff" stroke="#203043" stroke-width="1.5"/>
+    <text x="379" y="64" font-size="18" text-anchor="middle">14</text>
+  </g>
+</svg>

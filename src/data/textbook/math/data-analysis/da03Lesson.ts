@@ -1,0 +1,377 @@
+import { validateTextbookUnits } from '../../../../domain/textbookSchema'
+
+const rawDa03Unit = {
+  schemaVersion: '1.1',
+  unitId: 'math-data-analysis-da03',
+  revision: 1,
+  status: 'review',
+  subject: 'math-1a',
+  chapter: {
+    chapterId: 'math-ch05-data-analysis',
+    chapterNumber: '5',
+    chapterTitle: 'データの分析',
+    unitCode: '5DA03',
+    orderInChapter: 3,
+    sourcePages: [146, 147],
+  },
+  title: '散らばりと四分位数',
+  source: {
+    type: 'reference',
+    label: '啓林館版 深進数学Ⅰ 第5章 第1節 データの散らばりと四分位数',
+    rightsNote: '準拠ガイド p.176–177 の対応範囲を参照。本文・設問・図表は新規制作。',
+  },
+  objectives: [
+    '範囲と四分位範囲を求め、表す幅を区別する',
+    '四分位数と観測値を箱ひげ図に表す',
+    '離れた値の候補を点で示し、比較できることを説明する',
+  ],
+  sections: [{
+    id: 'lesson',
+    number: '01',
+    title: '本文',
+    role: 'concept',
+    figures: [
+      {
+        id: 'observations',
+        src: '/assets/math/textbook/data-analysis/da03/observations.svg',
+        alt: "ある運動を8日間に行った回数を昇順に表示。2、3、4、4、5、5、6、14回。",
+        overlays: [],
+      },
+      {
+        id: 'halves',
+        src: '/assets/math/textbook/data-analysis/da03/halves.svg',
+        alt: "小さい方の四つは2、3、4、4回。大きい方の四つは5、5、6、14回。",
+        overlays: [],
+      },
+      {
+        id: 'central-pair',
+        src: '/assets/math/textbook/data-analysis/da03/central-pair.svg',
+        alt: "小さい方の四つ、2、3、4、4のうち中央に並ぶ3と4を強調。大きい方の四つは5、5、6、14。",
+        overlays: [],
+      },
+      {
+        id: 'box-outline',
+        src: '/assets/math/textbook/data-analysis/da03/box-outline.svg',
+        alt: "数直線の上に3.5から5.5の箱を置いた図。中央値を示す線とひげはまだ描かれていない。",
+        overlays: [],
+      },
+      {
+        id: 'full-box',
+        src: '/assets/math/textbook/data-analysis/da03/full-box.svg',
+        alt: "箱は3.5から5.5、箱内の中央値の線は4.5。ひげの左右の端は観測値の2と14。全体の最小値と最大値まで伸ばした図。",
+        overlays: [],
+      },
+      {
+        id: 'outlier-fences',
+        src: '/assets/math/textbook/data-analysis/da03/outlier-fences.svg',
+        alt: "数直線上の2、3、4、4、5、5、6、14の観測値と、境界0.5および8.5の位置。重複は同じ位置に積んで表示。",
+        overlays: [],
+      },
+      {
+        id: 'flagged-box',
+        src: '/assets/math/textbook/data-analysis/da03/flagged-box.svg',
+        alt: "箱は3.5から5.5、中央値4.5。ひげの端は観測値の2と6。14を独立した点で示す。",
+        overlays: [],
+      },
+      {
+        id: 'compare-boxes',
+        src: '/assets/math/textbook/data-analysis/da03/compare-boxes.svg',
+        alt: "同じ数直線で2組を比較。どちらも左端のひげは2、箱は3.5から5.5、中央値4.5。変更前の右ひげは6で14の点があり、変更後の右ひげは8。",
+        overlays: [],
+      },
+    ],
+    readingFlow: [
+      { id: 'range-and-quartiles', type: 'heading', text: "全体の幅と中央付近の幅" },
+      {
+        id: 'intro', type: 'paragraph', parts: [
+          { type: 'text', text: "ある運動を8日間に行った回数を、小さい順に並べました。どのくらい散らばっているかを考えましょう。" },
+        ],
+      },
+      { id: 'observations', type: 'figure', figureId: 'observations' },
+      {
+        id: 'ask-da03-01', type: 'paragraph', parts: [
+          { type: 'text', text: "いちばん小さい値からいちばん大きい値まで、どれくらい離れていますか？" },
+          { type: 'choice', itemId: 'da03-01' },
+        ],
+      },
+      {
+        id: 'explain-da03-01', type: 'paragraph', parts: [
+          { type: 'text', text: "14−2で12回です。最大値から最小値を引いた値を" },
+          { type: 'term', text: "範囲" },
+          { type: 'text', text: "といいます。" },
+        ],
+      },
+      {
+        id: 'split-the-data', type: 'paragraph', parts: [
+          { type: 'text', text: "まず中央の位置で、記録を小さい方の四つと大きい方の四つに分けます。" },
+        ],
+      },
+      { id: 'halves', type: 'figure', figureId: 'halves', hideAfterItemId: 'da03-02' },
+      {
+        id: 'ask-da03-02', type: 'paragraph', parts: [
+          { type: 'text', text: "小さい方の四つを使うと、その中央は何回ですか？" },
+          { type: 'choice', itemId: 'da03-02' },
+        ],
+      },
+      {
+        id: 'explain-da03-02', type: 'paragraph', parts: [
+          { type: 'text', text: "小さい方の四つでは3と4が中央に並びます。その平均3.5を" },
+          { type: 'term', text: "第1四分位数" },
+          { type: 'text', text: "といい、Q₁と表します。" },
+        ],
+      },
+      { id: 'central-pair', type: 'figure', figureId: 'central-pair' },
+      {
+        id: 'upper-half-rule', type: 'paragraph', parts: [
+          { type: 'text', text: "大きい方の半分の中央値を" },
+          { type: 'term', text: "第3四分位数" },
+          { type: 'text', text: "といい、Q₃と表します。" },
+        ],
+      },
+      {
+        id: 'ask-da03-03', type: 'paragraph', parts: [
+          { type: 'text', text: "大きい方の四つを使うと、第3四分位数は何回ですか？" },
+          { type: 'choice', itemId: 'da03-03' },
+        ],
+      },
+      {
+        id: 'explain-da03-03', type: 'paragraph', parts: [
+          { type: 'text', text: "大きい方の四つでは5と6が中央に並ぶのでQ₃は5.5です。8個全体の中央値は4と5の平均4.5で、第2四分位数Q₂に当たります。" },
+        ],
+      },
+      {
+        id: 'odd-count', type: 'paragraph', parts: [
+          { type: 'text', text: "五つの例を考えます。1、2、3、4、5なら、中央の3を分けた二組に含めず、小さい側の1、2と大きい側の4、5のそれぞれの中央値を使います。" },
+        ],
+      },
+      {
+        id: 'ask-da03-04', type: 'paragraph', parts: [
+          { type: 'text', text: "第1四分位数から第3四分位数までは、何回離れていますか？" },
+          { type: 'choice', itemId: 'da03-04' },
+        ],
+      },
+      {
+        id: 'explain-da03-04', type: 'paragraph', parts: [
+          { type: 'text', text: "5.5−3.5で2回です。Q₃−Q₁を" },
+          { type: 'term', text: "四分位範囲" },
+          { type: 'text', text: "といいます。中央付近の散らばりを表す幅です。" },
+        ],
+      },
+      { id: 'build-a-box-plot', type: 'heading', text: "五つの数を図に移し、ひげの端を考える" },
+      {
+        id: 'five-number-summary', type: 'paragraph', parts: [
+          { type: 'text', text: "最小値2、Q₁は3.5、Q₂は4.5、Q₃は5.5、最大値14。この五つで分布の特徴を短く表したものを" },
+          { type: 'term', text: "五数要約" },
+          { type: 'text', text: "といいます。" },
+        ],
+      },
+      { id: 'box-outline', type: 'figure', figureId: 'box-outline', hideAfterItemId: 'da03-05' },
+      {
+        id: 'ask-da03-05', type: 'paragraph', parts: [
+          { type: 'text', text: "箱を第1四分位数から第3四分位数まで描きます。箱の中で中央値を示す線は、どこに引きますか？" },
+          { type: 'choice', itemId: 'da03-05' },
+        ],
+      },
+      {
+        id: 'explain-da03-05', type: 'paragraph', parts: [
+          { type: 'text', text: "箱は3.5から5.5までで、中の線は中央値の4.5です。この図では全体の端である2と14まで線を伸ばします。箱と両側のひげを使う図を" },
+          { type: 'term', text: "箱ひげ図" },
+          { type: 'text', text: "といいます。" },
+        ],
+      },
+      { id: 'full-box', type: 'figure', figureId: 'full-box', hideAfterItemId: 'da03-08' },
+      {
+        id: 'fence-rule', type: 'paragraph', parts: [
+          { type: 'text', text: "箱から大きく離れた値を見るため、下側の境界を「Q₁−1.5×四分位範囲」、上側の境界を「Q₃＋1.5×四分位範囲」とします。" },
+        ],
+      },
+      {
+        id: 'ask-da03-06', type: 'paragraph', parts: [
+          { type: 'text', text: "四分位範囲の1.5倍を箱の端から外側に取ると、外れ値の候補を探す境界はどこですか？" },
+          { type: 'choice', itemId: 'da03-06' },
+        ],
+      },
+      {
+        id: 'explain-da03-06', type: 'paragraph', parts: [
+          { type: 'text', text: "距離は3です。Q₁−3は0.5、Q₃＋3は8.5です。この例ではこの境界の外にある記録を、外れ値の候補として点で示します。" },
+        ],
+      },
+      { id: 'outlier-fences', type: 'figure', figureId: 'outlier-fences', hideAfterItemId: 'da03-08' },
+      {
+        id: 'ask-da03-07', type: 'paragraph', parts: [
+          { type: 'text', text: "0.5より小さい値か8.5より大きい値のうち、元の記録にあるのはどれですか？" },
+          { type: 'choice', itemId: 'da03-07' },
+        ],
+      },
+      {
+        id: 'explain-da03-07', type: 'paragraph', parts: [
+          { type: 'text', text: "2は0.5以上ですが、14は8.5より大きいので、候補は14だけです。" },
+        ],
+      },
+      {
+        id: 'ask-da03-08', type: 'paragraph', parts: [
+          { type: 'text', text: "14を点で示します。左右のひげの端は、残る記録のどの値ですか？" },
+          { type: 'choice', itemId: 'da03-08' },
+        ],
+      },
+      {
+        id: 'explain-da03-08', type: 'paragraph', parts: [
+          { type: 'text', text: "ひげの左端は2、右端は6。14は独立した点です。元の記録の最大値は14で、もとの範囲も12回です。" },
+        ],
+      },
+      { id: 'flagged-box', type: 'figure', figureId: 'flagged-box' },
+      { id: 'apply-to-another-set', type: 'heading', text: "別のデータで使う" },
+      {
+        id: 'change-largest', type: 'paragraph', parts: [
+          { type: 'text', text: "記録の最後だけを換えると、2、3、4、4、5、5、6、8になります。" },
+        ],
+      },
+      {
+        id: 'ask-da03-09', type: 'paragraph', parts: [
+          { type: 'text', text: "14を8に変えると、元の記録の範囲と四分位範囲はどう変わりますか？" },
+          { type: 'choice', itemId: 'da03-09' },
+        ],
+      },
+      {
+        id: 'explain-da03-09', type: 'paragraph', parts: [
+          { type: 'text', text: "範囲は14−2の12回から8−2の6回に変わります。Q₁は3.5、Q₃は5.5のままなので、四分位範囲はどちらも2回です。" },
+        ],
+      },
+      { id: 'compare-boxes', type: 'figure', figureId: 'compare-boxes' },
+      {
+        id: 'ask-da03-10', type: 'paragraph', parts: [
+          { type: 'text', text: "14が外れ値の候補になったとき、次に何を確かめますか？" },
+          { type: 'choice', itemId: 'da03-10' },
+        ],
+      },
+      {
+        id: 'explain-da03-10', type: 'paragraph', parts: [
+          { type: 'text', text: "候補として印を付けたら、転記や測定の状況を確かめます。理由が分かるまでは元の14も記録に残します。同じ箱の幅でも、両端や離れた点は異なります。" },
+        ],
+      },
+      {
+        id: 'summary', type: 'paragraph', parts: [
+          { type: 'text', text: "範囲は全体の端と端の幅、四分位範囲は中央付近の幅です。次は、それぞれの値が平均からどれくらい離れているかを使って散らばりを比べます。" },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: 'da03-01', label: "全体の端と端の差を求める",
+        prompt: "いちばん小さい値からいちばん大きい値まで、どれくらい離れていますか？", answer: "12回", answerType: 'text',
+        purpose: 'concept-formation', scaffoldLevel: 'strong',
+        choices: ["12回", "14回"],
+        wrongChoiceHints: {
+          "14回": "最大値を答えるのか、最小値との距離を答えるのか考えましょう。",
+        },
+        hints: ["数直線で両端の2と14を見て、目盛りの差を求めましょう。"],
+      },
+      {
+        id: 'da03-02', label: "下半分の中央値を求める",
+        prompt: "小さい方の四つを使うと、その中央は何回ですか？", answer: "3.5回", answerType: 'text',
+        purpose: 'concept-formation', scaffoldLevel: 'strong',
+        choices: ["3.5回", "4回"],
+        wrongChoiceHints: {
+          "4回": "4個なので、中央は一つの記録とは限りません。",
+        },
+        hints: ["2、3、4、4の真ん中に並ぶ二つを平均しましょう。"],
+      },
+      {
+        id: 'da03-03', label: "上半分の中央値を求める",
+        prompt: "大きい方の四つを使うと、第3四分位数は何回ですか？", answer: "5.5回", answerType: 'text',
+        purpose: 'concept-formation', scaffoldLevel: 'medium',
+        choices: ["5.5回", "4.5回", "6回"],
+        wrongChoiceHints: {
+          "4.5回": "4.5は8個全体の中央です。大きい方の四つの中央を見ましょう。",
+          "6回": "四つの中央に並ぶ左右の値を両方使いましょう。",
+        },
+        hints: ["5、5、6、14の真ん中に並ぶ二つを平均しましょう。"],
+      },
+      {
+        id: 'da03-04', label: "箱の幅に当たる値を求める",
+        prompt: "第1四分位数から第3四分位数までは、何回離れていますか？", answer: "2回", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["2回", "4.5回", "12回"],
+        wrongChoiceHints: {
+          "4.5回": "4.5は全体の中央の位置です。幅を考えましょう。",
+          "12回": "全体の両端ではなく、Q₁とQ₃を使いましょう。",
+        },
+        hints: ["5.5から3.5を引きましょう。"],
+      },
+      {
+        id: 'da03-05', label: "箱の中で中央値を表す",
+        prompt: "箱を第1四分位数から第3四分位数まで描きます。箱の中で中央値を示す線は、どこに引きますか？", answer: "4.5", answerType: 'text',
+        purpose: 'representation-link', scaffoldLevel: 'light',
+        choices: ["4.5", "3.5", "5.5", "14"],
+        wrongChoiceHints: {
+          "3.5": "3.5は箱の左端です。箱の中で全体の中央値を示す位置を確認しましょう。",
+          "5.5": "5.5は箱の右端です。箱の中の位置を考えましょう。",
+          "14": "14は全体の最大値です。中央値を読み直しましょう。",
+        },
+        hints: ["五つの数から第2四分位数を一つ選びましょう。"],
+      },
+      {
+        id: 'da03-06', label: "四分位範囲から境界を計算する",
+        prompt: "四分位範囲の1.5倍を箱の端から外側に取ると、外れ値の候補を探す境界はどこですか？", answer: "0.5と8.5", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'light',
+        choices: ["0.5と8.5", "2と14", "3.5と5.5", "1.5と7.5"],
+        wrongChoiceHints: {
+          "2と14": "それは観測した最小値と最大値です。境界は箱の端から計算します。",
+          "3.5と5.5": "それは箱の端です。そこから外側へ距離を取ります。",
+          "1.5と7.5": "箱の両端から出発しましょう。動かす距離は四分位範囲そのものですか。",
+        },
+        hints: ["1.5×2で動かす距離を求め、左は3.5から引き、右は5.5に足しましょう。"],
+      },
+      {
+        id: 'da03-07', label: "境界の外の観測値を見つける",
+        prompt: "0.5より小さい値か8.5より大きい値のうち、元の記録にあるのはどれですか？", answer: "14だけ", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'light',
+        choices: ["14だけ", "2と14", "8.5と14", "どの値も当てはまらない"],
+        wrongChoiceHints: {
+          "2と14": "2は0.5より小さいですか。",
+          "8.5と14": "8.5は計算した境界です。元の8個にありますか。",
+          "どの値も当てはまらない": "8.5と14を比べましょう。",
+        },
+        hints: ["一番小さい2と一番大きい14を、近い側の境界と比べましょう。"],
+      },
+      {
+        id: 'da03-08', label: "ひげの端となる観測値を選ぶ",
+        prompt: "14を点で示します。左右のひげの端は、残る記録のどの値ですか？", answer: "2と6", answerType: 'text',
+        purpose: 'representation-link', scaffoldLevel: 'light',
+        choices: ["2と6", "0.5と8.5", "2と14", "3.5と5.5"],
+        wrongChoiceHints: {
+          "0.5と8.5": "境界の数と、観測した記録を区別しましょう。",
+          "2と14": "14はすでに点で示します。右端に使う別の記録を探しましょう。",
+          "3.5と5.5": "それは箱の端です。ひげの端は箱より外にある記録も見ます。",
+        },
+        hints: ["14を候補として別に示したとき、残った記録の最小値と最大値はいくつでしょうか。"],
+      },
+      {
+        id: 'da03-09', label: "最大値を変えたときの幅を比べる",
+        prompt: "14を8に変えると、元の記録の範囲と四分位範囲はどう変わりますか？", answer: "範囲は小さくなり、四分位範囲は同じ", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: ["範囲は小さくなり、四分位範囲は同じ", "どちらも小さくなる", "どちらも同じ", "範囲は同じで、四分位範囲は小さくなる"],
+        wrongChoiceHints: {
+          "どちらも小さくなる": "Q₁とQ₃の計算に使った値は変わりましたか。",
+          "どちらも同じ": "最大値が変わると、全体の両端の差はどうなりますか。",
+          "範囲は同じで、四分位範囲は小さくなる": "全体の端と中央付近の端を別々に比べましょう。",
+        },
+        hints: ["14から8に変えて、最大値と、四分位数に使う中央の二値を確かめましょう。"],
+      },
+      {
+        id: 'da03-10', label: "離れた値を見つけた後の判断",
+        prompt: "14が外れ値の候補になったとき、次に何を確かめますか？", answer: "元の記録や測定した状況を確かめる", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: ["元の記録や測定した状況を確かめる", "14を必ず取り除く", "ひげの端が最大値になったと考える", "箱だけから各記録をすべて復元する"],
+        wrongChoiceHints: {
+          "14を必ず取り除く": "大きく離れた値が本当に観測されることはあるでしょうか。",
+          "ひげの端が最大値になったと考える": "点で描いた記録は、元の記録からなくなったのでしょうか。",
+          "箱だけから各記録をすべて復元する": "箱の幅が示すのはどの値の差でしたか。",
+        },
+        hints: ["図に出す印の意味と、記録を変更する判断を分けましょう。"],
+      },
+    ],
+  }],
+}
+
+export const [mathDataAnalysisDa03Unit] = validateTextbookUnits([rawDa03Unit])

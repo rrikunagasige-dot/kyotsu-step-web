@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="139" viewBox="0 0 408 139">
+  <rect width="408" height="139" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="20" y="22" font-size="16" text-anchor="start">箱の左端3.5、右端5.5</text>
+    <rect x="119" y="46" width="48" height="26" rx="2" fill="#dbeafe" stroke="#203043" stroke-width="1.5"/>
+    <path d="M35 96H395" fill="none" stroke="#203043" stroke-width="1.6"/>
+    <path d="M35 96v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="35" y="118" font-size="13" text-anchor="middle">0</text>
+    <path d="M83 96v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="83" y="118" font-size="13" text-anchor="middle">2</text>
+    <path d="M131 96v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="131" y="118" font-size="13" text-anchor="middle">4</text>
+    <path d="M179 96v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="179" y="118" font-size="13" text-anchor="middle">6</text>
+    <path d="M227 96v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="227" y="118" font-size="13" text-anchor="middle">8</text>
+    <path d="M275 96v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="275" y="118" font-size="13" text-anchor="middle">10</text>
+    <path d="M323 96v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="323" y="118" font-size="13" text-anchor="middle">12</text>
+    <path d="M371 96v5" fill="none" stroke="#8999aa" stroke-width="1.6"/>
+    <text x="371" y="118" font-size="13" text-anchor="middle">14</text>
+    <text x="397" y="134" font-size="13" text-anchor="end">回</text>
+  </g>
+</svg>

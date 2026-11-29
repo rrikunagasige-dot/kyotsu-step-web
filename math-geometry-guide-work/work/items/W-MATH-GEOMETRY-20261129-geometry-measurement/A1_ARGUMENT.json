@@ -1,0 +1,79 @@
+{
+  "kind": "argument",
+  "claim": "固定した鋭角をもつ直角三角形では三つの三角比は辺の長さの共通倍率に依存しない。指定の三つの例で正しく適用できる。",
+  "assumptions": [
+    "A、C、Eは水平な地面の同一直線上、A、B、Dは一直線の坂の同じ向きに並ぶ。",
+    "BCとDEは地面に垂直、各三角形は非退化。",
+    "例題1〜3ではCが直角、Aが基準角。"
+  ],
+  "sourceRefs": [
+    "guide-similarity",
+    "guide-trig-definitions",
+    "guide-question-1-1",
+    "guide-question-1-2",
+    "guide-question-1-3"
+  ],
+  "steps": [
+    {
+      "id": "height",
+      "statement": "CとEが地面上にあり、BCとDEは地面に垂直なので、点B・点Dの高さはそれぞれBC・DE。",
+      "basisRefs": [
+        "guide-similarity"
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "similarity",
+      "statement": "∠BAC＝∠DAEで、∠ACB＝∠AED＝90°。二組の角がそれぞれ等しいので△ABC∽△ADE。",
+      "basisRefs": [
+        "guide-similarity"
+      ],
+      "dependsOn": [
+        "height"
+      ]
+    },
+    {
+      "id": "scale",
+      "statement": "BCとDEは対応辺で、AD÷AB＝10÷5＝2。よってDE＝BC×2＝3×2＝6 m。",
+      "basisRefs": [
+        "guide-similarity"
+      ],
+      "dependsOn": [
+        "similarity"
+      ]
+    },
+    {
+      "id": "invariance",
+      "statement": "正の共通倍率kを使うと、(ka)/(kc)=a/c、(kb)/(kc)=b/c、(ka)/(kb)=a/b。坂では6/10＝3/5。",
+      "basisRefs": [
+        "guide-similarity",
+        "guide-trig-definitions"
+      ],
+      "dependsOn": [
+        "scale"
+      ]
+    },
+    {
+      "id": "definition",
+      "statement": "Aの対辺をa、底辺をb、斜辺をcとすると、sin A=a/c、cos A=b/c、tan A=a/b。水平距離4 m、坂の高さ3 mの例ではtan A=3/4。",
+      "basisRefs": [
+        "guide-trig-definitions"
+      ],
+      "dependsOn": [
+        "invariance"
+      ]
+    },
+    {
+      "id": "applications",
+      "statement": "三図ともAを基準にすると対辺BC、底辺AC、斜辺AB。比の順序は例1が(5/13,12/13,5/12)、例2が(1/√5,2/√5,1/2)、例3が(2/3,√5/3,2/√5)。例3のABは水平でもCの向かいの斜辺。",
+      "basisRefs": [
+        "guide-question-1-1",
+        "guide-question-1-2",
+        "guide-question-1-3"
+      ],
+      "dependsOn": [
+        "definition"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "learningGoal": "直角三角形で基準角と直角を見つけ、対応する三辺から正弦・余弦・正接を求める。相似な図形で比が変わらない理由を説明する。",
+  "symbols": [
+    {
+      "id": "slope-height",
+      "definitionRef": "A1-01",
+      "scope": "BCとDEは地面に垂直な高さ。"
+    },
+    {
+      "id": "angle-A",
+      "definitionRef": "A1-02",
+      "scope": "二つの直角三角形に共通する鋭角。例題でも指定された基準角。"
+    },
+    {
+      "id": "corresponding-sides",
+      "definitionRef": "A1-02",
+      "scope": "ABとAD、BCとDE、ACとAE。"
+    },
+    {
+      "id": "scale-factor",
+      "definitionRef": "A1-03",
+      "scope": "対応する二つの長さの比。ここではAD÷AB＝2。"
+    },
+    {
+      "id": "ratio-invariance",
+      "definitionRef": "A1-04",
+      "scope": "同じ倍率を分子・分母に掛けても比は同じ。"
+    },
+    {
+      "id": "opposite-side",
+      "definitionRef": "A1-05",
+      "scope": "基準角の向かい側の辺。"
+    },
+    {
+      "id": "hypotenuse",
+      "definitionRef": "A1-05",
+      "scope": "直角の向かい側の辺。"
+    },
+    {
+      "id": "adjacent-side",
+      "definitionRef": "A1-05",
+      "scope": "基準角に接する斜辺以外の辺。"
+    },
+    {
+      "id": "sin-A",
+      "definitionRef": "A1-05",
+      "scope": "対辺÷斜辺。"
+    },
+    {
+      "id": "cos-A",
+      "definitionRef": "A1-05",
+      "scope": "底辺÷斜辺。"
+    },
+    {
+      "id": "tan-A",
+      "definitionRef": "A1-05",
+      "scope": "対辺÷底辺。"
+    }
+  ],
+  "conceptDependencies": [
+    {
+      "node": "A1-01",
+      "requires": [],
+      "produces": [
+        "slope-height"
+      ]
+    },
+    {
+      "node": "A1-02",
+      "requires": [
+        "slope-height"
+      ],
+      "produces": [
+        "angle-A",
+        "corresponding-sides"
+      ]
+    },
+    {
+      "node": "A1-03",
+      "requires": [
+        "corresponding-sides"
+      ],
+      "produces": [
+        "scale-factor"
+      ]
+    },
+    {
+      "node": "A1-04",
+      "requires": [
+        "scale-factor"
+      ],
+      "produces": [
+        "ratio-invariance"
+      ]
+    },
+    {
+      "node": "A1-05",
+      "requires": [
+        "angle-A",
+        "ratio-invariance"
+      ],
+      "produces": [
+        "opposite-side",
+        "hypotenuse",
+        "adjacent-side",
+        "sin-A",
+        "cos-A",
+        "tan-A"
+      ]
+    },
+    {
+      "node": "A1-06",
+      "requires": [
+        "opposite-side",
+        "hypotenuse",
+        "adjacent-side",
+        "sin-A",
+        "cos-A",
+        "tan-A"
+      ],
+      "produces": []
+    },
+    {
+      "node": "A1-07",
+      "requires": [
+        "angle-A",
+        "opposite-side",
+        "hypotenuse",
+        "adjacent-side",
+        "sin-A",
+        "cos-A",
+        "tan-A"
+      ],
+      "produces": []
+    },
+    {
+      "node": "A1-08",
+      "requires": [
+        "angle-A",
+        "opposite-side",
+        "hypotenuse",
+        "adjacent-side",
+        "sin-A",
+        "cos-A",
+        "tan-A"
+      ],
+      "produces": []
+    }
+  ],
+  "organizationReason": "高さの判断から対応辺・倍率に進み、比が角で決まる根拠を得てから名称と定義を示す。例題は通常の向き、左右の反転、斜辺が水平の順で、辺の判定に角と直角を使えることを確かめる。"
+}

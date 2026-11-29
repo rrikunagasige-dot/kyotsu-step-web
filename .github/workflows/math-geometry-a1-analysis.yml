@@ -1,0 +1,75 @@
+name: Review the A1 concepts, precedents and mathematics
+
+on:
+  push:
+    branches: [work/math-geometry-a1-20261130]
+    paths: [.github/workflows/math-geometry-a1-analysis.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: math-geometry-a1-20261130
+  cancel-in-progress: false
+
+jobs:
+  analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      A1_ANALYSIS_PARENT: aefadeee1c182c70410825336f64bbaf8040fc41
+      A1_SOURCE_HEAD: 52870e3f7992a02f82efa4e41367a423f0dbdaf4
+      A1_ARCHIVE_SHA256: ff52177ad020345a7c744627b899ef9882adc97f6cc0b87c4a98ab65c5252aa9
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          path: runner
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_SOURCE_HEAD }}
+          persist-credentials: false
+          path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46277731918
+          name: geometry-a1-source-46277731918
+          path: ${{ runner.temp }}/geometry-a1-source-parent
+      - name: Run the three source-bound pedagogy and mathematics reviews
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C runner show -s --format=%P HEAD)" = "$A1_ANALYSIS_PARENT"
+          test "$(git -C source rev-parse HEAD)" = "$A1_SOURCE_HEAD"
+          evidence="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-a1-analysis.yml "$evidence"/{A1_KNOWLEDGE.json,A1_ARGUMENT.json,A1_CONCEPT_TO_MATH.py} | sort) <(git -C runner diff --name-only "$A1_ANALYSIS_PARENT" HEAD | sort)
+          archive="$RUNNER_TEMP/geometry-a1-source-parent/geometry-a1-source.tar.gz"
+          printf '%s  %s\n' "$A1_ARCHIVE_SHA256" "$archive" | sha256sum --check
+          output="$(mktemp -d "$RUNNER_TEMP/geometry-a1-analysis.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$output"
+          (cd source && pnpm install --frozen-lockfile --ignore-scripts)
+          python3 -B "runner/$evidence/A1_CONCEPT_TO_MATH.py" --root source --store "$output/store" --knowledge "runner/$evidence/A1_KNOWLEDGE.json" --argument "runner/$evidence/A1_ARGUMENT.json" --out "$output/next-after-analysis.json"
+          tar -C "$output" -czf "$RUNNER_TEMP/geometry-a1-analysis.tar.gz" store ready-plan.json next-after-analysis.json after-C02_CONCEPT.json after-C03_PATTERN.json after-C04_SOLUTION.json
+          (cd "$RUNNER_TEMP" && sha256sum geometry-a1-analysis.tar.gz > geometry-a1-analysis.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-analysis-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/geometry-a1-analysis.tar.gz
+            ${{ runner.temp }}/geometry-a1-analysis.sha256
+          if-no-files-found: error

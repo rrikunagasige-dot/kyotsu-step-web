@@ -8,7 +8,7 @@ import type { TextbookUnit } from '../domain/textbookSchema'
 import { textbookRepository } from '../repositories/textbookRepository'
 import { physicsTextbookParts } from '../data/textbook/chapterCatalog'
 import { chapter1LearningChunks, chapter1Localized } from '../data/textbook/ch01/chapter1Architecture'
-import { mathTextbookTopicHasAllUnits, mathTextbookTopics } from '../data/textbook/math'
+import { mathDataAnalysisReviewEnabled, mathTextbookTopicHasAllUnits, mathTextbookTopics } from '../data/textbook/math'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
 import { useI18n } from '../i18n/runtime'
 import { subjectLabel } from '../i18n/labels'
@@ -350,6 +350,11 @@ export function LearningSetupPage() {
                   number: '3',
                   label: { ja: '集合と命題', zh: '集合与命题' },
                 },
+                ...(mathDataAnalysisReviewEnabled ? [{
+                  id: 'math-ch05-data-analysis',
+                  number: '5',
+                  label: { ja: 'データの分析', zh: '数据分析' },
+                }] : []),
               ] as const).map((chapter) => (
                 <section
                   className="textbook-part-group"
@@ -364,10 +369,15 @@ export function LearningSetupPage() {
                     {mathTextbookTopics
                       .filter((topic) => topic.chapterId === chapter.id)
                       .map((topic) => {
-                        const topicUnits = textbookUnits.filter((unit) =>
-                          unit.subject === 'math-1a' &&
-                          topic.unitIds.some((unitId) => unitId === unit.unitId),
-                        )
+                        const topicUnits = chapter.id === 'math-ch05-data-analysis'
+                          ? topic.unitIds.flatMap((unitId) => {
+                            const unit = textbookUnits.find((entry) => entry.unitId === unitId && entry.subject === 'math-1a')
+                            return unit ? [unit] : []
+                          })
+                          : textbookUnits.filter((unit) =>
+                            unit.subject === 'math-1a' &&
+                            topic.unitIds.some((unitId) => unitId === unit.unitId),
+                          )
                         const topicReady = mathTextbookTopicHasAllUnits(
                           topic.id,
                           topicUnits.map((unit) => unit.unitId),

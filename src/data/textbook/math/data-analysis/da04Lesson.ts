@@ -159,24 +159,69 @@ const rawDa04Unit = {
       { id: 'variance-identity', type: 'heading', text: "分散の別式がなぜ成り立つか" },
       {
         id: 'constant-mean', type: 'paragraph', parts: [
-          { type: 'text', text: "記録をx、その平均をmとします。一つの記録の偏差の二乗を展開します。n個の各項を平均するとき、mはどの記録でも同じです。" },
+          { type: 'text', text: "記録を " },
+          { type: 'math', latex: 'x_1,\\dots,x_n' },
+          { type: 'text', text: "、平均を " },
+          { type: 'math', latex: 'm' },
+          { type: 'text', text: " とします。まず、一つの記録 " },
+          { type: 'math', latex: 'x_i' },
+          { type: 'text', text: " の偏差の二乗を展開します。" },
         ],
       },
-      { id: 'expand-deviation', type: 'formula', parts: [{ type: 'math', latex: "(x-m)^2=x^2-2mx+m^2" }] },
       {
-        id: 'ask-da04-05', type: 'paragraph', parts: [
-          { type: 'text', text: "展開した中央の項 −2mx の平均を求めると、どうなりますか？" },
+        id: 'expand-deviation', type: 'formula', derivationId: 'da04-variance-expand', parts: [
+          { type: 'math', latex: '\\begin{aligned}&(x_i-m)^2\\\\&=x_i^2-2mx_i+m^2\\end{aligned}' },
+        ],
+      },
+      {
+        id: 'variance-middle-term', type: 'paragraph', derivationId: 'da04-variance-expand', parts: [
+          { type: 'text', text: "どの記録でも " },
+          { type: 'math', latex: 'm' },
+          { type: 'text', text: " は等しく、記録の平均は " },
+          { type: 'math', latex: 'm' },
+          { type: 'text', text: " です。中央の項の平均を求めます。" },
+        ],
+      },
+      {
+        id: 'ask-da04-05', type: 'formula', derivationId: 'da04-variance-expand', parts: [
+          { type: 'math', latex: '\\small -2m\\cdot\\dfrac{x_1+\\cdots+x_n}{n}=' },
           { type: 'choice', itemId: 'da04-05' },
         ],
       },
       {
-        id: 'explain-da04-05', type: 'paragraph', parts: [
-          { type: 'text', text: "xの平均はmなので、−2m×mで−2m²です。最後の項m²も各記録で同じです。したがって分散は『x²の平均−2m²＋m²』、つまり" },
-          { type: 'term', text: "二乗の平均−平均の二乗" },
-          { type: 'text', text: "と表せます。" },
+        id: 'variance-middle-substitution', type: 'formula', derivationId: 'da04-variance-expand', parts: [
+          { type: 'math', latex: '-2m\\cdot m=-2m^2' },
         ],
       },
-      { id: 'variance-identity-line', type: 'formula', parts: [{ type: 'math', latex: "\\frac{x_1^2+\\cdots+x_n^2}{n}-m^2" }] },
+      {
+        id: 'explain-da04-05', type: 'paragraph', derivationId: 'da04-variance-expand', parts: [
+          { type: 'text', text: "分散を " },
+          { type: 'math', latex: 's^2' },
+          { type: 'text', text: " とします。展開した三つの項を、それぞれ平均します。" },
+        ],
+      },
+      {
+        id: 'variance-identity-line', type: 'formula', derivationId: 'da04-variance-expand', parts: [
+          {
+            type: 'math',
+            latex: [
+              '\\scriptsize\\begin{aligned}',
+              's^2&=\\dfrac{(x_1-m)^2+\\cdots+(x_n-m)^2}{n}\\\\',
+              '&=\\dfrac{x_1^2+\\cdots+x_n^2}{n}-2m\\cdot m+m^2\\\\',
+              '&=\\dfrac{x_1^2+\\cdots+x_n^2}{n}-2m^2+m^2\\\\',
+              '&=\\dfrac{x_1^2+\\cdots+x_n^2}{n}-m^2',
+              '\\end{aligned}',
+            ].join(''),
+          },
+        ],
+      },
+      {
+        id: 'variance-identity-result', type: 'paragraph', parts: [
+          { type: 'text', text: "このように、分散はデータの" },
+          { type: 'term', text: "二乗の平均−平均の二乗" },
+          { type: 'text', text: "で求められます。" },
+        ],
+      },
       {
         id: 'ask-da04-06', type: 'paragraph', parts: [
           { type: 'text', text: "新しい記録 1、2、6 では平均が3、二乗の平均が41/3です。分散はどれですか？" },
@@ -310,7 +355,7 @@ const rawDa04Unit = {
         purpose: 'relation-selection', scaffoldLevel: 'light',
         choices: ["−2m²", "−2m", "0", "＋2m²"],
         wrongChoiceHints: {
-          "−2m": "−2mは記録ごとに変わりませんが、xの平均はいくつでしょうか。",
+          "−2m": "平均を表す分数をmに置き換えます。係数−2mはそのままです。",
           "0": "ここで平均する項は、符号のある偏差そのものではありません。",
           "＋2m²": "中央の項の符号を確認しましょう。",
         },

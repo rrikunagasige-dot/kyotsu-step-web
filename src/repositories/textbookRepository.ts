@@ -1,5 +1,5 @@
 import { builtInTextbookUnits } from '../data/textbookUnits'
-import { mathNumbersReviewUnitIds } from '../data/textbook/math/mathCatalog'
+import { mathDataAnalysisReviewUnitIds, mathNumbersReviewUnitIds } from '../data/textbook/math/mathCatalog'
 import type { TextbookUnit } from '../domain/textbookSchema'
 
 export interface TextbookRepository {
@@ -14,7 +14,7 @@ class StaticTextbookRepository implements TextbookRepository {
   }
 
   async listLearningSetup() {
-    const reviewVisible = new Set(mathNumbersReviewUnitIds)
+    const reviewVisible = new Set([...mathNumbersReviewUnitIds, ...mathDataAnalysisReviewUnitIds])
     return builtInTextbookUnits.filter((unit) =>
       unit.status === 'published' ||
       (unit.status === 'review' && reviewVisible.has(unit.unitId)),

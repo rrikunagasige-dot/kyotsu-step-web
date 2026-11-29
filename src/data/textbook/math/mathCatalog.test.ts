@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mathSetUnit } from './set/setLesson'
 import { mathNumbersReviewUnitIds, mathTextbookNextUnitId, mathTextbookTopicForUnit, mathTextbookTopicHasAllUnits, mathTextbookTopics } from './mathCatalog'
 import { mathTextbookUnits } from './index'
@@ -205,6 +205,33 @@ describe('math textbook catalog', () => {
     }
     for (const id of ['math-propositions-reading', 'math-propositions-proof', 'math-quantifiers-all-exists', 'math-functions-conditions']) {
       expect(visibleIds).not.toContain(id)
+    }
+  })
+
+  it('adds chapter five only in the review build and keeps inquiries independent', async () => {
+    vi.stubEnv('VITE_MATH_DATA_ANALYSIS_REVIEW', 'true')
+    vi.resetModules()
+    try {
+      const catalog = await import('./mathCatalog')
+      const { textbookRepository: reviewRepository } = await import('../../../repositories/textbookRepository')
+      const topics = catalog.mathTextbookTopics.filter(topic => topic.chapterId === 'math-ch05-data-analysis')
+      const chapterUnits = mathTextbookUnits.filter(unit => unit.chapter?.chapterId === 'math-ch05-data-analysis')
+      const ids = chapterUnits.map(unit => unit.unitId)
+      expect(catalog.mathDataAnalysisReviewEnabled).toBe(true)
+      expect(topics.map(topic => topic.unitIds)).toEqual([ids.slice(0, 11), [ids[11]], [ids[12]]])
+      expect(catalog.mathDataAnalysisReviewUnitIds).toEqual(ids)
+      expect(chapterUnits.flatMap(unit => unit.sections.flatMap(section => section.items))).toHaveLength(90)
+      for (let index = 0; index < ids.length; index += 1) {
+        expect(catalog.mathTextbookNextUnitId(ids[index])).toBe(index < 10 ? ids[index + 1] : undefined)
+      }
+      const setupIds = (await reviewRepository.listLearningSetup()).map(unit => unit.unitId)
+      const publishedIds = (await reviewRepository.listPublished()).map(unit => unit.unitId)
+      expect(setupIds.filter(id => ids.includes(id))).toEqual(ids)
+      expect(publishedIds.filter(id => ids.includes(id))).toEqual([])
+      expect(catalog.mathNumbersReviewUnitIds).toHaveLength(14)
+    } finally {
+      vi.unstubAllEnvs()
+      vi.resetModules()
     }
   })
 })

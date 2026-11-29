@@ -14,7 +14,7 @@ describe('DA02 representative values', () => {
     const answers = ['5', '左から3番目の2', '2と3の平均をとる', '4', '平均値は大きくなり、中央値は同じ', '22.5分', '(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷12', '22.5分', '各人の記録を階級の真ん中に置き換えたため']
     expect(section.items.map(item => item.answer)).toEqual(answers)
     expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4])
-    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph'
+    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))

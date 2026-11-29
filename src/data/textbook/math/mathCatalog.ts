@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 export type MathTextbookPracticeLink = {
   topicId: string
   questionNumbers: readonly number[]
@@ -20,6 +22,47 @@ export type MathTextbookTopicCatalogEntry = {
  * 別チャットの practice 作業と runtime dependency を作らず、
  * setup 統合時に最新 practice taxonomy と照合する。
  */
+export const mathDataAnalysisReviewEnabled = Boolean(import.meta.env && import.meta.env.VITE_MATH_DATA_ANALYSIS_REVIEW === 'true')
+
+const mathDataAnalysisReviewTopics: readonly MathTextbookTopicCatalogEntry[] = [
+  {
+    id: 'data-analysis-main',
+    chapterId: 'math-ch05-data-analysis',
+    label: { ja: 'データの分析を学ぶ', zh: '学习数据分析' },
+    flow: {
+      ja: '度数分布・代表値・散らばりから、相関と仮説検定まで学ぶ。',
+      zh: '从频数分布、代表值和离散程度学到相关与假设检验。',
+    },
+    practiceLinks: [],
+    unitIds: Array.from({ length: 11 }, (_, index) => `math-data-analysis-da${String(index + 1).padStart(2, '0')}`),
+    learnerHeadings: [],
+  },
+  {
+    id: 'data-analysis-spread-inquiry',
+    chapterId: 'math-ch05-data-analysis',
+    label: { ja: 'データの散らばりを比べる', zh: '比较数据的离散程度' },
+    flow: {
+      ja: '基準からの距離と、その二乗の平均を比べる。',
+      zh: '比较各数据到基准的距离，以及距离平方的平均值。',
+    },
+    practiceLinks: [],
+    unitIds: ['math-data-analysis-da12'],
+    learnerHeadings: [],
+  },
+  {
+    id: 'data-analysis-city-inquiry',
+    chapterId: 'math-ch05-data-analysis',
+    label: { ja: '札幌と名古屋の気温と支出を比べる', zh: '比较札幌与名古屋的气温和支出' },
+    flow: {
+      ja: '2024年の月別データを同じ目盛りの散布図で比べる。',
+      zh: '用相同刻度的散点图比较两市2024年的月度数据。',
+    },
+    practiceLinks: [],
+    unitIds: ['math-data-analysis-da13'],
+    learnerHeadings: [],
+  },
+]
+
 export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
   {
     id: 'numbers-polynomials',
@@ -103,12 +146,17 @@ export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
     unitIds: ['math-propositions-proof'],
     learnerHeadings: [],
   },
+  ...(mathDataAnalysisReviewEnabled ? mathDataAnalysisReviewTopics : []),
 ] as const
 
 // The chapter-1 units are deliberately learner-visible as review previews.
 export const mathNumbersReviewUnitIds = mathTextbookTopics
   .filter((topic) => topic.chapterId === 'math-ch01-numbers-expressions')
   .flatMap((topic) => topic.unitIds)
+
+export const mathDataAnalysisReviewUnitIds = mathDataAnalysisReviewEnabled
+  ? mathDataAnalysisReviewTopics.flatMap((topic) => topic.unitIds)
+  : []
 
 export function mathTextbookTopicForUnit(unitId: string) {
   return mathTextbookTopics.find((topic) => topic.unitIds.includes(unitId))

@@ -18,7 +18,7 @@ describe('DA04 variance and standard deviation', () => {
       '平均は1増え、分散は同じ', '−4、0、＋4', 'a倍', '2倍', '5/9倍',
     ])
     expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4])
-    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph'
+    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
@@ -49,8 +49,12 @@ describe('DA04 variance and standard deviation', () => {
 
   it('renders formulas, checks the staged table values and preserves the review boundary', async () => {
     const latex = section.readingFlow.flatMap(block => block.type === 'formula' ? block.parts.flatMap(part => part.type === 'math' ? [part.latex] : []) : [])
-    expect(latex).toHaveLength(4)
+    expect(latex).toHaveLength(6)
     for (const formula of latex) expect(renderToString(formula, { throwOnError: true })).toContain('katex')
+    const proof = section.readingFlow.find(block => block.type === 'formula' && block.id === 'variance-identity-line')
+    expect(proof).toMatchObject({ derivationId: 'da04-variance-expand' })
+    const proofLatex = proof?.type === 'formula' && proof.parts[0].type === 'math' ? proof.parts[0].latex : ''
+    expect(renderToString(proofLatex, { throwOnError: true }).match(/<mtr>/g)).toHaveLength(4)
     expect(figure('squared-deviations-table')).not.toContain('>8/3<')
     expect(figure('variance-table')).toContain('>8/3<')
     expect(figure('variance-identity-comparison').match(/>14\/3<\/text>/g)).toHaveLength(2)

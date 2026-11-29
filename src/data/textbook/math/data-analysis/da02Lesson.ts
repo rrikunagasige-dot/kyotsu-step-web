@@ -72,18 +72,23 @@ const rawDa02Unit = {
       { id: 'mean-and-median', type: 'heading', text: "合計を保つ値と、並べた中央の値" },
       {
         id: 'intro', type: 'paragraph', parts: [
-          { type: 'text', text: "五人の記録を一つの値で表すとしたら、何を知りたいですか。小さい順に、1、2、2、3、17と並んでいます。" },
+          { type: 'text', text: "五人の記録は、小さい順に1、2、2、3、17です。合計を求め、五人に等しく分けます。" },
         ],
       },
       {
-        id: 'ask-da02-01', type: 'paragraph', parts: [
-          { type: 'text', text: "合計が同じになるように五人に等しく分けると、一人分はいくつですか？" },
+        id: 'mean-sum', type: 'formula', derivationId: 'da02-mean-calculation', parts: [
+          { type: 'math', latex: '1+2+2+3+17=25' },
+        ],
+      },
+      {
+        id: 'ask-da02-01', type: 'formula', derivationId: 'da02-mean-calculation', parts: [
+          { type: 'math', latex: '25\\div 5=' },
           { type: 'choice', itemId: 'da02-01' },
         ],
       },
       {
         id: 'explain-da02-01', type: 'paragraph', parts: [
-          { type: 'text', text: "合計は25です。五人分を同じ量にすると25÷5で5になります。このように合計をデータの個数で割った値を" },
+          { type: 'text', text: "合計をデータの個数で割った値を" },
           { type: 'term', text: "平均値" },
           { type: 'text', text: "といいます。" },
         ],
@@ -111,14 +116,24 @@ const rawDa02Unit = {
       {
         id: 'ask-da02-03', type: 'paragraph', parts: [
           { type: 'text', text: "四つの記録 " },
-          { type: 'math', latex: "1,2,3,17" },
-          { type: 'text', text: " の中央値を、中央にある二つの値からどう求めますか？" },
+          { type: 'math', latex: '1,\\;2,\\;3,\\;17' },
+          { type: 'text', text: " の中央に並ぶ二つの値から、中央値をどう求めますか？" },
           { type: 'choice', itemId: 'da02-03' },
         ],
       },
       {
-        id: 'explain-da02-03', type: 'paragraph', parts: [
-          { type: 'text', text: "中央の二つは2と3です。記録が偶数個のときは中央の二値の平均をとるので、この中央値は2.5です。" },
+        id: 'explain-da02-03', type: 'paragraph', derivationId: 'da02-even-median-calculation', parts: [
+          { type: 'text', text: "中央に並ぶ値は2と3です。その中間を求めます。" },
+        ],
+      },
+      {
+        id: 'even-median-calculation', type: 'formula', derivationId: 'da02-even-median-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}&\\dfrac{2+3}{2}\\\\&=\\dfrac{5}{2}\\\\&=2.5\\end{aligned}' },
+        ],
+      },
+      {
+        id: 'even-median-result', type: 'paragraph', parts: [
+          { type: 'text', text: "したがって、中央値は2.5です。" },
         ],
       },
       { id: 'mode-and-purpose', type: 'heading', text: "多く現れる値と、目的に応じた比較" },
@@ -238,7 +253,7 @@ const rawDa02Unit = {
           "2",
         ],
         wrongChoiceHints: {
-          "2": "並びの位置ではなく、五つを合わせた量を確かめましょう。",
+          "2": "合計25を、記録の個数5で割ります。",
         },
         hints: ["まず五つを足し、次に何人分かを考えましょう。"],
       },

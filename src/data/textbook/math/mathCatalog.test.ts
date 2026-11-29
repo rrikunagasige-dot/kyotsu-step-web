@@ -144,6 +144,7 @@ describe('math textbook catalog', () => {
       'math-quantifiers-all-exists',
       'math-functions-conditions',
       'math-data-analysis-da01',
+      'math-data-analysis-da02',
     ])
   })
 

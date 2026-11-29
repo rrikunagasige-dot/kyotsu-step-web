@@ -1,0 +1,385 @@
+import { validateTextbookUnits } from '../../../../domain/textbookSchema'
+
+const rawDa02Unit = {
+  schemaVersion: '1.1',
+  unitId: 'math-data-analysis-da02',
+  revision: 1,
+  status: 'review',
+  subject: 'math-1a',
+  chapter: {
+    chapterId: 'math-ch05-data-analysis',
+    chapterNumber: '5',
+    chapterTitle: 'データの分析',
+    unitCode: '5DA02',
+    orderInChapter: 2,
+    sourcePages: [144, 145],
+  },
+  title: 'データの代表値',
+  source: {
+    type: 'reference',
+    label: '啓林館版 深進数学Ⅰ 第5章 第1節 データの代表値',
+    rightsNote: '準拠ガイド p.175 の対応範囲を参照。本文・設問・図表は新規制作。',
+  },
+  objectives: [
+    '平均値、中央値、最頻値が表す特徴を区別する',
+    '大きな値が平均値と中央値に与える影響を比べる',
+    '階級値と度数で平均を見積もり、元の値を使った計算と比べる',
+  ],
+  sections: [{
+    id: 'lesson',
+    number: '01',
+    title: '本文',
+    role: 'concept',
+    figures: [
+      {
+        id: 'median-before',
+        src: '/assets/math/textbook/data-analysis/da02/median-before.svg',
+        alt: "1、2、2、3、17を小さい順に、1番から5番まで置いた列。",
+        overlays: [],
+      },
+      {
+        id: 'median-after',
+        src: '/assets/math/textbook/data-analysis/da02/median-after.svg',
+        alt: "小さい順の1、2、2、3、17のうち、3番の2を強調。前にも後ろにも二つずつある。",
+        overlays: [],
+      },
+      {
+        id: 'extreme-comparison',
+        src: '/assets/math/textbook/data-analysis/da02/extreme-comparison.svg',
+        alt: "最後の値を17から37に変える前後を比較。平均値は5から9に増え、中央値は2のまま。",
+        overlays: [],
+      },
+      {
+        id: 'class-values-empty',
+        src: '/assets/math/textbook/data-analysis/da02/class-values-empty.svg',
+        alt: "通学時間の度数表。10以上15未満は2人、15以上20未満は3人、20以上25未満は5人、25以上30未満は2人。階級値の列は空欄。",
+        overlays: [],
+      },
+      {
+        id: 'class-values-filled',
+        src: '/assets/math/textbook/data-analysis/da02/class-values-filled.svg',
+        alt: "通学時間の度数表。順に2人と12.5分、3人と17.5分、5人と22.5分、2人と27.5分。合計12人。",
+        overlays: [],
+      },
+      {
+        id: 'mean-comparison',
+        src: '/assets/math/textbook/data-analysis/da02/mean-comparison.svg',
+        alt: "元の記録の平均は236分を12人で割った約19.67分。階級値を使った見積りは245分を12人で割った約20.42分。",
+        overlays: [],
+      },
+    ],
+    readingFlow: [
+      { id: 'mean-and-median', type: 'heading', text: "合計を保つ値と、並べた中央の値" },
+      {
+        id: 'intro', type: 'paragraph', parts: [
+          { type: 'text', text: "五人の記録を一つの値で表すとしたら、何を知りたいですか。小さい順に、1、2、2、3、17と並んでいます。" },
+        ],
+      },
+      {
+        id: 'ask-da02-01', type: 'paragraph', parts: [
+          { type: 'text', text: "合計が同じになるように五人に等しく分けると、一人分はいくつですか？" },
+          { type: 'choice', itemId: 'da02-01' },
+        ],
+      },
+      {
+        id: 'explain-da02-01', type: 'paragraph', parts: [
+          { type: 'text', text: "合計は25です。五人分を同じ量にすると25÷5で5になります。このように合計をデータの個数で割った値を" },
+          { type: 'term', text: "平均値" },
+          { type: 'text', text: "といいます。" },
+        ],
+      },
+      { id: 'median-position', type: 'figure', figureId: 'median-before', hideAfterItemId: 'da02-02' },
+      {
+        id: 'ask-da02-02', type: 'paragraph', parts: [
+          { type: 'text', text: "小さい順の五つの記録で、前にも後ろにも二つずつある記録はどれですか？" },
+          { type: 'choice', itemId: 'da02-02' },
+        ],
+      },
+      {
+        id: 'explain-da02-02', type: 'paragraph', parts: [
+          { type: 'text', text: "真ん中は3番目の2です。小さい順に並べたときの中央の値を" },
+          { type: 'term', text: "中央値" },
+          { type: 'text', text: "といいます。" },
+        ],
+      },
+      { id: 'median-highlight', type: 'figure', figureId: 'median-after' },
+      {
+        id: 'median-even-rule', type: 'paragraph', parts: [
+          { type: 'text', text: "記録が偶数個のときは、中央に並ぶ二つの値を使い、その中間を中央値とします。" },
+        ],
+      },
+      {
+        id: 'ask-da02-03', type: 'paragraph', parts: [
+          { type: 'text', text: "四つの記録 " },
+          { type: 'math', latex: "1,2,3,17" },
+          { type: 'text', text: " の中央値を、中央にある二つの値からどう求めますか？" },
+          { type: 'choice', itemId: 'da02-03' },
+        ],
+      },
+      {
+        id: 'explain-da02-03', type: 'paragraph', parts: [
+          { type: 'text', text: "中央の二つは2と3です。記録が偶数個のときは中央の二値の平均をとるので、この中央値は2.5です。" },
+        ],
+      },
+      { id: 'mode-and-purpose', type: 'heading', text: "多く現れる値と、目的に応じた比較" },
+      {
+        id: 'ask-da02-04', type: 'paragraph', parts: [
+          { type: 'text', text: "一番よく出る値を" },
+          { type: 'term', text: "最頻値" },
+          { type: 'text', text: "といいます。 " },
+          { type: 'math', latex: "4,4,4,8,12" },
+          { type: 'text', text: " の最頻値はいくつですか？" },
+          { type: 'choice', itemId: 'da02-04' },
+        ],
+      },
+      {
+        id: 'explain-da02-04', type: 'paragraph', parts: [
+          { type: 'text', text: "4が3回出ているので、最頻値は4です。同じ最多回数の値が複数なら、それぞれが最頻値になります。" },
+        ],
+      },
+      {
+        id: 'compare-lists', type: 'paragraph', parts: [
+          { type: 'text', text: "変更前　1、2、2、3、17。変更後　1、2、2、3、37。前の四つの値は同じです。" },
+        ],
+      },
+      {
+        id: 'ask-da02-05', type: 'paragraph', parts: [
+          { type: 'math', latex: "1,2,2,3,17" },
+          { type: 'text', text: " の17だけを37に変えます。平均値と中央値はどうなりますか？" },
+          { type: 'choice', itemId: 'da02-05' },
+        ],
+      },
+      {
+        id: 'explain-da02-05', type: 'paragraph', parts: [
+          { type: 'text', text: "合計は25から45に変わるので平均値は5から9になります。3番目は2のままなので中央値は2です。中央の位置を知りたい場合と、全体の量を等しく分けた値を知りたい場合では、着目する値が異なります。" },
+        ],
+      },
+      { id: 'extreme-comparison', type: 'figure', figureId: 'extreme-comparison' },
+      { id: 'class-value-estimate', type: 'heading', text: "階級でまとめたデータから近い値を求める" },
+      {
+        id: 'class-values-context', type: 'paragraph', parts: [
+          { type: 'text', text: "最初のクラスの通学時間を、度数分布表から考えます。区間内の値が分からないので、ここでは区間の真ん中で代表させます。" },
+        ],
+      },
+      { id: 'class-values-pending', type: 'figure', figureId: 'class-values-empty', hideAfterItemId: 'da02-06' },
+      {
+        id: 'ask-da02-06', type: 'paragraph', parts: [
+          { type: 'text', text: "20分以上25分未満の階級の真ん中は何分ですか？" },
+          { type: 'choice', itemId: 'da02-06' },
+        ],
+      },
+      {
+        id: 'explain-da02-06', type: 'paragraph', parts: [
+          { type: 'text', text: "真ん中は22.5分です。区間を代表させるこの値を" },
+          { type: 'term', text: "階級値" },
+          { type: 'text', text: "といいます。" },
+        ],
+      },
+      { id: 'class-values-complete', type: 'figure', figureId: 'class-values-filled' },
+      {
+        id: 'ask-da02-07', type: 'paragraph', parts: [
+          { type: 'text', text: "12.5、17.5、22.5、27.5分を階級値に使うとき、最初のクラスの平均を見積もる式はどれですか？" },
+          { type: 'choice', itemId: 'da02-07' },
+        ],
+      },
+      {
+        id: 'explain-da02-07', type: 'paragraph', parts: [
+          { type: 'text', text: "各階級の全員を階級値で置き換えると、見積もった合計は245分です。245÷12で約20.42分になります。" },
+        ],
+      },
+      {
+        id: 'weighted-products', type: 'paragraph', parts: [
+          { type: 'text', text: "階級ごとの見積りは、12.5分×2人で25分、17.5分×3人で52.5分、22.5分×5人で112.5分、27.5分×2人で55分です。" },
+        ],
+      },
+      {
+        id: 'ask-da02-08', type: 'paragraph', parts: [
+          { type: 'text', text: "最初のクラスの度数分布表で、一番多い階級の階級値は何分ですか？" },
+          { type: 'choice', itemId: 'da02-08' },
+        ],
+      },
+      {
+        id: 'explain-da02-08', type: 'paragraph', parts: [
+          { type: 'text', text: "度数5の階級は20分以上25分未満で、階級値は22.5分です。この求め方で得る最頻値は、最大度数の階級を代表する値です。" },
+        ],
+      },
+      {
+        id: 'original-records', type: 'paragraph', parts: [
+          { type: 'text', text: "最初のクラスの元の記録を戻します。20、15、28、12、22、16、24、14、20、25、21、19（分）。" },
+        ],
+      },
+      {
+        id: 'ask-da02-09', type: 'paragraph', parts: [
+          { type: 'text', text: "元の記録を使うと合計は236分、階級値を使うと245分でした。差が出た理由はどれですか？" },
+          { type: 'choice', itemId: 'da02-09' },
+        ],
+      },
+      {
+        id: 'explain-da02-09', type: 'paragraph', parts: [
+          { type: 'text', text: "元の記録では236÷12で約19.67分、階級値では245÷12で約20.42分です。元の記録なら20分が2回出たことも分かります。度数分布表からは、20〜25分に5人いることは読めても、20分が2回出たかまでは分かりません。" },
+        ],
+      },
+      { id: 'mean-comparison', type: 'figure', figureId: 'mean-comparison' },
+      { id: 'summary-marker', type: 'marker', kind: 'summary', text: 'まとめ' },
+      {
+        id: 'summary', type: 'paragraph', parts: [
+          { type: 'text', text: "合計を等しく分けた値、順に並べた中央、一番よく現れる値は、データの別の特徴を伝えます。階級値を使うと、区間にまとめたデータから平均を見積もれます。中心が同じでも、どのくらい広がっているかは同じでしょうか。" },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: 'da02-01', label: "合計を五人で等しく分ける",
+        prompt: "合計が同じになるように五人に等しく分けると、一人分はいくつですか？",
+        answer: "5", answerType: 'number',
+        purpose: 'concept-formation', scaffoldLevel: 'strong',
+        choices: [
+          "5",
+          "2",
+        ],
+        wrongChoiceHints: {
+          "2": "並びの位置ではなく、五つを合わせた量を確かめましょう。",
+        },
+        hints: ["まず五つを足し、次に何人分かを考えましょう。"],
+      },
+      {
+        id: 'da02-02', label: "並べた記録の中央を見つける",
+        prompt: "小さい順の五つの記録で、前にも後ろにも二つずつある記録はどれですか？",
+        answer: "左から3番目の2", answerType: 'text',
+        purpose: 'concept-formation', scaffoldLevel: 'strong',
+        choices: [
+          "左から3番目の2",
+          "左から2番目の2",
+        ],
+        wrongChoiceHints: {
+          "左から2番目の2": "二つの2は並びの位置が違います。前後の個数を数えましょう。",
+        },
+        hints: ["値が同じ記録も、一人ずつに対応します。一つずつ位置を数えましょう。"],
+      },
+      {
+        id: 'da02-03', label: "偶数個の中央値を求める",
+        prompt: "四つの記録 1,2,3,17 の中央値を、中央にある二つの値からどう求めますか？",
+        answer: "2と3の平均をとる", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: [
+          "2と3の平均をとる",
+          "2だけを選ぶ",
+          "四人全員の平均をとる",
+        ],
+        wrongChoiceHints: {
+          "2だけを選ぶ": "中央は二つあります。左と右の値を確かめましょう。",
+          "四人全員の平均をとる": "ここで見るのは、並べた列の中央にある記録です。",
+        },
+        hints: ["二番目と三番目の、ちょうど中間はいくつでしょうか。"],
+      },
+      {
+        id: 'da02-04', label: "値と出現回数を区別する",
+        prompt: "一番よく出る値を最頻値といいます。 4,4,4,8,12 の最頻値はいくつですか？",
+        answer: "4", answerType: 'number',
+        purpose: 'concept-formation', scaffoldLevel: 'medium',
+        choices: [
+          "4",
+          "3",
+          "12",
+        ],
+        wrongChoiceHints: {
+          "3": "3は何回出たかを表します。何の値が繰り返されていますか。",
+          "12": "値の大小と、出た回数を区別しましょう。",
+        },
+        hints: ["同じ数を一組にして、いちばん回数の多い組に書かれた数を読みましょう。"],
+      },
+      {
+        id: 'da02-05', label: "大きな一つの値の影響を比べる",
+        prompt: "1,2,2,3,17 の17だけを37に変えます。平均値と中央値はどうなりますか？",
+        answer: "平均値は大きくなり、中央値は同じ", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: [
+          "平均値は大きくなり、中央値は同じ",
+          "どちらも大きくなる",
+          "どちらも同じ",
+          "平均値は同じで、中央値は大きくなる",
+        ],
+        wrongChoiceHints: {
+          "どちらも大きくなる": "中央の位置の数は変わりましたか。",
+          "どちらも同じ": "全部の値を足したとき、合計はどうなりますか。",
+          "平均値は同じで、中央値は大きくなる": "平均値で見る合計と、中央値で見る位置を分けましょう。",
+        },
+        hints: ["最後の値だけを変えたとき、合計と3番目を別々に比べましょう。"],
+      },
+      {
+        id: 'da02-06', label: "階級の真ん中を求める",
+        prompt: "20分以上25分未満の階級の真ん中は何分ですか？",
+        answer: "22.5分", answerType: 'text',
+        purpose: 'concept-formation', scaffoldLevel: 'light',
+        choices: [
+          "22.5分",
+          "20分",
+          "25分",
+          "5分",
+        ],
+        wrongChoiceHints: {
+          "20分": "片方の端を選ぶと、両端からの距離は同じになりますか。",
+          "25分": "25は右端です。階級の真ん中を考えましょう。",
+          "5分": "5は区間の幅です。真ん中の位置とは区別しましょう。",
+        },
+        hints: ["20と25を足して2で割りましょう。"],
+      },
+      {
+        id: 'da02-07', label: "人数を反映して平均を見積もる",
+        prompt: "12.5、17.5、22.5、27.5分を階級値に使うとき、最初のクラスの平均を見積もる式はどれですか？",
+        answer: "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷12", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'light',
+        choices: [
+          "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷12",
+          "(12.5＋17.5＋22.5＋27.5)÷4",
+          "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷4",
+          "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷5",
+        ],
+        wrongChoiceHints: {
+          "(12.5＋17.5＋22.5＋27.5)÷4": "各階級に同じ人数がいるか、度数を見ましょう。",
+          "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷4": "四つの行に何人分の記録がありますか。",
+          "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷5": "選んだ一つの階級の人数と、全体の人数を分けましょう。",
+        },
+        hints: ["階級値と人数を掛けてから足し、全体の人数で割りましょう。"],
+      },
+      {
+        id: 'da02-08', label: "度数が最大の階級を読む",
+        prompt: "最初のクラスの度数分布表で、一番多い階級の階級値は何分ですか？",
+        answer: "22.5分", answerType: 'text',
+        purpose: 'graph-reading', scaffoldLevel: 'light',
+        choices: [
+          "22.5分",
+          "5分",
+          "20分",
+          "27.5分",
+        ],
+        wrongChoiceHints: {
+          "5分": "5は人数です。その行の時間を読みましょう。",
+          "20分": "20はその階級の下端です。",
+          "27.5分": "いちばん大きい時間の階級と、度数がいちばん大きい階級を区別しましょう。",
+        },
+        hints: ["度数が最大の行を選び、その行の区間の真ん中を求めましょう。"],
+      },
+      {
+        id: 'da02-09', label: "元データと集計値の違いを説明する",
+        prompt: "元の記録を使うと合計は236分、階級値を使うと245分でした。差が出た理由はどれですか？",
+        answer: "各人の記録を階級の真ん中に置き換えたため", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: [
+          "各人の記録を階級の真ん中に置き換えたため",
+          "調べた人数が増えたため",
+          "平均ではなく中央値を求めたため",
+          "同じ値の人を一人にまとめたため",
+        ],
+        wrongChoiceHints: {
+          "調べた人数が増えたため": "どちらも同じ12人を数えています。",
+          "平均ではなく中央値を求めたため": "どちらも合計を全体の人数で割っています。",
+          "同じ値の人を一人にまとめたため": "度数を掛ける計算で、同じ時間の人も人数分数えています。",
+        },
+        hints: ["人数はそろっています。合計を作るときに使った一人ずつの値を比べましょう。"],
+      },
+    ],
+  }],
+}
+
+export const [mathDataAnalysisDa02Unit] = validateTextbookUnits([rawDa02Unit])

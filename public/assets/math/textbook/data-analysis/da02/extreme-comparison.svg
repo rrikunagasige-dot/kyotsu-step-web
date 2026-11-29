@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="124" viewBox="0 0 408 124">
+  <rect x="0" y="0" width="408" height="124" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <rect x="8" y="8" width="392" height="36" fill="#dbeafe"/>
+    <path d="M8 8V116" fill="none" stroke="#718096"/>
+    <path d="M146 8V116" fill="none" stroke="#718096"/>
+    <path d="M273 8V116" fill="none" stroke="#718096"/>
+    <path d="M400 8V116" fill="none" stroke="#718096"/>
+    <path d="M8 8H400" fill="none" stroke="#718096"/>
+    <path d="M8 44H400" fill="none" stroke="#718096"/>
+    <path d="M8 80H400" fill="none" stroke="#718096"/>
+    <path d="M8 116H400" fill="none" stroke="#718096"/>
+    <text x="77" y="32" font-size="16" font-weight="600" text-anchor="middle">記録</text>
+    <text x="209.5" y="32" font-size="16" font-weight="600" text-anchor="middle">平均値</text>
+    <text x="336.5" y="32" font-size="16" font-weight="600" text-anchor="middle">中央値</text>
+    <text x="77" y="68" font-size="16" font-weight="400" text-anchor="middle">変更前</text>
+    <text x="209.5" y="68" font-size="16" font-weight="400" text-anchor="middle">5</text>
+    <text x="336.5" y="68" font-size="16" font-weight="400" text-anchor="middle">2</text>
+    <text x="77" y="104" font-size="16" font-weight="400" text-anchor="middle">変更後</text>
+    <text x="209.5" y="104" font-size="16" font-weight="400" text-anchor="middle">9</text>
+    <text x="336.5" y="104" font-size="16" font-weight="400" text-anchor="middle">2</text>
+  </g>
+</svg>

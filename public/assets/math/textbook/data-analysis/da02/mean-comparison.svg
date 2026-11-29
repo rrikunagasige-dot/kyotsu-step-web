@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="124" viewBox="0 0 408 124">
+  <rect x="0" y="0" width="408" height="124" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <rect x="8" y="8" width="392" height="36" fill="#dbeafe"/>
+    <path d="M8 8V116" fill="none" stroke="#718096"/>
+    <path d="M156 8V116" fill="none" stroke="#718096"/>
+    <path d="M290 8V116" fill="none" stroke="#718096"/>
+    <path d="M400 8V116" fill="none" stroke="#718096"/>
+    <path d="M8 8H400" fill="none" stroke="#718096"/>
+    <path d="M8 44H400" fill="none" stroke="#718096"/>
+    <path d="M8 80H400" fill="none" stroke="#718096"/>
+    <path d="M8 116H400" fill="none" stroke="#718096"/>
+    <text x="82" y="32" font-size="16" font-weight="600" text-anchor="middle">計算で使った値</text>
+    <text x="223" y="32" font-size="16" font-weight="600" text-anchor="middle">合計 ÷ 人数</text>
+    <text x="345" y="32" font-size="16" font-weight="600" text-anchor="middle">平均（分）</text>
+    <text x="82" y="68" font-size="16" font-weight="400" text-anchor="middle">元の記録</text>
+    <text x="223" y="68" font-size="16" font-weight="400" text-anchor="middle">236 ÷ 12</text>
+    <text x="345" y="68" font-size="16" font-weight="400" text-anchor="middle">約19.67</text>
+    <text x="82" y="104" font-size="16" font-weight="400" text-anchor="middle">階級値</text>
+    <text x="223" y="104" font-size="16" font-weight="400" text-anchor="middle">245 ÷ 12</text>
+    <text x="345" y="104" font-size="16" font-weight="400" text-anchor="middle">約20.42</text>
+  </g>
+</svg>

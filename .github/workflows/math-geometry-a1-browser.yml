@@ -1,0 +1,69 @@
+name: Test the exact A1 application candidate at four widths
+
+on:
+  push:
+    branches: [work/math-geometry-a1-20261130]
+    paths: [.github/workflows/math-geometry-a1-browser.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: math-geometry-a1-20261130
+  cancel-in-progress: false
+
+jobs:
+  candidate-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      A1_CANDIDATE: 5e647d7435e64eacbca75e06040f8af58f44e997
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_PREVIEW_COMMIT: 5e647d7435e64eacbca75e06040f8af58f44e997
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          path: runner
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_CANDIDATE }}
+          persist-credentials: false
+          path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the candidate checkout, build and test the learner route
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C runner show -s --format=%P HEAD)" = "$A1_CANDIDATE"
+          test "$(git -C source rev-parse HEAD)" = "$A1_CANDIDATE"
+          test "$(git -C runner diff --name-only "$A1_CANDIDATE" HEAD)" = .github/workflows/math-geometry-a1-browser.yml
+          cd source
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          out="$(mktemp -d "$RUNNER_TEMP/geometry-a1-browser.XXXXXX")"
+          printf '%s\n' "$out" > "$RUNNER_TEMP/a1-browser-output"
+          git rev-parse HEAD > "$out/source-sha.txt"
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$out/dist-sha256.txt"
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test e2e/acute-trig-a1.spec.ts --project=desktop-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$out/a1-browser.log"
+          pnpm exec playwright test e2e/math-textbook-set-smoke.spec.ts --grep 'learning setup' --project=desktop-chromium --retries=0 --reporter=list | tee "$out/existing-learning-entry.log"
+          mkdir -p "$RUNNER_TEMP/a1-browser-report"
+          cp "$out/"* "$RUNNER_TEMP/a1-browser-report/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/a1-browser-report
+          if-no-files-found: error

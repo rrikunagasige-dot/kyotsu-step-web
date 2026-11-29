@@ -139,7 +139,19 @@ def main():
     }}})
     receipt, = retrieval["receipts"]
     selection = rt.store.get(rt.store.get(receipt)["output"])
-    dispositions = previous_pattern["case_dispositions"]
+    reasons = {
+      "N07-USER-F01": "Screen 9 keeps side lengths available before computing the ratio; screens 10 and 13 show the relevant table before each decision.",
+      "N07-USER-F02": "Screen 11 connects 98 m with the horizontal segment; screen 12 connects 60.2 m with CA and its equation.",
+      "N07-USER-F03": "Screen 12 establishes why the ground angle is 14° before substituting it into the tangent equation.",
+      "N07-USER-F04": "Screen 13 keeps the 0.20 ratio visible while comparing the neighboring table entries.",
+      "N07-USER-F05": "Screens 9 and 11–13 use side roles relative to the reference angle before selecting the ratio.",
+      "N07-USER-F06": "Inspect table columns and angle-dependent ratio labels at 320, 390, 430 and 1440 px during implementation.",
+      "n07-layout-relation": "Maintain the angle, column title and value relationship in the table even at narrow widths.",
+      "n07-layout-positive": "The prior judgment is about N07; P-003 requires its own design and later browser evidence.",
+      "first-title-layout-positive": "The prior judgment is about another title; A2–A3 need their own learner-visible evidence."
+    }
+    assert set(reasons) == {row["id"] for row in previous_pattern["case_dispositions"]}
+    dispositions = [{**row, "reason": reasons[row["id"]]} for row in previous_pattern["case_dispositions"]]
     assert selection["status"] == "PASS" and selection["retrievalMode"] == "SCOPED_CATALOG"
     assert not selection["ranked"] and not selection["modelRan"]
     assert {hit["id"] for hit in selection["hits"]} == {row["id"] for row in dispositions}

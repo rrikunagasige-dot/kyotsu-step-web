@@ -1,0 +1,77 @@
+name: Register geometry measurement Work
+
+on:
+  push:
+    branches: [work/math-geometry-registration-20261129]
+    paths: [.github/workflows/math-geometry-register.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: math-geometry-registration-20261129
+  cancel-in-progress: false
+
+jobs:
+  register:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      REGISTRATION_CORE: 3918123a43ea6c413f30a5a83cf641a554bf7a00
+      REGISTRATION_PLAN_SHA: fc7dd66d70b413f88a4f04e531a6b9bfb5b8a34e87cda5ad00bbdc1db8593296
+      REGISTRATION_WORK: W-MATH-GEOMETRY-20261129
+      REGISTRATION_DIR: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Register and verify the geometry Work ledger
+        env:
+          PYTHONUTF8: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%P HEAD)" = "$REGISTRATION_CORE"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-register.yml "$REGISTRATION_DIR"/{DEPENDENCIES.md,OPEN_PLAN.json,PROPOSAL.md,SOURCE_AUDIT.md} | sort) <(git diff --name-only "$REGISTRATION_CORE" HEAD | sort)
+          printf '%s  %s\n' "$REGISTRATION_PLAN_SHA" "$REGISTRATION_DIR/OPEN_PLAN.json" | sha256sum --check
+
+          receipt_dir="$(mktemp -d "$RUNNER_TEMP/geometry-registration.XXXXXX")"
+          store_dir="$receipt_dir/store"
+          python3 -B workflow/cli.py --root . --store "$store_dir" open --json "$REGISTRATION_DIR/OPEN_PLAN.json" > "$receipt_dir/open.json"
+          python3 -B workflow/cli.py --root . --store "$store_dir" next --work "$REGISTRATION_WORK" > "$receipt_dir/next.json"
+
+          PYTHONPATH=workflow python3 -B - "$receipt_dir" <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          from store import Store
+
+          output = Path(sys.argv[1])
+          work = os.environ['REGISTRATION_WORK']
+          store = Store(output / 'store')
+          [entry] = store.events()
+          opened = json.loads((output / 'open.json').read_bytes())
+          assert entry == opened and entry['kind'] == 'opened' and entry['work'] == work
+          source = store.get(entry['payload']['original_snapshot'])
+          assert set(source['files_hex']) == set(entry['payload']['plan']['source_manifest'])
+          assert not (output / 'store/.writer-lock').exists()
+          print(f'{work}: opened, event #{entry["seq"]}, {entry["hash"]}')
+          PY
+
+          archive="$RUNNER_TEMP/geometry-work-registration.tar.gz"
+          tar -C "$receipt_dir" -czf "$archive" open.json next.json store
+          (cd "$RUNNER_TEMP" && sha256sum geometry-work-registration.tar.gz > geometry-work-registration.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-work-registration-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/geometry-work-registration.tar.gz
+            ${{ runner.temp }}/geometry-work-registration.sha256
+          if-no-files-found: error
+          retention-days: 1

@@ -1,0 +1,133 @@
+{
+  "work_id": "W-MATH-GEOMETRY-20261129",
+  "profile": "material",
+  "workflow_version": "production/2",
+  "command": "CMD-WORK-002",
+  "subject": "math",
+  "mode": "textbook",
+  "source_sha": "494b6b0322f68a2447feb14a1d3acf550793f296",
+  "rules": {
+    "AGENTS.md": "9934f0d14004a1eba95712e801630f1302f549f6a5e212151e127e64d772e459",
+    "governance/CONSTITUTION.md": "35be8052dc18879f916769e7c7b3870f8b9b0ae0cf9398c1cc0ca8ec4f27b774",
+    "governance/COMMAND_WORDS.md": "df12ca870ceefe169ad22960467b7f1b2c176f252abe5e5a965bf4a5634b7e1c",
+    "governance/INSTRUCTION_DICTIONARY.md": "ed3085ee25f56c367a9f081406432b9bff6dc4b0c6859986db90847686bf1997",
+    "governance/WORK_SYSTEM.md": "37b0b0e0fecc79d7c067e17ec8dbeb53d53863f04369171d65ef652a176eb093",
+    "governance/TEAM_POLICY.json": "9f5ad8e24143e543741197ebaab6d4947fde48ab6d0d891b9a2eacc4f6f952f2",
+    "governance/REVIEW_POLICY.json": "a71148f007a79b124385c7645e6bc01564bfa02b12152174883543f31f6ce72d",
+    "subjects/mathematics/textbook/SPEC.md": "a36959ae6f951e855c3e60d280d02a0f20c6e23185d9eb90b17ffbc889c63277"
+  },
+  "source_manifest": {
+    "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/SOURCE_AUDIT.md": "b1c2ab7daf3ae10c8ff12454b55ba909ead2f5a093eba107b82aff2135a3874c",
+    "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md": "d4df229fd6c2c122be21c9cbab8d4699ecadf1d54c4ee47d27fabf9157800770",
+    "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/DEPENDENCIES.md": "0c1320c8fd5c41acb936c8f9044f9e8b66eb752afdd5cbd85098d0b31bb2202e"
+  },
+  "proposal": {
+    "id": "P-001",
+    "hash": "d4df229fd6c2c122be21c9cbab8d4699ecadf1d54c4ee47d27fabf9157800770"
+  },
+  "scope": {
+    "paths": [
+      "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/"
+    ],
+    "preserve": [
+      "src/",
+      "public/",
+      "e2e/",
+      "workflow/",
+      "governance/"
+    ]
+  },
+  "blocks": [
+    {
+      "id": "A1",
+      "sources": [
+        "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/SOURCE_AUDIT.md",
+        "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md",
+        "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/DEPENDENCIES.md"
+      ],
+      "release_unit": "acute-trig-a1",
+      "node_refs": [
+        "A1-01",
+        "A1-02",
+        "A1-03",
+        "A1-04",
+        "A1-05",
+        "A1-06",
+        "A1-07",
+        "A1-08"
+      ]
+    }
+  ],
+  "agent_team": {
+    "schema_version": "team/1",
+    "max_active_subagents": 2,
+    "allow_grandchildren": false,
+    "store_writer": "M",
+    "root_agent_ref": "/root",
+    "required_scopes": [
+      {
+        "stage_kind": "C05_DESIGN",
+        "claimRef": "teaching",
+        "facet": "design",
+        "reviewKind": "source-review",
+        "independent": true,
+        "sourceFirst": true,
+        "firstPass": true
+      },
+      {
+        "stage_kind": "C05_DESIGN",
+        "claimRef": "layout",
+        "facet": "render",
+        "reviewKind": "learner-visible-review",
+        "independent": true,
+        "sourceFirst": true,
+        "firstPass": true
+      },
+      {
+        "stage_kind": "R04_PROPOSAL",
+        "claimRef": "teaching",
+        "facet": "design",
+        "reviewKind": "source-review",
+        "independent": true,
+        "sourceFirst": true,
+        "firstPass": true
+      },
+      {
+        "stage_kind": "R04_PROPOSAL",
+        "claimRef": "layout",
+        "facet": "render",
+        "reviewKind": "learner-visible-review",
+        "independent": true,
+        "sourceFirst": true,
+        "firstPass": true
+      },
+      {
+        "stage_kind": "C09_SEMANTIC",
+        "claimRef": "implemented-visible",
+        "facet": "render",
+        "reviewKind": "learner-visible-review",
+        "independent": true,
+        "sourceFirst": true,
+        "firstPass": true
+      },
+      {
+        "stage_kind": "R07_SEMANTIC",
+        "claimRef": "implemented-visible",
+        "facet": "render",
+        "reviewKind": "learner-visible-review",
+        "independent": true,
+        "sourceFirst": true,
+        "firstPass": true
+      },
+      {
+        "stage_kind": "G2_AUDIT",
+        "claimRef": "integrated-release",
+        "facet": "render",
+        "reviewKind": "learner-visible-review",
+        "independent": true,
+        "sourceFirst": true,
+        "firstPass": true
+      }
+    ]
+  }
+}

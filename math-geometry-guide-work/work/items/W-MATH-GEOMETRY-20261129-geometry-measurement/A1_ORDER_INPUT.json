@@ -1,0 +1,9 @@
+{
+  "intent": "priority_override",
+  "quote": "いいよ続けてそして承認については質問の形で返してくれ、目標を止まりたくないから",
+  "reply_to": "codex:01a2274e-b804-7cf3-9edf-57e94446fdd8:msg_09df8275190c7e56016b0c34e53cf087d09c6a68d938e43b05",
+  "source_ref": "codex:01a2274e-b804-7cf3-9edf-57e94446fdd8:01a227af-cda5-7c00-912e-084dd97219dd",
+  "event_id": "A1-ORDER-USER-20261129-01a227af-cda5-7c00-912e-084dd97219dd",
+  "release_unit": "acute-trig-a1",
+  "verification_level": "conversation_transcribed"
+}

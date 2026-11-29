@@ -1,0 +1,62 @@
+name: Record the approved geometry work order
+
+on:
+  push:
+    branches: [work/math-geometry-registration-20261129]
+    paths: [.github/workflows/math-geometry-order.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: math-geometry-registration-20261129
+  cancel-in-progress: false
+
+jobs:
+  record-order:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GEOMETRY_WORK: W-MATH-GEOMETRY-20261129
+      GEOMETRY_REGISTRATION_COMMIT: dc38cb05010cd0ab8f707a2cb66173eeafa0cee9
+      GEOMETRY_TAR_SHA256: d748e307e9e9adb98ed04c6d497e77c02167e58cb886ff6fbbfb6361eb454bfe
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46267953351
+          name: geometry-work-registration-46267953351
+          path: ${{ runner.temp }}/geometry-original
+      - name: Append the work-order approval and confirm the first available node
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%P HEAD)" = "$GEOMETRY_REGISTRATION_COMMIT"
+          evidence="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-order.yml "$evidence"/{A1_ORDER_INPUT.json,A1_ORDER_VERIFY.py} | sort) <(git diff --name-only "$GEOMETRY_REGISTRATION_COMMIT" HEAD | sort)
+          archive="$RUNNER_TEMP/geometry-original/geometry-work-registration.tar.gz"
+          printf '%s  %s\n' "$GEOMETRY_TAR_SHA256" "$archive" | sha256sum --check
+          output="$(mktemp -d "$RUNNER_TEMP/geometry-order.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$output"
+          python3 -B "$evidence/A1_ORDER_VERIFY.py" before "$PWD" "$output/store" "$evidence/A1_ORDER_INPUT.json"
+          python3 -B workflow/cli.py --root . --store "$output/store" user --work "$GEOMETRY_WORK" --json "$evidence/A1_ORDER_INPUT.json" > "$output/order-event-id.json"
+          python3 -B "$evidence/A1_ORDER_VERIFY.py" after "$PWD" "$output/store" "$evidence/A1_ORDER_INPUT.json"
+          python3 -B workflow/cli.py --root . --store "$output/store" next --work "$GEOMETRY_WORK" > "$output/next-after-order.json"
+          tar -C "$output" -czf "$RUNNER_TEMP/geometry-work-order.tar.gz" store next-after-order.json order-event-id.json
+          (cd "$RUNNER_TEMP" && sha256sum geometry-work-order.tar.gz > geometry-work-order.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-work-order-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/geometry-work-order.tar.gz
+            ${{ runner.temp }}/geometry-work-order.sha256
+          if-no-files-found: error

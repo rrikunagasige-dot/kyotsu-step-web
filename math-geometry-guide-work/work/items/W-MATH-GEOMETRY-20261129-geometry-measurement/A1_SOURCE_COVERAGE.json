@@ -1,0 +1,28 @@
+{
+  "guideSha256": "4faa8ba266ea36ee8ea37c2e4ba835bbec7c4053279ed89f1d08758c86708499",
+  "proposalSha256": "d4df229fd6c2c122be21c9cbab8d4699ecadf1d54c4ee47d27fabf9157800770",
+  "blocks": [
+    { "id": "guide-similarity", "kind": "concept", "guidePages": [132], "pdfPages": [134], "textbookPages": [106, 107], "basis": "固定した鋭角を持つ直角三角形で、対応辺の比が一定。" },
+    { "id": "guide-trig-definitions", "kind": "definition", "guidePages": [132], "pdfPages": [134], "textbookPages": [106, 107], "basis": "対辺・底辺・斜辺の対応と、正弦・余弦・正接の三つの比。" },
+    { "id": "guide-question-1-1", "kind": "exercise", "guidePages": [132], "pdfPages": [134], "textbookPages": [107], "basis": "Cが直角。AC＝12、BC＝5、AB＝13。" },
+    { "id": "guide-question-1-2", "kind": "exercise", "guidePages": [132], "pdfPages": [134], "textbookPages": [107], "basis": "Cが直角。AC＝2、BC＝1、AB＝√5。" },
+    { "id": "guide-question-1-3", "kind": "exercise", "guidePages": [132, 133], "pdfPages": [134, 135], "textbookPages": [107], "basis": "Cが直角。AC＝√5、BC＝2、AB＝3。問題はp.132、解答はp.133。" }
+  ],
+  "coverage": [
+    { "sourceId": "guide-similarity", "nodeIds": ["A1-01", "A1-02", "A1-03", "A1-04"], "disposition": "taught", "reason": "承認済みの坂の例に置き換え、高さ、相似の条件、倍数、比の不変の順に扱う。" },
+    { "sourceId": "guide-trig-definitions", "nodeIds": ["A1-05", "A1-06", "A1-07", "A1-08"], "disposition": "taught", "reason": "三辺と三つの比を定義し、三つの向きに適用する。" },
+    { "sourceId": "guide-question-1-1", "nodeIds": ["A1-06"], "disposition": "taught", "reason": "問1(1)の三辺と基準角の対応を使う。" },
+    { "sourceId": "guide-question-1-2", "nodeIds": ["A1-07"], "disposition": "taught", "reason": "問1(2)の左右が逆になった直角三角形を使う。" },
+    { "sourceId": "guide-question-1-3", "nodeIds": ["A1-08"], "disposition": "taught", "reason": "問1(3)のABを水平に置き、斜辺と底辺の違いを確認する。" }
+  ],
+  "nodes": [
+    { "id": "A1-01", "sourceRefs": ["guide-similarity"] },
+    { "id": "A1-02", "sourceRefs": ["guide-similarity"] },
+    { "id": "A1-03", "sourceRefs": ["guide-similarity"] },
+    { "id": "A1-04", "sourceRefs": ["guide-similarity"] },
+    { "id": "A1-05", "sourceRefs": ["guide-trig-definitions"] },
+    { "id": "A1-06", "sourceRefs": ["guide-trig-definitions", "guide-question-1-1"] },
+    { "id": "A1-07", "sourceRefs": ["guide-trig-definitions", "guide-question-1-2"] },
+    { "id": "A1-08", "sourceRefs": ["guide-trig-definitions", "guide-question-1-3"] }
+  ]
+}

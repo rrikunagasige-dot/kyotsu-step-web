@@ -1,0 +1,83 @@
+name: Test A1 on the current published source
+
+on:
+  push:
+    branches: [work/math-geometry-a1-release-candidate-20261130]
+    paths: [.github/workflows/math-geometry-a1-release-candidate.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: math-geometry-a1-release-candidate-20261130
+  cancel-in-progress: false
+
+jobs:
+  candidate-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      A1_PUBLISHED_BASE: 9e6d6798ac40624373db0a87e53e7d8938fb317a
+      A1_CANDIDATE: 4382b1a12a08d5d87841964a21db046a7f4b795e
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_PREVIEW_COMMIT: 4382b1a12a08d5d87841964a21db046a7f4b795e
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          path: runner
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_CANDIDATE }}
+          persist-credentials: false
+          path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the candidate checkout, build and test the learner route
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C runner show -s --format=%P HEAD)" = "$A1_CANDIDATE"
+          test "$(git -C source rev-parse HEAD)" = "$A1_CANDIDATE"
+          test "$(git -C runner diff --name-only "$A1_CANDIDATE" HEAD)" = .github/workflows/math-geometry-a1-release-candidate.yml
+          test "$(git -C runner show -s --format=%P "$A1_CANDIDATE")" = "$A1_PUBLISHED_BASE"
+          diff -u <(printf '%s\n' src/pages/LearningSetupPage.tsx src/pages/TextbookUnitPage.tsx src/data/textbook/math/mathCatalog.ts src/data/textbook/math/index.ts src/data/textbook/math/geometry/acuteTrigA1Lesson.ts src/components/textbook/AcuteTrigA1ReadingFlow.tsx src/components/textbook/acute-trig-a1-reading.css e2e/acute-trig-a1.spec.ts | sort) <(git -C runner diff --name-only "$A1_PUBLISHED_BASE" "$A1_CANDIDATE" | sort)
+          cd source
+          sha256sum --check <<'A1_SCOPE'
+          e0c1ec698e18b0213d96d79624f4961f7afc97d2c03a331f1153ec989df7d20c  src/pages/LearningSetupPage.tsx
+          cff4b3b02aec21c991178e0ebea899926ca7390e4b936f6532cabea3519a5f29  src/pages/TextbookUnitPage.tsx
+          b2d2d8a2e51035d71bd166b3962029eb4f92378966df5bcf8df61116944da3da  src/data/textbook/math/mathCatalog.ts
+          43eac22e8552d50bb82f0fe042ee54110bdc8e7aaff8d5d21465639d6d33972a  src/data/textbook/math/index.ts
+          4b7f9209a05d5fa3921b77c0d2f0d1019034469a6d3c9c3722e2d43a0d508205  src/data/textbook/math/geometry/acuteTrigA1Lesson.ts
+          0d4436ede2ae2ef0a96161c05d152820fe21686489154a7dcf27d99568ae19c9  src/components/textbook/AcuteTrigA1ReadingFlow.tsx
+          9c6c37ab9a50f3a63aa8621a78d11a4aa3250039c3db9c2254c54f945be32ade  src/components/textbook/acute-trig-a1-reading.css
+          11aa2bdc8623904f2ac384693839eca4fa7d3e29345d99f7ccf963e8c42e24df  e2e/acute-trig-a1.spec.ts
+          A1_SCOPE
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          out="$(mktemp -d "$RUNNER_TEMP/geometry-a1-browser.XXXXXX")"
+          printf '%s\n' "$out" > "$RUNNER_TEMP/a1-browser-output"
+          git rev-parse HEAD > "$out/source-sha.txt"
+          printf '%s\n' "$A1_PUBLISHED_BASE" > "$out/published-base-sha.txt"
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$out/dist-sha256.txt"
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test e2e/acute-trig-a1.spec.ts --project=desktop-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$out/a1-browser.log"
+          pnpm exec playwright test e2e/math-textbook-set-smoke.spec.ts --grep 'learning setup' --project=desktop-chromium --retries=0 --reporter=list | tee "$out/existing-learning-entry.log"
+          mkdir -p "$RUNNER_TEMP/a1-browser-report"
+          cp "$out/"* "$RUNNER_TEMP/a1-browser-report/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-release-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/a1-browser-report
+          if-no-files-found: error

@@ -1,0 +1,93 @@
+name: Record acceptance of the live A1 lesson
+on:
+  push:
+    branches: [work/math-geometry-a1-20261130]
+    paths:
+      - .github/workflows/math-geometry-a1-acceptance.yml
+      - math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_ACCEPT_AND_CLOSE.py
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: math-geometry-a1-20261130
+  cancel-in-progress: false
+jobs:
+  close-a1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      A1_SOURCE: 1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68
+      A1_MATERIALS: 5e647d7435e64eacbca75e06040f8af58f44e997
+      A1_BASE: b8c4961a3ef79bba6e0f9caad093f119a71d24b6
+      A1_HOSTED_TAR: c3925c12cf6ef779afa8970566ea6a1dbfe3b2090ce455a2664eedaf3e250846
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 12
+          persist-credentials: false
+          path: runner
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_SOURCE }}
+          persist-credentials: false
+          path: source
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_MATERIALS }}
+          sparse-checkout: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          persist-credentials: false
+          path: materials
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46287824434
+          name: geometry-a1-hosted-46287824434
+          path: ${{ runner.temp }}/a1-hosted
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46285889953
+          name: geometry-a1-release-evidence-46285889953
+          path: source/a1-release-evidence
+      - name: Link the user's receipt to the working URL and preserve the regression cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$A1_SOURCE"
+          test "$(git -C materials rev-parse HEAD)" = "$A1_MATERIALS"
+          git -C runner merge-base --is-ancestor "$A1_BASE" HEAD
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-a1-acceptance.yml math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_ACCEPT_AND_CLOSE.py | sort) <(git -C runner diff --name-only "$A1_BASE" HEAD | sort)
+          records="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          mkdir -p "source/$records"
+          for item in A1_SOURCE_COVERAGE.json PROPOSAL.md P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_CANDIDATE_PATCH.json A1_KNOWLEDGE.json A1_ARGUMENT.json; do
+            cp "materials/$records/$item" "source/$records/$item"
+          done
+          archive="$RUNNER_TEMP/a1-hosted/geometry-a1-hosted.tar.gz"
+          printf '%s  %s\n' "$A1_HOSTED_TAR" "$archive" | sha256sum --check
+          out="$(mktemp -d "$RUNNER_TEMP/geometry-a1-close.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$out"
+          curl -fsS --max-time 20 "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json?acceptance=$GITHUB_RUN_ID" > "$out/current-release.json"
+          (cd source && pnpm install --frozen-lockfile --ignore-scripts)
+          python3 -B runner/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_ACCEPT_AND_CLOSE.py --root source --store "$out/store" \
+            --hosted "$out/hosted-acceptance.json" --current-manifest "$out/current-release.json" \
+            --out "$out/close.json"
+          tar -C "$out" -czf "$RUNNER_TEMP/geometry-a1-close.tar.gz" store hosted-acceptance.json close.json
+          (cd "$RUNNER_TEMP" && sha256sum geometry-a1-close.tar.gz > geometry-a1-close.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-close-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/geometry-a1-close.tar.gz
+            ${{ runner.temp }}/geometry-a1-close.sha256
+          if-no-files-found: error

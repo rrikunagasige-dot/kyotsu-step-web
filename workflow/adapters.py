@@ -1738,11 +1738,12 @@ def _checkpoint_publisher_revision_primary(rt, new_plan, replayed, rows):
         need(canonical_name not in services,'PUB_REVISION_SERVICE_PATH_ALIAS')
         services[canonical_name]=value
     source={}
-    for mapping in (workflow,services,primary['candidate_manifest']):
+    app_files=binding['appFiles']
+    for mapping in (workflow,services,app_files):
         for name,value in mapping.items():
             need(name not in source or source[name]==value,'PUB_REVISION_CURRENT_MAP_CONFLICT')
             source[name]=value
-    need(len(workflow)==47 and len(services)==396 and len(primary['candidate_manifest'])==401
+    need(len(workflow)==47 and len(services)==396 and len(app_files)==401
          and len(source)==610 and source==binding['sourceManifest'],
          'PUB_REVISION_INDEPENDENT_CURRENT_FULL_610')
     environment=dict(os.environ,GIT_NO_LAZY_FETCH='1',GIT_OPTIONAL_LOCKS='0',GIT_TERMINAL_PROMPT='0')

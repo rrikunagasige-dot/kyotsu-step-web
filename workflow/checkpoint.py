@@ -1607,7 +1607,9 @@ def _publisher_revision_contract(original, predecessor, plan, context, get, cut)
                     'PUB_REVISION_CANONICAL_SOURCE_MAP_CONFLICT')
             source[name] = value
     require(len(maps[0]) == 47 and len(maps[1]) == 396 and len(maps[2]) == 401
-            and len(source) == 610 and maps[2] == context['candidateManifest']
+            and len(source) == 610 and context['candidateManifest']
+            and all(maps[2].get(name) == value
+                    for name, value in context['candidateManifest'].items())
             and authority.get('serviceManifestSHA256') == digest(binding.get('nativeServiceFiles'))
             and all(maps[0].get('workflow/' + name) == value
                     for name, value in context['core']['files'].items()),
@@ -1636,6 +1638,7 @@ def _publisher_revision_contract(original, predecessor, plan, context, get, cut)
                'implementationHash': context['implementationHash'],
                'methodAuthorityRef': context['methodAuthorityRef'], 'r06': copy.deepcopy(r06),
                'rules': copy.deepcopy(context['rules']), 'sourceManifest': source,
+               'appFiles': copy.deepcopy(maps[2]),
                'materialBinding': {'work': FIXED_WORK, 'sourceSHA': context['sourceSHA'],
                                    'releaseUnit': authority.get('releaseUnit')},
                'materialAuthorityBinding': {'work': FIXED_WORK,

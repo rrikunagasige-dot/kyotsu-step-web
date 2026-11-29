@@ -1000,7 +1000,8 @@ def _publisher_test_add_result(value, name, extra=None):
     value['objects'][reference] = copy.deepcopy(out)
     return _publisher_test_add_event(value, 'result', {'node': name, 'verdict': 'PASS', 'artifact': reference, 'input_hash': api['publisher_revision_input'](frame['state'], value['nodes'][name]), 'actor': frame['state']['claims'].get(name, {}).get('actor', 'TEST_FIXTURE_DETERMINISTIC')})
 
-def _publisher_test_history(include_revision=True, fresh_nodes=0, finish_current=False):
+def _publisher_test_history(include_revision=True, fresh_nodes=0, finish_current=False, *,
+                            scoped_app_count=None, mismatch_scoped_hash=False):
     api = _publisher_test_api()
     digest, sha = (api['digest'], api['sha'])
     objects, rows, nodes = ({}, [], _publisher_test_nodes())
@@ -1020,17 +1021,20 @@ def _publisher_test_history(include_revision=True, fresh_nodes=0, finish_current
     rules = {f'work/TEST_FIXTURE_RULE_{i}.md': '7' * 64 for i in range(6)}
     workflow = {f'workflow/TEST_FIXTURE_{i:02d}.py': sha(str(i).encode()) for i in range(47)}
     app = {f'src/TEST_FIXTURE_APP_{i:03d}.txt': sha(('app' + str(i)).encode()) for i in range(401)}
+    scoped_app = dict(list(app.items())[:scoped_app_count])
+    if mismatch_scoped_hash:
+        scoped_app[next(iter(scoped_app))] = sha(b'TEST_FIXTURE_WRONG_SCOPED_HASH')
     services = dict(workflow, **dict(list(app.items())[:187]))
     services.update({f'tools/textbook/TEST_FIXTURE_{i:03d}.py': sha(('service' + str(i)).encode()) for i in range(162)})
     source = {**workflow, **services, **app}
     assert len(source) == 610 and len(services) == 396
     core = {'definitionHash': '4' * 64, 'files': {name.removeprefix('workflow/'): value for name, value in list(workflow.items())[:24]}}
-    origin = {'candidate_sha': '1' * 40, 'candidate_manifest': copy.deepcopy(app), 'definition_hash': '2' * 64, 'plan': {'rules': rules}, 'results': {}}
+    origin = {'candidate_sha': '1' * 40, 'candidate_manifest': copy.deepcopy(scoped_app), 'definition_hash': '2' * 64, 'plan': {'rules': rules}, 'results': {}}
     add('checkpoint_recovered', {'originSHA256': epoch, 'core': copy.deepcopy(core)}, api['FIXED_WORK'])
 
     def primary_records(source_sha, active_core, implementation, wf, svc):
         preflight = put({'core': active_core, 'implementationHash': implementation})
-        add('checkpoint_definition_migrated', {'preflightRef': preflight, 'candidateSHA': source_sha, 'candidateManifest': app, 'inlineLayoutRepair': {'evidenceRef': 'TEST_FIXTURE_D06'}}, api['FIXED_WORK'])
+        add('checkpoint_definition_migrated', {'preflightRef': preflight, 'candidateSHA': source_sha, 'candidateManifest': scoped_app, 'inlineLayoutRepair': {'evidenceRef': 'TEST_FIXTURE_D06'}}, api['FIXED_WORK'])
         method = put({'core': active_core, 'TEST_FIXTURE_METHOD': source_sha})
         add('informed_review_method_adopted', {'authorityRef': method}, api['FIXED_WORK'])
         compile_input = put({'TEST_FIXTURE_COMPILE_INPUT': source_sha})
@@ -1110,7 +1114,7 @@ def _publisher_test_history(include_revision=True, fresh_nodes=0, finish_current
         add('evidence', failure_payload)
         cut = copy.deepcopy(rows[-1])
         predecessor = observed()['current']
-        authority = {'work': api['FIXED_WORK'], 'sourceSHA': 'd' * 40, 'definitionHash': core_new['definitionHash'], 'implementationHash': 'e' * 64, 'anchor': {'events': cut['seq'], 'head': cut['hash']}, 'candidateManifest': app, 'serviceManifestSHA256': digest({name.replace('/', '\\'): value for name, value in services_new.items()}), 'releaseUnit': 'qf01-p035', 'baseStateSHA256': material_authority['baseStateSHA256'], 'unchangedMaterialPlan': {'planSHA256': material_authority['planSHA256']}, 'proposalSHA256': material_authority['proposalSHA256']}
+        authority = {'work': api['FIXED_WORK'], 'sourceSHA': 'd' * 40, 'definitionHash': core_new['definitionHash'], 'implementationHash': 'e' * 64, 'anchor': {'events': cut['seq'], 'head': cut['hash']}, 'candidateManifest': scoped_app, 'serviceManifestSHA256': digest({name.replace('/', '\\'): value for name, value in services_new.items()}), 'releaseUnit': 'qf01-p035', 'baseStateSHA256': material_authority['baseStateSHA256'], 'unchangedMaterialPlan': {'planSHA256': material_authority['planSHA256']}, 'proposalSHA256': material_authority['proposalSHA256']}
         contract = {'authorityVariant': 'qf01-checkpoint-recovery/1', 'sourceSHA': 'd' * 40, 'publisherBaseSHA': 'c' * 40, 'producerBaseSHA': 'c' * 40, 'technicalBeforeFiles': before, 'publisherBeforeFiles': before, 'currentNativeAuthority': authority, 'checkpointAuthority': {'core': {'sourceSHA': 'd' * 40, 'definitionHash': core_new['definitionHash'], 'implementationHash': 'e' * 64, 'workflowFiles': workflow_new, 'serviceFiles': services_new, 'nativeServiceFiles': {name.replace('/', '\\'): value for name, value in services_new.items()}, 'appFiles': app}, 'currentExport': {'anchor': authority['anchor']}}}
         new_raw = dict(after_raw)
         for name in ('.github/workflows/qf01-publisher-g3.yml', 'tools/release/qf01-publish-check.test.mjs'):
@@ -1174,6 +1178,17 @@ class CheckpointPublisherRevisionTests(unittest.TestCase):
     def replay(self, value):
         return _publisher_test_api()['publisher_revision_frames'](value['rows'],
             value['objects'].__getitem__, value['origin'], value['epoch'], value['nodes'])
+
+    def test_publisher_revision_scoped_material_manifest_matches_full_app_subset(self):
+        value = _publisher_test_history(scoped_app_count=34)
+        current = self.replay(value)['current']
+        self.assertEqual(len(current['primaryBinding']['appFiles']), 401)
+        self.assertEqual(len(current['primaryBinding']['sourceManifest']), 610)
+
+    def test_publisher_revision_rejects_scoped_material_digest_mismatch(self):
+        value = _publisher_test_history(scoped_app_count=34, mismatch_scoped_hash=True)
+        with self.assertRaisesRegex(CheckpointRejected, 'PUB_REVISION_CONTRACT_610_CORE_APP_NATIVE_SERVICE'):
+            self.replay(value)
 
     def test_publisher_revision_plan_preserves_opened_source_and_current_610(self):
         value = _publisher_test_plan()

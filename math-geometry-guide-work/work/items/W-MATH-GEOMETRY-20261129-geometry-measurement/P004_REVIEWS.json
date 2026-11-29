@@ -1,0 +1,62 @@
+{
+  "design": {
+    "inputHash": "a7f0f7977c265137bc10c0241c50809aebdd73c564a3a92b57d35359a3caf0c8",
+    "packetSha256": "fdeb5f3fb219f3fa3eab7ee4abad346d890037e2049dae2215614049e1cd4f00",
+    "verdict": "PASS",
+    "findings": [],
+    "taskRef": "P004-TEACHING-20261130",
+    "agentRef": "/root/a1_p002_source",
+    "targetManifestRef": "3a35e03e0d16ea581f67319bb4e002c8bb5840e336a7ad3c61f47abe36e1444e",
+    "taskInstruction": "Review independently the exact P-004 design target as a read-only task.",
+    "sourceFirstRefs": [
+      "Designated guide printed pp.133–135; guide digest frozen in P003_SOURCE_COVERAGE.json."
+    ],
+    "sourceFirstRaw": {
+      "recordType": "collector-summary",
+      "text": "指定ガイドp.133〜135から特殊角、表の問2・3、測量の問4〜6の条件と値を先に照合した。"
+    },
+    "resultRaw": {
+      "recordType": "collector-summary",
+      "text": "本文と原資料を確認し、特殊角の9比、13判断、39選択肢、数表21セル、98 m・60.2 m・約11°を照合。錯角の説明と正接の0.20を比較する問いを確認。最終版で09B・12B・13Bの図表参照が実際の段階に一致し、再開時の必要条件と正答後の解放が正しい。"
+    },
+    "assignmentToolResult": {
+      "agent_name": "/root/a1_p002_source",
+      "scope": "design"
+    },
+    "completionObservation": {
+      "agent_name": "/root/a1_p002_source",
+      "agent_status": "completed"
+    },
+    "rationale": "本文と原資料を確認し、特殊角の9比、13判断、39選択肢、数表21セル、98 m・60.2 m・約11°を照合。錯角の説明と正接の0.20を比較する問いを確認。最終版で09B・12B・13Bの図表参照が実際の段階に一致し、再開時の必要条件と正答後の解放が正しい。"
+  },
+  "render": {
+    "inputHash": "a7f0f7977c265137bc10c0241c50809aebdd73c564a3a92b57d35359a3caf0c8",
+    "packetSha256": "fdeb5f3fb219f3fa3eab7ee4abad346d890037e2049dae2215614049e1cd4f00",
+    "verdict": "PASS",
+    "findings": [],
+    "taskRef": "P004-LAYOUT-20261130",
+    "agentRef": "/root/a1_p002_display",
+    "targetManifestRef": "f7b57c1840dfbd0e1e47556d564cbc99e4b06bd387b636879eebecf5506e8f78",
+    "taskInstruction": "Review independently the exact P-004 render target as a read-only task.",
+    "sourceFirstRefs": [
+      "P-004 learner copy, exact revised display spec and directly specified tables and figures."
+    ],
+    "sourceFirstRaw": {
+      "recordType": "collector-summary",
+      "text": "表示仕様と図表を先に読み、13段階、7問用表、11の図表説明を確認。最初の検査で9B・12Bの再開時に図の基本条件が足りないと指摘した。"
+    },
+    "resultRaw": {
+      "recordType": "collector-summary",
+      "text": "最終版は9Bで底辺1・斜辺2・高さ√3・角の位置、12BでBC＝15 m、CA＝x、Cの直角、ABと14°を再開直後にも説明する。正答・別解の開放を維持。キーボードの選択、回答、次、別解と誤答通知を規定。13段階・7表の値と順序を確認し静的PASS。実機・音声読み上げ・4画面幅は実装後の対象。"
+    },
+    "assignmentToolResult": {
+      "agent_name": "/root/a1_p002_display",
+      "scope": "render"
+    },
+    "completionObservation": {
+      "agent_name": "/root/a1_p002_display",
+      "agent_status": "completed"
+    },
+    "rationale": "最終版は9Bで底辺1・斜辺2・高さ√3・角の位置、12BでBC＝15 m、CA＝x、Cの直角、ABと14°を再開直後にも説明する。正答・別解の開放を維持。キーボードの選択、回答、次、別解と誤答通知を規定。13段階・7表の値と順序を確認し静的PASS。実機・音声読み上げ・4画面幅は実装後の対象。"
+  }
+}

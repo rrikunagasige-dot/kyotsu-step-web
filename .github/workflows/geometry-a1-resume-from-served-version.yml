@@ -105,9 +105,9 @@ jobs:
             const restored=()=>current.evaluate(ns=>JSON.parse(localStorage.getItem(ns)).state.textbookProgress,ns)
             assert.deepEqual(await restored(),baseline)
             await reader.getByRole('button',{name:'次へ',exact:true}).click()
-            await expect(reader.locator('#a1-stage-title')).toHaveText('比を比べる')
+            await expect(reader.locator('#a1-stage-title')).toHaveText('同じ比を見つける')
             await current.reload()
-            await expect(reader.locator('#a1-stage-title')).toHaveText('比を比べる')
+            await expect(reader.locator('#a1-stage-title')).toHaveText('同じ比を見つける')
             assert.deepEqual((await restored())['math-sets'],baseline['math-sets'])
             console.log('PASS: previous A1 revision and three answers resumed at solved screen 3, then retained screen 4 across reload. Existing set progress was unchanged.')
           } finally {

@@ -1,0 +1,123 @@
+name: Verify A1 slope label clearance preserves served progress
+
+on:
+  push:
+    branches: ['work/math-geometry-a1-figure-spacing-review-20261130']
+    paths: ['.github/workflows/geometry-a1-figure-spacing-progress.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  progress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SERVED: 1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68
+      CORRECTED: a29de071907f84fff7d6ac912e646c7823bc0e31
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SERVED }}
+          path: served
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CORRECTED }}
+          path: corrected
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: corrected/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile both hashes and move only synthetic progress between them
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C served rev-parse HEAD)" = "$SERVED"
+          test "$(git -C corrected rev-parse HEAD)" = "$CORRECTED"
+          for mode in served corrected; do
+            (cd "$mode" && pnpm install --frozen-lockfile --ignore-scripts && pnpm run build)
+          done
+          (cd corrected && pnpm exec playwright install --with-deps chromium)
+          (cd served && exec pnpm exec vite preview --host 127.0.0.1 --port 4180 --strictPort) > "$RUNNER_TEMP/served-preview.log" 2>&1 &
+          served_pid="$!"
+          (cd corrected && exec pnpm exec vite preview --host 127.0.0.1 --port 4181 --strictPort) > "$RUNNER_TEMP/corrected-preview.log" 2>&1 &
+          corrected_pid="$!"
+          trap 'kill "$served_pid" "$corrected_pid" 2>/dev/null || true' EXIT
+          for port in 4180 4181; do
+            for attempt in {1..20}; do
+              if curl --max-time 3 -fsS "http://127.0.0.1:$port/kyotsu-step-web/" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS "http://127.0.0.1:$port/kyotsu-step-web/" >/dev/null
+          done
+          out="$RUNNER_TEMP/a1-served-version-progress"
+          mkdir -p "$out"
+          cd corrected
+          node --input-type=module <<'TEST' | tee "$out/browser.log"
+          import { chromium, expect } from '@playwright/test'
+          import assert from 'node:assert/strict'
+
+          const unit='math-geometry-acute-trig-a1'
+          const ns=process.env.VITE_STORAGE_NAMESPACE
+          const cursor=`${ns}:textbook:${unit}:r1:screen`
+          const route='/kyotsu-step-web/#/learning/textbook/'
+          const served='http://127.0.0.1:4180'+route
+          const corrected='http://127.0.0.1:4181'+route
+          const browser=await chromium.launch()
+          try {
+            const old=await browser.newPage()
+            await old.goto(served+'math-sets')
+            await old.getByTestId('textbook-item-set-a01').click()
+            await old.getByRole('button',{name:'1, 2, 3, 4, 6, 8, 12, 24',exact:true}).click()
+            await old.goto(served+unit)
+            const lesson=old.getByTestId('acute-trig-a1')
+            for (const [index,option] of [1,1,2].entries()) {
+              await lesson.getByRole('radio').nth(option).check()
+              await lesson.getByRole('button',{name:'回答する'}).click()
+              if (index<2) await lesson.getByRole('button',{name:'次へ',exact:true}).click()
+            }
+            await expect(lesson.locator('#a1-stage-title')).toHaveText('倍率を使う')
+            await expect(lesson.getByTestId('a1-explanation')).toBeVisible()
+            const fixture=await old.evaluate(({ns,cursor})=>[localStorage.getItem(ns),localStorage.getItem(cursor)],{ns,cursor})
+            assert.equal(fixture[1],'2')
+            const baseline=JSON.parse(fixture[0]).state.textbookProgress
+            assert.ok(baseline['math-sets'])
+            assert.equal(Object.keys(baseline[unit].answers).length,3)
+
+            const current=await browser.newPage()
+            await current.addInitScript(({ns,cursor,fixture})=>{
+              if (!localStorage.getItem(ns)) {
+                localStorage.setItem(ns,fixture[0])
+                localStorage.setItem(cursor,fixture[1])
+              }
+            },{ns,cursor,fixture})
+            await current.goto(corrected+unit)
+            const reader=current.getByTestId('acute-trig-a1')
+            await expect(reader.locator('#a1-stage-title')).toHaveText('倍率を使う')
+            await expect(reader.locator('.a1-blank')).toHaveText('6 m')
+            await expect(reader.getByRole('button',{name:'次へ',exact:true})).toBeVisible()
+            const restored=()=>current.evaluate(ns=>JSON.parse(localStorage.getItem(ns)).state.textbookProgress,ns)
+            assert.deepEqual(await restored(),baseline)
+            await reader.getByRole('button',{name:'次へ',exact:true}).click()
+            await expect(reader.locator('#a1-stage-title')).toHaveText('同じ比を見つける')
+            await current.reload()
+            await expect(reader.locator('#a1-stage-title')).toHaveText('同じ比を見つける')
+            assert.deepEqual((await restored())['math-sets'],baseline['math-sets'])
+            console.log('PASS: previous A1 revision and three answers resumed at solved screen 3, then retained screen 4 across reload. Existing set progress was unchanged.')
+          } finally {
+            await browser.close()
+          }
+          TEST
+          printf '%s\n' "$SERVED" > "$out/served-source-sha.txt"
+          printf '%s\n' "$CORRECTED" > "$out/corrected-source-sha.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-progress
+          path: ${{ runner.temp }}/a1-served-version-progress/
+          if-no-files-found: error

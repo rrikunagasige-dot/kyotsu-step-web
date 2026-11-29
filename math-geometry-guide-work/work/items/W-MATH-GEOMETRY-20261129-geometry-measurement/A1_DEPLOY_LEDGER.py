@@ -13,9 +13,9 @@ ROUTE = "#/learning/textbook/math-geometry-acute-trig-a1"
 SITE = "https://rrikunagasige-dot.github.io/kyotsu-step-web/"
 STORAGE = "kyotsu-step-gate3-math-20261023"
 DIST_HASH = "973966fbd1c5535ae3865e9be05ffa95f260f6d12a81976a23edcf59153478db"
-OPERATION = "A1-DEPLOY-1cda013f-20261130"
-APPROVAL = "条件を満たせばA1の学習者向け配信を承認する"
-APPROVAL_REF = "request_user_input_async/call_9efc6b38116c4e81b02b6fdcc27521af/question/0"
+OPERATION = "A1-DEPLOY-MAIN-1cda013f-20261130"
+APPROVAL = "mainへの配信設定1ファイルの追加を承認する"
+APPROVAL_REF = "request_user_input_async/call_9397d2ffec6d496b993d895facf3db0c/question/0"
 
 
 def read(path):
@@ -34,6 +34,7 @@ def main():
     cli.add_argument("--publisher", required=True)
     cli.add_argument("--run", type=int, required=True)
     cli.add_argument("--hosted", type=Path)
+    cli.add_argument("--previous-authorization", type=Path)
     args = cli.parse_args()
     root = args.root.resolve()
     sys.path[:0] = [str(root / "workflow"), str(root)]
@@ -53,14 +54,31 @@ def main():
     run_url = f"https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/{args.run}"
 
     if args.command == "authorize":
-        assert rt.store.head == proof["head"] and not state["external"]
-        assert rt.next(WORK)["task"]["node"]["id"] == "G3_HOST@" + UNIT
         assert manifest["sourceSHA"] == manifest["source_sha"] == BASE
         assert manifest["storageKey"] == STORAGE
+        if args.previous_authorization:
+            previous = read(args.previous_authorization)
+            old_operation = "A1-DEPLOY-1cda013f-20261130"
+            assert previous["operation"] == old_operation and previous["run"] == 46287381464
+            assert previous["candidate"] == SOURCE and previous["base"] == BASE
+            assert rt.store.head == previous["head"] and set(state["external"]) == {old_operation}
+            assert not state["external"][old_operation].get("outcome")
+            blocked = rt.evidence(WORK, "check", {
+                "status": "PASS", "source_sha": SOURCE,
+                "checks": {"run": 46287381464, "job": 141423398152, "liveSourceStill": BASE,
+                           "publisherBranch": "work/math-geometry-a1-20261130",
+                           "observedOutcome": "REJECTED_BEFORE_EXECUTION_BY_PAGES_PROTECTION"},
+            }, source_ref="https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46287381464",
+               verification_level="tool_result_transcribed")
+            rt.external_outcome(WORK, old_operation, "NOT_EXECUTED", blocked)
+        else:
+            assert rt.store.head == proof["head"] and not state["external"]
+        assert rt.next(WORK)["task"]["node"]["id"] == "G3_HOST@" + UNIT
+
         request = digest({"candidate": SOURCE, "baseline": BASE, "route": ROUTE,
                           "publisher": args.publisher, "releaseUnit": UNIT, "dist": DIST_HASH})
         user = rt.user(WORK, "authorize_deploy", APPROVAL, request, APPROVAL_REF, release_unit=UNIT,
-                       event_id="A1-EXACT-LIVE-APPROVAL-20261130")
+                       event_id="A1-EXACT-MAIN-LIVE-APPROVAL-20261130")
         rt.external_intent(WORK, "DEPLOY", request, OPERATION, release_unit=UNIT)
         release = {**manifest, "sourceSHA": SOURCE, "source_sha": SOURCE, "workflowSHA": args.publisher,
                    "a1": {"work": WORK, "releaseUnit": UNIT, "route": ROUTE, "sourceSHA": SOURCE,

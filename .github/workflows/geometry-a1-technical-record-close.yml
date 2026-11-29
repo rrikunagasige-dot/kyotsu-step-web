@@ -1,0 +1,131 @@
+name: Close the two verified A1 technical records
+
+on:
+  push:
+    branches: ['work/math-geometry-a1-accessibility-20261130']
+    paths: ['.github/workflows/geometry-a1-technical-record-close.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: reset
+            work: W-TECH-MATH-GEOMETRY-A1-PROFILE-RESET-20261130
+            review: 46283936608
+            review_artifact: geometry-a1-profile-reset-review
+            verified: 46285527718
+            verified_artifact: geometry-a1-reset-approval-verification
+            ledger: 19e47526354d519e7a9fbe7887e11c1812c4a9bdfb37135b8b6c286e94fa2c0b
+            candidate: bb2f2f591c411a6774711f6d442fb006fb65717d
+          - key: display
+            work: W-TECH-MATH-GEOMETRY-A1-ACCESSIBILITY-20261130
+            review: 46284652515
+            review_artifact: geometry-a1-accessibility-review
+            verified: 46285487700
+            verified_artifact: geometry-a1-display-approval-verification
+            ledger: 60932e2e7c28e97b14752487c6b0694342448ffb8680753dfa62f51f9bd05735
+            candidate: 96e9c592112a5266f746eb42a7b4249feef03e11
+    defaults:
+      run:
+        working-directory: candidate
+    env:
+      WORK_ID: ${{ matrix.work }}
+      VERIFIED_HEAD: ${{ matrix.ledger }}
+      VERIFIED_CANDIDATE_SHA: ${{ matrix.candidate }}
+      CORRECTION: ${{ matrix.key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e647d7435e64eacbca75e06040f8af58f44e997
+          path: candidate
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.review_artifact }}
+          run-id: ${{ matrix.review }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.verified_artifact }}
+          run-id: ${{ matrix.verified }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified-technical
+      - name: Record the regression lesson and close only this technical Work
+        run: |
+          set -euo pipefail
+          git apply --check "$RUNNER_TEMP/prior-review/reviewed.patch"
+          git apply "$RUNNER_TEMP/prior-review/reviewed.patch"
+          git diff --check
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from shutil import copyfile
+          from subprocess import check_output
+          from runtime import Runtime
+
+          temp = Path(os.environ['RUNNER_TEMP'])
+          work = os.environ['WORK_ID']
+          correction = os.environ['CORRECTION']
+          previous = temp / 'verified-technical'
+          report = json.loads((previous / 'verification.json').read_bytes())
+          rt = Runtime(previous / 'store', Path.cwd())
+          state = rt.state(work)
+          before = rt.store.events()
+          assert report['work'] == work
+          assert rt.store.head == report['head'] == os.environ['VERIFIED_HEAD']
+          assert state['candidate_sha'] == report['candidate'] == os.environ['VERIFIED_CANDIDATE_SHA']
+          assert check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == state['plan']['source_sha']
+          assert not rt.integrity(state)
+          assert not state['issues']
+          assert set(check_output(['git', 'diff', '--name-only', '-z']).decode().split('\0')[:-1]) == set(report['paths'])
+          assert all(state['results'][stage]['verdict'] == 'PASS' for stage in ('T02_APPROVAL','T03_BUILD','T04_VERIFY'))
+          verify = rt.store.get(state['results']['T04_VERIFY']['artifact'])
+          evidence = verify['evidence_refs']
+          expected = rt.next(work)
+          assert expected['task']['node']['id'] == 'L01_LEARNING'
+          lessons = {
+              'reset': ('A1_PROFILE_CURSOR_CLEAR', 'Verify cursor deletion by reading the stored key and check current and prior revisions, a separate namespace, settings and other state. The visible first screen alone cannot prove deletion.'),
+              'display': ('A1_DISPLAY_FOCUS_AND_JAPANESE_LABELS', 'Check keyboard focus and a persistent status node separately from computed Japanese formula labels and the language of the lesson. The browser accessibility tree does not test physical screen-reader audio.'),
+          }
+          case, rule = lessons[correction]
+          claim = rt.claim(work, 'L01_LEARNING', 'codex-geometry-regression-record')
+          result_ref = rt.submit(work, 'L01_LEARNING', claim['claim_token'], {
+              'verdict':'PASS',
+              'case_updates':[dict(id=case, disposition='TEST', quality='UNKNOWN', links=[*evidence, case])],
+              'rule_links':['CMD-WORK-001 verification and preservation of existing behavior'],
+              'regression_links':[dict(case=case, behavior=rule, evidence_refs=evidence)],
+              'unresolved':[],
+              'deduplication':'Record a test case in this technical Work under the existing verification requirement. No new shared policy.',
+              'evidence_refs':evidence,
+          })
+          close_ref = rt.execute(work, 'Z01_CLOSE')
+          assert rt.next(work)['status'] == 'DONE'
+          delta = rt.store.events()[len(before):]
+          assert [event['kind'] for event in delta] == ['claimed','result','result']
+          export = temp / 'geometry-technical-close'
+          (export/'events').mkdir(parents=True)
+          (export/'artifacts').mkdir()
+          for event in delta:
+              suffix = f"{event['seq']:08d}-{event['id']}.json"
+              copyfile(previous/'store/events'/suffix, export/'events'/suffix)
+          for ref in (result_ref, close_ref):
+              copyfile(previous/'store/artifacts'/f'{ref}.json', export/'artifacts'/f'{ref}.json')
+          (export/'closure.json').write_text(json.dumps(
+              dict(work=work, previousHead=report['head'], head=rt.store.head, candidate=report['candidate'],
+                   status='DONE', recorded=['L01_LEARNING','Z01_CLOSE'], scope='technical only'), indent=2) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-${{ matrix.key }}-technical-closure-delta
+          path: ${{ runner.temp }}/geometry-technical-close/
+          if-no-files-found: error

@@ -1,0 +1,240 @@
+name: Publish the authorized A1 lesson from main
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/math-geometry-a1-main-deploy.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+env:
+  A1_SOURCE: 1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68
+  A1_PUBLIC_BASE: 9e6d6798ac40624373db0a87e53e7d8938fb317a
+  A1_PUBLISHER_BASE: 494b6b0322f68a2447feb14a1d3acf550793f296
+  A1_SUPPORT: b8c4961a3ef79bba6e0f9caad093f119a71d24b6
+  A1_PRE_RELEASE_TAR: 7bd7c515555f542504202ad25e59a720f1bf9e478937e57d367703267389d2f3
+  A1_DIST_MANIFEST: 973966fbd1c5535ae3865e9be05ffa95f260f6d12a81976a23edcf59153478db
+  A1_SITE: https://rrikunagasige-dot.github.io/kyotsu-step-web/
+  A1_RECORDS: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+  VITE_BASE_PATH: /kyotsu-step-web/
+  VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+  VITE_PREVIEW_COMMIT: 1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68
+  PYTHONUTF8: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_SOURCE }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          path: driver
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_SUPPORT }}
+          persist-credentials: false
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e647d7435e64eacbca75e06040f8af58f44e997
+          sparse-checkout: ${{ env.A1_RECORDS }}
+          persist-credentials: false
+          path: materials
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46287381464
+          name: geometry-a1-authorization-46287381464
+          path: ${{ runner.temp }}/audit
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46285889953
+          name: geometry-a1-release-evidence-46285889953
+          path: a1-release-evidence
+      - name: Verify approved source, preserve publication metadata, and register intent
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$A1_SOURCE"
+          test "$(git -C publisher rev-parse HEAD)" = "$A1_SUPPORT"
+          test "$(git -C driver rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C driver show -s --format=%P HEAD)" = "$A1_PUBLISHER_BASE"
+          test "$(git -C driver diff --name-only "$A1_PUBLISHER_BASE" HEAD)" = .github/workflows/math-geometry-a1-main-deploy.yml
+          mkdir -p "$A1_RECORDS"
+          for item in A1_SOURCE_COVERAGE.json PROPOSAL.md P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_CANDIDATE_PATCH.json A1_KNOWLEDGE.json A1_ARGUMENT.json; do
+            cp "materials/$A1_RECORDS/$item" "$A1_RECORDS/$item"
+          done
+          archive="$RUNNER_TEMP/audit/a1-release-authorization.tar.gz"
+          printf '%s  %s\n' "$A1_PRE_RELEASE_TAR" "$archive" | sha256sum --check
+          proof="$RUNNER_TEMP/a1-publication"
+          mkdir -p "$proof"
+          tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$proof"
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$proof/dist-sha256.txt"
+          printf '%s  %s\n' "$A1_DIST_MANIFEST" "$proof/dist-sha256.txt" | sha256sum --check
+          cmp "$proof/dist-sha256.txt" a1-release-evidence/dist-sha256.txt
+          curl -fsS --max-time 20 "${A1_SITE}release.json?a1-preflight=$GITHUB_RUN_ID" > "$proof/previous-public.json"
+          python3 -B publisher/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DEPLOY_LEDGER.py authorize --root . --store "$proof/store" \
+            --proof "$proof/release-final-review.json" --manifest "$proof/previous-public.json" \
+            --previous-authorization "$proof/authorization.json" \
+            --publisher "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --out "$proof/authorization.json"
+          tar -C "$proof" -czf "$RUNNER_TEMP/a1-release-authorization.tar.gz" store release-final-review.json authorization.json previous-public.json dist-sha256.txt
+          (cd "$RUNNER_TEMP" && sha256sum a1-release-authorization.tar.gz > a1-release-authorization.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-authorization-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/a1-release-authorization.tar.gz
+            ${{ runner.temp }}/a1-release-authorization.sha256
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  publish:
+    runs-on: ubuntu-24.04
+    needs: prepare
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Require the live source to remain the authorized baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 20 "${A1_SITE}release.json?a1-immediate=$GITHUB_RUN_ID" |
+            node -e 'const p=JSON.parse(require("fs").readFileSync(0)); if(p.sourceSHA!==process.env.A1_PUBLIC_BASE || p.source_sha!==process.env.A1_PUBLIC_BASE || p.storageKey!==process.env.VITE_STORAGE_NAMESPACE) process.exit(1)'
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  verify-hosted:
+    runs-on: ubuntu-24.04
+    needs: [prepare, publish]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_SOURCE }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_SUPPORT }}
+          persist-credentials: false
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: 5e647d7435e64eacbca75e06040f8af58f44e997
+          sparse-checkout: ${{ env.A1_RECORDS }}
+          persist-credentials: false
+          path: materials
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-authorization-${{ github.run_id }}
+          path: ${{ runner.temp }}/authorization
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46285889953
+          name: geometry-a1-release-evidence-46285889953
+          path: a1-release-evidence
+      - name: Exercise the actual public lesson and register the hosted result
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$A1_SOURCE"
+          test "$(git -C publisher rev-parse HEAD)" = "$A1_SUPPORT"
+          mkdir -p "$A1_RECORDS"
+          for item in A1_SOURCE_COVERAGE.json PROPOSAL.md P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_CANDIDATE_PATCH.json A1_KNOWLEDGE.json A1_ARGUMENT.json; do
+            cp "materials/$A1_RECORDS/$item" "$A1_RECORDS/$item"
+          done
+          authorization="$RUNNER_TEMP/authorization"
+          (cd "$authorization" && sha256sum --check a1-release-authorization.sha256)
+          proof="$RUNNER_TEMP/a1-hosted"
+          mkdir -p "$proof"
+          tar --no-same-owner --no-same-permissions -xzf "$authorization/a1-release-authorization.tar.gz" -C "$proof"
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 15 "${A1_SITE}release.json?a1-check=$GITHUB_RUN_ID-$attempt" > "$proof/hosted-release.json" &&
+              node -e 'const p=require(process.argv[1]); if(p.sourceSHA!==process.env.A1_SOURCE || p.workflowSHA!==process.env.GITHUB_SHA) process.exit(1)' "$proof/hosted-release.json"; then
+              break
+            fi
+            sleep 4
+          done
+          node -e 'const p=require(process.argv[1]); if(p.sourceSHA!==process.env.A1_SOURCE || p.workflowSHA!==process.env.GITHUB_SHA) process.exit(1)' "$proof/hosted-release.json"
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm exec playwright install --with-deps chromium
+          cat > a1-hosted-check.config.ts <<'PLAYWRIGHT'
+          import { defineConfig, devices } from '@playwright/test'
+          export default defineConfig({
+            testDir: './e2e',
+            projects: [{ name: 'desktop-chromium', use: { ...devices['Desktop Chrome'], baseURL: process.env.A1_SITE } }],
+          })
+          PLAYWRIGHT
+          pnpm exec playwright test --config a1-hosted-check.config.ts e2e/acute-trig-a1.spec.ts --project=desktop-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$proof/hosted-a1.log"
+          pnpm exec playwright test --config a1-hosted-check.config.ts e2e/math-textbook-set-smoke.spec.ts --grep 'learning setup' --project=desktop-chromium --timeout=60000 --retries=0 --reporter=list | tee "$proof/hosted-existing-entry.log"
+          grep -F '5 passed' "$proof/hosted-a1.log"
+          grep -F '1 passed' "$proof/hosted-existing-entry.log"
+          export A1_HOSTED_PROOF="$proof"
+          node --input-type=module <<'DIRECT'
+          import { chromium, expect } from '@playwright/test'
+          import { writeFile } from 'node:fs/promises'
+          import { join } from 'node:path'
+          const browser = await chromium.launch()
+          const url = process.env.A1_SITE + '#/learning/textbook/math-geometry-acute-trig-a1'
+          const directWidths = [320, 1440]
+          try {
+            for (const width of directWidths) {
+              const page = await browser.newPage({ viewport: { width, height: 900 } })
+              const response = await page.goto(url)
+              if (response?.status() !== 200) throw Error('Expected an unauthenticated HTTP 200')
+              await expect(page.getByTestId('acute-trig-a1').getByRole('heading', { name: '鋭角の三角比' })).toBeVisible()
+              await expect(page.getByTestId('acute-trig-a1').getByRole('radio')).toHaveCount(3)
+              await page.close()
+            }
+          } finally {
+            await browser.close()
+          }
+          await writeFile(join(process.env.A1_HOSTED_PROOF, 'hosted-browser.json'), JSON.stringify({
+            url, authWall: false, directWidths, widths: [320, 390, 430, 1440],
+            lessonTests: 5, existingEntryTests: 1, progressIsolated: true,
+          }, null, 2))
+          DIRECT
+          python3 -B publisher/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DEPLOY_LEDGER.py verify --root . --store "$proof/store" \
+            --proof "$proof/release-final-review.json" --manifest "$proof/hosted-release.json" \
+            --publisher "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --hosted "$proof/hosted-browser.json" --out "$proof/hosted-acceptance.json"
+          tar -C "$proof" -czf "$RUNNER_TEMP/geometry-a1-hosted.tar.gz" store hosted-acceptance.json hosted-release.json hosted-browser.json hosted-a1.log hosted-existing-entry.log
+          (cd "$RUNNER_TEMP" && sha256sum geometry-a1-hosted.tar.gz > geometry-a1-hosted.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-hosted-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/geometry-a1-hosted.tar.gz
+            ${{ runner.temp }}/geometry-a1-hosted.sha256
+          if-no-files-found: error

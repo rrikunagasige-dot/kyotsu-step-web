@@ -48,5 +48,20 @@
     "liveSharedBlob": "041a9e9f67994a0c6c2ddfa52caa3b7b11f11ee0",
     "isolatedCandidateParentSharedBlob": "103f4c78c2e028884cf4f3083aa033a15c7a2e2b",
     "holdReason": "The scoped A1 overlay on the served source produces a different shared page and requires a new exact candidate SHA and its own regression evidence."
+  },
+  "independent": {
+    "learnerVisible": {
+      "verdict": "PASS",
+      "reviewer": "/root/a1_p002_display",
+      "summary": "The independent review started with the captured A1-03 states and runner reports. It confirmed 5 A1 and 1 existing entry test, four viewport widths, nine semantic targets, and deliberate reveal of 6 m. The candidate images were a 294-pixel content crop and screen reader behavior was outside the review."
+    },
+    "releaseIntegration": {
+      "verdict": "FAIL",
+      "reviewer": "/root/a1_p002_source",
+      "summary": "The independent reviewer started with the current public release and found the isolated source differs in QF01, shared reading behavior, and progress handling outside the A1 patch. Deploying its entire app would replace existing curriculum. The separate live-based overlay was confirmed to change only eight files and retain the live QF01 JSON blob.",
+      "liveBaseOverlay": "4382b1a12a08d5d87841964a21db046a7f4b795e",
+      "liveBaseRun": 46285522762
+    },
+    "hold": "The independent C09 review passed its defined scope. The official render evidence contract requires image evidence from a successful CI run whose head is the exact candidate SHA; the A1 browser run checked out the candidate from a different workflow head. G2 formal submission depends on C09 and remains pending."
   }
 }

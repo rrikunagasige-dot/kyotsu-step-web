@@ -66,49 +66,37 @@ def main():
             },
         })
 
-    prior_cases = rt.store.get(state["results"]["C03_PATTERN@A1"]["artifact"])
-    finish("C09_SEMANTIC@A1", {
-        "source.audit": {"coverage": index["coverage"], "sourceBlocks": index["blocks"], "candidate": ir},
-        "novice.audit": {"ir": ir},
-    }, witnesses, {
-        "verdict": "PASS", "reasoning_review": screens["reasoning"],
-        "prose_figure_review": screens["display"], "choice_review": screens["answers"],
-        "case_dispositions": prior_cases["case_dispositions"], "unknowns": [],
-        "limitations": screens["limitations"],
-    })
 
     fit = record["distributionFit"]
+    reviews = record["independent"]
+    assert reviews["learnerVisible"]["verdict"] == "PASS"
+    assert reviews["releaseIntegration"]["verdict"] == "FAIL"
     assert fit["liveSourceSHA"] != source
     assert fit["sharedPage"] in state["plan"]["scope"]["paths"]
     live = rt.evidence(work, "check", {
         "status": "PASS", "source_sha": source,
-        "checks": {"comparisonVerified": True, **fit},
+        "checks": {**fit, "independentIntegration": reviews["releaseIntegration"]},
     }, source_ref=fit["manifestURL"], verification_level="tool_result_transcribed")
-    def audit_row(artifact, surface, status, refs):
-        return {"block_id": "A1", "artifact": artifact, "version": source,
-                "surface": surface, "status": status, "evidence_refs": refs}
-    unit, = state["plan"]["release_units"]
-    after = rt.next(work)
-    assert after["task"]["node"]["id"] == "G2_AUDIT@" + unit["id"]
-    assert after["task"]["candidate_sha"] == source
-    finish(after["task"]["node"]["id"], {"protected.verify": {}, "impact.inventory": {}}, [*witnesses, live], {
-        "verdict": "UNVERIFIED", "release_readiness": "BLOCKED",
-        "impact_sweep_completion": "BLOCKED", "unknowns": [fit["holdReason"]],
-        "audit_method": {"method": "source, learner browser, and Git comparison", "reviewer": "/root", "independent": False},
-        "audit_rows": [
-            audit_row(index_path, "A1 guide coverage and eight-screen learner path", "PASS", witnesses),
-            audit_row("A1 candidate runtime", "Four viewport widths and retained learning entry", "PASS", [browser, semantic]),
-            audit_row(fit["sharedPage"], "Preservation of the served app's existing lesson behavior", "UNVERIFIED", [live]),
-        ],
+    prior_cases = rt.store.get(state["results"]["C03_PATTERN@A1"]["artifact"])
+    finish("C09_SEMANTIC@A1", {
+        "source.audit": {"coverage": index["coverage"], "sourceBlocks": index["blocks"], "candidate": ir},
+        "novice.audit": {"ir": ir},
+    }, [*witnesses, live], {
+        "verdict": "UNVERIFIED", "reasoning_review": screens["reasoning"],
+        "prose_figure_review": screens["display"], "choice_review": screens["answers"],
+        "case_dispositions": prior_cases["case_dispositions"], "unknowns": [reviews["hold"]],
+        "limitations": screens["limitations"], "independentSummary": reviews["learnerVisible"],
+        "teamCollection": {"submissionActor": "M", "registrationRefs": [], "outputRefs": []},
     })
     end = rt.state(work)
-    assert end["results"]["C09_SEMANTIC@A1"]["verdict"] == "PASS"
-    assert end["results"][after["task"]["node"]["id"]]["verdict"] == "UNVERIFIED"
+    assert end["results"]["C09_SEMANTIC@A1"]["verdict"] == "UNVERIFIED"
+    unit, = end["plan"]["release_units"]
+    assert "G2_AUDIT@" + unit["id"] not in end["results"]
     assert rt.state(proof["parentWork"]) == before
     args.out.write_text(json.dumps({
         "head": rt.store.head, "work": work, "candidate": source,
         "semantic": end["results"]["C09_SEMANTIC@A1"],
-        "audit": end["results"][after["task"]["node"]["id"]], "next": rt.next(work),
+        "integrationFindingEvidence": live, "next": rt.next(work),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

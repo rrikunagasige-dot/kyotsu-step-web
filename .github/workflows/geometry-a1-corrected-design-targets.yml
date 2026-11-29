@@ -1,0 +1,180 @@
+name: Bind current design review targets for corrected A1
+
+on:
+  push:
+    branches: ['work/math-geometry-a1-corrected-review-20261130']
+    paths: ['.github/workflows/geometry-a1-corrected-design-targets.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  bind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CANDIDATE: 0712ba337a54ab15a61b599867e1c23602d32260
+      MATERIALS: 5e647d7435e64eacbca75e06040f8af58f44e997
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.MATERIALS }}
+          path: materials
+          sparse-checkout: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-release-final-review-46286840440
+          run-id: 46286840440
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-formal-registration-delta
+          run-id: 46287581388
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/registration
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-source-recheck-delta
+          run-id: 46288172963
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recheck
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-exact-evidence-46286744785
+          run-id: 46286744785
+          github-token: ${{ github.token }}
+          path: source/a1-corrected-evidence
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Revalidate the design and freeze the current independent review targets
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git -C ../materials rev-parse HEAD)" = "$MATERIALS"
+          prior="$RUNNER_TEMP/prior/geometry-a1-release-final-review.tar.gz"
+          test "$(sha256sum "$prior" | cut -d ' ' -f1)" = "82e230679de8d446a33f1e3ebea746ee46f84e87cb5f2d3b84ff5d73a51db303"
+          mkdir -p "$RUNNER_TEMP/current"
+          tar -xzf "$prior" -C "$RUNNER_TEMP/current"
+          records="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          mkdir -p "$records"
+          for file in PROPOSAL.md A1_SOURCE_COVERAGE.json P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json; do
+            cp "../materials/$records/$file" "$records/$file"
+          done
+          pnpm install --frozen-lockfile --ignore-scripts
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          from shutil import copyfile
+          from capabilities import run_capability
+          from runtime import Runtime
+          from team_transport import bind_target
+
+          temp=Path(os.environ['RUNNER_TEMP'])
+          initial=temp/'current/store'
+          for delta in ('registration','recheck'):
+              for folder in ('events','artifacts'):
+                  for path in (temp/delta/folder).glob('*.json'):
+                      assert not (initial/folder/path.name).exists()
+                      copyfile(path,initial/folder/path.name)
+          rt=Runtime(initial, Path.cwd())
+          assert rt.store.head=='16c19d9c90fce55be2debc9e56efbbcaedfd182d49b38b37f73920a8d9131ce5'
+          original=rt.store.events()
+          before={p.name for p in (initial/'artifacts').glob('*.json')}
+          work='W-MATH-GEOMETRY-A1-CORRECTED-REVIEW-20261130'
+          state=rt.state(work)
+          plan=state['plan']
+          assert state['candidate_sha']==os.environ['CANDIDATE']
+          assert not rt.integrity(state)
+          task=rt.next(work)['task']
+          node=task['node']
+          assert node['id']=='C05_DESIGN@A1'
+          index_path,=plan['blocks'][0]['sources']
+          folder=Path(index_path).parent
+          packet_path=folder/'A1_DESIGN_PACKET_P002.json'
+          packet=json.loads(packet_path.read_bytes())
+          index=json.loads(Path(index_path).read_bytes())
+          ir=packet['ir']
+          assert packet['references']['irHash']==plan['proposal']['contentDesignHash']
+          assert len(ir['nodes'])==8
+          inputs={
+              'teaching.plan':packet['teaching'],'step.plan':packet['teaching'],
+              'blank.plan':{'nodes':ir['nodes']},'prose.compose':ir,'text.verify':ir,
+              'figure.verify':{'figures':packet['figures']},'ir.verify':ir,
+              'source.audit':{'coverage':index['coverage'],'sourceBlocks':index['blocks'],'candidate':ir},
+              'novice.audit':{'ir':ir},
+          }
+          assert list(inputs)==node['capability_requests']
+          receipts={}
+          for service,value in inputs.items():
+              ref=run_capability(rt,work,node,service,value)
+              receipt=rt.store.get(ref)
+              assert receipt['status']==('NEEDS_AI_REVIEW' if service=='source.audit' else 'PASS')
+              receipts[service]=ref
+          ir_result=rt.store.get(rt.store.get(receipts['ir.verify'])['output'])
+          assert ir_result['irHash']==plan['proposal']['contentDesignHash']
+          def file_ref(value):
+              p=Path(value)
+              return rt.evidence(work,'file',dict(path=p.as_posix(),sha256=sha256(p.read_bytes()).hexdigest()),
+                  source_ref=f'github-actions:{os.environ["GITHUB_RUN_ID"]}:review-input:{p.as_posix()}',
+                  verification_level='local_execution')
+          packet_ref=file_ref(packet_path)
+          source_ref=file_ref(index_path)
+          lesson='src/data/textbook/math/geometry/acuteTrigA1Lesson.ts'
+          layout='src/components/textbook/AcuteTrigA1ReadingFlow.tsx'
+          store_path='src/stores/useAppStore.ts'
+          tests='e2e/acute-trig-a1.spec.ts'
+          code_links={path:file_ref(path) for path in (lesson,layout,store_path,tests)}
+          photos=[]
+          existing=state['evidence']
+          for ref,evidence in existing.items():
+              if evidence['kind']!='screenshot': continue
+              data=evidence['data']
+              assert data['source_sha']==state['candidate_sha']
+              assert sha256(Path(data['path']).read_bytes()).hexdigest()==data['sha256']
+              photos.append(ref)
+          assert len(photos)==2
+          targets={}
+          targets['design']=bind_target(rt,work,node['id'],'design',[receipts['ir.verify'],receipts['source.audit']],
+              [source_ref,packet_ref,code_links[lesson]],dict(ir=ir_result['irHash'],packet=sha256(packet_path.read_bytes()).hexdigest()))
+          targets['render']=bind_target(rt,work,node['id'],'render',[receipts['figure.verify'],receipts['novice.audit']],
+              [packet_ref,*photos,code_links[layout],code_links[store_path],code_links[tests]],dict(
+                  packet=sha256(packet_path.read_bytes()).hexdigest(),
+                  renderer=state['candidate_manifest'][layout],store=state['candidate_manifest'][store_path],test=state['candidate_manifest'][tests]))
+          assert not rt.state(work)['claims']
+          assert rt.next(work)['task']['input_hash']==task['input_hash']
+
+          out=temp/'corrected-design-targets'
+          (out/'events').mkdir(parents=True)
+          (out/'artifacts').mkdir()
+          for e in rt.store.events()[len(original):]:
+              assert e['work']==work and e['kind']!='user'
+              name=f"{e['seq']:08d}-{e['id']}.json"
+              copyfile(initial/'events'/name,out/'events'/name)
+          for p in (initial/'artifacts').glob('*.json'):
+              if p.name not in before:copyfile(p,out/'artifacts'/p.name)
+          (out/'design-targets.json').write_text(json.dumps(dict(work=work,source=state['candidate_sha'],node=node['id'],
+              priorHead=original[-1]['hash'],head=rt.store.head,inputHash=task['input_hash'],
+              targets=targets,receipts=receipts),indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-targets-delta
+          path: ${{ runner.temp }}/corrected-design-targets/
+          if-no-files-found: error

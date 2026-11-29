@@ -20,8 +20,9 @@ import { mathPropositionReadingUnit } from './proposition/propositionReadingLess
 import { mathQuantifierUnit } from './proposition/quantifierLesson'
 import { mathFunctionConditionsUnit } from './function/functionConditionsLesson'
 import { mathPropositionProofUnit } from './proposition/propositionProofLesson'
+import { acuteTrigA1Unit } from './geometry/acuteTrigA1Lesson'
 
-export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathNumbersNE01Unit, mathNumbersNE02Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathQuadraticQF01Unit]
+export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathNumbersNE01Unit, mathNumbersNE02Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathQuadraticQF01Unit, acuteTrigA1Unit]
 
 export { mathTextbookTopics, mathTextbookTopicForUnit, mathTextbookTopicHasAllUnits, mathTextbookNextUnitId } from './mathCatalog'
 

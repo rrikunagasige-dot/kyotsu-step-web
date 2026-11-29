@@ -10,6 +10,7 @@ import { physicsTextbookParts } from '../data/textbook/chapterCatalog'
 import { chapter1LearningChunks, chapter1Localized } from '../data/textbook/ch01/chapter1Architecture'
 import { mathTextbookTopicHasAllUnits } from '../data/textbook/math'
 import { mathTextbookEntryTopics as mathTextbookTopics } from '../data/textbook/math/mathCatalog'
+import { acuteTrigA1ChapterId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
 import { useI18n } from '../i18n/runtime'
 import { subjectLabel } from '../i18n/labels'
@@ -355,6 +356,11 @@ export function LearningSetupPage() {
                   id: 'math-ch03-sets-propositions',
                   number: '3',
                   label: { ja: '集合と命題', zh: '集合与命题' },
+                },
+                {
+                  id: acuteTrigA1ChapterId,
+                  number: '4',
+                  label: { ja: '図形と計量', zh: '图形与度量' },
                 },
               ] as const).map((chapter) => (
                 <section

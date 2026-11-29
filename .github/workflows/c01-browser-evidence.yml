@@ -1,0 +1,112 @@
+name: C01 browser evidence
+
+on:
+  push:
+    branches: ['work/c01-ci-evidence-20261130']
+    paths: ['.github/workflows/c01-browser-evidence.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/work/c01-ci-evidence-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      E2E_USE_PREVIEW: '1'
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: c01-isolated-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify the checked-out application tree
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/c01-index"
+          git read-tree HEAD
+          git update-index --force-remove -- .github/workflows/c01-browser-evidence.yml
+          test "$(git write-tree)" = '14045b66171be2ec8593b971619a489992a0d790'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck && pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Capture ordinary learner states in the approved Playwright walkthrough
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          original = Path("e2e/math-counting-c01.spec.ts").read_text(encoding="utf-8")
+
+          def insert_after(anchor, added):
+              global original
+              assert original.count(anchor) == 1, anchor
+              original = original.replace(anchor, anchor + "\n" + added, 1)
+
+          insert_after("import { expect, test } from '@playwright/test'", "import { mkdirSync } from 'node:fs'")
+          insert_after("    await page.setViewportSize({ width, height: 900 })", """    const capture = async (name: string) => {
+                mkdirSync('e2e-evidence', { recursive: true })
+                await page.screenshot({ path: 'e2e-evidence/' + width + '-' + name + '.png', animations: 'disabled' })
+              }""")
+          insert_after("    await expect(entry).toContainText('0/12')", """    await entry.scrollIntoViewIfNeeded()
+              await capture('setup')""")
+          insert_after("\n      await trigger.click()", """      await panel.scrollIntoViewIfNeeded()
+                await capture(item.id + '-choices')""")
+          insert_after("        await expect(page.getByTestId('textbook-hint-' + item.id)).toBeVisible()", """        if (wrong === item.choices?.find(choice => choice !== item.answer)) {
+                  await page.getByTestId('textbook-hint-' + item.id).scrollIntoViewIfNeeded()
+                  await capture(item.id + '-retry')
+                }""")
+          insert_after("      if (later) await expect(figure(later)).toBeVisible()", """      const resolved = later ? figure(later) : page.getByTestId('resolved-' + item.id)
+                await resolved.scrollIntoViewIfNeeded()
+                await capture(item.id + '-solved')""")
+          insert_after("    await expect(entry).toContainText('12/12')", """    await entry.scrollIntoViewIfNeeded()
+              await capture('setup-complete')""")
+          Path("e2e/c01-ci-capture.generated.spec.ts").write_text(original, encoding="utf-8")
+          PY
+          pnpm exec playwright test e2e/c01-ci-capture.generated.spec.ts --reporter=list --workers=2 --retries=0
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          folder = Path("e2e-evidence")
+          widths = [320, 390, 430, 1440]
+          states = ["choices", "retry", "solved"]
+          expected = {
+              f"{width}-c01-{question:02d}-{state}.png"
+              for width in widths for question in range(1, 13) for state in states
+          } | {f"{width}-{state}.png" for width in widths for state in ["setup", "setup-complete"]}
+          found = {path.name: path for path in folder.glob("*.png")}
+          assert set(found) == expected, (expected - set(found), set(found) - expected)
+          files = {}
+          for name, path in sorted(found.items()):
+              data = path.read_bytes()
+              assert data.startswith(b"\x89PNG\r\n\x1a\n"), name
+              files[name] = hashlib.sha256(data).hexdigest()
+          manifest = {
+              "sourceSHA": os.environ["GITHUB_SHA"],
+              "applicationTree": "14045b66171be2ec8593b971619a489992a0d790",
+              "runId": os.environ["GITHUB_RUN_ID"],
+              "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "widths": widths,
+              "files": files,
+          }
+          (folder / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c01-browser-evidence
+          path: e2e-evidence/
+          if-no-files-found: error
+          retention-days: 7

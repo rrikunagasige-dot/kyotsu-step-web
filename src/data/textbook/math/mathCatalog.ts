@@ -112,6 +112,15 @@ export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
     unitIds: ['math-propositions-proof'],
     learnerHeadings: [],
   },
+  {
+    id: 'counting-set-cardinality',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '集合と要素の個数', zh: '集合与元素个数' },
+    flow: { ja: '重なりを数える → 集合図で整理する', zh: '数出重叠的元素 → 用集合图整理' },
+    practiceLinks: [],
+    unitIds: ['math-counting-c01'],
+    learnerHeadings: [],
+  },
 ] as const
 
 // The chapter-1 units are deliberately learner-visible as review previews.

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="286" viewBox="0 0 600 286" role="img" aria-labelledby="title desc">
+<title id="title">部活動の人数</title>
+<desc id="desc">学年全体20人。美術部12人、科学部9人。外側は3人で、重なりは空欄。</desc>
+<g font-family="Meiryo, Yu Gothic, sans-serif">
+<rect x="16" y="15" width="568" height="255" fill="#fff"/>
+<rect x="16" y="15" width="568" height="255" fill="none" stroke="#96a7b7" stroke-width="2"/>
+<circle cx="240" cy="168" r="91" fill="none" stroke="#244e71" stroke-width="2"/>
+<circle cx="360" cy="168" r="91" fill="none" stroke="#244e71" stroke-width="2"/>
+<text x="30" y="52" text-anchor="start" font-size="21" fill="#19253b">学年 20人</text>
+<text x="220" y="52" text-anchor="middle" font-size="21" fill="#244e71" font-weight="700">美術部 12人</text>
+<text x="414" y="52" text-anchor="middle" font-size="21" fill="#244e71" font-weight="700">科学部 9人</text>
+<text x="523" y="219" text-anchor="middle" font-size="24" fill="#19253b" font-weight="700">3人</text>
+</g>
+</svg>

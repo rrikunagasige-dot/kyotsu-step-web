@@ -94,7 +94,8 @@ function stableShuffle(values: string[], seed: string) {
 }
 
 export function getTextbookChoices(unit: TextbookUnit, item: TextbookItem) {
-  const desiredCount = item.scaffoldLevel === 'strong' ? 2 : item.scaffoldLevel === 'medium' ? 3 : 4
+  const scaffoldChoiceCount = item.scaffoldLevel === 'strong' ? 2 : item.scaffoldLevel === 'medium' ? 3 : 4
+  const desiredCount = item.choiceCount ?? scaffoldChoiceCount
 
   if (item.choices?.length) {
     const distractors = item.choices.filter(

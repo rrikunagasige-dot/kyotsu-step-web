@@ -97,8 +97,14 @@ export function LearningSetupPage() {
   )
 
   useEffect(() => {
-    Promise.all([textbookRepository.listLearningSetup(), textbookRepository.getById('math-quadratic-qf01')]).then(([units, qf01]) => {
-      setTextbookUnits(qf01 && !units.some(unit => unit.unitId === qf01.unitId) ? [...units, qf01] : units)
+    Promise.all([
+      textbookRepository.listLearningSetup(),
+      textbookRepository.getById('math-quadratic-qf01'),
+      textbookRepository.getById('math-counting-c01'),
+    ]).then(([units, ...additionalUnits]) => {
+      setTextbookUnits([...units, ...additionalUnits.filter(
+        (unit): unit is TextbookUnit => Boolean(unit && !units.some(existing => existing.unitId === unit.unitId)),
+      )])
     })
   }, [])
 
@@ -356,14 +362,21 @@ export function LearningSetupPage() {
                   number: '3',
                   label: { ja: '集合と命題', zh: '集合与命题' },
                 },
+                {
+                  id: 'math-a-ch01-counting',
+                  number: '1',
+                  testId: 'math-textbook-chapter-math-a-1',
+                  course: { ja: '数学A', zh: '数学A' },
+                  label: { ja: '場合の数と確率', zh: '计数与概率' },
+                },
               ] as const).map((chapter) => (
                 <section
                   className="textbook-part-group"
-                  data-testid={`math-textbook-chapter-${chapter.number}`}
+                  data-testid={'testId' in chapter ? chapter.testId : `math-textbook-chapter-${chapter.number}`}
                   key={chapter.id}
                 >
                   <header className="textbook-part-heading">
-                    <span>{text(`第${chapter.number}章`, `第${chapter.number}章`)}</span>
+                    <span>{'course' in chapter ? `${chapter.course[language]} ` : ''}{text(`第${chapter.number}章`, `第${chapter.number}章`)}</span>
                     <strong>{chapter.label[language]}</strong>
                   </header>
                   <div className="textbook-unit-grid textbook-chunk-grid">

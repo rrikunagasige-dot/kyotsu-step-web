@@ -147,6 +147,7 @@ describe('math textbook catalog', () => {
       'math-data-analysis-da02',
       'math-data-analysis-da03',
       'math-data-analysis-da04',
+      'math-data-analysis-da05',
     ])
   })
 

@@ -1,0 +1,42 @@
+name: DA05 review screenshots
+
+on:
+  push:
+    branches: ['work/w-math-da05-p005']
+    paths:
+      - '.github/workflows/da05-review-evidence.yml'
+      - 'src/data/textbook/math/**'
+      - 'public/assets/math/textbook/data-analysis/da05/**'
+      - 'e2e/math-textbook-data-analysis-scatter.spec.ts'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build
+      - name: Capture DA05 before and after answers
+        run: pnpm exec playwright test e2e/math-textbook-data-analysis-scatter.spec.ts --workers=2
+      - name: Save exact-commit screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: da05-review-${{ github.sha }}
+          path: test-results/**/math-textbook-data-analysi-*/**/*.png
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="424" viewBox="0 0 408 424">
+  <rect x="0" y="0" width="408" height="424" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="18" y="20" font-size="15" text-anchor="start" font-weight="600">図A　幅（mm）</text>
+    <path d="M54 163H354" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="46" y="168" font-size="14" text-anchor="end" font-weight="400">0</text>
+    <path d="M54 133H354" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="46" y="138" font-size="14" text-anchor="end" font-weight="400">5</text>
+    <path d="M54 103H354" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="46" y="108" font-size="14" text-anchor="end" font-weight="400">10</text>
+    <path d="M54 73H354" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="46" y="78" font-size="14" text-anchor="end" font-weight="400">15</text>
+    <path d="M54 43H354" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="46" y="48" font-size="14" text-anchor="end" font-weight="400">20</text>
+    <path d="M54 43V167" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="54" y="184" font-size="13" text-anchor="middle" font-weight="400">0</text>
+    <path d="M104 43V167" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="104" y="184" font-size="13" text-anchor="middle" font-weight="400">10</text>
+    <path d="M154 43V167" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="154" y="184" font-size="13" text-anchor="middle" font-weight="400">20</text>
+    <path d="M204 43V167" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="204" y="184" font-size="13" text-anchor="middle" font-weight="400">30</text>
+    <path d="M254 43V167" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="254" y="184" font-size="13" text-anchor="middle" font-weight="400">40</text>
+    <path d="M304 43V167" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="304" y="184" font-size="13" text-anchor="middle" font-weight="400">50</text>
+    <path d="M354 43V167" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="354" y="184" font-size="13" text-anchor="middle" font-weight="400">60</text>
+    <path d="M54 43V163H363" fill="none" stroke="#203043" stroke-width="1.5"/>
+    <text x="375" y="203" font-size="14" text-anchor="end" font-weight="400">長さ（mm）</text>
+    <path d="M154 127L354 79" fill="none" stroke="#78458d" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <circle cx="154" cy="127" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <circle cx="204" cy="115" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <circle cx="254" cy="103" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <circle cx="304" cy="91" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <circle cx="354" cy="79" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <text x="18" y="229" font-size="15" text-anchor="start" font-weight="600">図B　幅（mm）</text>
+    <path d="M54 372H354" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="46" y="377" font-size="14" text-anchor="end" font-weight="400">0</text>
+    <path d="M54 342H354" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="46" y="347" font-size="14" text-anchor="end" font-weight="400">5</text>
+    <path d="M54 312H354" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="46" y="317" font-size="14" text-anchor="end" font-weight="400">10</text>
+    <path d="M54 282H354" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="46" y="287" font-size="14" text-anchor="end" font-weight="400">15</text>
+    <path d="M54 252H354" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="46" y="257" font-size="14" text-anchor="end" font-weight="400">20</text>
+    <path d="M54 252V376" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="54" y="393" font-size="13" text-anchor="middle" font-weight="400">0</text>
+    <path d="M104 252V376" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="104" y="393" font-size="13" text-anchor="middle" font-weight="400">10</text>
+    <path d="M154 252V376" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="154" y="393" font-size="13" text-anchor="middle" font-weight="400">20</text>
+    <path d="M204 252V376" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="204" y="393" font-size="13" text-anchor="middle" font-weight="400">30</text>
+    <path d="M254 252V376" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="254" y="393" font-size="13" text-anchor="middle" font-weight="400">40</text>
+    <path d="M304 252V376" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="304" y="393" font-size="13" text-anchor="middle" font-weight="400">50</text>
+    <path d="M354 252V376" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="354" y="393" font-size="13" text-anchor="middle" font-weight="400">60</text>
+    <path d="M54 252V372H363" fill="none" stroke="#203043" stroke-width="1.5"/>
+    <text x="375" y="412" font-size="14" text-anchor="end" font-weight="400">長さ（mm）</text>
+    <path d="M154 312L354 300" fill="none" stroke="#78458d" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <circle cx="154" cy="318" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <circle cx="204" cy="294" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <circle cx="254" cy="324" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <circle cx="304" cy="288" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <circle cx="354" cy="306" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+  </g>
+</svg>

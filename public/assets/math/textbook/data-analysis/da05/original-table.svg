@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="184" viewBox="0 0 408 184">
+  <rect x="0" y="0" width="408" height="184" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <rect x="24" y="10" width="360" height="27" fill="#dbeafe"/>
+    <path d="M24 10V172" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <path d="M106 10V172" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <path d="M242 10V172" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <path d="M384 10V172" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <path d="M24 10H384" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <path d="M24 37H384" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <path d="M24 64H384" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <path d="M24 91H384" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <path d="M24 118H384" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <path d="M24 145H384" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <path d="M24 172H384" fill="none" stroke="#a9b8c7" stroke-width="1.5"/>
+    <text x="65" y="29" font-size="14" text-anchor="middle" font-weight="650">貝殻</text>
+    <text x="174" y="29" font-size="14" text-anchor="middle" font-weight="650">長さ（mm）</text>
+    <text x="313" y="29" font-size="14" text-anchor="middle" font-weight="650">幅（mm）</text>
+    <text x="65" y="56" font-size="14" text-anchor="middle" font-weight="400">A</text>
+    <text x="174" y="56" font-size="14" text-anchor="middle" font-weight="400">20</text>
+    <text x="313" y="56" font-size="14" text-anchor="middle" font-weight="400">7</text>
+    <text x="65" y="83" font-size="14" text-anchor="middle" font-weight="400">B</text>
+    <text x="174" y="83" font-size="14" text-anchor="middle" font-weight="400">30</text>
+    <text x="313" y="83" font-size="14" text-anchor="middle" font-weight="400">11</text>
+    <text x="65" y="110" font-size="14" text-anchor="middle" font-weight="400">C</text>
+    <text x="174" y="110" font-size="14" text-anchor="middle" font-weight="400">40</text>
+    <text x="313" y="110" font-size="14" text-anchor="middle" font-weight="400">9</text>
+    <text x="65" y="137" font-size="14" text-anchor="middle" font-weight="400">D</text>
+    <text x="174" y="137" font-size="14" text-anchor="middle" font-weight="400">50</text>
+    <text x="313" y="137" font-size="14" text-anchor="middle" font-weight="400">14</text>
+    <text x="65" y="164" font-size="14" text-anchor="middle" font-weight="400">E</text>
+    <text x="174" y="164" font-size="14" text-anchor="middle" font-weight="400">60</text>
+    <text x="313" y="164" font-size="14" text-anchor="middle" font-weight="400">15</text>
+  </g>
+</svg>

@@ -64,7 +64,15 @@ describe('DA06 covariance and correlation', () => {
       expect(alt).toBeTruthy()
     }
     const latex = section.readingFlow.flatMap(block => block.type === 'formula' ? block.parts.flatMap(part => part.type === 'math' ? [part.latex] : []) : [])
-    expect(latex).toHaveLength(5)
+    const formulaIds = section.readingFlow.filter(block => block.type === 'formula').map(block => block.id)
+    expect(formulaIds).toEqual([
+      'da06-coordinate-means', 'da06-01-deviations', 'da06-01-product', 'da06-02-average',
+      'da06-03-scale-deviation', 'da06-03-covariance', 'r-definition', 'da06-04-denominator', 'da06-04-ratio',
+      'da06-05-magnitudes', 'da06-06-denominator', 'da06-07-product', 'da06-07-denominator',
+      'da06-08-deviation', 'da06-08-ratio', 'standardized-deviations', 'da06-09-u-square', 'da06-09-uv',
+      'standardized-moments', 'square-difference-mean', 'da06-09-upper', 'da06-09-square-sum',
+      'da06-09-lower', 'square-sum-and-bound', 'da06-10-zero-mean', 'da06-10-line',
+    ])
     for (const formula of latex) expect(renderToString(formula, { throwOnError: true })).toContain('katex')
   })
 

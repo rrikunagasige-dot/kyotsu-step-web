@@ -107,8 +107,18 @@ const rawDa08Unit = {
         ],
       },
       {
-        id: 'explain-da08-03', type: 'paragraph', parts: [
-          { type: 'text', text: "確率は(1/2)⁴＝1/16、6.25%です。4回の同様に確からしい16通りのうち1通りです。" },
+        id: 'explain-da08-03', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+          { type: 'text', text: "公平で各回が独立という仮定では、各回で表が出る確率の1/2を四回分掛けます。" },
+        ],
+      },
+      {
+        id: 'da08-03-four-probability', type: 'formula', derivationId: 'da08-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac12\\cdot\\frac12\\cdot\\frac12\\cdot\\frac12\\\\&=\\left(\\frac12\\right)^4\\\\&=\\frac1{16}\\\\&=0.0625\\\\&=6.25\\%\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da08-03-result', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+          { type: 'text', text: "樹形図では、同じ確率の16通りのうち、すべて表になるのは1通りです。" },
         ],
       },
       { id: 'four-tosses', type: 'figure', figureId: 'four-tosses' },
@@ -119,8 +129,13 @@ const rawDa08Unit = {
         ],
       },
       {
-        id: 'explain-da08-04', type: 'paragraph', parts: [
-          { type: 'text', text: "6.25%は5%より大きいので棄却しません。公平という仮定と両立する結果です。" },
+        id: 'da08-04-threshold', type: 'formula', derivationId: 'da08-04-calculation', parts: [
+          { type: 'math', latex: "6.25\\%>5\\%" },
+        ],
+      },
+      {
+        id: 'explain-da08-04', type: 'paragraph', derivationId: 'da08-04-calculation', parts: [
+          { type: 'text', text: "起こる確率が事前に決めた5%より大きいので、ここでは帰無仮説を棄却せず、判断を保留します。" },
         ],
       },
       {
@@ -135,8 +150,23 @@ const rawDa08Unit = {
         ],
       },
       {
-        id: 'explain-da08-05', type: 'paragraph', parts: [
-          { type: 'text', text: "1/32＝3.125%なので棄却します。公平・独立の仮定のもとで起きにくい結果を使う判断で、論理的な矛盾を示す背理法とは手順が異なります。" },
+        id: 'explain-da08-05', type: 'paragraph', derivationId: 'da08-05-calculation', parts: [
+          { type: 'text', text: "別に計画した実験では、各回の1/2を五回分掛けます。" },
+        ],
+      },
+      {
+        id: 'da08-05-probability', type: 'formula', derivationId: 'da08-05-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\left(\\frac12\\right)^5\\\\&=\\frac1{32}\\\\&=0.03125\\\\&=3.125\\%\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da08-05-threshold', type: 'formula', derivationId: 'da08-05-calculation', parts: [
+          { type: 'math', latex: "3.125\\%\\leq5\\%" },
+        ],
+      },
+      {
+        id: 'da08-05-result', type: 'paragraph', derivationId: 'da08-05-calculation', parts: [
+          { type: 'text', text: "事前の基準に従って帰無仮説を棄却します。公平・独立と仮定したときの起こりにくさを使う判断です。背理法で使う論理的な矛盾は、この例では起きていません。" },
         ],
       },
       { id: 'coin-comparison', type: 'figure', figureId: 'coin-comparison' },
@@ -159,14 +189,39 @@ const rawDa08Unit = {
         ],
       },
       {
-        id: 'explain-da08-06', type: 'paragraph', parts: [
-          { type: 'text', text: "100%−0%の差は100パーセントポイントです。" },
+        id: 'explain-da08-06', type: 'paragraph', derivationId: 'da08-06-calculation', parts: [
+          { type: 'text', text: "達成人数はカードありが4人、なしが0人です。どちらも各組の4人で割って百分率に直します。" },
+        ],
+      },
+      {
+        id: 'da08-06-rates', type: 'formula', derivationId: 'da08-06-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\frac44\\times100&=100\\\\\\frac04\\times100&=0\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da08-06-rate-difference', type: 'formula', derivationId: 'da08-06-calculation', parts: [
+          { type: 'math', latex: "100-0=100" },
+        ],
+      },
+      {
+        id: 'da08-06-result', type: 'paragraph', derivationId: 'da08-06-calculation', parts: [
+          { type: 'text', text: "100%と0%の差は100パーセントポイントです。" },
         ],
       },
       { id: 'card-rates', type: 'figure', figureId: 'card-rates' },
       {
-        id: 'fixed-outcomes', type: 'paragraph', parts: [
-          { type: 'text', text: "仮定が成り立つなら、割り付けを変えても各人の達成・未達は同じです。8人からカードありの4人を選ぶ70通りは、くじではすべて同様に確からしいと考えます。" },
+        id: 'fixed-outcomes', type: 'paragraph', derivationId: 'da08-07-preparation', parts: [
+          { type: 'text', text: "仮定が成り立つなら、割り付けを変えても各人の達成・未達は同じです。8人から4人を順に選び、同じ4人を選ぶ順番の重複を除きます。" },
+        ],
+      },
+      {
+        id: 'da08-07-choose-four', type: 'formula', derivationId: 'da08-07-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{8\\cdot7\\cdot6\\cdot5}{4\\cdot3\\cdot2\\cdot1}\\\\&=\\frac{1680}{24}\\\\&=70\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da08-07-equally-likely', type: 'paragraph', derivationId: 'da08-07-preparation', parts: [
+          { type: 'text', text: "くじでは、この70通りはすべて同様に確からしいと考えます。" },
         ],
       },
       { id: 'allocation-example', type: 'figure', figureId: 'allocation-example' },
@@ -177,8 +232,23 @@ const rawDa08Unit = {
         ],
       },
       {
-        id: 'explain-da08-07', type: 'paragraph', parts: [
-          { type: 'text', text: "達成した4人だけを引き当てる割り付け1通りです。確率は1/70で約1.43%。事前の5%以下の基準なら棄却します。これはこの架空の比較での判断です。" },
+        id: 'explain-da08-07', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
+          { type: 'text', text: "達成した4人をそのままカードありの組に入れる割り付けが1通りあります。" },
+        ],
+      },
+      {
+        id: 'da08-07-probability', type: 'formula', derivationId: 'da08-07-calculation', parts: [
+          { type: 'math', latex: "\\frac1{70}\\times100\\approx1.43" },
+        ],
+      },
+      {
+        id: 'da08-07-threshold', type: 'formula', derivationId: 'da08-07-calculation', parts: [
+          { type: 'math', latex: "1.43\\%<5\\%" },
+        ],
+      },
+      {
+        id: 'da08-07-result', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
+          { type: 'text', text: "確率は約1.43%です。事前に決めた片側5%以下の基準により、この架空の比較では帰無仮説を棄却します。" },
         ],
       },
       { id: 'allocation-result', type: 'figure', figureId: 'allocation-result' },

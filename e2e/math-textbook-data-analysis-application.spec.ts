@@ -39,9 +39,11 @@ for (const distractor of [0, 1, 2]) {
     await page.goto(route)
     await expect(page.getByRole('heading', { name: '第1節の活用と表計算', exact: true })).toBeVisible()
     for (const name of lateFigures) await expect(figure(name)).toHaveCount(0)
-    const equation = page.locator('.reading-formula-line .katex')
+    const equation = page.getByTestId('textbook-formula-equation-steps').locator('.katex')
+    const factored = page.getByTestId('textbook-formula-da09-01-factored').locator('.katex')
     const reference = page.getByText(/xの平均は AVERAGE/)
     await expect(equation).toHaveCount(0)
+    await expect(factored).toHaveCount(0)
     await expect(reference).toHaveCount(0)
 
     for (const [index, question] of section.items.entries()) {
@@ -75,7 +77,8 @@ for (const distractor of [0, 1, 2]) {
       await expect(explanationText).toBeVisible()
       if (question.id === 'da09-01') {
         await expect(equation).toBeVisible()
-        if (distractor === 0) await screenshot(equation, 'after-equation')
+        await expect(factored).toBeVisible()
+        if (distractor === 0) await screenshot(factored, 'after-equation')
       }
       if (question.id === 'da09-04') {
         await expect(reference).toBeVisible()

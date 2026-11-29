@@ -70,11 +70,50 @@ const rawDa09Unit = {
         ],
       },
       {
-        id: 'explain-da09-01', type: 'paragraph', parts: [
-          { type: 'text', text: "分散は『二乗の平均−平均の二乗』です。両辺を9倍すると3(20＋a²)−(6＋a)²＝24。整理すると2a(a−6)＝0です。" },
+        id: 'explain-da09-01', type: 'paragraph', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "分散は、二乗の平均から平均の二乗を引いた値です。先に定数部分をまとめ、平均の二乗の分母を9にします。" },
         ],
       },
-      { id: 'equation-steps', type: 'formula', parts: [{ type: 'math', latex: "\\begin{aligned}3(20+a^2)-(6+a)^2&=24\\\\2a^2-12a&=0\\\\2a(a-6)&=0\\end{aligned}" }] },
+      {
+        id: 'equation-steps', type: 'formula', derivationId: 'da09-01-calculation', parts: [
+          { type: 'math', latex: "\\small \\frac{20+a^2}{3}-\\frac{(6+a)^2}{9}=\\frac83" },
+        ],
+      },
+      {
+        id: 'da09-01-clear-denominators', type: 'paragraph', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "両辺を9倍して、分母を払います。" },
+        ],
+      },
+      {
+        id: 'da09-01-cleared', type: 'formula', derivationId: 'da09-01-calculation', parts: [
+          { type: 'math', latex: "3(20+a^2)-(6+a)^2=24" },
+        ],
+      },
+      {
+        id: 'da09-01-expand', type: 'paragraph', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "かっこを展開します。右のかっこの前にあるマイナスも残します。" },
+        ],
+      },
+      {
+        id: 'da09-01-expanded', type: 'formula', derivationId: 'da09-01-calculation', parts: [
+          { type: 'math', latex: "\\small \\begin{aligned}&(60+3a^2)\\\\&\\quad -(36+12a+a^2)=24\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da09-01-collect', type: 'paragraph', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "同類項をまとめ、両辺から24を引いてから因数分解します。" },
+        ],
+      },
+      {
+        id: 'da09-01-factored', type: 'formula', derivationId: 'da09-01-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}2a^2-12a+24&=24\\\\2a^2-12a&=0\\\\2a(a-6)&=0\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da09-01-roots', type: 'paragraph', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "積が0になるには、2aかa−6のどちらかが0です。方程式の候補は0と6になります。" },
+        ],
+      },
       {
         id: 'ask-da09-02', type: 'paragraph', parts: [
           { type: 'text', text: "式を満たす候補は0と6です。最初の条件も満たす得点はどれですか？" },
@@ -82,8 +121,28 @@ const rawDa09Unit = {
         ],
       },
       {
-        id: 'explain-da09-02', type: 'paragraph', parts: [
-          { type: 'text', text: "6を使うと平均は4、偏差は−2、0、2です。偏差の二乗を平均すると(4＋0＋4)/3＝8/3になります。" },
+        id: 'explain-da09-02', type: 'paragraph', derivationId: 'da09-02-calculation', parts: [
+          { type: 'text', text: "6は4より大きいので、候補のうち6を使って元の条件を確かめます。三人の得点2、4、6の平均を求めます。" },
+        ],
+      },
+      {
+        id: 'da09-02-mean', type: 'formula', derivationId: 'da09-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{2+4+6}{3}\\\\&=\\frac{12}{3}\\\\&=4\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da09-02-variance-intro', type: 'paragraph', derivationId: 'da09-02-calculation', parts: [
+          { type: 'text', text: "平均4を各得点から引くと偏差は−2、0、2。二乗して足し、3で割ります。" },
+        ],
+      },
+      {
+        id: 'da09-02-variance', type: 'formula', derivationId: 'da09-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{(-2)^2+0^2+2^2}{3}\\\\&=\\frac{4+0+4}{3}\\\\&=\\frac83\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da09-02-result', type: 'paragraph', derivationId: 'da09-02-calculation', parts: [
+          { type: 'text', text: "元の分散8/3と一致するので、求める得点は6です。" },
         ],
       },
       { id: 'variance-check', type: 'figure', figureId: 'variance-check' },
@@ -100,8 +159,33 @@ const rawDa09Unit = {
         ],
       },
       {
-        id: 'explain-da09-03', type: 'paragraph', parts: [
-          { type: 'text', text: "xの偏差が2倍なので二乗は4倍。yの偏差は同じなので、偏差の積は2倍です。xの標準偏差も2倍になり、相関係数の分子と分母が同じ倍率で変わります。" },
+        id: 'explain-da09-03', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
+          { type: 'text', text: "xの平均は2です。2倍して5を足した後の平均を求め、その平均を新しいxから引きます。" },
+        ],
+      },
+      {
+        id: 'da09-03-mean', type: 'formula', derivationId: 'da09-03-calculation', parts: [
+          { type: 'math', latex: "2\\cdot2+5=9" },
+        ],
+      },
+      {
+        id: 'da09-03-deviation', type: 'formula', derivationId: 'da09-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&(2x+5)-9\\\\&=2x-4\\\\&=2(x-2)\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da09-03-dispersion', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
+          { type: 'text', text: "新しい偏差は元の2倍です。二乗は4倍、yの偏差を掛けた値は2倍です。したがってxの分散は4倍、共分散は2倍、xの標準偏差は2倍です。" },
+        ],
+      },
+      {
+        id: 'da09-03-correlation', type: 'formula', derivationId: 'da09-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{2s_{xy}}{(2s_x)s_y}\\\\&=\\frac{s_{xy}}{s_xs_y}\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da09-03-result', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
+          { type: 'text', text: "相関係数では分子と分母にある2を約分できるので、元と同じ値です。" },
         ],
       },
       { id: 'linear-transform', type: 'figure', figureId: 'linear-transform' },

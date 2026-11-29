@@ -65,14 +65,34 @@ const rawDa12Unit = {
       },
       { id: 'points-and-center', type: 'figure', figureId: 'points-and-center', hideAfterItemId: 'da12-01' },
       {
+        id: 'da12-01-mean', type: 'formula', derivationId: 'da12-01-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{1+1+7}{3}\\\\&=\\frac93\\\\&=3\\end{aligned}" },
+        ],
+      },
+      {
         id: 'ask-da12-01', type: 'paragraph', parts: [
           { type: 'text', text: "1、1、7の平均は3です。3からの距離の平均はいくつですか？" },
           { type: 'choice', itemId: 'da12-01' },
         ],
       },
       {
-        id: 'explain-da12-01', type: 'paragraph', parts: [
-          { type: 'text', text: "3からの距離は2、2、4です。その平均は(2＋2＋4)/3＝8/3です。この例で平均からの距離を平均した値を、絶対偏差の平均として考えます。" },
+        id: 'explain-da12-01', type: 'paragraph', derivationId: 'da12-01-calculation', parts: [
+          { type: 'text', text: "基準3との差の絶対値を取ります。" },
+        ],
+      },
+      {
+        id: 'da12-01-distances', type: 'formula', derivationId: 'da12-01-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}|1-3|&=2\\\\|1-3|&=2\\\\|7-3|&=4\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da12-01-average', type: 'formula', derivationId: 'da12-01-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{2+2+4}{3}\\\\&=\\frac83\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da12-01-result', type: 'paragraph', derivationId: 'da12-01-calculation', parts: [
+          { type: 'text', text: "平均からの距離を三つの値で平均したので、これは絶対偏差の平均です。" },
         ],
       },
       { id: 'distance-from-three', type: 'figure', figureId: 'distance-from-three' },
@@ -83,8 +103,23 @@ const rawDa12Unit = {
         ],
       },
       {
-        id: 'explain-da12-02', type: 'paragraph', parts: [
-          { type: 'text', text: "1からの距離は0、0、6で、その平均は2です。基準3での8/3より小さくなります。平均を基準にしても、絶対値で測った距離の平均が最小になるとは限りません。" },
+        id: 'explain-da12-02', type: 'paragraph', derivationId: 'da12-02-calculation', parts: [
+          { type: 'text', text: "基準を1にすると、距離は0、0、6です。" },
+        ],
+      },
+      {
+        id: 'da12-02-average', type: 'formula', derivationId: 'da12-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{0+0+6}{3}\\\\&=\\frac63\\\\&=2\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da12-02-compare', type: 'formula', derivationId: 'da12-02-calculation', parts: [
+          { type: 'math', latex: "2<\\frac83" },
+        ],
+      },
+      {
+        id: 'da12-02-result', type: 'paragraph', derivationId: 'da12-02-calculation', parts: [
+          { type: 'text', text: "この例では、絶対値で測った距離の平均は基準1のほうが小さくなります。" },
         ],
       },
       { id: 'distance-from-one', type: 'figure', figureId: 'distance-from-one' },
@@ -96,8 +131,33 @@ const rawDa12Unit = {
         ],
       },
       {
-        id: 'explain-da12-03', type: 'paragraph', parts: [
-          { type: 'text', text: "基準3では(4＋4＋16)/3＝8、基準1では(0＋0＋36)/3＝12です。この例では、距離を二乗して平均すると基準3の方が小さくなります。" },
+        id: 'explain-da12-03', type: 'paragraph', derivationId: 'da12-03-calculation', parts: [
+          { type: 'text', text: "基準3の場合は、距離2、2、4を先に二乗してから平均します。" },
+        ],
+      },
+      {
+        id: 'da12-03-base-three', type: 'formula', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{2^2+2^2+4^2}{3}\\\\&=\\frac{4+4+16}{3}\\\\&=8\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da12-03-base-one-intro', type: 'paragraph', derivationId: 'da12-03-calculation', parts: [
+          { type: 'text', text: "基準1の場合の距離0、0、6も、同じ手順で計算します。" },
+        ],
+      },
+      {
+        id: 'da12-03-base-one', type: 'formula', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{0^2+0^2+6^2}{3}\\\\&=\\frac{0+0+36}{3}\\\\&=12\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da12-03-compare', type: 'formula', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "8<12" },
+        ],
+      },
+      {
+        id: 'da12-03-result', type: 'paragraph', derivationId: 'da12-03-calculation', parts: [
+          { type: 'text', text: "この例の二乗した距離の平均は、基準3のほうが小さくなります。距離の測り方に応じて、適した基準が変わります。" },
         ],
       },
       { id: 'mean-comparison', type: 'figure', figureId: 'mean-comparison' },

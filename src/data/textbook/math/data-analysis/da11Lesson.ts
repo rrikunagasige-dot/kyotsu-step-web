@@ -102,8 +102,83 @@ const rawDa11Unit = {
         ],
       },
       {
-        id: 'explain-da11-02', type: 'paragraph', parts: [
-          { type: 'text', text: "訂正後は5点すべてがy＝2x上に並びます。yの中央値と平均はいずれも8から6に変わり、相関係数は約0.577から1に変わります。" },
+        id: 'explain-da11-02', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "訂正後は五つの点すべてがy＝2x上に並びます。数値でも変化を確かめます。yを小さい順に並べ、中央を読み取ります。" },
+        ],
+      },
+      {
+        id: 'da11-02-median', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\text{訂正前}&\\quad 2,4,8,10,16\\\\\\text{訂正後}&\\quad 2,4,6,8,10\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-02-mean-intro', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "中央は訂正前が8、訂正後が6です。平均は合計を5で割ります。" },
+        ],
+      },
+      {
+        id: 'da11-02-mean', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\frac{40}{5}&=8\\quad(\\text{訂正前})\\\\\\frac{30}{5}&=6\\quad(\\text{訂正後})\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-02-x', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "xは訂正前後とも1、2、3、4、5です。平均3を引くと偏差は−2、−1、0、1、2です。" },
+        ],
+      },
+      {
+        id: 'da11-02-x-variance', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{4+1+0+1+4}{5}\\\\&=\\frac{10}{5}\\\\&=2\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-02-y-before', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "元の組の順で、訂正前のyから平均8を引くと、偏差は−6、−4、8、0、2です。" },
+        ],
+      },
+      {
+        id: 'da11-02-y-variance-before', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{36+16+64+0+4}{5}\\\\&=\\frac{120}{5}\\\\&=24\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-02-y-after', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "訂正後のyから平均6を引くと、偏差は−4、−2、0、2、4です。" },
+        ],
+      },
+      {
+        id: 'da11-02-y-variance-after', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{16+4+0+4+16}{5}\\\\&=\\frac{40}{5}\\\\&=8\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-02-covariance-intro', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "同じ点の横と縦の偏差を掛けます。訂正前の積は12、4、0、0、4。訂正後は8、2、0、2、8です。どちらも合計20なので、共分散は同じです。" },
+        ],
+      },
+      {
+        id: 'da11-02-covariance', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\frac{20}{5}=4" },
+        ],
+      },
+      {
+        id: 'da11-02-ratio', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "共分散を標準偏差どうしの積で割り、それぞれの相関係数を得ます。" },
+        ],
+      },
+      {
+        id: 'da11-02-r-before', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac4{\\sqrt{2}\\sqrt{24}}\\\\&=\\frac4{\\sqrt{48}}\\\\&\\approx0.577\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-02-r-after', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac4{\\sqrt{2}\\sqrt{8}}\\\\&=\\frac4{\\sqrt{16}}\\\\&=1\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-02-result', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "訂正後の係数は1です。訂正後の点が一直線に並ぶ図と一致します。" },
         ],
       },
       { id: 'scatter-after-answer', type: 'figure', figureId: 'scatter-after-answer' },

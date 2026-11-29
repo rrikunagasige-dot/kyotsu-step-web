@@ -95,8 +95,28 @@ const rawDa10Unit = {
         ],
       },
       {
-        id: 'explain-da10-03', type: 'paragraph', parts: [
-          { type: 'text', text: "北海道は157,119人、秋田県は63,617人減りました。減った人数では北海道の方が多くなります。" },
+        id: 'explain-da10-03', type: 'paragraph', derivationId: 'da10-03-calculation', parts: [
+          { type: 'text', text: "各地域で2015年の人口から2020年の人口を引きます。まず北海道の減少人数です。" },
+        ],
+      },
+      {
+        id: 'da10-03-hokkaido', type: 'formula', derivationId: 'da10-03-calculation', parts: [
+          { type: 'math', latex: "\\small \\begin{aligned}&5{,}381{,}733-5{,}224{,}614\\\\&=157{,}119\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da10-03-akita-intro', type: 'paragraph', derivationId: 'da10-03-calculation', parts: [
+          { type: 'text', text: "秋田県も同じ年の人口どうしで差を取ります。" },
+        ],
+      },
+      {
+        id: 'da10-03-akita', type: 'formula', derivationId: 'da10-03-calculation', parts: [
+          { type: 'math', latex: "\\small \\begin{aligned}&1{,}023{,}119-959{,}502\\\\&=63{,}617\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da10-03-result', type: 'paragraph', derivationId: 'da10-03-calculation', parts: [
+          { type: 'text', text: "減少人数は北海道が157,119人、秋田県が63,617人です。北海道のほうが大きくなりました。" },
         ],
       },
       { id: 'population-loss', type: 'figure', figureId: 'population-loss' },
@@ -108,8 +128,33 @@ const rawDa10Unit = {
         ],
       },
       {
-        id: 'explain-da10-04', type: 'paragraph', parts: [
-          { type: 'text', text: "各地域の2015年人口で割って100を掛けます。北海道は約2.9%、秋田県は約6.2%です。" },
+        id: 'explain-da10-04', type: 'paragraph', derivationId: 'da10-04-calculation', parts: [
+          { type: 'text', text: "各地域の減少人数を、その地域の2015年の人口で割って100を掛けます。" },
+        ],
+      },
+      {
+        id: 'da10-04-hokkaido-intro', type: 'paragraph', derivationId: 'da10-04-calculation', parts: [
+          { type: 'text', text: "北海道の減少割合を百分率にします。" },
+        ],
+      },
+      {
+        id: 'da10-04-hokkaido-rate', type: 'formula', derivationId: 'da10-04-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{157{,}119}{5{,}381{,}733}\\times100\\\\&\\approx2.9\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da10-04-akita-intro', type: 'paragraph', derivationId: 'da10-04-calculation', parts: [
+          { type: 'text', text: "秋田県もその地域の2015年の人口で割ります。" },
+        ],
+      },
+      {
+        id: 'da10-04-akita-rate', type: 'formula', derivationId: 'da10-04-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{63{,}617}{1{,}023{,}119}\\times100\\\\&\\approx6.2\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da10-04-result', type: 'paragraph', derivationId: 'da10-04-calculation', parts: [
+          { type: 'text', text: "北海道は約2.9%、秋田県は約6.2%です。減少人数は北海道、元の人口に占める減少割合は秋田県のほうが大きいことが分かります。" },
         ],
       },
       {

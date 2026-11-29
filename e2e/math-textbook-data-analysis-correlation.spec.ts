@@ -60,7 +60,8 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       if (distractor === 0 && index === 8) {
-        const bound = page.getByText(/したがって−1≦r≦1です/)
+        const bound = page.getByTestId('textbook-formula-square-sum-and-bound')
+        await expect(bound.locator('.katex')).toHaveCount(1)
         await bound.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath('after-da06-09.png') })
       }

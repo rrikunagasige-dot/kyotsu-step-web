@@ -89,8 +89,18 @@ const rawDa06Unit = {
     readingFlow: [
       { id: 'paired-deviations', type: 'heading', text: "二つの偏差を組にする" },
       {
-        id: 'intro', type: 'paragraph', parts: [
-          { type: 'text', text: "三つの組(1,1)、(2,3)、(3,2)を考えます。xとyの平均はどちらも2です。横と縦の平均を通る線から、各点の偏差を読みます。" },
+        id: 'intro', type: 'paragraph', derivationId: 'da06-01-preparation', parts: [
+          { type: 'text', text: "三つの組(1,1)、(2,3)、(3,2)を考えます。先に、横の値と縦の値をそれぞれ平均します。" },
+        ],
+      },
+      {
+        id: 'da06-coordinate-means', type: 'formula', derivationId: 'da06-01-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\bar{x}&=\\frac{1+2+3}{3}=2\\\\\\bar{y}&=\\frac{1+3+2}{3}=2\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-center-lines', type: 'paragraph', derivationId: 'da06-01-preparation', parts: [
+          { type: 'text', text: "図の平均を通る二本の線から、各点のずれを確かめましょう。" },
         ],
       },
       { id: 'centered-original', type: 'figure', figureId: 'centered-original' },
@@ -102,8 +112,18 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'explain-da06-01', type: 'paragraph', parts: [
-          { type: 'text', text: "両方とも−1なので積は1です。平均との差の符号が同じなら積は正、異なれば負、どちらかが0なら積も0です。" },
+        id: 'da06-01-deviations', type: 'formula', derivationId: 'da06-01-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}1-2&=-1\\quad(\\text{横})\\\\1-2&=-1\\quad(\\text{縦})\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-01-product', type: 'formula', derivationId: 'da06-01-calculation', parts: [
+          { type: 'math', latex: "(-1)(-1)=1" },
+        ],
+      },
+      {
+        id: 'explain-da06-01', type: 'paragraph', derivationId: 'da06-01-calculation', parts: [
+          { type: 'text', text: "平均との差の符号が同じなら積は正、異なれば負、どちらかが0なら積も0です。ほかの二組を表で確かめます。" },
         ],
       },
       { id: 'complete-products', type: 'figure', figureId: 'complete-products' },
@@ -114,10 +134,20 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'explain-da06-02', type: 'paragraph', parts: [
-          { type: 'text', text: "積を三組で平均して1/3です。偏差の積の平均を" },
+        id: 'explain-da06-02', type: 'paragraph', derivationId: 'da06-02-calculation', parts: [
+          { type: 'text', text: "積が0の組も含めて、三組分を平均します。" },
+        ],
+      },
+      {
+        id: 'da06-02-average', type: 'formula', derivationId: 'da06-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{1+0+0}{3}\\\\&=\\frac13\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-02-result', type: 'paragraph', derivationId: 'da06-02-calculation', parts: [
+          { type: 'text', text: "偏差の積の平均を" },
           { type: 'term', text: "共分散" },
-          { type: 'text', text: "といいます。" },
+          { type: 'text', text: "といいます。この三組の共分散は1/3です。" },
         ],
       },
       {
@@ -127,8 +157,28 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'explain-da06-03', type: 'paragraph', parts: [
-          { type: 'text', text: "xの偏差が100倍になるので、共分散も100倍です。xの標準偏差も100倍になります。そこで共分散を両方の標準偏差の積で割ります。この値を" },
+        id: 'explain-da06-03', type: 'paragraph', derivationId: 'da06-03-calculation', parts: [
+          { type: 'text', text: "横の値が100倍なら、横の平均も100倍です。差は次のとおりです。" },
+        ],
+      },
+      {
+        id: 'da06-03-scale-deviation', type: 'formula', derivationId: 'da06-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&100x-100\\bar{x}\\\\&=100(x-\\bar{x})\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-03-average', type: 'paragraph', derivationId: 'da06-03-calculation', parts: [
+          { type: 'text', text: "縦の偏差は同じなので、各組の積に掛かる倍率は100です。積を平均しても、この100を外に出せます。" },
+        ],
+      },
+      {
+        id: 'da06-03-covariance', type: 'formula', derivationId: 'da06-03-calculation', parts: [
+          { type: 'math', latex: "\\small \\begin{aligned}&\\overline{100(x-\\bar{x})(y-\\bar{y})}\\\\&=100\\,\\overline{(x-\\bar{x})(y-\\bar{y})}\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-03-result', type: 'paragraph', derivationId: 'da06-03-calculation', parts: [
+          { type: 'text', text: "共分散も横の標準偏差も100倍です。そこで共分散を両方の標準偏差の積で割ります。この値を" },
           { type: 'term', text: "相関係数" },
           { type: 'text', text: "といいます。" },
         ],
@@ -148,8 +198,23 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'explain-da06-04', type: 'paragraph', parts: [
-          { type: 'text', text: "分母は2/3なので、(1/3)÷(2/3)で1/2です。正の符号は右上がりの方向を表します。" },
+        id: 'explain-da06-04', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
+          { type: 'text', text: "分母には二つの分散の平方根を掛けたものを入れます。" },
+        ],
+      },
+      {
+        id: 'da06-04-denominator', type: 'formula', derivationId: 'da06-04-calculation', parts: [
+          { type: 'math', latex: "\\sqrt{\\frac23}\\cdot\\sqrt{\\frac23}=\\frac23" },
+        ],
+      },
+      {
+        id: 'da06-04-ratio', type: 'formula', derivationId: 'da06-04-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}r&=\\frac{1/3}{2/3}\\\\&=\\frac13\\cdot\\frac32\\\\&=\\frac12\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-04-result', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
+          { type: 'text', text: "相関係数は1/2です。正の符号は右上がりの方向を表します。" },
         ],
       },
       { id: 'compare-strength', type: 'figure', figureId: 'compare-strength' },
@@ -160,8 +225,13 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'explain-da06-05', type: 'paragraph', parts: [
-          { type: 'text', text: "0.9の方が0.5よりも1に近いので、−0.9の方が強い直線的な傾向を表します。負の符号から右下がりだと分かります。" },
+        id: 'da06-05-magnitudes', type: 'formula', derivationId: 'da06-05-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}|-0.9|&=0.9\\\\|0.5|&=0.5\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'explain-da06-05', type: 'paragraph', derivationId: 'da06-05-calculation', parts: [
+          { type: 'text', text: "0.9のほうが大きいので、−0.9のほうが強い直線的な傾向を表します。負の符号は右下がりの方向を表します。" },
         ],
       },
       { id: 'constant-x', type: 'figure', figureId: 'constant-x' },
@@ -172,8 +242,18 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'explain-da06-06', type: 'paragraph', parts: [
-          { type: 'text', text: "xの標準偏差は0で、分母は0になります。相関係数が0となる例と、相関係数を計算できない例を分けて扱います。" },
+        id: 'explain-da06-06', type: 'paragraph', derivationId: 'da06-06-calculation', parts: [
+          { type: 'text', text: "xがすべて同じ値なら、どの値から平均を引いても偏差は0です。偏差の二乗の平均も0なので、標準偏差は√0＝0です。" },
+        ],
+      },
+      {
+        id: 'da06-06-denominator', type: 'formula', derivationId: 'da06-06-calculation', parts: [
+          { type: 'math', latex: "s_xs_y=0\\cdot s_y=0" },
+        ],
+      },
+      {
+        id: 'da06-06-result', type: 'paragraph', derivationId: 'da06-06-calculation', parts: [
+          { type: 'text', text: "分母が0なので相関係数は定義できません。両方の標準偏差が正で分子の共分散が0なら、相関係数は0になります。" },
         ],
       },
       {
@@ -189,8 +269,23 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'explain-da06-07', type: 'paragraph', parts: [
-          { type: 'text', text: "分子も分母も掛ける順序が逆になるだけです。同じ組を使うので相関係数は変わりません。" },
+        id: 'explain-da06-07', type: 'paragraph', derivationId: 'da06-07-calculation', parts: [
+          { type: 'text', text: "同じ観測の組のまま、横と縦だけを交換します。偏差の積も標準偏差の積も、掛ける順が入れ替わります。" },
+        ],
+      },
+      {
+        id: 'da06-07-product', type: 'formula', derivationId: 'da06-07-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&(y-\\bar{y})(x-\\bar{x})\\\\&=(x-\\bar{x})(y-\\bar{y})\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-07-denominator', type: 'formula', derivationId: 'da06-07-calculation', parts: [
+          { type: 'math', latex: "s_y s_x=s_x s_y" },
+        ],
+      },
+      {
+        id: 'da06-07-result', type: 'paragraph', derivationId: 'da06-07-calculation', parts: [
+          { type: 'text', text: "両方の積の値が同じなので、相関係数は変わりません。" },
         ],
       },
       { id: 'axes-swapped', type: 'figure', figureId: 'axes-swapped' },
@@ -201,24 +296,76 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'explain-da06-08', type: 'paragraph', parts: [
-          { type: 'text', text: "負の倍率は偏差の符号を反転させ、標準偏差の倍率は絶対値です。片方だけを負の倍率で変えると、相関係数の符号が逆になります。平行移動と正の倍率では同じ値です。" },
+        id: 'explain-da06-08', type: 'paragraph', derivationId: 'da06-08-calculation', parts: [
+          { type: 'text', text: "変換後の横の値から、その平均を引きます。" },
+        ],
+      },
+      {
+        id: 'da06-08-deviation', type: 'formula', derivationId: 'da06-08-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&(-2x+5)-(-2\\bar{x}+5)\\\\&=-2x+2\\bar{x}\\\\&=-2(x-\\bar{x})\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-08-ratio-intro', type: 'paragraph', derivationId: 'da06-08-calculation', parts: [
+          { type: 'text', text: "共分散は偏差の積の平均なので−2倍、横の標準偏差は倍率の絶対値である2倍です。縦の標準偏差は同じです。" },
+        ],
+      },
+      {
+        id: 'da06-08-ratio', type: 'formula', derivationId: 'da06-08-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{-2s_{xy}}{2s_xs_y}\\\\&=-\\frac{s_{xy}}{s_xs_y}\\\\&=-r\\\\&=-\\frac12\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-08-result', type: 'paragraph', derivationId: 'da06-08-calculation', parts: [
+          { type: 'text', text: "片方だけを負の倍率で変換すると相関係数の符号が逆になります。片方をずらすだけの場合や、正の倍率で変換する場合は値が同じです。" },
         ],
       },
       { id: 'negative-rescale', type: 'figure', figureId: 'negative-rescale' },
       {
-        id: 'unit-scale', type: 'paragraph', parts: [
-          { type: 'text', text: "xとyの標準偏差がどちらも正のとき、それぞれの偏差を標準偏差で割ってuとvを作ります。上の横線は平均を表します。" },
+        id: 'unit-scale', type: 'paragraph', derivationId: 'da06-09-preparation', parts: [
+          { type: 'text', text: "xとyの標準偏差がどちらも正であるとします。各偏差をそれぞれの標準偏差で割ってuとvを作ります。長い横線は式全体の平均を表します。" },
         ],
       },
-      { id: 'standardized-deviations', type: 'formula', parts: [{ type: 'math', latex: "u=\\frac{x-\\bar{x}}{s_x},\\quad v=\\frac{y-\\bar{y}}{s_y}" }] },
       {
-        id: 'standardized-explanation', type: 'paragraph', parts: [
-          { type: 'text', text: "u²の平均は、元のxの分散をsₓ²で割るので1です。vも同じです。uvの平均は、偏差の積の平均をsₓsᵧで割るのでrです。" },
+        id: 'standardized-deviations', type: 'formula', derivationId: 'da06-09-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}u&=\\frac{x-\\bar{x}}{s_x}\\\\v&=\\frac{y-\\bar{y}}{s_y}\\end{aligned}" },
         ],
       },
-      { id: 'standardized-moments', type: 'formula', parts: [{ type: 'math', latex: "\\overline{u^2}=1,\\quad\\overline{v^2}=1,\\quad\\overline{uv}=r" }] },
-      { id: 'square-difference-mean', type: 'formula', parts: [{ type: 'math', latex: "\\overline{(u-v)^2}=1-2r+1=2-2r" }] },
+      {
+        id: 'standardized-explanation', type: 'paragraph', derivationId: 'da06-09-preparation', parts: [
+          { type: 'text', text: "uの二乗の平均は、xの偏差の二乗の平均を分散で割った値です。vも同じように計算できます。" },
+        ],
+      },
+      {
+        id: 'da06-09-u-square', type: 'formula', derivationId: 'da06-09-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\overline{u^2}&=\\frac{\\overline{(x-\\bar{x})^2}}{s_x^2}\\\\&=\\frac{s_x^2}{s_x^2}\\\\&=1\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-09-uv-intro', type: 'paragraph', derivationId: 'da06-09-preparation', parts: [
+          { type: 'text', text: "uvの平均では、偏差の積を平均した共分散が分子になります。" },
+        ],
+      },
+      {
+        id: 'da06-09-uv', type: 'formula', derivationId: 'da06-09-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\overline{uv}&=\\frac{s_{xy}}{s_xs_y}\\\\&=r\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'standardized-moments', type: 'formula', derivationId: 'da06-09-preparation', parts: [
+          { type: 'math', latex: "\\small \\overline{u^2}=1,\\quad\\overline{v^2}=1,\\quad\\overline{uv}=r" },
+        ],
+      },
+      {
+        id: 'da06-09-square-intro', type: 'paragraph', derivationId: 'da06-09-preparation', parts: [
+          { type: 'text', text: "差の二乗を展開し、項ごとの平均に分けてから、この三つの値を代入します。" },
+        ],
+      },
+      {
+        id: 'square-difference-mean', type: 'formula', derivationId: 'da06-09-preparation', parts: [
+          { type: 'math', latex: "\\small \\begin{aligned}&\\overline{(u-v)^2}\\\\&=\\overline{u^2-2uv+v^2}\\\\&=\\overline{u^2}-2\\,\\overline{uv}+\\overline{v^2}\\\\&=1-2r+1\\\\&=2-2r\\end{aligned}" },
+        ],
+      },
       {
         id: 'ask-da06-09', type: 'paragraph', parts: [
           { type: 'text', text: "両方の偏差をそれぞれの標準偏差で割った値をu、vとします。(u−v)²の平均は2−2rです。この値からrについて何が言えますか？" },
@@ -226,11 +373,45 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'explain-da06-09', type: 'paragraph', parts: [
-          { type: 'text', text: "r≦1です。また(u＋v)²の平均は2＋2rで0以上なので、r≧−1です。したがって−1≦r≦1です。" },
+        id: 'explain-da06-09', type: 'paragraph', derivationId: 'da06-09-calculation', parts: [
+          { type: 'text', text: "各組で二乗はゼロ以上なので、その平均もゼロ以上です。差の二乗の平均を使って上限を求めます。" },
         ],
       },
-      { id: 'square-sum-and-bound', type: 'formula', parts: [{ type: 'math', latex: "\\overline{(u+v)^2}=2+2r\\geq 0,\\quad -1\\leq r\\leq 1" }] },
+      {
+        id: 'da06-09-upper', type: 'formula', derivationId: 'da06-09-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}2-2r&\\geq0\\\\2r&\\leq2\\\\r&\\leq1\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-09-lower-intro', type: 'paragraph', derivationId: 'da06-09-calculation', parts: [
+          { type: 'text', text: "和の二乗の平均もゼロ以上です。中央の項の符号が正になるので、下限が求まります。" },
+        ],
+      },
+      {
+        id: 'da06-09-square-sum', type: 'formula', derivationId: 'da06-09-calculation', parts: [
+          { type: 'math', latex: "\\small \\begin{aligned}&\\overline{(u+v)^2}\\\\&=\\overline{u^2}+2\\,\\overline{uv}+\\overline{v^2}\\\\&=1+2r+1\\\\&=2+2r\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-09-lower', type: 'formula', derivationId: 'da06-09-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}2+2r&\\geq0\\\\2r&\\geq-2\\\\r&\\geq-1\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-09-combine', type: 'paragraph', derivationId: 'da06-09-calculation', parts: [
+          { type: 'text', text: "下限と上限を合わせます。" },
+        ],
+      },
+      {
+        id: 'square-sum-and-bound', type: 'formula', derivationId: 'da06-09-calculation', parts: [
+          { type: 'math', latex: "-1\\leq r\\leq1" },
+        ],
+      },
+      {
+        id: 'da06-10-zero-mean', type: 'formula', derivationId: 'da06-10-preparation', parts: [
+          { type: 'math', latex: "\\overline{(u-v)^2}=2-2\\cdot1=0" },
+        ],
+      },
       {
         id: 'ask-da06-10', type: 'paragraph', parts: [
           { type: 'text', text: "r＝1のとき、(u−v)²は各組でいくつですか？" },
@@ -238,8 +419,23 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'explain-da06-10', type: 'paragraph', parts: [
-          { type: 'text', text: "全組でu＝vです。標準偏差が両方とも正なら、元の点は右上がりの直線上にあります。r＝−1ではu＝−vで右下がりの直線上です。" },
+        id: 'explain-da06-10', type: 'paragraph', derivationId: 'da06-10-calculation', parts: [
+          { type: 'text', text: "すべての項がゼロ以上で、平均が0なら合計も0です。したがって差の二乗は全組で0になり、全組でu＝vです。r＝−1なら、和の二乗が全組で0なのでu＝−vです。" },
+        ],
+      },
+      {
+        id: 'da06-10-coordinates', type: 'paragraph', derivationId: 'da06-10-calculation', parts: [
+          { type: 'text', text: "uとvを元の値の式に戻し、両辺にyの標準偏差を掛けます。" },
+        ],
+      },
+      {
+        id: 'da06-10-line', type: 'formula', derivationId: 'da06-10-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\frac{y-\\bar{y}}{s_y}&=\\pm\\frac{x-\\bar{x}}{s_x}\\\\y-\\bar{y}&=\\pm\\frac{s_y}{s_x}(x-\\bar{x})\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-10-result', type: 'paragraph', derivationId: 'da06-10-calculation', parts: [
+          { type: 'text', text: "両方の標準偏差が正なので、正の符号のときは右上がり、負の符号のときは右下がりの直線になります。" },
         ],
       },
       { id: 'perfect-lines', type: 'figure', figureId: 'perfect-lines' },

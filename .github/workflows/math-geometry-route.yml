@@ -1,0 +1,82 @@
+name: Recover geometry sources and determine the production route
+
+on:
+  push:
+    branches: [work/math-geometry-registration-20261129]
+    paths: [.github/workflows/math-geometry-route.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: math-geometry-registration-20261129
+  cancel-in-progress: false
+
+jobs:
+  recover-and-route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GEOMETRY_WORK: W-MATH-GEOMETRY-20261129
+      ORDER_COMMIT: 81e1f9c818a5ff1c9d6f93a032770c1a9bb7af97
+      ORDER_HEAD: e55d71f7f1cfaa34ea919341d7e35012f27ac75b76c3b190a916d77b9078513e
+      ORDER_TAR_SHA256: 012253a7106efdf5e25ed6cfeba8556e5245cb73d2bf50cb20a77f940769bc06
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46276376457
+          name: geometry-work-order-46276376457
+          path: ${{ runner.temp }}/geometry-order-original
+      - name: Recover sources and route using the existing production CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%P HEAD)" = "$ORDER_COMMIT"
+          test "$(git diff --name-only "$ORDER_COMMIT" HEAD)" = .github/workflows/math-geometry-route.yml
+          archive="$RUNNER_TEMP/geometry-order-original/geometry-work-order.tar.gz"
+          printf '%s  %s\n' "$ORDER_TAR_SHA256" "$archive" | sha256sum --check
+          output="$(mktemp -d "$RUNNER_TEMP/geometry-route.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$output"
+          evidence="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          python3 -B "$evidence/A1_ORDER_VERIFY.py" after "$PWD" "$output/store" "$evidence/A1_ORDER_INPUT.json"
+          python3 -B workflow/cli.py --root . --store "$output/store" auto --work "$GEOMETRY_WORK" > "$output/next-after-route.json"
+          PYTHONPATH=workflow python3 -B - "$output" <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+          from runtime import Runtime
+          output = Path(sys.argv[1])
+          work = os.environ["GEOMETRY_WORK"]
+          rt = Runtime(output / "store", Path.cwd())
+          events = rt.store.events()
+          assert len(events) == 4 and events[1]["hash"] == os.environ["ORDER_HEAD"]
+          assert [e["kind"] for e in events] == ["opened", "user", "result", "result"]
+          state = rt.state(work)
+          assert set(state["results"]) == {"S00_RECOVER", "S01_ROUTE"}
+          for row in state["results"].values():
+              assert rt.store.get(row["artifact"])["verdict"] == "PASS"
+          result = json.loads((output / "next-after-route.json").read_bytes())
+          assert result == rt.next(work)
+          assert result["status"] == "READY" and result["task"]["node"]["id"] == "C01_SOURCE@A1"
+          print(json.dumps({"events": len(events), "head": rt.store.head, "passed": list(state["results"]), "next": result["task"]["node"]["id"]}))
+          PY
+          tar -C "$output" -czf "$RUNNER_TEMP/geometry-work-route.tar.gz" store next-after-route.json
+          (cd "$RUNNER_TEMP" && sha256sum geometry-work-route.tar.gz > geometry-work-route.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-work-route-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/geometry-work-route.tar.gz
+            ${{ runner.temp }}/geometry-work-route.sha256
+          if-no-files-found: error

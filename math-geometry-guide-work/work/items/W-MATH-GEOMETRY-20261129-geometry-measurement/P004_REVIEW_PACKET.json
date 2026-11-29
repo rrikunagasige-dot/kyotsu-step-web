@@ -1,0 +1,1983 @@
+{
+  "schemaVersion": "geometry-p004-design-review/1",
+  "references": {
+    "sourceCommit": "1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68",
+    "proposalSha256": "783b3ca41fd011b43ac8890d17dc738d304829da018acdb4c04b47ca2b9af907",
+    "displaySha256": "81d207fc37a2b4032c2ab07a99124479fb5cd3b789688d4b11b887912deb56f1",
+    "irHash": "e01fbc7f23471d2d7bd263acaad58a45506229df4a265aad8a81578950b6363b"
+  },
+  "learnerCopyAuthority": "P-004_A2_A3_COPY.md and P003_DISPLAY_SPEC.md. The IR contains short test prompts for stage and visibility checks.",
+  "ir": {
+    "schemaVersion": "production-ir/1",
+    "unitId": "math-geometry-acute-trig-9-13",
+    "subject": "math",
+    "mode": "textbook",
+    "sourceHash": "29f557d3defb1e9bfe0bd56700ed69e6cc5de9397f69624907f17738cfd20771",
+    "sourceBlocks": [
+      {
+        "id": "special-angles",
+        "kind": "concept"
+      },
+      {
+        "id": "table-question-2",
+        "kind": "exercise"
+      },
+      {
+        "id": "table-question-3",
+        "kind": "exercise"
+      },
+      {
+        "id": "measurement-question-4",
+        "kind": "exercise"
+      },
+      {
+        "id": "depression-question-5",
+        "kind": "exercise"
+      },
+      {
+        "id": "grade-question-6",
+        "kind": "exercise"
+      }
+    ],
+    "coverage": [
+      {
+        "sourceId": "special-angles",
+        "nodeIds": [
+          "A2-A3-09A",
+          "A2-A3-09B"
+        ],
+        "disposition": "taught",
+        "reason": "正三角形の半分と直角二等辺三角形で30°・45°・60°の値を導く。"
+      },
+      {
+        "sourceId": "table-question-2",
+        "nodeIds": [
+          "A2-A3-10A",
+          "A2-A3-10C",
+          "A2-A3-10D"
+        ],
+        "disposition": "taught",
+        "reason": "20°の余弦、63°の正弦、50°の正接を角の行から読む。"
+      },
+      {
+        "sourceId": "table-question-3",
+        "nodeIds": [
+          "A2-A3-10B",
+          "A2-A3-10E",
+          "A2-A3-10F"
+        ],
+        "disposition": "taught",
+        "reason": "正弦0.39、余弦0.53、正接0.14のそれぞれで近傍値との差を比べる。24°の正弦行は自作の補助値。"
+      },
+      {
+        "sourceId": "measurement-question-4",
+        "nodeIds": [
+          "A2-A3-11A"
+        ],
+        "disposition": "taught",
+        "reason": "斜面100 m、傾き10°を使い、余弦から水平距離を最寄り1 mで求める。"
+      },
+      {
+        "sourceId": "depression-question-5",
+        "nodeIds": [
+          "A2-A3-12A",
+          "A2-A3-12B"
+        ],
+        "disposition": "taught",
+        "reason": "高さ15 mと俯角14°から水平距離。14°による方法と76°による別解が同値。"
+      },
+      {
+        "sourceId": "grade-question-6",
+        "nodeIds": [
+          "A2-A3-13A",
+          "A2-A3-13B"
+        ],
+        "disposition": "taught",
+        "reason": "勾配20%は高さ÷水平距離。正接0.20の近傍を比較し約11°。"
+      }
+    ],
+    "initialFacts": [
+      "acute-trig-side-roles"
+    ],
+    "nodes": [
+      {
+        "id": "A2-A3-09A",
+        "problemId": "acute-trig-9",
+        "sourceRefs": [
+          "special-angles"
+        ],
+        "requires": [
+          "acute-trig-side-roles"
+        ],
+        "produces": [
+          "fact-a2-a3-09a"
+        ],
+        "role": "substep",
+        "goal": "高さ",
+        "purpose": "三平方の定理で2²－1²＝3。高さは√3。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "acute-trig-side-roles"
+          ],
+          "nextUseIds": [
+            "A2-A3-09B"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-09A-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-09A-prompt",
+                "text": "底辺1、斜辺2の直角三角形の高さはいくつ？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-09A-slot",
+                "interactionId": "A2-A3-09A-decision",
+                "semanticRef": "fact-a2-a3-09a"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-09A-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-09A-explanation",
+                "text": "三平方の定理で2²－1²＝3。高さは√3。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-09A-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "高さ",
+          "prerequisiteIds": [
+            "acute-trig-side-roles"
+          ],
+          "expected": {
+            "value": "√3",
+            "form": "text",
+            "semanticType": "fact-a2-a3-09a"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-09A-decision-1",
+              "content": "√3",
+              "feedback": "三平方の定理で2²－1²＝3。高さは√3。"
+            },
+            {
+              "id": "A2-A3-09A-decision-2",
+              "content": "1",
+              "feedback": "二つの鋭角を見よう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-09A-decision-3",
+              "content": "3",
+              "feedback": "差で出た値は高さの二乗です。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-09A-before",
+            "slotId": "A2-A3-09A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-09B",
+        "problemId": "acute-trig-9",
+        "sourceRefs": [
+          "special-angles"
+        ],
+        "requires": [
+          "fact-a2-a3-09a"
+        ],
+        "produces": [
+          "fact-a2-a3-09b"
+        ],
+        "role": "substep",
+        "goal": "30°の対辺",
+        "purpose": "対辺は長さ1です。60°を基準にすれば対辺は長さ√3です。直角二等辺三角形では斜辺は√2です。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-09a"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-09B-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-09B-prompt",
+                "text": "30°を基準にしたとき、対辺はどちら？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-09B-slot",
+                "interactionId": "A2-A3-09B-decision",
+                "semanticRef": "fact-a2-a3-09b"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-09B-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-09B-explanation",
+                "text": "対辺は長さ1です。60°を基準にすれば対辺は長さ√3です。直角二等辺三角形では斜辺は√2です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-09B-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "30°の対辺",
+          "prerequisiteIds": [
+            "fact-a2-a3-09a"
+          ],
+          "expected": {
+            "value": "長さ1",
+            "form": "text",
+            "semanticType": "fact-a2-a3-09b"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-09B-decision-1",
+              "content": "長さ1",
+              "feedback": "対辺は長さ1です。60°を基準にすれば対辺は長さ√3です。直角二等辺三角形では斜辺は√2です。"
+            },
+            {
+              "id": "A2-A3-09B-decision-2",
+              "content": "長さ√3",
+              "feedback": "30°の頂点に高さの辺が接しているか見よう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-09B-decision-3",
+              "content": "長さ2",
+              "feedback": "直角の向かいは斜辺。今は30°の向かいを見よう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-09B-before",
+            "slotId": "A2-A3-09B-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-10A",
+        "problemId": "acute-trig-10",
+        "sourceRefs": [
+          "table-question-2"
+        ],
+        "requires": [
+          "acute-trig-side-roles"
+        ],
+        "produces": [
+          "fact-a2-a3-10a"
+        ],
+        "role": "substep",
+        "goal": "20°の余弦",
+        "purpose": "20°の行と余弦の列の交点は0.9397。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "acute-trig-side-roles"
+          ],
+          "nextUseIds": [
+            "A2-A3-10B",
+            "A2-A3-10C",
+            "A2-A3-10D",
+            "A2-A3-11A"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10A-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10A-prompt",
+                "text": "表の20°の行で、cos 20°の値はいくつ？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-10A-slot",
+                "interactionId": "A2-A3-10A-decision",
+                "semanticRef": "fact-a2-a3-10a"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10A-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10A-explanation",
+                "text": "20°の行と余弦の列の交点は0.9397。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-10A-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "20°の余弦",
+          "prerequisiteIds": [
+            "acute-trig-side-roles"
+          ],
+          "expected": {
+            "value": "0.9397",
+            "form": "text",
+            "semanticType": "fact-a2-a3-10a"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-10A-decision-1",
+              "content": "0.3420",
+              "feedback": "正弦の列と余弦の列を見比べよう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-10A-decision-2",
+              "content": "0.9397",
+              "feedback": "20°の行と余弦の列の交点は0.9397。"
+            },
+            {
+              "id": "A2-A3-10A-decision-3",
+              "content": "0.3640",
+              "feedback": "選んだ列のtanと式のcosを照合しよう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-10A-before",
+            "slotId": "A2-A3-10A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-10B",
+        "problemId": "acute-trig-10",
+        "sourceRefs": [
+          "table-question-3"
+        ],
+        "requires": [
+          "fact-a2-a3-10a"
+        ],
+        "produces": [
+          "fact-a2-a3-10b"
+        ],
+        "role": "substep",
+        "goal": "正弦から角",
+        "purpose": "差は0.0154、0.0007、0.0167です。角は約23°。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10a"
+          ],
+          "nextUseIds": [
+            "A2-A3-10E",
+            "A2-A3-10F"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10B-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10B-prompt",
+                "text": "正弦の表の値が0.39に最も近い角は？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-10B-slot",
+                "interactionId": "A2-A3-10B-decision",
+                "semanticRef": "fact-a2-a3-10b"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10B-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10B-explanation",
+                "text": "差は0.0154、0.0007、0.0167です。角は約23°。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-10B-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "正弦から角",
+          "prerequisiteIds": [
+            "fact-a2-a3-10a"
+          ],
+          "expected": {
+            "value": "23°",
+            "form": "text",
+            "semanticType": "fact-a2-a3-10b"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-10B-decision-1",
+              "content": "22°",
+              "feedback": "0.39より小さい値と大きい値の差を比べよう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-10B-decision-2",
+              "content": "23°",
+              "feedback": "差は0.0154、0.0007、0.0167です。角は約23°。"
+            },
+            {
+              "id": "A2-A3-10B-decision-3",
+              "content": "24°",
+              "feedback": "0.39との差を隣の行でも計算しよう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-10B-before",
+            "slotId": "A2-A3-10B-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-10C",
+        "problemId": "acute-trig-10",
+        "sourceRefs": [
+          "table-question-2"
+        ],
+        "requires": [
+          "fact-a2-a3-10a"
+        ],
+        "produces": [
+          "fact-a2-a3-10c"
+        ],
+        "role": "substep",
+        "goal": "63°の正弦",
+        "purpose": "63°の行と正弦の列の交点は0.8910。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10a"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10C-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10C-prompt",
+                "text": "表から sin 63° の値を読もう。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-10C-slot",
+                "interactionId": "A2-A3-10C-decision",
+                "semanticRef": "fact-a2-a3-10c"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10C-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10C-explanation",
+                "text": "63°の行と正弦の列の交点は0.8910。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-10C-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "63°の正弦",
+          "prerequisiteIds": [
+            "fact-a2-a3-10a"
+          ],
+          "expected": {
+            "value": "0.8910",
+            "form": "text",
+            "semanticType": "fact-a2-a3-10c"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-10C-decision-1",
+              "content": "0.8910",
+              "feedback": "63°の行と正弦の列の交点は0.8910。"
+            },
+            {
+              "id": "A2-A3-10C-decision-2",
+              "content": "0.4540",
+              "feedback": "正弦の列の見出しを見よう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-10C-decision-3",
+              "content": "1.9626",
+              "feedback": "63°の行の列見出しを見直そう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-10C-before",
+            "slotId": "A2-A3-10C-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-10D",
+        "problemId": "acute-trig-10",
+        "sourceRefs": [
+          "table-question-2"
+        ],
+        "requires": [
+          "fact-a2-a3-10a"
+        ],
+        "produces": [
+          "fact-a2-a3-10d"
+        ],
+        "role": "substep",
+        "goal": "50°の正接",
+        "purpose": "50°の行と正接の列の交点は1.1918。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10a"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10D-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10D-prompt",
+                "text": "表から tan 50° の値を読もう。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-10D-slot",
+                "interactionId": "A2-A3-10D-decision",
+                "semanticRef": "fact-a2-a3-10d"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10D-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10D-explanation",
+                "text": "50°の行と正接の列の交点は1.1918。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-10D-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "50°の正接",
+          "prerequisiteIds": [
+            "fact-a2-a3-10a"
+          ],
+          "expected": {
+            "value": "1.1918",
+            "form": "text",
+            "semanticType": "fact-a2-a3-10d"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-10D-decision-1",
+              "content": "0.7660",
+              "feedback": "正接の列の見出しを見よう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-10D-decision-2",
+              "content": "1.1918",
+              "feedback": "50°の行と正接の列の交点は1.1918。"
+            },
+            {
+              "id": "A2-A3-10D-decision-3",
+              "content": "0.6428",
+              "feedback": "50°の行の列見出しを見直そう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-10D-before",
+            "slotId": "A2-A3-10D-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-10E",
+        "problemId": "acute-trig-10",
+        "sourceRefs": [
+          "table-question-3"
+        ],
+        "requires": [
+          "fact-a2-a3-10b"
+        ],
+        "produces": [
+          "fact-a2-a3-10e"
+        ],
+        "role": "substep",
+        "goal": "余弦から角",
+        "purpose": "差は0.0146、0.0001、0.0150です。角は約58°。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10b"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10E-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10E-prompt",
+                "text": "余弦の表の値が0.53に最も近い角は？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-10E-slot",
+                "interactionId": "A2-A3-10E-decision",
+                "semanticRef": "fact-a2-a3-10e"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10E-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10E-explanation",
+                "text": "差は0.0146、0.0001、0.0150です。角は約58°。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-10E-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "余弦から角",
+          "prerequisiteIds": [
+            "fact-a2-a3-10b"
+          ],
+          "expected": {
+            "value": "58°",
+            "form": "text",
+            "semanticType": "fact-a2-a3-10e"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-10E-decision-1",
+              "content": "57°",
+              "feedback": "ほかの行との差も計算しよう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-10E-decision-2",
+              "content": "58°",
+              "feedback": "差は0.0146、0.0001、0.0150です。角は約58°。"
+            },
+            {
+              "id": "A2-A3-10E-decision-3",
+              "content": "59°",
+              "feedback": "表の値との差の大きさを比べよう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-10E-before",
+            "slotId": "A2-A3-10E-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-10F",
+        "problemId": "acute-trig-10",
+        "sourceRefs": [
+          "table-question-3"
+        ],
+        "requires": [
+          "fact-a2-a3-10b"
+        ],
+        "produces": [
+          "fact-a2-a3-10f"
+        ],
+        "role": "substep",
+        "goal": "正接から角",
+        "purpose": "差は0.0172、0.0005、0.0184です。角は約8°。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10b"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10F-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10F-prompt",
+                "text": "正接の表の値が0.14に最も近い角は？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-10F-slot",
+                "interactionId": "A2-A3-10F-decision",
+                "semanticRef": "fact-a2-a3-10f"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-10F-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-10F-explanation",
+                "text": "差は0.0172、0.0005、0.0184です。角は約8°。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-10F-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "正接から角",
+          "prerequisiteIds": [
+            "fact-a2-a3-10b"
+          ],
+          "expected": {
+            "value": "8°",
+            "form": "text",
+            "semanticType": "fact-a2-a3-10f"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-10F-decision-1",
+              "content": "7°",
+              "feedback": "0.14との差を行ごとに確かめよう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-10F-decision-2",
+              "content": "8°",
+              "feedback": "差は0.0172、0.0005、0.0184です。角は約8°。"
+            },
+            {
+              "id": "A2-A3-10F-decision-3",
+              "content": "9°",
+              "feedback": "真ん中の行の値と0.14との差も比べよう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-10F-before",
+            "slotId": "A2-A3-10F-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-11A",
+        "problemId": "acute-trig-11",
+        "sourceRefs": [
+          "measurement-question-4"
+        ],
+        "requires": [
+          "fact-a2-a3-10a"
+        ],
+        "produces": [
+          "fact-a2-a3-11a"
+        ],
+        "role": "substep",
+        "goal": "水平距離",
+        "purpose": "cos 10°＝x/100からxは約98.48 mです。1 m未満を四捨五入して98 m。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10a"
+          ],
+          "nextUseIds": [
+            "A2-A3-12A",
+            "A2-A3-13A"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-11A-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-11A-prompt",
+                "text": "傾き10°の斜面を100 m進む。水平距離を表す式を選ぼう。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-11A-slot",
+                "interactionId": "A2-A3-11A-decision",
+                "semanticRef": "fact-a2-a3-11a"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-11A-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-11A-explanation",
+                "text": "cos 10°＝x/100からxは約98.48 mです。1 m未満を四捨五入して98 m。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-11A-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "水平距離",
+          "prerequisiteIds": [
+            "fact-a2-a3-10a"
+          ],
+          "expected": {
+            "value": "100 cos10°",
+            "form": "text",
+            "semanticType": "fact-a2-a3-11a"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-11A-decision-1",
+              "content": "100 sin10°",
+              "feedback": "xの辺は角Aの向かい側かな。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-11A-decision-2",
+              "content": "100 tan10°",
+              "feedback": "100 mの辺を含む比を探そう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-11A-decision-3",
+              "content": "100 cos10°",
+              "feedback": "cos 10°＝x/100からxは約98.48 mです。1 m未満を四捨五入して98 m。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-11A-before",
+            "slotId": "A2-A3-11A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-12A",
+        "problemId": "acute-trig-12",
+        "sourceRefs": [
+          "depression-question-5"
+        ],
+        "requires": [
+          "fact-a2-a3-11a"
+        ],
+        "produces": [
+          "fact-a2-a3-12a"
+        ],
+        "role": "substep",
+        "goal": "地面側の鋭角",
+        "purpose": "平行な二本の水平線を視線が横切るので、錯角が等しくなります。地面側は14°です。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-11a"
+          ],
+          "nextUseIds": [
+            "A2-A3-12B"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-12A-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-12A-prompt",
+                "text": "高さ15 mの屋上Bから地面のAを見下ろします。俯角は14°です。地面の水平線と視線の間の鋭角は？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-12A-slot",
+                "interactionId": "A2-A3-12A-decision",
+                "semanticRef": "fact-a2-a3-12a"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-12A-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-12A-explanation",
+                "text": "平行な二本の水平線を視線が横切るので、錯角が等しくなります。地面側は14°です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-12A-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "地面側の鋭角",
+          "prerequisiteIds": [
+            "fact-a2-a3-11a"
+          ],
+          "expected": {
+            "value": "14°",
+            "form": "text",
+            "semanticType": "fact-a2-a3-12a"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-12A-decision-1",
+              "content": "14°",
+              "feedback": "平行な二本の水平線を視線が横切るので、錯角が等しくなります。地面側は14°です。"
+            },
+            {
+              "id": "A2-A3-12A-decision-2",
+              "content": "76°",
+              "feedback": "Aでは地面の辺から角を測ります。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-12A-decision-3",
+              "content": "90°",
+              "feedback": "視線と地面が交わる点を見よう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-12A-before",
+            "slotId": "A2-A3-12A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-12B",
+        "problemId": "acute-trig-12",
+        "sourceRefs": [
+          "depression-question-5"
+        ],
+        "requires": [
+          "fact-a2-a3-12a"
+        ],
+        "produces": [
+          "fact-a2-a3-12b"
+        ],
+        "role": "substep",
+        "goal": "距離の式",
+        "purpose": "x＝15/tan 14°なので約60.2 mです。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-12a"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-12B-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-12B-prompt",
+                "text": "地面の14°を使い、xを求める式を選ぼう。距離は小数第1位まで求めます。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-12B-slot",
+                "interactionId": "A2-A3-12B-decision",
+                "semanticRef": "fact-a2-a3-12b"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-12B-after",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "A2-A3-12B-distance-equation",
+                "latex": "x=\\frac{15}{\\tan(14^\\circ)}",
+                "mathRole": "expression",
+                "semanticRef": "fact-a2-a3-12b"
+              },
+              {
+                "kind": "text",
+                "id": "A2-A3-12B-explanation",
+                "text": "から、地面の距離は約60.2 mです。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-12B-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "距離の式",
+          "prerequisiteIds": [
+            "fact-a2-a3-12a"
+          ],
+          "expected": {
+            "value": "tan14°=15/x",
+            "form": "text",
+            "semanticType": "fact-a2-a3-12b"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-12B-decision-1",
+              "content": "tan14°=x/15",
+              "feedback": "Aを基準に、高さの辺の位置を確かめよう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-12B-decision-2",
+              "content": "tan14°=15/x",
+              "feedback": "x＝15/tan 14°なので約60.2 mです。"
+            },
+            {
+              "id": "A2-A3-12B-decision-3",
+              "content": "sin14°=15/x",
+              "feedback": "Cの直角の向かいにある辺はどれかな。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-12B-before",
+            "slotId": "A2-A3-12B-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-13A",
+        "problemId": "acute-trig-13",
+        "sourceRefs": [
+          "grade-question-6"
+        ],
+        "requires": [
+          "fact-a2-a3-11a"
+        ],
+        "produces": [
+          "fact-a2-a3-13a"
+        ],
+        "role": "substep",
+        "goal": "0.20に使う列",
+        "purpose": "高さ20 mを水平距離100 mで割ると、tan A＝0.20です。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-11a"
+          ],
+          "nextUseIds": [
+            "A2-A3-13B"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-13A-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-13A-prompt",
+                "text": "水平に100 m進むごとに20 m上がる。表のどの列で0.20に近い値を探しますか。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-13A-slot",
+                "interactionId": "A2-A3-13A-decision",
+                "semanticRef": "fact-a2-a3-13a"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-13A-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-13A-explanation",
+                "text": "高さ20 mを水平距離100 mで割ると、tan A＝0.20です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-13A-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "0.20に使う列",
+          "prerequisiteIds": [
+            "fact-a2-a3-11a"
+          ],
+          "expected": {
+            "value": "正接",
+            "form": "text",
+            "semanticType": "fact-a2-a3-13a"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-13A-decision-1",
+              "content": "正弦",
+              "feedback": "100 mは地面に沿う辺です。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-13A-decision-2",
+              "content": "余弦",
+              "feedback": "高さと水平距離を両方使う比を探そう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-13A-decision-3",
+              "content": "正接",
+              "feedback": "高さ20 mを水平距離100 mで割ると、tan A＝0.20です。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-13A-before",
+            "slotId": "A2-A3-13A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A2-A3-13B",
+        "problemId": "acute-trig-13",
+        "sourceRefs": [
+          "grade-question-6"
+        ],
+        "requires": [
+          "fact-a2-a3-13a"
+        ],
+        "produces": [
+          "fact-a2-a3-13b"
+        ],
+        "role": "substep",
+        "goal": "勾配から角",
+        "purpose": "差は0.0237、0.0056、0.0126です。角Aは約11°です。",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-13a"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-13B-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-13B-prompt",
+                "text": "正接の値が0.20に最も近いのは何度？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A2-A3-13B-slot",
+                "interactionId": "A2-A3-13B-decision",
+                "semanticRef": "fact-a2-a3-13b"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A2-A3-13B-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A2-A3-13B-explanation",
+                "text": "差は0.0237、0.0056、0.0126です。角Aは約11°です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A2-A3-13B-decision",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "勾配から角",
+          "prerequisiteIds": [
+            "fact-a2-a3-13a"
+          ],
+          "expected": {
+            "value": "11°",
+            "form": "text",
+            "semanticType": "fact-a2-a3-13b"
+          },
+          "choices": [
+            {
+              "id": "A2-A3-13B-decision-1",
+              "content": "10°",
+              "feedback": "0.20との差を他の二つでも比べよう。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            },
+            {
+              "id": "A2-A3-13B-decision-2",
+              "content": "11°",
+              "feedback": "差は0.0237、0.0056、0.0126です。角Aは約11°です。"
+            },
+            {
+              "id": "A2-A3-13B-decision-3",
+              "content": "12°",
+              "feedback": "0.20より小さくても、差が小さければ近いといえます。",
+              "misconception": "基準角・辺・表の見出し・差のいずれかを取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A2-A3-13B-before",
+            "slotId": "A2-A3-13B-slot"
+          }
+        },
+        "contextNeed": []
+      }
+    ]
+  },
+  "figures": [
+    {
+      "id": "p004-9-visual-1",
+      "purpose": "画面9の高さを答える前で図または表を読む",
+      "howToRead": "「底辺1、斜辺2の直角三角形。頂点側の鋭角は30°、底辺側は60°。高さの長さを求めます。」",
+      "sourceRef": "special-angles",
+      "visibleWhen": "高さを答える前",
+      "screen": 9
+    },
+    {
+      "id": "p004-9-visual-2",
+      "purpose": "画面9の高さの正答後、対辺の回答前で図または表を読む",
+      "howToRead": "「同じ三角形の高さは√3です。30°を基準とします。」図の寸法は1、2、√3。対辺・底辺の強調は回答後。",
+      "sourceRef": "special-angles",
+      "visibleWhen": "高さの正答後、対辺の回答前",
+      "screen": 9
+    },
+    {
+      "id": "p004-9-visual-3",
+      "purpose": "画面9の対辺の正答後で図または表を読む",
+      "howToRead": "「30°の対辺は長さ1で、60°の対辺は長さ√3。45°の図は直角辺がそれぞれ1、斜辺が√2です。」45°の図には二つの45°の弧と直角を描く。3角の一覧は最後に出す。",
+      "sourceRef": "special-angles",
+      "visibleWhen": "対辺の正答後",
+      "screen": 9
+    },
+    {
+      "id": "p004-10-visual-4",
+      "purpose": "画面10の各表の未回答時で図または表を読む",
+      "howToRead": "表題で「角から比を読む」または「比から近い角を選ぶ」と目的を示す。見えている行、列見出し、値を表として読む。現在の行やセルの正答強調は採点後。",
+      "sourceRef": "table-question-2",
+      "visibleWhen": "各表の未回答時",
+      "screen": 10
+    },
+    {
+      "id": "p004-11-visual-5",
+      "purpose": "画面11の式を選ぶ前で図または表を読む",
+      "howToRead": "「Aから傾き10°の坂に沿ってBまで100 m。Bから水平線に下ろした垂線の足がC。AからCまでの水平距離がx mです。」",
+      "sourceRef": "measurement-question-4",
+      "visibleWhen": "式を選ぶ前",
+      "screen": 11
+    },
+    {
+      "id": "p004-11-visual-6",
+      "purpose": "画面11の正答後で図または表を読む",
+      "howToRead": "「基準角Aに接する直角辺ACが水平距離で、斜辺ABは100 m。水平距離は約98 mです。」",
+      "sourceRef": "measurement-question-4",
+      "visibleWhen": "正答後",
+      "screen": 11
+    },
+    {
+      "id": "p004-12-visual-7",
+      "purpose": "画面12の地面側の角を答える前で図または表を読む",
+      "howToRead": "「屋上Bと真下Cを結ぶ高さが15 m。地面上のAとBを視線で結びます。Bを通る水平線から視線までが14°です。Cは直角。地面の距離CAがx mです。」図・説明とも地面側の14°と76°は回答前の状態では伏せる。",
+      "sourceRef": "depression-question-5",
+      "visibleWhen": "地面側の角を答える前",
+      "screen": 12
+    },
+    {
+      "id": "p004-12-visual-8",
+      "purpose": "画面12の地面側の角の正答後で図または表を読む",
+      "howToRead": "「平行な水平線を視線が横切ります。Aの地面と視線の間も14°です。」次の式を答える間は、距離の値と屋上側の別解を伏せる。",
+      "sourceRef": "depression-question-5",
+      "visibleWhen": "地面側の角の正答後",
+      "screen": 12
+    },
+    {
+      "id": "p004-12-visual-9",
+      "purpose": "画面12の式の正答後で図または表を読む",
+      "howToRead": "「Aを基準に、高さ15 mは対辺、水平距離xは底辺です。水平距離は約60.2 mです。」別解を開いたときだけ、三角形内部のBの角76°と該当する辺を示す。",
+      "sourceRef": "depression-question-5",
+      "visibleWhen": "式の正答後",
+      "screen": 12
+    },
+    {
+      "id": "p004-13-visual-10",
+      "purpose": "画面13の列を答える前で図または表を読む",
+      "howToRead": "「水平距離100 m、高さ20 mの坂です。Aは坂と地面の間の角です。」図と代替説明は比の名前と近傍表の前の状態。",
+      "sourceRef": "grade-question-6",
+      "visibleWhen": "列を答える前",
+      "screen": 13
+    },
+    {
+      "id": "p004-13-visual-11",
+      "purpose": "画面13の列の正答後で図または表を読む",
+      "howToRead": "「高さ20 mを水平100 mで割ると正接は0.20。表には10°、11°、12°の正接があります。」角の正答後に差と約11°を明示する。",
+      "sourceRef": "grade-question-6",
+      "visibleWhen": "列の正答後",
+      "screen": 13
+    }
+  ],
+  "tables": [
+    {
+      "nodeId": "A2-A3-10A",
+      "headers": [
+        "角",
+        "正弦 sin",
+        "余弦 cos",
+        "正接 tan"
+      ],
+      "rows": [
+        [
+          "20°",
+          "0.3420",
+          "0.9397",
+          "0.3640"
+        ]
+      ],
+      "screenReaderOrder": [
+        "table-title",
+        "column-headers",
+        "angle-row-header",
+        "cell-values"
+      ],
+      "revealCorrectCell": "after-correct-answer"
+    },
+    {
+      "nodeId": "A2-A3-10B",
+      "headers": [
+        "角",
+        "正弦 sin"
+      ],
+      "rows": [
+        [
+          "22°",
+          "0.3746"
+        ],
+        [
+          "23°",
+          "0.3907"
+        ],
+        [
+          "24°",
+          "0.4067"
+        ]
+      ],
+      "screenReaderOrder": [
+        "table-title",
+        "column-headers",
+        "angle-row-header",
+        "cell-values"
+      ],
+      "revealCorrectCell": "after-correct-answer"
+    },
+    {
+      "nodeId": "A2-A3-10C",
+      "headers": [
+        "角",
+        "正弦 sin",
+        "余弦 cos",
+        "正接 tan"
+      ],
+      "rows": [
+        [
+          "63°",
+          "0.8910",
+          "0.4540",
+          "1.9626"
+        ]
+      ],
+      "screenReaderOrder": [
+        "table-title",
+        "column-headers",
+        "angle-row-header",
+        "cell-values"
+      ],
+      "revealCorrectCell": "after-correct-answer"
+    },
+    {
+      "nodeId": "A2-A3-10D",
+      "headers": [
+        "角",
+        "正弦 sin",
+        "余弦 cos",
+        "正接 tan"
+      ],
+      "rows": [
+        [
+          "50°",
+          "0.7660",
+          "0.6428",
+          "1.1918"
+        ]
+      ],
+      "screenReaderOrder": [
+        "table-title",
+        "column-headers",
+        "angle-row-header",
+        "cell-values"
+      ],
+      "revealCorrectCell": "after-correct-answer"
+    },
+    {
+      "nodeId": "A2-A3-10E",
+      "headers": [
+        "角",
+        "余弦 cos"
+      ],
+      "rows": [
+        [
+          "57°",
+          "0.5446"
+        ],
+        [
+          "58°",
+          "0.5299"
+        ],
+        [
+          "59°",
+          "0.5150"
+        ]
+      ],
+      "screenReaderOrder": [
+        "table-title",
+        "column-headers",
+        "angle-row-header",
+        "cell-values"
+      ],
+      "revealCorrectCell": "after-correct-answer"
+    },
+    {
+      "nodeId": "A2-A3-10F",
+      "headers": [
+        "角",
+        "正接 tan"
+      ],
+      "rows": [
+        [
+          "7°",
+          "0.1228"
+        ],
+        [
+          "8°",
+          "0.1405"
+        ],
+        [
+          "9°",
+          "0.1584"
+        ]
+      ],
+      "screenReaderOrder": [
+        "table-title",
+        "column-headers",
+        "angle-row-header",
+        "cell-values"
+      ],
+      "revealCorrectCell": "after-correct-answer"
+    },
+    {
+      "nodeId": "A2-A3-13B",
+      "headers": [
+        "角",
+        "正接 tan"
+      ],
+      "rows": [
+        [
+          "10°",
+          "0.1763"
+        ],
+        [
+          "11°",
+          "0.1944"
+        ],
+        [
+          "12°",
+          "0.2126"
+        ]
+      ],
+      "screenReaderOrder": [
+        "table-title",
+        "column-headers",
+        "angle-row-header",
+        "cell-values"
+      ],
+      "revealCorrectCell": "after-correct-answer"
+    }
+  ],
+  "teaching": {
+    "solution": [
+      {
+        "id": "A2-A3-09A",
+        "goal": "高さ",
+        "inputFacts": [
+          "acute-trig-side-roles"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-09a"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "acute-trig-side-roles"
+          ],
+          "nextUseIds": [
+            "A2-A3-09B"
+          ]
+        },
+        "basisRefs": [
+          "special-angles"
+        ],
+        "nextUseIds": [
+          "A2-A3-09B"
+        ],
+        "figureRef": "p004-9-visual-1",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-09B",
+        "goal": "30°の対辺",
+        "inputFacts": [
+          "fact-a2-a3-09a"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-09b"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-09a"
+          ],
+          "nextUseIds": []
+        },
+        "basisRefs": [
+          "special-angles"
+        ],
+        "nextUseIds": [],
+        "figureRef": "p004-9-visual-1",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-10A",
+        "goal": "20°の余弦",
+        "inputFacts": [
+          "acute-trig-side-roles"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-10a"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "acute-trig-side-roles"
+          ],
+          "nextUseIds": [
+            "A2-A3-10B",
+            "A2-A3-10C",
+            "A2-A3-10D",
+            "A2-A3-11A"
+          ]
+        },
+        "basisRefs": [
+          "table-question-2"
+        ],
+        "nextUseIds": [
+          "A2-A3-10B",
+          "A2-A3-10C",
+          "A2-A3-10D",
+          "A2-A3-11A"
+        ],
+        "figureRef": "p004-10-visual-4",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-10B",
+        "goal": "正弦から角",
+        "inputFacts": [
+          "fact-a2-a3-10a"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-10b"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10a"
+          ],
+          "nextUseIds": [
+            "A2-A3-10E",
+            "A2-A3-10F"
+          ]
+        },
+        "basisRefs": [
+          "table-question-3"
+        ],
+        "nextUseIds": [
+          "A2-A3-10E",
+          "A2-A3-10F"
+        ],
+        "figureRef": "p004-10-visual-4",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-10C",
+        "goal": "63°の正弦",
+        "inputFacts": [
+          "fact-a2-a3-10a"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-10c"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10a"
+          ],
+          "nextUseIds": []
+        },
+        "basisRefs": [
+          "table-question-2"
+        ],
+        "nextUseIds": [],
+        "figureRef": "p004-10-visual-4",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-10D",
+        "goal": "50°の正接",
+        "inputFacts": [
+          "fact-a2-a3-10a"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-10d"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10a"
+          ],
+          "nextUseIds": []
+        },
+        "basisRefs": [
+          "table-question-2"
+        ],
+        "nextUseIds": [],
+        "figureRef": "p004-10-visual-4",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-10E",
+        "goal": "余弦から角",
+        "inputFacts": [
+          "fact-a2-a3-10b"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-10e"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10b"
+          ],
+          "nextUseIds": []
+        },
+        "basisRefs": [
+          "table-question-3"
+        ],
+        "nextUseIds": [],
+        "figureRef": "p004-10-visual-4",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-10F",
+        "goal": "正接から角",
+        "inputFacts": [
+          "fact-a2-a3-10b"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-10f"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10b"
+          ],
+          "nextUseIds": []
+        },
+        "basisRefs": [
+          "table-question-3"
+        ],
+        "nextUseIds": [],
+        "figureRef": "p004-10-visual-4",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-11A",
+        "goal": "水平距離",
+        "inputFacts": [
+          "fact-a2-a3-10a"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-11a"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-10a"
+          ],
+          "nextUseIds": [
+            "A2-A3-12A",
+            "A2-A3-13A"
+          ]
+        },
+        "basisRefs": [
+          "measurement-question-4"
+        ],
+        "nextUseIds": [
+          "A2-A3-12A",
+          "A2-A3-13A"
+        ],
+        "figureRef": "p004-11-visual-5",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-12A",
+        "goal": "地面側の鋭角",
+        "inputFacts": [
+          "fact-a2-a3-11a"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-12a"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-11a"
+          ],
+          "nextUseIds": [
+            "A2-A3-12B"
+          ]
+        },
+        "basisRefs": [
+          "depression-question-5"
+        ],
+        "nextUseIds": [
+          "A2-A3-12B"
+        ],
+        "figureRef": "p004-12-visual-7",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-12B",
+        "goal": "距離の式",
+        "inputFacts": [
+          "fact-a2-a3-12a"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-12b"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-12a"
+          ],
+          "nextUseIds": []
+        },
+        "basisRefs": [
+          "depression-question-5"
+        ],
+        "nextUseIds": [],
+        "figureRef": "p004-12-visual-7",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-13A",
+        "goal": "0.20に使う列",
+        "inputFacts": [
+          "fact-a2-a3-11a"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-13a"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-11a"
+          ],
+          "nextUseIds": [
+            "A2-A3-13B"
+          ]
+        },
+        "basisRefs": [
+          "grade-question-6"
+        ],
+        "nextUseIds": [
+          "A2-A3-13B"
+        ],
+        "figureRef": "p004-13-visual-10",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A2-A3-13B",
+        "goal": "勾配から角",
+        "inputFacts": [
+          "fact-a2-a3-13a"
+        ],
+        "outputFacts": [
+          "fact-a2-a3-13b"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-a2-a3-13a"
+          ],
+          "nextUseIds": []
+        },
+        "basisRefs": [
+          "grade-question-6"
+        ],
+        "nextUseIds": [],
+        "figureRef": "p004-13-visual-10",
+        "repeated": false,
+        "knownRule": false
+      }
+    ],
+    "knowledge": [
+      {
+        "id": "acute-trig-side-roles",
+        "definitionRef": "A1 learner result"
+      }
+    ]
+  }
+}

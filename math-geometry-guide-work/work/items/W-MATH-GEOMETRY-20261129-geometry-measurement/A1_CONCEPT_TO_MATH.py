@@ -106,16 +106,27 @@ def main():
         "N07-USER-F05": "Identify side roles before giving their names and immediately apply the ratios. Apply to A1-05–08.",
         "N07-USER-F06": "Check the three labeled mathematical expressions and radicals at every target width.",
     }
+    layout_dispositions = {
+        "n07-layout-relation": "Use this case in the four-width inspection to keep each ratio label and its value together.",
+        "n07-layout-positive": "The approval is specific to the N07 layout; it does not approve the A1 screen.",
+        "first-title-layout-positive": "The approval covers the first title's layout. A1 still needs its own learner-visible inspection.",
+    }
 
     def precedent(outputs):
         result, = outputs
         assert result["retrievalMode"] == "SCOPED_CATALOG" and not result["ranked"] and not result["modelRan"]
-        assert set(dispositions) <= {row["id"] for row in result["hits"]}
+        reasons = {**dispositions, **layout_dispositions}
+        assert set(reasons) == {row["id"] for row in result["hits"]}
+        decisions = [
+            {"id": id, "reason": reason, "disposition": "OUT_OF_SCOPE" if id.endswith("-positive") else "APPLY"}
+            for id, reason in reasons.items()
+        ]
         return {
             "pattern_id": "A1-source-first-definition-then-rotated-examples",
             "applicability": dispositions,
             "non_applicability": "The N07 algebra operations, graph layout, and correctness decisions are specific to their source problems. The case catalog informs the learner checks and does not adjudicate A1.",
             "unknowns": [],
+            "case_dispositions": decisions,
         }
 
     run("C03_PATTERN@A1", {"case.retrieve": {"request": {

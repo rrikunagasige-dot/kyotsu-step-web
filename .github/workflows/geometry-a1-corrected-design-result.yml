@@ -46,6 +46,12 @@ jobs:
           run-id: 46288578806
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/targets
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-exact-evidence-46286744785
+          run-id: 46286744785
+          github-token: ${{ github.token }}
+          path: source/a1-corrected-evidence
       - name: Register the real source-first reviewers and submit C05
         working-directory: source
         shell: bash

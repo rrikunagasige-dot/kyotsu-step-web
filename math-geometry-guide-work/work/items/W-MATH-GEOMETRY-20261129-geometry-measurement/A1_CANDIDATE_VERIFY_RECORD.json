@@ -1,0 +1,112 @@
+{
+  "reviews": {
+    "design": {
+      "inputHash": "7f15d7b3fe3f34dcdce36f2c49f23ec729404a4bdff18381815e8f6731029c83",
+      "packetSha256": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3",
+      "verdict": "PASS",
+      "findings": [],
+      "assignmentToolResult": {
+        "agent_name": "/root/a1_p002_source",
+        "task_ref": "A1-CANDIDATE-TEACHING-20261130"
+      },
+      "taskRef": "A1-CANDIDATE-TEACHING-20261130",
+      "agentRef": "/root/a1_p002_source",
+      "targetManifestRef": "bd863ab13ac70dcbdf5545c98bc917fba6f3b21a53d47bb83329a39c95e9956a",
+      "taskInstruction": "Independently recheck exact candidate 5e647d7 and frozen P-002: design. Read only.",
+      "sourceFirstRefs": [
+        "Guide pp.132–133; original source-first review in parent C05; indexed source file in the candidate Work."
+      ],
+      "completionObservation": {
+        "agent_name": "/root/a1_p002_source",
+        "agent_status": "completed"
+      },
+      "rationale": "全8画面の本文、選択肢24件、誤答ヒント16件、正答8件、解説9段落、図説明16件が固定パケットと一致。原典ガイドp.132〜133の相似条件、三角比の定義と問1の3解答が正確。候補の教材ファイルは登録ハッシュで比較。静的な教材データの範囲でPASS。",
+      "sourceFirstRaw": {
+        "recordType": "collector-summary",
+        "text": "原典のガイドp.132〜133から、固定した鋭角、直角三角形の相似、3つの三角比と問1の各図・解答を確認した。関連候補では前回の原典確認を起点に、教材データを再照合した。"
+      },
+      "resultRaw": {
+        "recordType": "collector-summary",
+        "text": "全8画面の本文、選択肢24件、誤答ヒント16件、正答8件、解説9段落、図説明16件が固定パケットと一致。原典ガイドp.132〜133の相似条件、三角比の定義と問1の3解答が正確。候補の教材ファイルは登録ハッシュで比較。静的な教材データの範囲でPASS。"
+      },
+      "contextExposure": {
+        "forkMode": "none",
+        "authorRationaleVisibleAtFirstPass": false
+      }
+    },
+    "render": {
+      "inputHash": "7f15d7b3fe3f34dcdce36f2c49f23ec729404a4bdff18381815e8f6731029c83",
+      "packetSha256": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3",
+      "verdict": "PASS",
+      "findings": [],
+      "assignmentToolResult": {
+        "agent_name": "/root/a1_p002_display",
+        "task_ref": "A1-CANDIDATE-LAYOUT-20261130"
+      },
+      "taskRef": "A1-CANDIDATE-LAYOUT-20261130",
+      "agentRef": "/root/a1_p002_display",
+      "targetManifestRef": "6a803e2abc885423d8b5d2e4de23a6e3574b300a7096c08daab3cb4219336803",
+      "taskInstruction": "Independently recheck exact candidate 5e647d7 and frozen P-002: render. Read only.",
+      "sourceFirstRefs": [
+        "A1-03 rendered Microsoft Edge excerpts at 320px; fingerprints recorded separately from this publication."
+      ],
+      "completionObservation": {
+        "agent_name": "/root/a1_p002_display",
+        "agent_status": "completed"
+      },
+      "rationale": "GitHubの候補コミットのレンダラー、CSS、教材データを手元のファイルと比較し一致。全8画面の表示データは固定パケットと一致。A1-03の回答前後の画像に表示切れや重なりは見えず、A1-03・04の10 mの意味は本文または代替説明と文脈で明示。静的表示の範囲でPASS。全幅実行と支援機器の確認はこの独立審査の範囲外。",
+      "sourceFirstRaw": {
+        "recordType": "collector-summary",
+        "text": "画面3の320px候補画像を先に確認。回答前はDEの寸法が伏せられ、正答後にDEの6 mと解説・次ボタンが出た。図の10 mがBD寄りで、可視本文はAD＝10 mと特定していた。"
+      },
+      "resultRaw": {
+        "recordType": "collector-summary",
+        "text": "GitHubの候補コミットのレンダラー、CSS、教材データを手元のファイルと比較し一致。全8画面の表示データは固定パケットと一致。A1-03の回答前後の画像に表示切れや重なりは見えず、A1-03・04の10 mの意味は本文または代替説明と文脈で明示。静的表示の範囲でPASS。全幅実行と支援機器の確認はこの独立審査の範囲外。"
+      },
+      "contextExposure": {
+        "forkMode": "none",
+        "authorRationaleVisibleAtFirstPass": false
+      }
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "sourceSHA": "5e647d7435e64eacbca75e06040f8af58f44e997",
+    "widths": [
+      320,
+      390,
+      430,
+      1440
+    ],
+    "statesVerified": true,
+    "semanticIdsVerified": true,
+    "run": 46282706446,
+    "artifact": 15319165041,
+    "artifactSHA256": "5b0876a10eef238719f6ab4e059750cb415a8aa4a6a2713c76c4dd26b3535d85",
+    "workflowSHA": "9e6ae1b4049525f148ac2d07f5417db276ddef81",
+    "distManifestSHA256": "8ab7475cbeb6bb80c3ee064efa40b8447090e6aeefd3a928818f3112935b7275",
+    "localEdgeReportsSHA256": {
+      "320": "42afed83c245ae8b7ee3b43330ae6d532a265a22b11c3e8710d06edd343e2bae",
+      "390": "9948118349bb2c15d9cb1b49abeea986f4c114c84031861a02193d8286314cb6",
+      "430": "9917d6bc23f56a653bc21e82e16be238372fb02e45a4a866881279d8598237eb",
+      "1440": "9f7ca145a36f65a92d76966a5aa76202c63e539c8acb4bfccc916bd0c35e9159"
+    },
+    "mappedTargets": [
+      "A1-01-slot",
+      "A1-02-slot",
+      "A1-03-slot",
+      "A1-04-slot",
+      "A1-05-term",
+      "A1-05-slot",
+      "A1-06-slot",
+      "A1-07-slot",
+      "A1-08-slot"
+    ],
+    "linuxTests": {
+      "lesson": 5,
+      "existingEntry": 1
+    },
+    "method": "Linux Chromium on the exact source SHA, plus four local Edge reports mapping the nine semantic targets to visible DOM states. Synthetic prior progress and Chromium touch emulation.",
+    "limitations": "Physical phone and screen reader were not tested."
+  }
+}

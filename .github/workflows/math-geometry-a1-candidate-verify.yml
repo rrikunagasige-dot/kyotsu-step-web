@@ -1,0 +1,81 @@
+name: Record linked A1 candidate verification
+
+on:
+  push:
+    branches: [work/math-geometry-a1-20261130]
+    paths: [.github/workflows/math-geometry-a1-candidate-verify.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: math-geometry-a1-20261130
+  cancel-in-progress: false
+
+jobs:
+  linked-candidate-work:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      A1_PARENT: f0e2f050f4d222071876d327d80eaa9059f854a4
+      A1_CANDIDATE: 5e647d7435e64eacbca75e06040f8af58f44e997
+      A1_REVIEW_TAR: 38b2232cbae32dbcda8d6fd4721dbed40d03be1939a677613cf50295bc237d93
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          path: runner
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_CANDIDATE }}
+          persist-credentials: false
+          path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46283545102
+          name: geometry-a1-candidate-work-46283545102
+          path: ${{ runner.temp }}/a1-candidate-input
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46282706446
+          name: geometry-a1-browser-46282706446
+          path: ${{ runner.temp }}/a1-browser
+      - name: Record linked design, approval, build, and browser checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C runner show -s --format=%P HEAD)" = "$A1_PARENT"
+          test "$(git -C source rev-parse HEAD)" = "$A1_CANDIDATE"
+          evidence="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-a1-candidate-verify.yml "$evidence"/{A1_CANDIDATE_VERIFY_RECORD.json,A1_CANDIDATE_VERIFY.py} | sort) <(git -C runner diff --name-only "$A1_PARENT" HEAD | sort)
+          archive="$RUNNER_TEMP/a1-candidate-input/geometry-a1-candidate-work.tar.gz"
+          printf '%s  %s\n' "$A1_APPROVAL_TAR" "$archive" | sha256sum --check
+          output="$(mktemp -d "$RUNNER_TEMP/geometry-a1-candidate-work.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$output"
+          (cd source && pnpm install --frozen-lockfile --ignore-scripts)
+          python3 -B "runner/$evidence/A1_CANDIDATE_VERIFY.py" --root source --store "$output/store" --targets "$output/candidate-design-targets.json" --design "source/$evidence/A1_DESIGN_PACKET_P002.json" --review-records "runner/$evidence/A1_CANDIDATE_VERIFY_RECORD.json" --browser-dir "$RUNNER_TEMP/a1-browser" --out "$output/candidate-verification.json"
+          tar -C "$output" -czf "$RUNNER_TEMP/geometry-a1-candidate-verify.tar.gz" store candidate-design-targets.json candidate-verification.json
+          (cd "$RUNNER_TEMP" && sha256sum geometry-a1-candidate-verify.tar.gz > geometry-a1-candidate-verify.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-candidate-verify-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/geometry-a1-candidate-verify.tar.gz
+            ${{ runner.temp }}/geometry-a1-candidate-verify.sha256
+          if-no-files-found: error

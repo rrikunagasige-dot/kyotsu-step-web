@@ -1,0 +1,1974 @@
+{
+  "schemaVersion": "geometry-a1-design-packet/1",
+  "references": {
+    "sourceCommit": "52870e3f7992a02f82efa4e41367a423f0dbdaf4",
+    "node": "C05_DESIGN@A1",
+    "nodeInputHash": "9980091bcb9179d69a2bdc35bcdb49239027ffa12bca7a0bfc5b3627b17ce981",
+    "irHash": "9cead877ef2bfeba148fa7f8b45f877b11aa5834ecd775467cad31e53c25cf84",
+    "proposalSha256": "d4df229fd6c2c122be21c9cbab8d4699ecadf1d54c4ee47d27fabf9157800770"
+  },
+  "ir": {
+    "schemaVersion": "production-ir/1",
+    "unitId": "math-geometry-acute-trig-a1",
+    "subject": "math",
+    "mode": "textbook",
+    "sourceHash": "1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2",
+    "sourceBlocks": [
+      {
+        "id": "guide-similarity",
+        "kind": "concept"
+      },
+      {
+        "id": "guide-trig-definitions",
+        "kind": "definition"
+      },
+      {
+        "id": "guide-question-1-1",
+        "kind": "exercise"
+      },
+      {
+        "id": "guide-question-1-2",
+        "kind": "exercise"
+      },
+      {
+        "id": "guide-question-1-3",
+        "kind": "exercise"
+      }
+    ],
+    "coverage": [
+      {
+        "sourceId": "guide-similarity",
+        "nodeIds": [
+          "A1-01",
+          "A1-02",
+          "A1-03",
+          "A1-04"
+        ],
+        "disposition": "taught",
+        "reason": "承認済みの坂の例に置き換え、高さ、相似の条件、倍数、比の不変の順に扱う。"
+      },
+      {
+        "sourceId": "guide-trig-definitions",
+        "nodeIds": [
+          "A1-05",
+          "A1-06",
+          "A1-07",
+          "A1-08"
+        ],
+        "disposition": "taught",
+        "reason": "三辺と三つの比を定義し、三つの向きに適用する。"
+      },
+      {
+        "sourceId": "guide-question-1-1",
+        "nodeIds": [
+          "A1-06"
+        ],
+        "disposition": "taught",
+        "reason": "問1(1)の三辺と基準角の対応を使う。"
+      },
+      {
+        "sourceId": "guide-question-1-2",
+        "nodeIds": [
+          "A1-07"
+        ],
+        "disposition": "taught",
+        "reason": "問1(2)の左右が逆になった直角三角形を使う。"
+      },
+      {
+        "sourceId": "guide-question-1-3",
+        "nodeIds": [
+          "A1-08"
+        ],
+        "disposition": "taught",
+        "reason": "問1(3)のABを水平に置き、斜辺と底辺の違いを確認する。"
+      }
+    ],
+    "initialFacts": [],
+    "nodes": [
+      {
+        "id": "A1-01",
+        "problemId": "acute-trig-a1-1",
+        "sourceRefs": [
+          "guide-similarity"
+        ],
+        "requires": [],
+        "produces": [
+          "height"
+        ],
+        "role": "substep",
+        "goal": "高さを見つける",
+        "purpose": "正答後にBCが高さ、ABが坂に沿う距離、ACが水平距離と確認する。",
+        "operation": {
+          "kind": "identify",
+          "targets": [],
+          "nextUseIds": [
+            "A1-02"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A1-01-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-01-lead",
+                "text": "一本のまっすぐな坂をAから二人が上る。一人は途中のB、もう一人はその先のD。B、Dから水平な地面に垂線を下ろし、足をC、Eとする。地面からBまでの高さを表す線分は"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A1-01-slot",
+                "interactionId": "A1-01-choice",
+                "semanticRef": "height"
+              },
+              {
+                "kind": "text",
+                "id": "A1-01-tail",
+                "text": "。"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A1-01-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-01-explanation",
+                "text": "BC が高さです。C が地面の上にあり、BC は地面に垂直だからです。AB は坂に沿った距離、AC は水平距離です。遠くまで進んだときも、順に DE、AD、AE が対応します。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A1-01-choice",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "高さを見つける",
+          "prerequisiteIds": [],
+          "expected": {
+            "value": "BC",
+            "form": "text",
+            "semanticType": "height"
+          },
+          "choices": [
+            {
+              "id": "A1-01-choice-1",
+              "content": "AB",
+              "feedback": "坂に沿う線と地面に垂直な線を見比べよう。",
+              "misconception": "坂に沿った距離を高さと見る"
+            },
+            {
+              "id": "A1-01-choice-2",
+              "content": "BC",
+              "feedback": "BC が高さです。C が地面の上にあり、BC は地面に垂直だからです。AB は坂に沿った距離、AC は水平距離です。遠くまで進んだときも、順に DE、AD、AE が対応します。"
+            },
+            {
+              "id": "A1-01-choice-3",
+              "content": "AC",
+              "feedback": "その線を進むと地面からの高さは変わるかな。",
+              "misconception": "水平距離を高さと見る"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A1-01-before",
+            "slotId": "A1-01-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A1-02",
+        "problemId": "acute-trig-a1-1",
+        "sourceRefs": [
+          "guide-similarity"
+        ],
+        "requires": [
+          "height"
+        ],
+        "produces": [
+          "similarity"
+        ],
+        "role": "substep",
+        "goal": "相似の理由",
+        "purpose": "正答後に対応A↔A、B↔D、C↔Eを示し、対応辺が同じ倍率になると説明する。",
+        "operation": {
+          "kind": "justify",
+          "targets": [
+            "height"
+          ],
+          "nextUseIds": [
+            "A1-03"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A1-02-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-02-lead",
+                "text": "△ABCと△ADEが相似と言えるのは"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A1-02-slot",
+                "interactionId": "A1-02-choice",
+                "semanticRef": "similarity"
+              },
+              {
+                "kind": "text",
+                "id": "A1-02-tail",
+                "text": "から。"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A1-02-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-02-explanation",
+                "text": "二組の角がそれぞれ等しいので相似です。A↔A、B↔D、C↔E と対応し、対応する三辺が同じ倍率で伸びます。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A1-02-choice",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "相似の理由",
+          "prerequisiteIds": [
+            "height"
+          ],
+          "expected": {
+            "value": "Aの角が同じでCとEはともに直角",
+            "form": "text",
+            "semanticType": "similarity"
+          },
+          "choices": [
+            {
+              "id": "A1-02-choice-1",
+              "content": "Aの角だけが同じ",
+              "feedback": "もう一組、等しい角を探そう。",
+              "misconception": "一組の角だけで相似と判断する"
+            },
+            {
+              "id": "A1-02-choice-2",
+              "content": "Aの角が同じでCとEはともに直角",
+              "feedback": "二組の角がそれぞれ等しいので相似です。A↔A、B↔D、C↔E と対応し、対応する三辺が同じ倍率で伸びます。"
+            },
+            {
+              "id": "A1-02-choice-3",
+              "content": "斜辺の長さが等しい",
+              "feedback": "AからBとDまでの長さを見比べ、角だけで言える条件も探そう。",
+              "misconception": "対応する斜辺が等しいと考える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A1-02-before",
+            "slotId": "A1-02-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A1-03",
+        "problemId": "acute-trig-a1-1",
+        "sourceRefs": [
+          "guide-similarity"
+        ],
+        "requires": [
+          "similarity"
+        ],
+        "produces": [
+          "scale"
+        ],
+        "role": "substep",
+        "goal": "倍率を使う",
+        "purpose": "正答後、AD÷AB＝2だからDE＝3×2＝6 mとし、DEに寸法を出す。",
+        "operation": {
+          "kind": "scale",
+          "targets": [
+            "similarity"
+          ],
+          "nextUseIds": [
+            "A1-04"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A1-03-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-03-lead",
+                "text": "AB＝5 m、BC＝3 m、AD＝10 m。高さDEは"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A1-03-slot",
+                "interactionId": "A1-03-choice",
+                "semanticRef": "scale"
+              },
+              {
+                "kind": "text",
+                "id": "A1-03-tail",
+                "text": "。"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A1-03-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-03-explanation",
+                "text": "AD は AB の2倍。高さにも同じ倍率を使うので DE＝3×2＝6 m です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A1-03-choice",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "倍率を使う",
+          "prerequisiteIds": [
+            "similarity"
+          ],
+          "expected": {
+            "value": "6 m",
+            "form": "text",
+            "semanticType": "scale"
+          },
+          "choices": [
+            {
+              "id": "A1-03-choice-1",
+              "content": "3 m",
+              "feedback": "DはBと同じ高さにいるかな。",
+              "misconception": "高さが一定と考える"
+            },
+            {
+              "id": "A1-03-choice-2",
+              "content": "8 m",
+              "feedback": "坂に沿う距離は5 m増えたね。今度は、5 mを足す考え方でなく、ADがABの何倍かを使おう。",
+              "misconception": "長さの差を高さにも足す"
+            },
+            {
+              "id": "A1-03-choice-3",
+              "content": "6 m",
+              "feedback": "AD は AB の2倍。高さにも同じ倍率を使うので DE＝3×2＝6 m です。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A1-03-before",
+            "slotId": "A1-03-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A1-04",
+        "problemId": "acute-trig-a1-1",
+        "sourceRefs": [
+          "guide-similarity"
+        ],
+        "requires": [
+          "scale"
+        ],
+        "produces": [
+          "ratio-invariance"
+        ],
+        "role": "substep",
+        "goal": "同じ比を見つける",
+        "purpose": "正答後、分子・分母に共通の倍率がかかって消えることと、他の対応辺の比も角で決まることを示す。",
+        "operation": {
+          "kind": "compare",
+          "targets": [
+            "scale"
+          ],
+          "nextUseIds": [
+            "A1-05"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A1-04-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-04-lead",
+                "text": "高さと坂に沿う距離がともに2倍になった。3/5と6/10は"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A1-04-slot",
+                "interactionId": "A1-04-choice",
+                "semanticRef": "ratio-invariance"
+              },
+              {
+                "kind": "text",
+                "id": "A1-04-tail",
+                "text": "。"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A1-04-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-04-explanation",
+                "text": "3/5＝6/10。相似なら、分子と分母にかかった共通の倍率が消えます。同じ理由で、水平距離と坂の長さの比も、高さと水平距離の比も、角 A の大きさだけで決まります。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A1-04-choice",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "同じ比を見つける",
+          "prerequisiteIds": [
+            "scale"
+          ],
+          "expected": {
+            "value": "等しい",
+            "form": "text",
+            "semanticType": "ratio-invariance"
+          },
+          "choices": [
+            {
+              "id": "A1-04-choice-1",
+              "content": "等しい",
+              "feedback": "3/5＝6/10。相似なら、分子と分母にかかった共通の倍率が消えます。同じ理由で、水平距離と坂の長さの比も、高さと水平距離の比も、角 A の大きさだけで決まります。"
+            },
+            {
+              "id": "A1-04-choice-2",
+              "content": "6/10は3/5の2倍",
+              "feedback": "分子だけでなく分母もどう変わったかな。",
+              "misconception": "分子の倍率だけを見る"
+            },
+            {
+              "id": "A1-04-choice-3",
+              "content": "6/10は3/5の半分",
+              "feedback": "分母と分子に同じ倍率がかかっていないか見よう。",
+              "misconception": "分母の倍率だけを見る"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A1-04-before",
+            "slotId": "A1-04-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A1-05",
+        "problemId": "acute-trig-a1-1",
+        "sourceRefs": [
+          "guide-trig-definitions"
+        ],
+        "requires": [
+          "ratio-invariance"
+        ],
+        "produces": [
+          "trig-definition"
+        ],
+        "role": "definition",
+        "goal": "三角比に名前をつける",
+        "purpose": "正答後、水平4 m・高さ3 mならtan A＝3/4、前画面の分母が坂に沿う距離の比はsin Aと確認する。",
+        "operation": {
+          "kind": "apply-definition",
+          "targets": [
+            "ratio-invariance"
+          ],
+          "nextUseIds": [
+            "A1-06"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A1-05-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-05-lead",
+                "text": "基準角の向かいが"
+              },
+              {
+                "kind": "term",
+                "id": "A1-05-term",
+                "termId": "opposite-side",
+                "text": "対辺",
+                "usage": "first_definition"
+              },
+              {
+                "kind": "text",
+                "id": "A1-05-definition",
+                "text": "、直角の向かいが斜辺、基準角に接する斜辺以外の辺が底辺。対辺÷斜辺がsin A、底辺÷斜辺がcos A、対辺÷底辺がtan A。高さを水平距離で割ったものは"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A1-05-slot",
+                "interactionId": "A1-05-choice",
+                "semanticRef": "trig-definition"
+              },
+              {
+                "kind": "text",
+                "id": "A1-05-tail",
+                "text": "。"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A1-05-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-05-explanation",
+                "text": "tan A です。例えば水平に4 mで3 m上る坂では tan A＝3/4。前の画面でつくった高さ÷坂に沿う距離は sin A です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A1-05-choice",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "三角比に名前をつける",
+          "prerequisiteIds": [
+            "ratio-invariance"
+          ],
+          "expected": {
+            "value": "tan A",
+            "form": "text",
+            "semanticType": "trig-definition"
+          },
+          "choices": [
+            {
+              "id": "A1-05-choice-1",
+              "content": "sin A",
+              "feedback": "斜辺が分母の比です。今回は何で割りますか。",
+              "misconception": "分母を斜辺にする"
+            },
+            {
+              "id": "A1-05-choice-2",
+              "content": "tan A",
+              "feedback": "tan A です。例えば水平に4 mで3 m上る坂では tan A＝3/4。前の画面でつくった高さ÷坂に沿う距離は sin A です。"
+            },
+            {
+              "id": "A1-05-choice-3",
+              "content": "cos A",
+              "feedback": "余弦の分子と、今回使いたい分子を照合しよう。",
+              "misconception": "分子の役割を取り違える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A1-05-before",
+            "slotId": "A1-05-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A1-06",
+        "problemId": "acute-trig-a1-2",
+        "sourceRefs": [
+          "guide-trig-definitions",
+          "guide-question-1-1"
+        ],
+        "requires": [
+          "trig-definition"
+        ],
+        "produces": [
+          "role-ratios"
+        ],
+        "role": "example",
+        "goal": "例題(1)",
+        "purpose": "正答後にBC・AC・ABの役割と各分数を対応づける。",
+        "operation": {
+          "kind": "compute",
+          "targets": [
+            "trig-definition"
+          ],
+          "nextUseIds": [
+            "A1-07"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A1-06-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-06-lead",
+                "text": "Cは直角、AC＝12、BC＝5、AB＝13。Aの(sin, cos, tan)は"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A1-06-slot",
+                "interactionId": "A1-06-choice",
+                "semanticRef": "role-ratios"
+              },
+              {
+                "kind": "text",
+                "id": "A1-06-tail",
+                "text": "。"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A1-06-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-06-explanation",
+                "text": "A の対辺は BC、底辺は AC、斜辺は AB。順に 5/13、12/13、5/12 です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A1-06-choice",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "例題(1)",
+          "prerequisiteIds": [
+            "trig-definition"
+          ],
+          "expected": {
+            "value": "(5/13,12/13,5/12)",
+            "form": "text",
+            "semanticType": "role-ratios"
+          },
+          "choices": [
+            {
+              "id": "A1-06-choice-1",
+              "content": "(5/12,12/13,5/13)",
+              "feedback": "正弦と正接の分母を区別しよう。",
+              "misconception": "正弦と正接の分母を替える"
+            },
+            {
+              "id": "A1-06-choice-2",
+              "content": "(12/13,5/13,12/5)",
+              "feedback": "Bを基準にしたときの辺の選び方です。今回はどの角かな。",
+              "misconception": "Bを基準にする"
+            },
+            {
+              "id": "A1-06-choice-3",
+              "content": "(5/13,12/13,5/12)",
+              "feedback": "A の対辺は BC、底辺は AC、斜辺は AB。順に 5/13、12/13、5/12 です。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A1-06-before",
+            "slotId": "A1-06-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A1-07",
+        "problemId": "acute-trig-a1-3",
+        "sourceRefs": [
+          "guide-trig-definitions",
+          "guide-question-1-2"
+        ],
+        "requires": [
+          "role-ratios"
+        ],
+        "produces": [
+          "rotation-independent"
+        ],
+        "role": "example",
+        "goal": "例題(2)",
+        "purpose": "正答後、見かけの左右より基準角と直角が辺を決めることを確認する。",
+        "operation": {
+          "kind": "resolve-reference",
+          "targets": [
+            "role-ratios"
+          ],
+          "nextUseIds": [
+            "A1-08"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A1-07-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-07-lead",
+                "text": "Cは直角、BC＝1、AC＝2、AB＝√5。右にあるAの(sin, cos, tan)は"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A1-07-slot",
+                "interactionId": "A1-07-choice",
+                "semanticRef": "rotation-independent"
+              },
+              {
+                "kind": "text",
+                "id": "A1-07-tail",
+                "text": "。"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A1-07-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-07-explanation",
+                "text": "(1/√5, 2/√5, 1/2) です。図の向きが変わっても、基準の角と直角を使う手順は同じです。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A1-07-choice",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "例題(2)",
+          "prerequisiteIds": [
+            "role-ratios"
+          ],
+          "expected": {
+            "value": "(1/√5,2/√5,1/2)",
+            "form": "text",
+            "semanticType": "rotation-independent"
+          },
+          "choices": [
+            {
+              "id": "A1-07-choice-1",
+              "content": "(1/√5,2/√5,1/2)",
+              "feedback": "(1/√5, 2/√5, 1/2) です。図の向きが変わっても、基準の角と直角を使う手順は同じです。"
+            },
+            {
+              "id": "A1-07-choice-2",
+              "content": "(2/√5,1/√5,2)",
+              "feedback": "Aの向かい側を、左右でなく頂点名で追おう。",
+              "misconception": "左右を手掛かりに対辺を選ぶ"
+            },
+            {
+              "id": "A1-07-choice-3",
+              "content": "(1/2,2/√5,1/√5)",
+              "feedback": "直角の向かいを見つけ、正弦と正接の分母を照合しよう。",
+              "misconception": "正弦と正接の分母を替える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A1-07-before",
+            "slotId": "A1-07-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "A1-08",
+        "problemId": "acute-trig-a1-4",
+        "sourceRefs": [
+          "guide-trig-definitions",
+          "guide-question-1-3"
+        ],
+        "requires": [
+          "rotation-independent"
+        ],
+        "produces": [
+          "horizontal-hypotenuse"
+        ],
+        "role": "example",
+        "goal": "例題(3)",
+        "purpose": "正答後、水平なABが斜辺であり、ACがAを基準とする底辺だと強調する。まとめを開く。",
+        "operation": {
+          "kind": "resolve-orientation",
+          "targets": [
+            "rotation-independent"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "A1-08-before",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-08-lead",
+                "text": "Cは直角、AC＝√5、BC＝2、AB＝3。Aの(sin, cos, tan)は"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "A1-08-slot",
+                "interactionId": "A1-08-choice",
+                "semanticRef": "horizontal-hypotenuse"
+              },
+              {
+                "kind": "text",
+                "id": "A1-08-tail",
+                "text": "。"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "A1-08-after",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-08-explanation",
+                "text": "(2/3, √5/3, 2/√5) です。紙面で水平な AB は斜辺。底辺 AC は A を基準に決めた呼び名です。"
+              }
+            ]
+          },
+          {
+            "kind": "paragraph",
+            "id": "A1-08-summary",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "A1-08-summary-copy",
+                "text": "同じ角なら三角形の大きさが変わっても辺の比は同じです。対辺と底辺は基準角で、斜辺は直角で決まります。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "A1-08-choice",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "例題(3)",
+          "prerequisiteIds": [
+            "rotation-independent"
+          ],
+          "expected": {
+            "value": "(2/3,√5/3,2/√5)",
+            "form": "text",
+            "semanticType": "horizontal-hypotenuse"
+          },
+          "choices": [
+            {
+              "id": "A1-08-choice-1",
+              "content": "(2/√5,√5/3,2/3)",
+              "feedback": "正弦と正接は分子が同じです。Cの直角を手がかりに、分母に斜辺を使う方を確かめよう。",
+              "misconception": "正弦と正接の分母を替える"
+            },
+            {
+              "id": "A1-08-choice-2",
+              "content": "(2/3,√5/3,2/√5)",
+              "feedback": "(2/3, √5/3, 2/√5) です。紙面で水平な AB は斜辺。底辺 AC は A を基準に決めた呼び名です。"
+            },
+            {
+              "id": "A1-08-choice-3",
+              "content": "(√5/3,2/3,√5/2)",
+              "feedback": "Aに接する辺と、向かいの辺をそれぞれ指そう。",
+              "misconception": "対辺と底辺を替える"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "A1-08-before",
+            "slotId": "A1-08-slot"
+          }
+        },
+        "contextNeed": []
+      }
+    ]
+  },
+  "teaching": {
+    "solution": [
+      {
+        "id": "A1-01",
+        "goal": "高さを見つける",
+        "inputFacts": [],
+        "outputFacts": [
+          "height"
+        ],
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "height"
+          ],
+          "nextUseIds": [
+            "A1-02"
+          ]
+        },
+        "basisRefs": [
+          "guide-similarity"
+        ],
+        "nextUseIds": [
+          "A1-02"
+        ],
+        "figureRef": "A1-01-figure-before",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A1-02",
+        "goal": "相似の理由",
+        "inputFacts": [
+          "height"
+        ],
+        "outputFacts": [
+          "similarity"
+        ],
+        "operation": {
+          "kind": "justify",
+          "targets": [
+            "height"
+          ],
+          "nextUseIds": [
+            "A1-03"
+          ]
+        },
+        "basisRefs": [
+          "guide-similarity"
+        ],
+        "nextUseIds": [
+          "A1-03"
+        ],
+        "figureRef": "A1-02-figure-before",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A1-03",
+        "goal": "倍率を使う",
+        "inputFacts": [
+          "similarity"
+        ],
+        "outputFacts": [
+          "scale"
+        ],
+        "operation": {
+          "kind": "scale",
+          "targets": [
+            "similarity"
+          ],
+          "nextUseIds": [
+            "A1-04"
+          ]
+        },
+        "basisRefs": [
+          "guide-similarity"
+        ],
+        "nextUseIds": [
+          "A1-04"
+        ],
+        "figureRef": "A1-03-figure-before",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A1-04",
+        "goal": "同じ比を見つける",
+        "inputFacts": [
+          "scale"
+        ],
+        "outputFacts": [
+          "ratio-invariance"
+        ],
+        "operation": {
+          "kind": "compare",
+          "targets": [
+            "scale"
+          ],
+          "nextUseIds": [
+            "A1-05"
+          ]
+        },
+        "basisRefs": [
+          "guide-similarity"
+        ],
+        "nextUseIds": [
+          "A1-05"
+        ],
+        "figureRef": "A1-04-figure-before",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A1-05",
+        "goal": "三角比に名前をつける",
+        "inputFacts": [
+          "ratio-invariance"
+        ],
+        "outputFacts": [
+          "trig-definition"
+        ],
+        "operation": {
+          "kind": "apply-definition",
+          "targets": [
+            "ratio-invariance"
+          ],
+          "nextUseIds": [
+            "A1-06"
+          ]
+        },
+        "basisRefs": [
+          "guide-trig-definitions"
+        ],
+        "nextUseIds": [
+          "A1-06"
+        ],
+        "figureRef": "A1-05-figure-before",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A1-06",
+        "goal": "例題(1)",
+        "inputFacts": [
+          "trig-definition"
+        ],
+        "outputFacts": [
+          "role-ratios"
+        ],
+        "operation": {
+          "kind": "compute",
+          "targets": [
+            "trig-definition"
+          ],
+          "nextUseIds": [
+            "A1-07"
+          ]
+        },
+        "basisRefs": [
+          "guide-trig-definitions",
+          "guide-question-1-1"
+        ],
+        "nextUseIds": [
+          "A1-07"
+        ],
+        "figureRef": "A1-06-figure-before",
+        "repeated": false,
+        "knownRule": false
+      },
+      {
+        "id": "A1-07",
+        "goal": "例題(2)",
+        "inputFacts": [
+          "role-ratios"
+        ],
+        "outputFacts": [
+          "rotation-independent"
+        ],
+        "operation": {
+          "kind": "resolve-reference",
+          "targets": [
+            "role-ratios"
+          ],
+          "nextUseIds": [
+            "A1-08"
+          ]
+        },
+        "basisRefs": [
+          "guide-trig-definitions",
+          "guide-question-1-2"
+        ],
+        "nextUseIds": [
+          "A1-08"
+        ],
+        "figureRef": "A1-07-figure-before",
+        "repeated": true,
+        "knownRule": true
+      },
+      {
+        "id": "A1-08",
+        "goal": "例題(3)",
+        "inputFacts": [
+          "rotation-independent"
+        ],
+        "outputFacts": [
+          "horizontal-hypotenuse"
+        ],
+        "operation": {
+          "kind": "resolve-orientation",
+          "targets": [
+            "rotation-independent"
+          ],
+          "nextUseIds": []
+        },
+        "basisRefs": [
+          "guide-trig-definitions",
+          "guide-question-1-3"
+        ],
+        "nextUseIds": [],
+        "figureRef": "A1-08-figure-before",
+        "repeated": true,
+        "knownRule": true
+      }
+    ],
+    "knowledge": []
+  },
+  "figures": [
+    {
+      "id": "A1-01-figure-before",
+      "purpose": "高さを見つける",
+      "howToRead": "水平な地面に左からA、C、Eがあります。Aから右上へ伸びる坂の線にB、Dがあり、BからC、DからEに垂線が下りています。C、Eは直角です。",
+      "sourceRef": "guide-similarity",
+      "visibleWhen": "before correct answer"
+    },
+    {
+      "id": "A1-01-figure-after",
+      "purpose": "高さを見つける",
+      "howToRead": "Bの高さはBCです。ABは坂に沿う距離、ACは水平距離です。DについてはそれぞれDE、AD、AEです。",
+      "sourceRef": "guide-similarity",
+      "visibleWhen": "after correct answer"
+    },
+    {
+      "id": "A1-02-figure-before",
+      "purpose": "相似の理由",
+      "howToRead": "水平なA、C、Eと、坂に沿うA、B、Dで二つの直角三角形ができます。角の弧はA、直角の印はC、Eにあります。",
+      "sourceRef": "guide-similarity",
+      "visibleWhen": "before correct answer"
+    },
+    {
+      "id": "A1-02-figure-after",
+      "purpose": "相似の理由",
+      "howToRead": "頂点の対応はAとA、BとD、CとEです。",
+      "sourceRef": "guide-similarity",
+      "visibleWhen": "after correct answer"
+    },
+    {
+      "id": "A1-03-figure-before",
+      "purpose": "倍率を使う",
+      "howToRead": "二つの直角三角形が角Aを共有しています。ABは5メートル、BCは3メートル、ADは10メートルです。",
+      "sourceRef": "guide-similarity",
+      "visibleWhen": "before correct answer"
+    },
+    {
+      "id": "A1-03-figure-after",
+      "purpose": "倍率を使う",
+      "howToRead": "二つの直角三角形が角Aを共有しています。ABは5メートル、BCは3メートル、ADは10メートル、DEは6メートルです。",
+      "sourceRef": "guide-similarity",
+      "visibleWhen": "after correct answer"
+    },
+    {
+      "id": "A1-04-figure-before",
+      "purpose": "同じ比を見つける",
+      "howToRead": "二つの直角三角形が角Aを共有しています。ABは5メートル、BCは3メートル、ADは10メートル、DEは6メートルです。",
+      "sourceRef": "guide-similarity",
+      "visibleWhen": "before correct answer"
+    },
+    {
+      "id": "A1-05-figure-before",
+      "purpose": "三角比に名前をつける",
+      "howToRead": "直角三角形ABCで、角Aに対する対辺はBC、底辺はAC、斜辺はABです。",
+      "sourceRef": "guide-trig-definitions",
+      "visibleWhen": "before correct answer"
+    },
+    {
+      "id": "A1-06-figure-before",
+      "purpose": "例題(1)",
+      "howToRead": "左下がA、右下がC、右上がB。角の弧はA、直角はC。ACは12、BCは5、ABは13です。",
+      "sourceRef": "guide-trig-definitions, guide-question-1-1",
+      "visibleWhen": "before correct answer"
+    },
+    {
+      "id": "A1-06-figure-after",
+      "purpose": "例題(1)",
+      "howToRead": "角Aに対する対辺はBCで5、底辺はACで12、斜辺はABで13です。",
+      "sourceRef": "guide-trig-definitions, guide-question-1-1",
+      "visibleWhen": "after correct answer"
+    },
+    {
+      "id": "A1-07-figure-before",
+      "purpose": "例題(2)",
+      "howToRead": "左下がC、左上がB、右下がA。角の弧はA、直角はC。BCは1、ACは2、ABはルート5です。",
+      "sourceRef": "guide-trig-definitions, guide-question-1-2",
+      "visibleWhen": "before correct answer"
+    },
+    {
+      "id": "A1-07-figure-after",
+      "purpose": "例題(2)",
+      "howToRead": "角Aに対する対辺はBCで1、底辺はACで2、斜辺はABでルート5です。",
+      "sourceRef": "guide-trig-definitions, guide-question-1-2",
+      "visibleWhen": "after correct answer"
+    },
+    {
+      "id": "A1-08-figure-before",
+      "purpose": "例題(3)",
+      "howToRead": "左下がA、右下がB、上がC。ABは水平で3。角の弧はA、直角はC。ACはルート5、BCは2です。",
+      "sourceRef": "guide-trig-definitions, guide-question-1-3",
+      "visibleWhen": "before correct answer"
+    },
+    {
+      "id": "A1-08-figure-after",
+      "purpose": "例題(3)",
+      "howToRead": "角Aに対する対辺はBCで2、底辺はACでルート5です。直角Cの向かいにある水平なABが斜辺で、長さは3です。",
+      "sourceRef": "guide-trig-definitions, guide-question-1-3",
+      "visibleWhen": "after correct answer"
+    }
+  ],
+  "learnerView": {
+    "scope": "static design states",
+    "drawings": [
+      {
+        "id": "slope",
+        "coordinates": {
+          "A": [
+            "0",
+            "0"
+          ],
+          "B": [
+            "4",
+            "3"
+          ],
+          "C": [
+            "4",
+            "0"
+          ],
+          "D": [
+            "8",
+            "6"
+          ],
+          "E": [
+            "8",
+            "0"
+          ]
+        },
+        "rightAngles": [
+          "C",
+          "E"
+        ],
+        "forScreens": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "id": "example-1",
+        "coordinates": {
+          "A": [
+            "0",
+            "0"
+          ],
+          "B": [
+            "12",
+            "5"
+          ],
+          "C": [
+            "12",
+            "0"
+          ]
+        },
+        "rightAngles": [
+          "C"
+        ],
+        "forScreens": [
+          6
+        ]
+      },
+      {
+        "id": "example-2",
+        "coordinates": {
+          "A": [
+            "2",
+            "0"
+          ],
+          "B": [
+            "0",
+            "1"
+          ],
+          "C": [
+            "0",
+            "0"
+          ]
+        },
+        "rightAngles": [
+          "C"
+        ],
+        "forScreens": [
+          7
+        ]
+      },
+      {
+        "id": "example-3",
+        "coordinates": {
+          "A": [
+            "0",
+            "0"
+          ],
+          "B": [
+            "3",
+            "0"
+          ],
+          "C": [
+            "5/3",
+            "2√5/3"
+          ]
+        },
+        "rightAngles": [
+          "C"
+        ],
+        "forScreens": [
+          8
+        ]
+      }
+    ],
+    "screenStates": [
+      {
+        "screen": "A1-01",
+        "before": {
+          "title": "高さを見つける",
+          "body": [
+            {
+              "kind": "paragraph",
+              "id": "A1-01-before",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-01-lead",
+                  "text": "一本のまっすぐな坂をAから二人が上る。一人は途中のB、もう一人はその先のD。B、Dから水平な地面に垂線を下ろし、足をC、Eとする。地面からBまでの高さを表す線分は"
+                },
+                {
+                  "kind": "answerSlot",
+                  "id": "A1-01-slot",
+                  "interactionId": "A1-01-choice",
+                  "semanticRef": "height"
+                },
+                {
+                  "kind": "text",
+                  "id": "A1-01-tail",
+                  "text": "。"
+                }
+              ]
+            }
+          ],
+          "figureText": "水平な地面に左からA、C、Eがあります。Aから右上へ伸びる坂の線にB、Dがあり、BからC、DからEに垂線が下りています。C、Eは直角です。",
+          "options": [
+            {
+              "id": "A1-01-choice-1",
+              "content": "AB"
+            },
+            {
+              "id": "A1-01-choice-2",
+              "content": "BC"
+            },
+            {
+              "id": "A1-01-choice-3",
+              "content": "AC"
+            }
+          ]
+        },
+        "wrong": [
+          {
+            "choice": "A1-01-choice-1",
+            "hint": "坂に沿う線と地面に垂直な線を見比べよう。"
+          },
+          {
+            "choice": "A1-01-choice-3",
+            "hint": "その線を進むと地面からの高さは変わるかな。"
+          }
+        ],
+        "solved": {
+          "answer": "BC",
+          "explanation": [
+            {
+              "kind": "paragraph",
+              "id": "A1-01-after",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-01-explanation",
+                  "text": "BC が高さです。C が地面の上にあり、BC は地面に垂直だからです。AB は坂に沿った距離、AC は水平距離です。遠くまで進んだときも、順に DE、AD、AE が対応します。"
+                }
+              ]
+            }
+          ],
+          "figureText": "Bの高さはBCです。ABは坂に沿う距離、ACは水平距離です。DについてはそれぞれDE、AD、AEです。",
+          "explicitContinue": "A1-02"
+        }
+      },
+      {
+        "screen": "A1-02",
+        "before": {
+          "title": "相似の理由",
+          "body": [
+            {
+              "kind": "paragraph",
+              "id": "A1-02-before",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-02-lead",
+                  "text": "△ABCと△ADEが相似と言えるのは"
+                },
+                {
+                  "kind": "answerSlot",
+                  "id": "A1-02-slot",
+                  "interactionId": "A1-02-choice",
+                  "semanticRef": "similarity"
+                },
+                {
+                  "kind": "text",
+                  "id": "A1-02-tail",
+                  "text": "から。"
+                }
+              ]
+            }
+          ],
+          "figureText": "水平なA、C、Eと、坂に沿うA、B、Dで二つの直角三角形ができます。角の弧はA、直角の印はC、Eにあります。",
+          "options": [
+            {
+              "id": "A1-02-choice-1",
+              "content": "Aの角だけが同じ"
+            },
+            {
+              "id": "A1-02-choice-2",
+              "content": "Aの角が同じでCとEはともに直角"
+            },
+            {
+              "id": "A1-02-choice-3",
+              "content": "斜辺の長さが等しい"
+            }
+          ]
+        },
+        "wrong": [
+          {
+            "choice": "A1-02-choice-1",
+            "hint": "もう一組、等しい角を探そう。"
+          },
+          {
+            "choice": "A1-02-choice-3",
+            "hint": "AからBとDまでの長さを見比べ、角だけで言える条件も探そう。"
+          }
+        ],
+        "solved": {
+          "answer": "Aの角が同じでCとEはともに直角",
+          "explanation": [
+            {
+              "kind": "paragraph",
+              "id": "A1-02-after",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-02-explanation",
+                  "text": "二組の角がそれぞれ等しいので相似です。A↔A、B↔D、C↔E と対応し、対応する三辺が同じ倍率で伸びます。"
+                }
+              ]
+            }
+          ],
+          "figureText": "頂点の対応はAとA、BとD、CとEです。",
+          "explicitContinue": "A1-03"
+        }
+      },
+      {
+        "screen": "A1-03",
+        "before": {
+          "title": "倍率を使う",
+          "body": [
+            {
+              "kind": "paragraph",
+              "id": "A1-03-before",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-03-lead",
+                  "text": "AB＝5 m、BC＝3 m、AD＝10 m。高さDEは"
+                },
+                {
+                  "kind": "answerSlot",
+                  "id": "A1-03-slot",
+                  "interactionId": "A1-03-choice",
+                  "semanticRef": "scale"
+                },
+                {
+                  "kind": "text",
+                  "id": "A1-03-tail",
+                  "text": "。"
+                }
+              ]
+            }
+          ],
+          "figureText": "二つの直角三角形が角Aを共有しています。ABは5メートル、BCは3メートル、ADは10メートルです。",
+          "options": [
+            {
+              "id": "A1-03-choice-1",
+              "content": "3 m"
+            },
+            {
+              "id": "A1-03-choice-2",
+              "content": "8 m"
+            },
+            {
+              "id": "A1-03-choice-3",
+              "content": "6 m"
+            }
+          ]
+        },
+        "wrong": [
+          {
+            "choice": "A1-03-choice-1",
+            "hint": "DはBと同じ高さにいるかな。"
+          },
+          {
+            "choice": "A1-03-choice-2",
+            "hint": "坂に沿う距離は5 m増えたね。今度は、5 mを足す考え方でなく、ADがABの何倍かを使おう。"
+          }
+        ],
+        "solved": {
+          "answer": "6 m",
+          "explanation": [
+            {
+              "kind": "paragraph",
+              "id": "A1-03-after",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-03-explanation",
+                  "text": "AD は AB の2倍。高さにも同じ倍率を使うので DE＝3×2＝6 m です。"
+                }
+              ]
+            }
+          ],
+          "figureText": "二つの直角三角形が角Aを共有しています。ABは5メートル、BCは3メートル、ADは10メートル、DEは6メートルです。",
+          "explicitContinue": "A1-04"
+        }
+      },
+      {
+        "screen": "A1-04",
+        "before": {
+          "title": "同じ比を見つける",
+          "body": [
+            {
+              "kind": "paragraph",
+              "id": "A1-04-before",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-04-lead",
+                  "text": "高さと坂に沿う距離がともに2倍になった。3/5と6/10は"
+                },
+                {
+                  "kind": "answerSlot",
+                  "id": "A1-04-slot",
+                  "interactionId": "A1-04-choice",
+                  "semanticRef": "ratio-invariance"
+                },
+                {
+                  "kind": "text",
+                  "id": "A1-04-tail",
+                  "text": "。"
+                }
+              ]
+            }
+          ],
+          "figureText": "二つの直角三角形が角Aを共有しています。ABは5メートル、BCは3メートル、ADは10メートル、DEは6メートルです。",
+          "options": [
+            {
+              "id": "A1-04-choice-1",
+              "content": "等しい"
+            },
+            {
+              "id": "A1-04-choice-2",
+              "content": "6/10は3/5の2倍"
+            },
+            {
+              "id": "A1-04-choice-3",
+              "content": "6/10は3/5の半分"
+            }
+          ]
+        },
+        "wrong": [
+          {
+            "choice": "A1-04-choice-2",
+            "hint": "分子だけでなく分母もどう変わったかな。"
+          },
+          {
+            "choice": "A1-04-choice-3",
+            "hint": "分母と分子に同じ倍率がかかっていないか見よう。"
+          }
+        ],
+        "solved": {
+          "answer": "等しい",
+          "explanation": [
+            {
+              "kind": "paragraph",
+              "id": "A1-04-after",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-04-explanation",
+                  "text": "3/5＝6/10。相似なら、分子と分母にかかった共通の倍率が消えます。同じ理由で、水平距離と坂の長さの比も、高さと水平距離の比も、角 A の大きさだけで決まります。"
+                }
+              ]
+            }
+          ],
+          "figureText": "二つの直角三角形が角Aを共有しています。ABは5メートル、BCは3メートル、ADは10メートル、DEは6メートルです。",
+          "explicitContinue": "A1-05"
+        }
+      },
+      {
+        "screen": "A1-05",
+        "before": {
+          "title": "三角比に名前をつける",
+          "body": [
+            {
+              "kind": "paragraph",
+              "id": "A1-05-before",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-05-lead",
+                  "text": "基準角の向かいが"
+                },
+                {
+                  "kind": "term",
+                  "id": "A1-05-term",
+                  "termId": "opposite-side",
+                  "text": "対辺",
+                  "usage": "first_definition"
+                },
+                {
+                  "kind": "text",
+                  "id": "A1-05-definition",
+                  "text": "、直角の向かいが斜辺、基準角に接する斜辺以外の辺が底辺。対辺÷斜辺がsin A、底辺÷斜辺がcos A、対辺÷底辺がtan A。高さを水平距離で割ったものは"
+                },
+                {
+                  "kind": "answerSlot",
+                  "id": "A1-05-slot",
+                  "interactionId": "A1-05-choice",
+                  "semanticRef": "trig-definition"
+                },
+                {
+                  "kind": "text",
+                  "id": "A1-05-tail",
+                  "text": "。"
+                }
+              ]
+            }
+          ],
+          "figureText": "直角三角形ABCで、角Aに対する対辺はBC、底辺はAC、斜辺はABです。",
+          "options": [
+            {
+              "id": "A1-05-choice-1",
+              "content": "sin A"
+            },
+            {
+              "id": "A1-05-choice-2",
+              "content": "tan A"
+            },
+            {
+              "id": "A1-05-choice-3",
+              "content": "cos A"
+            }
+          ]
+        },
+        "wrong": [
+          {
+            "choice": "A1-05-choice-1",
+            "hint": "斜辺が分母の比です。今回は何で割りますか。"
+          },
+          {
+            "choice": "A1-05-choice-3",
+            "hint": "余弦の分子と、今回使いたい分子を照合しよう。"
+          }
+        ],
+        "solved": {
+          "answer": "tan A",
+          "explanation": [
+            {
+              "kind": "paragraph",
+              "id": "A1-05-after",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-05-explanation",
+                  "text": "tan A です。例えば水平に4 mで3 m上る坂では tan A＝3/4。前の画面でつくった高さ÷坂に沿う距離は sin A です。"
+                }
+              ]
+            }
+          ],
+          "figureText": "直角三角形ABCで、角Aに対する対辺はBC、底辺はAC、斜辺はABです。",
+          "explicitContinue": "A1-06"
+        }
+      },
+      {
+        "screen": "A1-06",
+        "before": {
+          "title": "例題(1)",
+          "body": [
+            {
+              "kind": "paragraph",
+              "id": "A1-06-before",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-06-lead",
+                  "text": "Cは直角、AC＝12、BC＝5、AB＝13。Aの(sin, cos, tan)は"
+                },
+                {
+                  "kind": "answerSlot",
+                  "id": "A1-06-slot",
+                  "interactionId": "A1-06-choice",
+                  "semanticRef": "role-ratios"
+                },
+                {
+                  "kind": "text",
+                  "id": "A1-06-tail",
+                  "text": "。"
+                }
+              ]
+            }
+          ],
+          "figureText": "左下がA、右下がC、右上がB。角の弧はA、直角はC。ACは12、BCは5、ABは13です。",
+          "options": [
+            {
+              "id": "A1-06-choice-1",
+              "content": "(5/12,12/13,5/13)"
+            },
+            {
+              "id": "A1-06-choice-2",
+              "content": "(12/13,5/13,12/5)"
+            },
+            {
+              "id": "A1-06-choice-3",
+              "content": "(5/13,12/13,5/12)"
+            }
+          ]
+        },
+        "wrong": [
+          {
+            "choice": "A1-06-choice-1",
+            "hint": "正弦と正接の分母を区別しよう。"
+          },
+          {
+            "choice": "A1-06-choice-2",
+            "hint": "Bを基準にしたときの辺の選び方です。今回はどの角かな。"
+          }
+        ],
+        "solved": {
+          "answer": "(5/13,12/13,5/12)",
+          "explanation": [
+            {
+              "kind": "paragraph",
+              "id": "A1-06-after",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-06-explanation",
+                  "text": "A の対辺は BC、底辺は AC、斜辺は AB。順に 5/13、12/13、5/12 です。"
+                }
+              ]
+            }
+          ],
+          "figureText": "角Aに対する対辺はBCで5、底辺はACで12、斜辺はABで13です。",
+          "explicitContinue": "A1-07"
+        }
+      },
+      {
+        "screen": "A1-07",
+        "before": {
+          "title": "例題(2)",
+          "body": [
+            {
+              "kind": "paragraph",
+              "id": "A1-07-before",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-07-lead",
+                  "text": "Cは直角、BC＝1、AC＝2、AB＝√5。右にあるAの(sin, cos, tan)は"
+                },
+                {
+                  "kind": "answerSlot",
+                  "id": "A1-07-slot",
+                  "interactionId": "A1-07-choice",
+                  "semanticRef": "rotation-independent"
+                },
+                {
+                  "kind": "text",
+                  "id": "A1-07-tail",
+                  "text": "。"
+                }
+              ]
+            }
+          ],
+          "figureText": "左下がC、左上がB、右下がA。角の弧はA、直角はC。BCは1、ACは2、ABはルート5です。",
+          "options": [
+            {
+              "id": "A1-07-choice-1",
+              "content": "(1/√5,2/√5,1/2)"
+            },
+            {
+              "id": "A1-07-choice-2",
+              "content": "(2/√5,1/√5,2)"
+            },
+            {
+              "id": "A1-07-choice-3",
+              "content": "(1/2,2/√5,1/√5)"
+            }
+          ]
+        },
+        "wrong": [
+          {
+            "choice": "A1-07-choice-2",
+            "hint": "Aの向かい側を、左右でなく頂点名で追おう。"
+          },
+          {
+            "choice": "A1-07-choice-3",
+            "hint": "直角の向かいを見つけ、正弦と正接の分母を照合しよう。"
+          }
+        ],
+        "solved": {
+          "answer": "(1/√5,2/√5,1/2)",
+          "explanation": [
+            {
+              "kind": "paragraph",
+              "id": "A1-07-after",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-07-explanation",
+                  "text": "(1/√5, 2/√5, 1/2) です。図の向きが変わっても、基準の角と直角を使う手順は同じです。"
+                }
+              ]
+            }
+          ],
+          "figureText": "角Aに対する対辺はBCで1、底辺はACで2、斜辺はABでルート5です。",
+          "explicitContinue": "A1-08"
+        }
+      },
+      {
+        "screen": "A1-08",
+        "before": {
+          "title": "例題(3)",
+          "body": [
+            {
+              "kind": "paragraph",
+              "id": "A1-08-before",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-08-lead",
+                  "text": "Cは直角、AC＝√5、BC＝2、AB＝3。Aの(sin, cos, tan)は"
+                },
+                {
+                  "kind": "answerSlot",
+                  "id": "A1-08-slot",
+                  "interactionId": "A1-08-choice",
+                  "semanticRef": "horizontal-hypotenuse"
+                },
+                {
+                  "kind": "text",
+                  "id": "A1-08-tail",
+                  "text": "。"
+                }
+              ]
+            }
+          ],
+          "figureText": "左下がA、右下がB、上がC。ABは水平で3。角の弧はA、直角はC。ACはルート5、BCは2です。",
+          "options": [
+            {
+              "id": "A1-08-choice-1",
+              "content": "(2/√5,√5/3,2/3)"
+            },
+            {
+              "id": "A1-08-choice-2",
+              "content": "(2/3,√5/3,2/√5)"
+            },
+            {
+              "id": "A1-08-choice-3",
+              "content": "(√5/3,2/3,√5/2)"
+            }
+          ]
+        },
+        "wrong": [
+          {
+            "choice": "A1-08-choice-1",
+            "hint": "正弦と正接は分子が同じです。Cの直角を手がかりに、分母に斜辺を使う方を確かめよう。"
+          },
+          {
+            "choice": "A1-08-choice-3",
+            "hint": "Aに接する辺と、向かいの辺をそれぞれ指そう。"
+          }
+        ],
+        "solved": {
+          "answer": "(2/3,√5/3,2/√5)",
+          "explanation": [
+            {
+              "kind": "paragraph",
+              "id": "A1-08-after",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-08-explanation",
+                  "text": "(2/3, √5/3, 2/√5) です。紙面で水平な AB は斜辺。底辺 AC は A を基準に決めた呼び名です。"
+                }
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "id": "A1-08-summary",
+              "parts": [
+                {
+                  "kind": "text",
+                  "id": "A1-08-summary-copy",
+                  "text": "同じ角なら三角形の大きさが変わっても辺の比は同じです。対辺と底辺は基準角で、斜辺は直角で決まります。"
+                }
+              ]
+            }
+          ],
+          "figureText": "角Aに対する対辺はBCで2、底辺はACでルート5です。直角Cの向かいにある水平なABが斜辺で、長さは3です。",
+          "explicitContinue": "textbook-list"
+        }
+      }
+    ],
+    "choiceLabels": [
+      "sin A",
+      "cos A",
+      "tan A"
+    ],
+    "targetWidths": [
+      320,
+      390,
+      430,
+      1440
+    ],
+    "navigation": "Continue only by explicit learner action. Restore the current screen or the first unresolved screen. Clear a wrong selection and hint after reload.",
+    "closingRoute": "textbook-list"
+  }
+}

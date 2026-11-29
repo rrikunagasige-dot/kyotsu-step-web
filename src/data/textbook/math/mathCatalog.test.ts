@@ -22,8 +22,9 @@ describe('math textbook catalog', () => {
   })
 
 
-  it('keeps the three learning topics synchronized only where textbook content overlaps practice', () => {
+  it('keeps textbook topics and their approved practice mappings', () => {
     expect(mathTextbookTopics.map((topic) => topic.id)).toEqual([
+      'acute-trig-a1',
       'quadratic-functions-foundation',
       'numbers-polynomials',
       'numbers-real',
@@ -31,6 +32,7 @@ describe('math textbook catalog', () => {
       'organize-sets',
       'read-propositions',
       'prove-propositions',
+      'counting-set-cardinality',
     ])
     expect(mathTextbookTopicForUnit('math-sets')?.unitIds).toEqual(['math-sets'])
     expect(mathTextbookTopicForUnit('math-propositions-reading')?.unitIds).toEqual(['math-propositions-reading', 'math-quantifiers-all-exists'])
@@ -122,10 +124,10 @@ describe('math textbook catalog', () => {
     )
   })
 
-  it('keeps only the approved set lesson published while all unaccepted math pilots remain review-only', () => {
+  it('keeps the approved set and acute trig lessons published while unaccepted pilots remain review-only', () => {
     expect(
       mathTextbookUnits.filter((unit) => unit.status === 'published').map((unit) => unit.unitId),
-    ).toEqual(['math-sets'])
+    ).toEqual(['math-sets', 'math-geometry-acute-trig-a1'])
 
     expect(
       mathTextbookUnits.filter((unit) => unit.status === 'review').map((unit) => unit.unitId),
@@ -151,6 +153,7 @@ describe('math textbook catalog', () => {
       'math-quantifiers-all-exists',
       'math-functions-conditions',
       'math-quadratic-qf01',
+      'math-counting-c01',
     ])
   })
 
@@ -207,6 +210,16 @@ describe('math textbook catalog', () => {
 
 
 import { mathTextbookEntryTopics } from './mathCatalog'
+
+it('gives C01 its own Math A chapter entry and counts its twelve decisions', async () => {
+  const unit = await textbookRepository.getById('math-counting-c01')
+  expect(unit?.chapter?.chapterId).toBe('math-a-ch01-counting')
+  const topics = mathTextbookEntryTopics.filter(topic => topic.chapterId === unit?.chapter?.chapterId)
+  expect(topics.map(topic => topic.unitIds)).toEqual([['math-counting-c01']])
+  expect(mathTextbookTopicHasAllUnits('counting-set-cardinality', ['math-counting-c01'])).toBe(true)
+  expect(mathTextbookTopicHasAllUnits('counting-set-cardinality', [])).toBe(false)
+  expect(textbookUnitProgress(unit!, undefined)).toMatchObject({ completed: 0, total: 12 })
+})
 
 describe('P011 current chapter-2 entry contract', () => {
   const topics = mathTextbookEntryTopics.filter(topic => topic.chapterId === 'math-ch02-functions')

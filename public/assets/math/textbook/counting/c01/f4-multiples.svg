@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="286" viewBox="0 0 600 286" role="img" aria-labelledby="title desc">
+<title id="title">倍数を表す二つの輪</title>
+<desc id="desc">全体は1から24まで。左の輪は2の倍数、右の輪は3の倍数。領域の個数は空欄。</desc>
+<g font-family="Meiryo, Yu Gothic, sans-serif">
+<rect x="16" y="15" width="568" height="255" fill="#fff"/>
+<rect x="16" y="15" width="568" height="255" fill="none" stroke="#96a7b7" stroke-width="2"/>
+<circle cx="240" cy="168" r="91" fill="none" stroke="#244e71" stroke-width="2"/>
+<circle cx="360" cy="168" r="91" fill="none" stroke="#244e71" stroke-width="2"/>
+<text x="30" y="52" text-anchor="start" font-size="21" fill="#19253b">全体 1〜24</text>
+<text x="220" y="52" text-anchor="middle" font-size="21" fill="#244e71" font-weight="700">2の倍数</text>
+<text x="414" y="52" text-anchor="middle" font-size="21" fill="#244e71" font-weight="700">3の倍数</text>
+</g>
+</svg>

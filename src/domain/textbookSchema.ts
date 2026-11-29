@@ -33,6 +33,7 @@ export const TextbookItemSchema = z.object({
   choices: z.array(z.string().min(1)).min(2).optional(),
   purpose: TextbookQuestionPurposeSchema.optional(),
   scaffoldLevel: TextbookScaffoldLevelSchema.default('strong'),
+  choiceCount: z.number().int().min(2).max(4).optional(),
   hints: z.array(z.string().min(1)).max(3).default([]),
   unit: z.string().optional(),
 })

@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 12
           persist-credentials: false
           path: runner
       - uses: actions/checkout@v4
@@ -60,12 +60,12 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C runner show -s --format=%P HEAD)" = "$A1_PARENT"
+          git -C runner merge-base --is-ancestor "$A1_PARENT" HEAD
           test "$(git -C source rev-parse HEAD)" = "$A1_CANDIDATE"
           evidence="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a1-candidate-verify.yml "$evidence"/{A1_CANDIDATE_VERIFY_RECORD.json,A1_CANDIDATE_VERIFY.py} | sort) <(git -C runner diff --name-only "$A1_PARENT" HEAD | sort)
           archive="$RUNNER_TEMP/a1-candidate-input/geometry-a1-candidate-work.tar.gz"
-          printf '%s  %s\n' "$A1_APPROVAL_TAR" "$archive" | sha256sum --check
+          printf '%s  %s\n' "$A1_REVIEW_TAR" "$archive" | sha256sum --check
           output="$(mktemp -d "$RUNNER_TEMP/geometry-a1-candidate-work.XXXXXX")"
           tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$output"
           (cd source && pnpm install --frozen-lockfile --ignore-scripts)

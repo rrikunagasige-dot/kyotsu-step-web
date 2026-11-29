@@ -1,0 +1,137 @@
+name: Test both A1 corrections on the published-source candidate
+
+on:
+  push:
+    branches: ['work/math-geometry-a1-profile-reset-20261130']
+    paths: ['.github/workflows/geometry-a1-combined-candidate-check.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: candidate
+    env:
+      BASE_SHA: 9e6d6798ac40624373db0a87e53e7d8938fb317a
+      CANDIDATE_SHA: 4382b1a12a08d5d87841964a21db046a7f4b795e
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          fetch-depth: 2
+          path: candidate
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-profile-reset-review
+          run-id: 46283936608
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/reset-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-accessibility-review
+          run-id: 46284652515
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/display-review
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: candidate/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify candidate ancestry and independently apply the two exact diffs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git rev-parse HEAD^)" = "$BASE_SHA"
+          sha256sum --check <<'BEFORE'
+          0d4436ede2ae2ef0a96161c05d152820fe21686489154a7dcf27d99568ae19c9  src/components/textbook/AcuteTrigA1ReadingFlow.tsx
+          11aa2bdc8623904f2ac384693839eca4fa7d3e29345d99f7ccf963e8c42e24df  e2e/acute-trig-a1.spec.ts
+          d6e32cdeeed0f068496f654ce0086eb56c826c37484f97efe71e2311be06c000  src/stores/useAppStore.ts
+          BEFORE
+          git apply --check "$RUNNER_TEMP/reset-review/reviewed.patch"
+          git apply "$RUNNER_TEMP/reset-review/reviewed.patch"
+          git apply --check "$RUNNER_TEMP/display-review/reviewed.patch"
+          git apply "$RUNNER_TEMP/display-review/reviewed.patch"
+          git diff --check
+          out="$RUNNER_TEMP/geometry-a1-combined"
+          mkdir -p "$out"
+          printf '%s\n' e2e/acute-trig-a1.spec.ts src/components/textbook/AcuteTrigA1ReadingFlow.tsx src/stores/useAppStore.ts > "$out/added-paths.txt"
+          diff -u "$out/added-paths.txt" <(git diff --name-only | LC_ALL=C sort)
+          cat > "$out/correction-files.sha256" <<'AFTER'
+          7220f7e95d990bfae99371ea257fdbedb379715e1d5c564921c6a4c4d55e241d  src/components/textbook/AcuteTrigA1ReadingFlow.tsx
+          8811c7ef568bab85e989fa1ecfeb6415b153048dfc065ec6e797a4757f863f1f  e2e/acute-trig-a1.spec.ts
+          c8d29aa3bb95b5cfd484e18f1cbcee7a246ff48061634380d4c62a8a2ebbfc3d  src/stores/useAppStore.ts
+          AFTER
+          sha256sum --check "$out/correction-files.sha256"
+          git add -- e2e/acute-trig-a1.spec.ts src/components/textbook/AcuteTrigA1ReadingFlow.tsx src/stores/useAppStore.ts
+          git -c user.name='Geometry Work verification' -c user.email='actions@users.noreply.github.com' commit -m 'Verify the approved A1 corrections together'
+          git rev-parse HEAD > "$out/source-sha.txt"
+          git rev-parse HEAD^ > "$out/source-parent-sha.txt"
+          git diff --name-only "$BASE_SHA" HEAD | LC_ALL=C sort > "$out/all-candidate-paths.txt"
+          test "$(wc -l < "$out/all-candidate-paths.txt")" -eq 9
+      - name: Verify both corrections and the existing textbook entry
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/geometry-a1-combined"
+          export VITE_PREVIEW_COMMIT="$(cat "$out/source-sha.txt")"
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          pnpm exec playwright install --with-deps chromium
+          cat > e2e/geometry-a1-profile-reset-review.spec.ts <<'TS'
+          import { expect, test } from '@playwright/test'
+
+          const namespace = process.env.VITE_STORAGE_NAMESPACE || 'kyotsu-step-store'
+          const unit = 'math-geometry-acute-trig-a1'
+          const route = '/kyotsu-step-web/#/'
+          const key = `${namespace}:textbook:${unit}:r1:screen`
+          const oldKey = key.replace(':r1:', ':r2:')
+          const foreignKeys = [
+            key.replace(namespace, 'different-app'),
+            key.replace(unit, unit + '0'),
+            key + ':extra',
+            key.replace(':r1:', ':r1.5:'),
+          ]
+
+          test('profile clear isolates A1 cursor keys and preserves unrelated state', async ({ page }) => {
+            await page.goto(route + 'learning/textbook/' + unit)
+            await page.getByRole('radio').nth(1).check()
+            await page.getByRole('button', { name: '回答する' }).click()
+            await page.getByRole('button', { name: '次へ', exact: true }).click()
+            const read = (keys: string[]) => page.evaluate(keys => keys.map(key => localStorage.getItem(key)), keys)
+            expect(await read([key])).toEqual(['1'])
+            await page.evaluate(keys => keys.forEach(key => localStorage.setItem(key, '3')), [oldKey, ...foreignKeys])
+            const readState = () => page.evaluate(ns => JSON.parse(localStorage.getItem(ns)!).state, namespace)
+            const prior = await readState()
+            await page.goto(route + 'profile')
+            await page.getByRole('button', { name: '学習記録を消去' }).click()
+            await page.getByRole('button', { name: '記録を消去', exact: true }).click()
+            const after = await readState()
+            expect(after.textbookProgress).toEqual({})
+            expect(after.settings).toEqual(prior.settings)
+            expect(after.customQuestions).toEqual(prior.customQuestions)
+            expect(await read(foreignKeys)).toEqual(foreignKeys.map(() => '3'))
+            const expected = process.env.EXPECT_RESET_FIX === '1' ? [null, null] : ['1', '3']
+            expect(await read([key, oldKey])).toEqual(expected)
+            await page.goto(route + 'learning/textbook/' + unit)
+            await expect(page.locator('#a1-stage-title')).toHaveText('高さを見つける')
+          })
+          TS
+          EXPECT_RESET_FIX=1 pnpm exec playwright test e2e/acute-trig-a1.spec.ts e2e/geometry-a1-profile-reset-review.spec.ts --project=desktop-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$out/a1-browser.log"
+          pnpm exec playwright test e2e/math-textbook-set-smoke.spec.ts --grep 'learning setup' --project=desktop-chromium --retries=0 --reporter=list | tee "$out/existing-entry.log"
+          rm e2e/geometry-a1-profile-reset-review.spec.ts
+          test -z "$(git status --porcelain)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-a1-combined-candidate-check
+          path: ${{ runner.temp }}/geometry-a1-combined/
+          if-no-files-found: ignore

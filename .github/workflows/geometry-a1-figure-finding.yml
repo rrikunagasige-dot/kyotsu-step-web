@@ -1,0 +1,303 @@
+name: Record the original A1 slope diagram finding
+on:
+  push:
+    branches: ['work/math-geometry-a1-figure-label-review-20261130']
+    paths: ['.github/workflows/geometry-a1-figure-finding.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CANDIDATE: 0712ba337a54ab15a61b599867e1c23602d32260
+      C05_HEAD: e231459efa59e34ec5cc5f431aae15f04f67fa3c0a3c9144a020a0a04fe801c5
+      MATERIALS: 5e647d7435e64eacbca75e06040f8af58f44e997
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.MATERIALS }}
+          path: materials
+          sparse-checkout: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-release-final-review-46286840440
+          run-id: 46286840440
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-formal-registration-delta
+          run-id: 46287581388
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/registration
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-source-recheck-delta
+          run-id: 46288172963
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recheck
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-targets-delta
+          run-id: 46288578806
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/targets
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-result-delta
+          run-id: 46289412870
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/design-result
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-exact-evidence-46286744785
+          run-id: 46286744785
+          github-token: ${{ github.token }}
+          path: source/a1-corrected-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-served-version-progress
+          run-id: 46288708454
+          github-token: ${{ github.token }}
+          path: source/a1-compatibility
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-implementation-verification-delta
+          run-id: 46289623205
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified
+      - name: Record the independent C09 finding
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git -C ../materials rev-parse HEAD)" = "$MATERIALS"
+          prior="$RUNNER_TEMP/prior/geometry-a1-release-final-review.tar.gz"
+          test "$(sha256sum "$prior" | cut -d ' ' -f1)" = "82e230679de8d446a33f1e3ebea746ee46f84e87cb5f2d3b84ff5d73a51db303"
+          mkdir -p "$RUNNER_TEMP/current"
+          tar -xzf "$prior" -C "$RUNNER_TEMP/current"
+          records="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          mkdir -p "$records"
+          for file in PROPOSAL.md A1_SOURCE_COVERAGE.json A1_DESIGN_PACKET_P002.json A1_ARGUMENT.json; do
+            cp "../materials/$records/$file" "$records/$file"
+          done
+          cat > "$RUNNER_TEMP/semantic-reviewer.json" <<'REVIEWER'
+          {
+            "assignment": {
+              "assignmentId": "A1-CORRECTED-C09-render",
+              "node": "C09_SEMANTIC@A1",
+              "block": "A1",
+              "facet": "render",
+              "claimRefs": [
+                "implemented-visible"
+              ],
+              "performerRef": "/root/corrected_c09",
+              "role": "reviewer",
+              "roleEpoch": 1,
+              "sourceSHA": "0712ba337a54ab15a61b599867e1c23602d32260",
+              "inputHash": "94fdfa01ab7730ba1596513a2d104dcf86ef6bf730e3d1d66813a898c0d0d0d1",
+              "artifactHashes": {
+                "a1-03-after-320.png": "0928a7fe663566c09c0b7fb5bd42753512bc392d2673b73771145628fc391ad7",
+                "a1-03-before-320.png": "3c0a606d1285a8f470048598bb033a83723234a5480d29a4bc4d2c5ebdc84c45"
+              },
+              "targetManifestRef": "3da181c559926bdba106d66e20b7ec095b925f7e3eecceac6ad6659be513fe3c",
+              "writeMode": "READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX",
+              "allowedPaths": [],
+              "dependsOnTasks": [],
+              "budget": {
+                "tokenBudget": null
+              },
+              "independent": true
+            },
+            "assignmentHash": "d853d43855b3e6965a52cf2a692ac790a115629bfe418dd338de941352abc9e0",
+            "packet": {
+              "baseNodeInputHash": "94fdfa01ab7730ba1596513a2d104dcf86ef6bf730e3d1d66813a898c0d0d0d1",
+              "sourceRefs": [
+                "math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json",
+                "math-geometry-registration-46267953351/A1_ARGUMENT.local.json",
+                "qf01-prose-core/subjects/mathematics/textbook/SPEC.md"
+              ],
+              "sourceFileHashes": {
+                "math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json": "1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2",
+                "math-geometry-registration-46267953351/A1_ARGUMENT.local.json": "d43377fb309266f83a34ecc704e4fd82bb509e81da9dc77ddf0cc3e7b82eebd2",
+                "qf01-prose-core/subjects/mathematics/textbook/SPEC.md": "a36959ae6f951e855c3e60d280d02a0f20c6e23185d9eb90b17ffbc889c63277"
+              },
+              "authorHistory": [
+                {
+                  "block": "A1",
+                  "claimRef": "implemented-visible",
+                  "facet": "render",
+                  "semanticContributorRefs": [
+                    "/root"
+                  ]
+                }
+              ],
+              "contextExposure": {
+                "forkMode": "none",
+                "authorRationaleVisibleAtFirstPass": false
+              },
+              "priorExposureRefs": [],
+              "targetManifestRef": "3da181c559926bdba106d66e20b7ec095b925f7e3eecceac6ad6659be513fe3c",
+              "firstPassProtocol": "Read only the listed source references, seal an independent initial analysis, and wait for disclosure before evaluating the implemented version.",
+              "packetHash": "f481e0dbfcd9ce44318d903b4e8f4bbfcc6ea5dbbabaa3d9388966991e9e6236"
+            },
+            "observation": {
+              "verdict": "FAIL",
+              "targetHash": "3c0a606d1285a8f470048598bb033a83723234a5480d29a4bc4d2c5ebdc84c45",
+              "firstPass": "The source establishes AB=5 m and AD=10 m, where AD runs from A to D. The label must not imply BD=10 m.",
+              "review": [
+                "The A1-03 before and after captures put 10 m beside BD without an endpoint cue. A1-04 uses the same labels. The prompt and accessible name state AD=10 m correctly, but the image can suggest AB+BD=15 m."
+              ],
+              "reasoning": "Source and lesson match on AA similarity, vertex correspondence, multiplier 2, DE=6 m, 3/5=6/10, and the three trigonometric ratios.",
+              "display": "A1-03 screenshot before and after; A1-04 equivalence established from the shared renderer.",
+              "choices": "A1-03 displays 6 m only as a choice before resolution. Choices and hints otherwise match the lesson.",
+              "limitations": [
+                "A1-04 was verified from source; the original artifact has screenshots for A1-03 only.",
+                "Git objects were unavailable to the reviewer locally. The exact-run commit marker, file hashes, and image hashes were verified."
+              ]
+            }
+          }
+          REVIEWER
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'REVIEW'
+          """Record the independent visual failure of the superseded A1 candidate."""
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          from shutil import copyfile
+          from subprocess import check_output
+          
+          from capabilities import run_capability
+          from production import ai_request
+          from runtime import Runtime
+          from store import digest
+          from team_transport import bind_target, capture_harness, reconcile_task, record_output, register_task
+          
+          WORK = "W-MATH-GEOMETRY-A1-CORRECTED-REVIEW-20261130"
+          SOURCE = "0712ba337a54ab15a61b599867e1c23602d32260"
+          SERVED = "1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68"
+          SEMANTIC = "C09_SEMANTIC@A1"
+          AUDIT = "G2_AUDIT@acute-trig-a1"
+          
+          
+          def read(path):
+              return json.loads(Path(path).read_bytes())
+          
+          
+          def sha(path):
+              return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+          
+          
+          def objects(repo):
+              return {
+                  name: info
+                  for row in check_output(["git", "-C", str(repo), "ls-tree", "-r", "--full-tree", "-z", "HEAD"]).decode().split("\0")
+                  if row
+                  for info, name in [row.split("\t", 1)]
+              }
+          
+          
+          def main():
+              temp = Path(os.environ["RUNNER_TEMP"])
+              source = Path.cwd()
+              assert check_output(["git", "rev-parse", "HEAD"], text=True).strip() == SOURCE
+              store = temp / "current/store"
+              for stage in ("registration", "recheck", "targets", "design-result", "verified"):
+                  for folder in ("events", "artifacts"):
+                      for path in (temp / stage / folder).glob("*.json"):
+                          destination = store / folder / path.name
+                          assert not destination.exists()
+                          copyfile(path, destination)
+              rt = Runtime(store, source)
+              verification = read(temp / "verified/verification.json")
+              assert rt.store.head == verification["head"] == "50459a31e59f82b5576d3b6c28cf679e549da104d042062c57ddf9bc2d7037f5"
+              original = rt.store.events()
+              before = {p.name for p in (store / "artifacts").glob("*.json")}
+              state = rt.state(WORK)
+              assert state["candidate_sha"] == SOURCE
+              assert state["results"]["C08_VERIFY@A1"]["verdict"] == "PASS"
+              task = rt.next(WORK)["task"]
+              assert task["node"]["id"] == SEMANTIC and task["input_hash"] == verification["inputHash"]
+          
+              report = read(temp / "semantic-reviewer.json")
+              assignment = report["assignment"]
+              packet = report["packet"]
+              reviewer = report["observation"]
+              manifest = verification["target"]["targetManifestRef"]
+              assert digest(assignment) == report["assignmentHash"]
+              assert assignment["targetManifestRef"] == packet["targetManifestRef"] == manifest
+              assert reviewer["verdict"] == "FAIL"
+              agent = assignment["performerRef"]
+              target = rt.store.get(manifest)
+              source_evidence = target["evidenceRefs"]
+              images = target["artifactHashes"]
+              assert len(images) == 2 and reviewer["targetHash"] in images.values()
+          
+              def captured(**fields):
+                  return capture_harness(rt, WORK, dict(agentRef=agent, taskRef=agent, parentRef="/root",
+                      attestationMethod="transcribed-tool-result", **fields))["artifactRef"]
+          
+              started = captured(toolName="collaboration.spawn_agent", rawResult={"task_name": agent})
+              registration = register_task(rt, WORK, assignment, packet,
+                  dict(agentRef=agent, taskRef=agent, parentRef="/root", logicalRole="A",
+                       attestationMethod="transcribed-tool-result", toolResultRef=started))
+              first = rt.store.put(dict(assignmentHash=registration["assignmentHash"], packetHash=packet["packetHash"],
+                  reviewerInputHash=report["assignmentHash"], agentRef=agent, observation=reviewer["firstPass"],
+                  attestation="transcribed source-first result"))
+              decision = dict(assignmentHash=registration["assignmentHash"], packetHash=packet["packetHash"],
+                  performerRef=agent, kind="review", claimRef="implemented-visible", facet="render",
+                  reviewKind="learner-visible-review", targetHash=reviewer["targetHash"], verdict="FAIL",
+                  findings=[dict(findingId="A1-C09-AD-LENGTH", claimRef="implemented-visible", facet="render",
+                      reason=reviewer["review"][0], evidenceRefs=source_evidence, resolution="OPEN")], authorSeparation=True, sourceFirst=True, firstPass=True, firstPassArtifactRef=first,
+                  evidenceRefs=source_evidence, rationale=" ".join(reviewer["review"]), limitations=reviewer["limitations"])
+              raw = captured(channel="subagent-message", rawResult=reviewer, structuredOutputHash=digest(decision))
+              output_ref = record_output(rt, WORK, registration["registrationRef"], {**decision, "harnessOutputRef": raw})["outputRef"]
+              done = captured(toolName="collaboration.list_agents", observedStatus="COMPLETED",
+                              rawResult={"agent_name": agent, "agent_status": "completed"})
+              reconcile_task(rt, WORK, registration["registrationRef"], "COMPLETED", [done])
+          
+              claim = rt.claim(WORK, SEMANTIC, "geometry-corrected-a1-semantic-collector")
+              request = ai_request(rt, WORK, SEMANTIC)
+              dispositions = rt.store.get(state["results"]["C03_PATTERN@A1"]["artifact"])["case_dispositions"]
+              rt.submit(WORK, SEMANTIC, claim["claim_token"], dict(
+                  verdict="FAIL", evidence_refs=source_evidence, capability_receipts=verification["receipts"],
+                  reasoning_review=reviewer["reasoning"], prose_figure_review=reviewer["display"],
+                  choice_review=reviewer["choices"], case_dispositions=dispositions, unknowns=[],
+                  aiReview=dict(requestHash=request["requestHash"], inputHash=task["input_hash"], reviewer="/root", evidence=[output_ref]),
+                  teamCollection=dict(submissionActor="M", registrationRefs=[registration["registrationRef"]], outputRefs=[output_ref])))
+          
+              end = rt.state(WORK)
+              assert not end["external"] and end["results"][SEMANTIC]["verdict"] == "FAIL"
+              assert AUDIT not in end["results"]
+          
+              out = temp / "corrected-semantic-failure"
+              (out / "events").mkdir(parents=True)
+              (out / "artifacts").mkdir()
+              for event in rt.store.events()[len(original):]:
+                  name = f"{event['seq']:08d}-{event['id']}.json"
+                  copyfile(store / "events" / name, out / "events" / name)
+              for path in (store / "artifacts").glob("*.json"):
+                  if path.name not in before:
+                      copyfile(path, out / "artifacts" / path.name)
+              (out / "semantic-failure.json").write_text(json.dumps(dict(
+                  work=WORK, source=SOURCE, priorHead=original[-1]["hash"], head=rt.store.head,
+                  node=SEMANTIC, verdict="FAIL", semanticOutput=output_ref, finding="A1-C09-AD-LENGTH"), indent=2) + "\n")
+          
+          if __name__ == "__main__":
+              main()
+          REVIEW
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-corrected-semantic-failure-delta
+          path: ${{ runner.temp }}/corrected-semantic-failure/
+          if-no-files-found: error

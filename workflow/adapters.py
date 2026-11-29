@@ -1715,7 +1715,7 @@ def _checkpoint_publisher_revision_primary(rt, new_plan, replayed, rows):
          and primary['plan']['rules']==new_plan['rules']==context['rules']
          and not primary['claims'] and not primary['paused'],
          'PUB_REVISION_CURRENT_PRIMARY_AUTHORITY')
-    binding=_publisher_revision_contract(replayed['frames'][0]['state']['plan'],
+    binding, app_files=_publisher_revision_contract(replayed['frames'][0]['state']['plan'],
         replayed['current'],new_plan,context,rt.store.get,rows[-1])
     clean_primary={key:value for key,value in primary.items() if key not in ('_nodes','_status_cache')}
     need(binding['materialAuthorityBinding']['baseStateSHA256']==digest(clean_primary),
@@ -1738,7 +1738,6 @@ def _checkpoint_publisher_revision_primary(rt, new_plan, replayed, rows):
         need(canonical_name not in services,'PUB_REVISION_SERVICE_PATH_ALIAS')
         services[canonical_name]=value
     source={}
-    app_files=binding['appFiles']
     for mapping in (workflow,services,app_files):
         for name,value in mapping.items():
             need(name not in source or source[name]==value,'PUB_REVISION_CURRENT_MAP_CONFLICT')

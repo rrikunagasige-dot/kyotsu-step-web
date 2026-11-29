@@ -1182,7 +1182,7 @@ class CheckpointPublisherRevisionTests(unittest.TestCase):
     def test_publisher_revision_scoped_material_manifest_matches_full_app_subset(self):
         value = _publisher_test_history(scoped_app_count=34)
         current = self.replay(value)['current']
-        self.assertEqual(len(current['primaryBinding']['appFiles']), 401)
+        self.assertNotIn('appFiles', current['primaryBinding'])
         self.assertEqual(len(current['primaryBinding']['sourceManifest']), 610)
 
     def test_publisher_revision_rejects_scoped_material_digest_mismatch(self):

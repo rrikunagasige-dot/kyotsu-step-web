@@ -1638,7 +1638,6 @@ def _publisher_revision_contract(original, predecessor, plan, context, get, cut)
                'implementationHash': context['implementationHash'],
                'methodAuthorityRef': context['methodAuthorityRef'], 'r06': copy.deepcopy(r06),
                'rules': copy.deepcopy(context['rules']), 'sourceManifest': source,
-               'appFiles': copy.deepcopy(maps[2]),
                'materialBinding': {'work': FIXED_WORK, 'sourceSHA': context['sourceSHA'],
                                    'releaseUnit': authority.get('releaseUnit')},
                'materialAuthorityBinding': {'work': FIXED_WORK,
@@ -1654,7 +1653,7 @@ def _publisher_revision_contract(original, predecessor, plan, context, get, cut)
             and primary['materialAuthorityBinding']['proposalSHA256'] ==
             original['proposal']['materialAuthorityBinding']['proposalSHA256'],
             'PUB_REVISION_ORIGINAL_MATERIAL_PLAN_BASE')
-    return primary
+    return primary, maps[2]
 
 
 def publisher_revision_frames(rows, get, origin, epoch, nodes):
@@ -1742,8 +1741,8 @@ def publisher_revision_frames(rows, get, origin, epoch, nodes):
         elif kind == 'revised':
             require(frame is not None and prior_event is not None,
                     'PUB_REVISION_ACTUAL_GENESIS_REQUIRED')
-            primary = _publisher_revision_contract(original, frame, payload['plan'], context,
-                                                   get, prior_event)
+            primary, _ = _publisher_revision_contract(original, frame, payload['plan'], context,
+                                                      get, prior_event)
             validate_publisher_revision_plan(original, frame, payload['plan'], primary,
                                              get, prior_event)
             require(event['previous'] == payload['plan']['proposal']['publisherRevision']['buildCutHead'],

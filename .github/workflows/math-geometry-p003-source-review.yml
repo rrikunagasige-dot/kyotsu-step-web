@@ -1,0 +1,75 @@
+name: Review the approved P-003 source and learning sequence
+on:
+  push:
+    branches: [work/math-geometry-p003-review-20261130]
+    paths:
+      - .github/workflows/math-geometry-p003-source-review.yml
+      - math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P003_REGISTER.py
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: math-geometry-p003-20261130
+  cancel-in-progress: false
+jobs:
+  review-p003:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      P003_BASE: e1de76941b80116140208b1961486d0e37c1dc64
+      P003_APP: 1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68
+      P003_CLOSED_TAR: 5be5060de0d3b5e42ffeae39f7da7acd3b8374547e905d8631074b8ab6545496
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 12
+          persist-credentials: false
+          path: runner
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.P003_APP }}
+          persist-credentials: false
+          path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46288387711
+          name: geometry-a1-close-46288387711
+          path: ${{ runner.temp }}/a1-closed
+      - name: Review the licensed-guide references and the 13 decisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$P003_APP"
+          git -C runner merge-base --is-ancestor "$P003_BASE" HEAD
+          diff -u <(printf '%s\n' math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P-003_A2_A3_COPY.md math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P003_SOURCE_COVERAGE.json math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P003_REGISTER.py .github/workflows/math-geometry-p003-source-review.yml | sort) <(git -C runner diff --name-only "$P003_BASE" HEAD | sort)
+          folder="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          mkdir -p "source/$folder"
+          cp "runner/$folder/P-003_A2_A3_COPY.md" "runner/$folder/P003_SOURCE_COVERAGE.json" "source/$folder/"
+          archive="$RUNNER_TEMP/a1-closed/geometry-a1-close.tar.gz"
+          printf '%s  %s\n' "$P003_CLOSED_TAR" "$archive" | sha256sum --check
+          out="$(mktemp -d "$RUNNER_TEMP/math-geometry-p003.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$out"
+          (cd source && pnpm install --frozen-lockfile --ignore-scripts)
+          python3 -B runner/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P003_REGISTER.py --root source --store "$out/store" \
+            --record-dir "$folder" --records-ref "$GITHUB_SHA" --out "$out/p003-review.json"
+          tar -C "$out" -czf "$RUNNER_TEMP/math-geometry-p003.tar.gz" store close.json p003-review.json
+          (cd "$RUNNER_TEMP" && sha256sum math-geometry-p003.tar.gz > math-geometry-p003.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: math-geometry-p003-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/math-geometry-p003.tar.gz
+            ${{ runner.temp }}/math-geometry-p003.sha256
+          if-no-files-found: error

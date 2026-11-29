@@ -1,0 +1,44 @@
+{
+  "design": {
+    "inputHash": "ebd3e1126b903522dbb1b5669630e60a370ae11c2838960d2c4f808461f7f621",
+    "packetSha256": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3",
+    "verdict": "PASS",
+    "findings": [],
+    "assignmentToolResult": "",
+    "taskRef": "A1-P002-TEACHING-20261130",
+    "agentRef": "/root/a1_p002_source",
+    "targetManifestRef": "5053d338e9f2c8a16f0f7c3d153cafedd1f6292f9e700c1844925cfe5cc48b81",
+    "taskInstruction": "Formal independent task `A1-P002-TEACHING-20261130` (design/teaching, read-only).",
+    "sourceFirstRefs": [
+      "指定ガイド 印刷132–133ページ SHA-256 4faa8ba266ea36ee8ea37c2e4ba835bbec7c4053279ed89f1d08758c86708499"
+    ],
+    "completionObservation": {
+      "agent_name": "/root/a1_p002_source",
+      "agent_status": "completed"
+    },
+    "rationale": "指定ガイド132〜133ページと照合し、全8問の正答の一意性、誤答ヒント、解説、鋭角と直角三角形の条件、3例の図と比に修正必須事項なし。",
+    "sourceFirstRaw": "第1段階・原典のみの独立所見。指定ガイドの印刷pp.132–133（PDF 134–135枚目）を画像で確認。SHA-256 `4faa8ba266ea36ee8ea37c2e4ba835bbec7c4053279ed89f1d08758c86708499`。p.132では鋭角∠XAPを固定し、半直線AP上の点BからAXへ垂線BCを下ろす。Bを動かしても直角三角形を作る範囲ではBC/AC、BC/AB、AC/ABが各々一定で、∠Aの大きさだけで決まる。A基準でBC=aは対辺、AC=bは底辺（Aに接する脚）、AB=cは斜辺。sin A=a/c=BC/AB、cos A=b/c=AC/AB、tan A=a/b=BC/AC。問1の3図はすべて基準角A・直角C。(1) Aは左下・Cは右下、対辺BC=5、底辺AC=12、斜辺AB=13、(sin,cos,tan)=(5/13,12/13,5/12)。(2) Aは右下・Cは左下、対辺BC=1、底辺AC=2、斜辺AB=√5、(1/√5,2/√5,1/2)。(3) Aは左下・Cは上、対辺BC=2、底辺AC=√5、斜辺AB=3、(2/3,√5/3,2/√5)。特に(3)の紙面水平な辺ABは斜辺で、傾いたACが底辺。問1の図と(1)(2)の解答はp.132、(3)の解答はp.133冒頭。p.133に別枠の30°・45°・60°と問2・問3もある。設計・提案・前回レビュー・根拠資料は未閲覧。",
+    "resultRaw": "A1-P002-TEACHING-20261130：PASS（静的な設計・教授内容）。指定 manifest `5053d338e9f2c8a16f0f7c3d153cafedd1f6292f9e700c1844925cfe5cc48b81`、指定 node input `ebd3e1126b903522dbb1b5669630e60a370ae11c2838960d2c4f808461f7f621`、packet SHA-256実測 `b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3`、packet記載 source commit `52870e3f7992a02f82efa4e41367a423f0dbdaf4`（packetのreferences.nodeInputHashはnull、manifestとnode inputは依頼上の識別子）。原典pp.132–133に照合。A1-01 垂線BCが高さ、ABは坂・ACは水平。A1-02 共通角Aと直角C/Eで相似、A↔A・B↔D・C↔E。A1-03 10÷5=2よりDE=6 m（3 mと差を足す8 mを区別）。A1-04 3/5=6/10、両項が2倍で比は一定（×2と半分は誤り）。A1-05 鋭角Aと直角三角形を明示し、対辺BC・底辺AC（Aに接する非斜辺）・斜辺AB、sin=BC/AB、cos=AC/AB、tan=BC/AC。坂の高さ÷水平距離はtan、4 m・3 mなら3/4。A1-06〜08は原典の(5/13,12/13,5/12)、(1/√5,2/√5,1/2)、(2/3,√5/3,2/√5)に一致。各三つの選択肢と各誤答ヒントを照合し、8画面すべて正答1個、IRとlearnerViewの選択肢・ヒント・正答・本文・解説が一致。例題の誤答はsin/tanの分母交換またはB基準と同等の辺の取り違えで、ヒントは分母または基準角・直角へ戻す。A1-08の水平ABは斜辺、ACは底辺。指定座標でもAC²=5、BC²=4、CA·CB=0。固定鋭角・直角三角形で比が一定という結論を保持し、原典p.133の別枠と問2以降への範囲拡大なし。教材上の修正必須事項なし。runtimeは対象外。"
+  },
+  "render": {
+    "inputHash": "ebd3e1126b903522dbb1b5669630e60a370ae11c2838960d2c4f808461f7f621",
+    "packetSha256": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3",
+    "verdict": "PASS",
+    "findings": [],
+    "assignmentToolResult": "",
+    "taskRef": "A1-P002-LAYOUT-20261130",
+    "agentRef": "/root/a1_p002_display",
+    "targetManifestRef": "6736e47fb6b0c4fdae1207787aa9e95e8cebc184b96010e86fe7e9f9c0e00977",
+    "taskInstruction": "Formal independent task `A1-P002-LAYOUT-20261130` (render/layout, read-only).",
+    "sourceFirstRefs": [
+      "A1描き起こし図の比較用静止画。実アプリではない。"
+    ],
+    "completionObservation": {
+      "agent_name": "/root/a1_p002_display",
+      "agent_status": "completed"
+    },
+    "rationale": "入力前・誤答・正答後の公開状態、図の数値、解説、再開と遷移のコード構造を照合。実機の読みやすさと支援技術は表示検証へ残す。",
+    "sourceFirstRaw": "第1段階（PNGのみ）。A1-01〜05のC・Eに直角の四角印。A1-01のAは印なし、A1-02〜05のAに青い弧。A1-06・07はAに弧／Cに直角、A1-08もAに弧／頂点Cに直角。Aの角度の数値表示は見当たらず、C・Eの90°は四角印で示す。A1-03の初期図に5 m・3 m・10 m、右端DEに寸法値なし。『正答後』コマで右端DEの6 mが追加され、他の表示は見た限り同じ。続くA1-04の初期図にも6 mあり。学習者視点では10 mがBより右上にあり、ABが5 mのため10 mをAD全体でなくBDの長さと読む余地がある（寸法線や辺名なし）。A1-06・07のAの弧は小さく線に重なり気味で、A1-08の頂点Cの直角印も小さい。A1-05は『底辺 AC』がA–Cの真下に入り、Cの文字に近い。以上は比較用静止画の表示。実機での表示・正答前後の遷移はこの段階では未確認。",
+    "resultRaw": "A1-P002-LAYOUT-20261130 独立判定＝静的表示 PASS（提出を止める表示欠陥なし）、実機 UNVERIFIED。対象 manifest `6736e47fb6b0c4fdae1207787aa9e95e8cebc184b96010e86fe7e9f9c0e00977` / node input `ebd3e1126b903522dbb1b5669630e60a370ae11c2838960d2c4f808461f7f621` / source `52870e3f7992a02f82efa4e41367a423f0dbdaf4`。P-002のSHA-256 `b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3` を実測で照合、packet参照のsourceも一致。packet自身のreferences.nodeInputHashはnullのため、このファイル単体でmanifest/nodeへの拘束はUNVERIFIED。A1-03は初期図・誤答時に図のDE値を隠し、正答後に6 mを右辺に出す。6 mは初期から選択肢の一つ。A1-04は出題時から6 m。10 mのSVG文字はBD寄りで図単体では曖昧だが、A1-03の解答前の可視本文『AB＝5 m、BC＝3 m、AD＝10 m』と図の代替説明がADと特定する。A1-04では同じ図・直前画面の文脈・代替説明で対応するが、A1-04の可視本文はADを再掲しない。C/E直角＋A1-02以降のA弧、例題C直角／A弧はいずれも描画コードで確認。未正答はラジオ3候補と送信、誤答は選択別ヒント、正解時に穴埋めと解説、A1-01〜07は明示『次へ』、A1-08は終了解説の後に教材一覧リンク `/learning/setup?mode=textbook&subject=math-1a`。再読込用画面位置は単元・版を含むキーで保存し、最初の未解決を上限に復元、誤答の選択・ヒントは一時状態、再開ボタンは確認後ストアのリセットと先頭移動。ストア永続化、実際の遷移・再開・リセット、リンク先、読み上げはUNVERIFIED。SVGの340×230 viewBoxと親幅上限、44px相当以上の選択肢、sin/cos/tanの式単位の折り返しは静的に確認。320/390/430/1440pxのクリップ、数式・小さい角印とラベルの読みやすさは、ブラウザー測定なしのためUNVERIFIED。初回PNGは改訂レンダラーの実機証拠にしていない。"
+  }
+}

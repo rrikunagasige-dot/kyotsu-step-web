@@ -61,6 +61,21 @@ for (const width of [320, 390, 430, 1440]) {
               })
           })
         })).toBe(true)
+        expect(await figure.evaluate(svg => {
+          const slope = svg.querySelector('polyline')
+          if (!slope) return false
+          const start = slope.points.getItem(2)
+          const end = slope.points.getItem(3)
+          const lengths = Array.from(svg.querySelectorAll('text')).filter(label =>
+            label.textContent === 'AB＝5 m' || label.textContent === 'AD＝10 m')
+          return lengths.length === 2 && lengths.every(label => {
+            const box = label.getBBox()
+            // The slope rises to the right, so the closest corner is the lower right.
+            const position = (box.x + box.width - start.x) / (end.x - start.x)
+            const slopeY = start.y + position * (end.y - start.y)
+            return box.y + box.height + 4 <= slopeY
+          })
+        })).toBe(true)
       }
       if (i === 2) await expect(figure.getByText('6 m')).toHaveCount(0)
       if (i === 4) await expect(lesson.locator('#a1-prompt')).toContainText('正弦 sin A')

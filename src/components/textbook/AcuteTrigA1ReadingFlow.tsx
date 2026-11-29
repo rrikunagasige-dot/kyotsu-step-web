@@ -55,7 +55,7 @@ function Figure({ stage, resolved, alt }: { stage: number; resolved: boolean; al
   const labels: Label[] = example
     ? [...exampleNames[stage - 5], ...exampleLengths[stage - 5]]
     : [['A', 33, 207], ['B', 145, 101], ['C', 148, 209], ['D', 254, 24], ['E', 254, 209]]
-  if (stage === 2 || stage === 3) labels.push(['AB＝5 m', 86, 134], ['3 m', 172, 158], ['AD＝10 m', 182, 60])
+  if (stage === 2 || stage === 3) labels.push(['AB＝5 m', 86, 119], ['3 m', 172, 158], ['AD＝10 m', 182, 45])
   if (stage === 3 || (stage === 2 && resolved)) labels.push(['6 m', 277, 118])
   if (stage === 4) labels.push(['斜辺 AB', 83, 141], ['対辺 BC', 183, 145], ['底辺 AC', 93, 224])
   const shape = example ? [A, B, C, A] : [B, C, A, D, E, A]

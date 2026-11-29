@@ -165,8 +165,18 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'explain-da02-05', type: 'paragraph', parts: [
-          { type: 'text', text: "合計は25から45に変わるので平均値は5から9になります。3番目は2のままなので中央値は2です。中央の位置を知りたい場合と、全体の量を等しく分けた値を知りたい場合では、着目する値が異なります。" },
+        id: 'explain-da02-05', type: 'paragraph', derivationId: 'da02-05-calculation', parts: [
+          { type: 'text', text: "最後の値が増えた分だけ、合計が増えます。" },
+        ],
+      },
+      {
+        id: 'da02-05-change', type: 'formula', derivationId: 'da02-05-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}37-17&=20\\\\25+20&=45\\\\\\frac{45}{5}&=9\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da02-05-result', type: 'paragraph', derivationId: 'da02-05-calculation', parts: [
+          { type: 'text', text: "平均値は5から9に変わります。小さい順の3番目はどちらも2なので、中央値は2のままです。" },
         ],
       },
       { id: 'extreme-comparison', type: 'figure', figureId: 'extreme-comparison' },
@@ -184,7 +194,17 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'explain-da02-06', type: 'paragraph', parts: [
+        id: 'explain-da02-06', type: 'paragraph', derivationId: 'da02-06-calculation', parts: [
+          { type: 'text', text: "階級の両端から同じ距離にある値を、二つの境界の平均で求めます。" },
+        ],
+      },
+      {
+        id: 'da02-06-midpoint', type: 'formula', derivationId: 'da02-06-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{20+25}{2}\\\\&=\\frac{45}{2}\\\\&=22.5\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da02-06-result', type: 'paragraph', derivationId: 'da02-06-calculation', parts: [
           { type: 'text', text: "真ん中は22.5分です。区間を代表させるこの値を" },
           { type: 'term', text: "階級値" },
           { type: 'text', text: "といいます。" },
@@ -198,8 +218,28 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'explain-da02-07', type: 'paragraph', parts: [
-          { type: 'text', text: "各階級の全員を階級値で置き換えると、見積もった合計は245分です。245÷12で約20.42分になります。" },
+        id: 'explain-da02-07', type: 'paragraph', derivationId: 'da02-07-calculation', parts: [
+          { type: 'text', text: "各階級の全員をその階級値で置き換え、階級値に人数を掛けます。" },
+        ],
+      },
+      {
+        id: 'da02-07-class-totals', type: 'formula', derivationId: 'da02-07-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}12.5\\times2&=25\\\\17.5\\times3&=52.5\\\\22.5\\times5&=112.5\\\\27.5\\times2&=55\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da02-07-estimate', type: 'paragraph', derivationId: 'da02-07-calculation', parts: [
+          { type: 'text', text: "四つの階級の分を足すと、見積もった合計は245分です。これを全12人で割ります。" },
+        ],
+      },
+      {
+        id: 'da02-07-mean', type: 'formula', derivationId: 'da02-07-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}25+52.5&=77.5\\\\112.5+55&=167.5\\\\77.5+167.5&=245\\\\\\frac{245}{12}&\\approx20.42\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da02-07-result', type: 'paragraph', derivationId: 'da02-07-calculation', parts: [
+          { type: 'text', text: "平均は約20.42分と見積もれます。" },
         ],
       },
       {
@@ -214,8 +254,8 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'explain-da02-08', type: 'paragraph', parts: [
-          { type: 'text', text: "度数5の階級は20分以上25分未満で、階級値は22.5分です。この求め方で得る最頻値は、最大度数の階級を代表する値です。" },
+        id: 'explain-da02-08', type: 'paragraph', derivationId: 'da02-08-interpretation', parts: [
+          { type: 'text', text: "度数が最大の5になるのは20分以上25分未満の階級です。ここでは、この階級の値を前に求めた階級値22.5分で代表させます。この求め方で得る最頻値は、最も人数の多い階級を代表する値です。" },
         ],
       },
       {
@@ -230,8 +270,28 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'explain-da02-09', type: 'paragraph', parts: [
-          { type: 'text', text: "元の記録では236÷12で約19.67分、階級値では245÷12で約20.42分です。元の記録なら20分が2回出たことも分かります。度数分布表からは、20〜25分に5人いることは読めても、20分が2回出たかまでは分かりません。" },
+        id: 'explain-da02-09', type: 'paragraph', derivationId: 'da02-09-calculation', parts: [
+          { type: 'text', text: "元の記録の合計を、前の6件と後の6件に分けて求めます。" },
+        ],
+      },
+      {
+        id: 'da02-09-record-totals', type: 'formula', derivationId: 'da02-09-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}20+15+28&=63\\\\12+22+16&=50\\\\63+50&=113\\\\24+14+20&=58\\\\25+21+19&=65\\\\58+65&=123\\\\113+123&=236\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da02-09-comparison', type: 'paragraph', derivationId: 'da02-09-calculation', parts: [
+          { type: 'text', text: "元の記録の合計は236分、階級値で見積もった合計は245分です。それぞれ全12人で割ります。" },
+        ],
+      },
+      {
+        id: 'da02-09-means', type: 'formula', derivationId: 'da02-09-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\frac{236}{12}&\\approx19.67\\\\\\frac{245}{12}&\\approx20.42\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da02-09-result', type: 'paragraph', derivationId: 'da02-09-calculation', parts: [
+          { type: 'text', text: "元の記録での平均は約19.67分、階級値による見積もりは約20.42分です。元の記録では20分が2回出たことも分かります。度数分布表で分かるのは、20分以上25分未満に5人いることです。" },
         ],
       },
       { id: 'mean-comparison', type: 'figure', figureId: 'mean-comparison' },

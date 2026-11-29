@@ -190,11 +190,28 @@ const rawDa01Unit = {
         ],
       },
       {
-        id: 'after-da01-05-1', type: 'paragraph',
-        parts: [
-          { type: 'text', text: "15分以上20分未満には3人、20分以上25分未満には4人います。合わせて7人です。全体は10人なので、割合は " },
-          { type: 'math', latex: "(3+4)/10=0.7" },
-          { type: 'text', text: "、つまり7割です。" },
+        id: 'after-da01-05-1', type: 'paragraph', derivationId: 'da01-05-calculation', parts: [
+          { type: 'text', text: "15分以上20分未満には3人、20分以上25分未満には4人います。" },
+        ],
+      },
+      {
+        id: 'da01-05-count', type: 'formula', derivationId: 'da01-05-calculation', parts: [
+          { type: 'math', latex: "3+4=7" },
+        ],
+      },
+      {
+        id: 'da01-05-divisor', type: 'paragraph', derivationId: 'da01-05-calculation', parts: [
+          { type: 'text', text: "該当する7人を、このクラス全体の10人で割ります。" },
+        ],
+      },
+      {
+        id: 'da01-05-rate', type: 'formula', derivationId: 'da01-05-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{7}{10}\\\\&=0.7\\\\&=70\\%\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da01-05-result', type: 'paragraph', derivationId: 'da01-05-calculation', parts: [
+          { type: 'text', text: "したがって、15分以上25分未満の人は全体の7割です。" },
         ],
       },
       { id: 'highlighted-histogram', type: 'figure', figureId: 'histogram-b-highlighted' },
@@ -213,13 +230,33 @@ const rawDa01Unit = {
         ],
       },
       {
-        id: 'after-da01-06-1', type: 'paragraph',
-        parts: [
-          { type: 'text', text: "最初のクラスでは " },
-          { type: 'math', latex: "8/12=2/3" },
-          { type: 'text', text: " で約67%、別のクラスでは " },
-          { type: 'math', latex: "7/10" },
-          { type: 'text', text: " で70%です。この範囲に当てはまる人の割合は、別のクラスの方が大きくなります。各階級の度数を全体の人数で割ったものを、その階級の" },
+        id: 'after-da01-06-1', type: 'paragraph', derivationId: 'da01-06-calculation', parts: [
+          { type: 'text', text: "最初のクラスでは、二つの階級を合わせてから全体の人数で割ります。" },
+        ],
+      },
+      {
+        id: 'da01-06-count', type: 'formula', derivationId: 'da01-06-calculation', parts: [
+          { type: 'math', latex: "3+5=8" },
+        ],
+      },
+      {
+        id: 'da01-06-first-rate', type: 'formula', derivationId: 'da01-06-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{8}{12}\\\\&=\\frac{2}{3}\\\\&\\approx 67\\%\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da01-06-second', type: 'paragraph', derivationId: 'da01-06-calculation', parts: [
+          { type: 'text', text: "もう一方のクラスも、そのクラス全体の人数で割ります。" },
+        ],
+      },
+      {
+        id: 'da01-06-second-rate', type: 'formula', derivationId: 'da01-06-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{7}{10}\\\\&=\\frac{70}{100}\\\\&=70\\%\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da01-06-result', type: 'paragraph', derivationId: 'da01-06-calculation', parts: [
+          { type: 'text', text: "この範囲に当てはまる人の割合は、別のクラスの方が大きいと分かります。階級一つの度数を全体の人数で割ったものを、その階級の" },
           { type: 'term', text: "相対度数" },
           { type: 'text', text: "といいます。" },
         ],
@@ -240,17 +277,32 @@ const rawDa01Unit = {
         ],
       },
       {
-        id: 'after-da01-07-1', type: 'paragraph',
-        parts: [
-          { type: 'text', text: "25分未満の人数は " },
+        id: 'after-da01-07-1', type: 'paragraph', derivationId: 'da01-07-calculation', parts: [
+          { type: 'text', text: "25分未満に当てはまる三つの階級の度数を足します。" },
+        ],
+      },
+      {
+        id: 'da01-07-count', type: 'formula', derivationId: 'da01-07-calculation', parts: [
           { type: 'math', latex: "2+3+5=10" },
-          { type: 'text', text: " 人です。こうして小さい階級からその階級まで度数を足し上げた値を" },
+        ],
+      },
+      {
+        id: 'da01-07-cumulative', type: 'paragraph', derivationId: 'da01-07-calculation', parts: [
+          { type: 'text', text: "小さい階級からその階級までの度数を足した値を" },
           { type: 'term', text: "累積度数" },
-          { type: 'text', text: "といいます。全体の何割まで数えたかは、累積度数を全体の人数で割ると分かります。この値が" },
+          { type: 'text', text: "といいます。この例の累積度数は10人です。全体に占める割合も求めます。" },
+        ],
+      },
+      {
+        id: 'da01-07-rate', type: 'formula', derivationId: 'da01-07-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{10}{12}\\\\&=\\frac{5}{6}\\\\&\\approx 83\\%\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da01-07-result', type: 'paragraph', derivationId: 'da01-07-calculation', parts: [
+          { type: 'text', text: "累積度数を全体の人数で割った割合を" },
           { type: 'term', text: "累積相対度数" },
-          { type: 'text', text: "です。この例では、25分未満の人は " },
-          { type: 'math', latex: "10/12" },
-          { type: 'text', text: " で約83%です。" },
+          { type: 'text', text: "といいます。" },
         ],
       },
       { id: 'complete-cumulative-table', type: 'figure', figureId: 'table-a-cumulative' },

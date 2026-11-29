@@ -95,8 +95,18 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'explain-da03-01', type: 'paragraph', parts: [
-          { type: 'text', text: "14−2で12回です。最大値から最小値を引いた値を" },
+        id: 'explain-da03-01', type: 'paragraph', derivationId: 'da03-01-calculation', parts: [
+          { type: 'text', text: "数直線で右端の14と左端の2を確認し、差を取ります。" },
+        ],
+      },
+      {
+        id: 'da03-01-range', type: 'formula', derivationId: 'da03-01-calculation', parts: [
+          { type: 'math', latex: "14-2=12" },
+        ],
+      },
+      {
+        id: 'da03-01-result', type: 'paragraph', derivationId: 'da03-01-calculation', parts: [
+          { type: 'text', text: "差は12回です。最大値から最小値を引いた値を" },
           { type: 'term', text: "範囲" },
           { type: 'text', text: "といいます。" },
         ],
@@ -114,8 +124,18 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'explain-da03-02', type: 'paragraph', parts: [
-          { type: 'text', text: "小さい方の四つでは3と4が中央に並びます。その平均3.5を" },
+        id: 'explain-da03-02', type: 'paragraph', derivationId: 'da03-02-calculation', parts: [
+          { type: 'text', text: "下半分の四つでは、3と4が中央に並びます。" },
+        ],
+      },
+      {
+        id: 'da03-02-lower-quartile', type: 'formula', derivationId: 'da03-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{3+4}{2}\\\\&=\\frac{7}{2}\\\\&=3.5\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da03-02-result', type: 'paragraph', derivationId: 'da03-02-calculation', parts: [
+          { type: 'text', text: "下半分の中央値3.5を" },
           { type: 'term', text: "第1四分位数" },
           { type: 'text', text: "といい、Q₁と表します。" },
         ],
@@ -135,13 +155,38 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'explain-da03-03', type: 'paragraph', parts: [
-          { type: 'text', text: "大きい方の四つでは5と6が中央に並ぶのでQ₃は5.5です。8個全体の中央値は4と5の平均4.5で、第2四分位数Q₂に当たります。" },
+        id: 'explain-da03-03', type: 'paragraph', derivationId: 'da03-03-calculation', parts: [
+          { type: 'text', text: "上半分の四つでは、5と6が中央に並びます。" },
         ],
       },
       {
-        id: 'odd-count', type: 'paragraph', parts: [
-          { type: 'text', text: "五つの例を考えます。1、2、3、4、5なら、中央の3を分けた二組に含めず、小さい側の1、2と大きい側の4、5のそれぞれの中央値を使います。" },
+        id: 'da03-03-upper-quartile', type: 'formula', derivationId: 'da03-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{5+6}{2}\\\\&=\\frac{11}{2}\\\\&=5.5\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da03-03-upper-result', type: 'paragraph', derivationId: 'da03-03-calculation', parts: [
+          { type: 'text', text: "上半分の中央値5.5が第3四分位数です。8個全体の中央には4と5が並びます。" },
+        ],
+      },
+      {
+        id: 'da03-03-whole-median', type: 'formula', derivationId: 'da03-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{4+5}{2}\\\\&=\\frac{9}{2}\\\\&=4.5\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da03-03-median-result', type: 'paragraph', derivationId: 'da03-03-calculation', parts: [
+          { type: 'text', text: "全体の中央値4.5が第2四分位数です。" },
+        ],
+      },
+      {
+        id: 'odd-count', type: 'paragraph', derivationId: 'da03-odd-quartiles', parts: [
+          { type: 'text', text: "五つの例を考えます。1、2、3、4、5なら、中央の3を左右の組に含めず、小さい側は1と2、大きい側は4と5です。それぞれの中央値を取ります。" },
+        ],
+      },
+      {
+        id: 'da03-odd-results', type: 'formula', derivationId: 'da03-odd-quartiles', parts: [
+          { type: 'math', latex: "\\begin{aligned}Q_1=\\frac{1+2}{2}&=1.5\\\\Q_3=\\frac{4+5}{2}&=4.5\\end{aligned}" },
         ],
       },
       {
@@ -151,10 +196,15 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'explain-da03-04', type: 'paragraph', parts: [
-          { type: 'text', text: "5.5−3.5で2回です。Q₃−Q₁を" },
+        id: 'da03-04-iqr', type: 'formula', derivationId: 'da03-04-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&Q_3-Q_1\\\\&=5.5-3.5\\\\&=2\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'explain-da03-04', type: 'paragraph', derivationId: 'da03-04-calculation', parts: [
+          { type: 'text', text: "中央付近の散らばりを表すこの幅を" },
           { type: 'term', text: "四分位範囲" },
-          { type: 'text', text: "といいます。中央付近の散らばりを表す幅です。" },
+          { type: 'text', text: "といいます。この例では2回です。" },
         ],
       },
       { id: 'build-a-box-plot', type: 'heading', text: "五つの数を図に移し、ひげの端を考える" },
@@ -192,8 +242,28 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'explain-da03-06', type: 'paragraph', parts: [
-          { type: 'text', text: "距離は3です。Q₁−3は0.5、Q₃＋3は8.5です。この例ではこの境界の外にある記録を、外れ値の候補として点で示します。" },
+        id: 'explain-da03-06', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
+          { type: 'text', text: "四分位範囲2の1.5倍を求めます。" },
+        ],
+      },
+      {
+        id: 'da03-06-distance', type: 'formula', derivationId: 'da03-06-calculation', parts: [
+          { type: 'math', latex: "1.5\\times2=3" },
+        ],
+      },
+      {
+        id: 'da03-06-offset', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
+          { type: 'text', text: "第1四分位数から3を引いた値が下側、第3四分位数に3を足した値が上側の境界です。" },
+        ],
+      },
+      {
+        id: 'da03-06-fences', type: 'formula', derivationId: 'da03-06-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}3.5-3&=0.5\\\\5.5+3&=8.5\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da03-06-result', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
+          { type: 'text', text: "この境界より外側にある記録を、外れ値の候補として調べます。" },
         ],
       },
       { id: 'outlier-fences', type: 'figure', figureId: 'outlier-fences', hideAfterItemId: 'da03-08' },
@@ -233,8 +303,28 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'explain-da03-09', type: 'paragraph', parts: [
-          { type: 'text', text: "範囲は14−2の12回から8−2の6回に変わります。Q₁は3.5、Q₃は5.5のままなので、四分位範囲はどちらも2回です。" },
+        id: 'explain-da03-09', type: 'paragraph', derivationId: 'da03-09-calculation', parts: [
+          { type: 'text', text: "最大値が14から8になったので、範囲をそれぞれ計算します。" },
+        ],
+      },
+      {
+        id: 'da03-09-ranges', type: 'formula', derivationId: 'da03-09-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}14-2&=12\\\\8-2&=6\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da03-09-fixed-quartiles', type: 'paragraph', derivationId: 'da03-09-calculation', parts: [
+          { type: 'text', text: "第1四分位数の計算に使う3と4、第3四分位数に使う5と6はそのままです。" },
+        ],
+      },
+      {
+        id: 'da03-09-fixed-iqr', type: 'formula', derivationId: 'da03-09-calculation', parts: [
+          { type: 'math', latex: "5.5-3.5=2" },
+        ],
+      },
+      {
+        id: 'da03-09-result', type: 'paragraph', derivationId: 'da03-09-calculation', parts: [
+          { type: 'text', text: "範囲は12回から6回へ小さくなり、四分位範囲は2回のままです。" },
         ],
       },
       { id: 'compare-boxes', type: 'figure', figureId: 'compare-boxes' },

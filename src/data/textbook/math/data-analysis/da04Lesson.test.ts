@@ -49,7 +49,17 @@ describe('DA04 variance and standard deviation', () => {
 
   it('renders formulas, checks the staged table values and preserves the review boundary', async () => {
     const latex = section.readingFlow.flatMap(block => block.type === 'formula' ? block.parts.flatMap(part => part.type === 'math' ? [part.latex] : []) : [])
-    expect(latex).toHaveLength(6)
+    const formulaIds = section.readingFlow.filter(block => block.type === 'formula').map(block => block.id)
+    expect(formulaIds).toEqual([
+      'da04-01-mean', 'da04-01-deviation', 'da04-02-deviations', 'da04-02-example', 'da04-02-rule',
+      'da04-03-squares', 'da04-03-variance', 'da04-04-square-root',
+      'expand-deviation', 'ask-da04-05', 'variance-middle-substitution', 'variance-identity-line',
+      'da04-06-mean', 'da04-06-mean-square', 'da04-06-alternative', 'da04-06-verify',
+      'da04-07-mean', 'da04-07-deviations', 'da04-07-variance',
+      'da04-08-mean', 'da04-08-deviations', 'da04-08-variance', 'da04-08-standard-deviation',
+      'da04-09-new-mean', 'transformed-deviation', 'transformed-spread', 'da04-09-standard-deviation',
+      'da04-10-mean', 'da04-10-deviations', 'da04-11-conversion', 'da04-11-deviations',
+    ])
     for (const formula of latex) expect(renderToString(formula, { throwOnError: true })).toContain('katex')
     const proof = section.readingFlow.find(block => block.type === 'formula' && block.id === 'variance-identity-line')
     expect(proof).toMatchObject({ derivationId: 'da04-variance-expand' })

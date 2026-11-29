@@ -83,8 +83,18 @@ const rawDa04Unit = {
     readingFlow: [
       { id: 'deviations', type: 'heading', text: "離れ方を一つの値にまとめる" },
       {
-        id: 'intro', type: 'paragraph', parts: [
-          { type: 'text', text: "三日間に読んだページ数は2、4、6ページでした。平均は4ページです。各日の記録が平均からどれくらい離れているかを見てみましょう。" },
+        id: 'intro', type: 'paragraph', derivationId: 'da04-01-mean', parts: [
+          { type: 'text', text: "三日間に読んだページ数は2、4、6ページでした。まず、平均を求めます。" },
+        ],
+      },
+      {
+        id: 'da04-01-mean', type: 'formula', derivationId: 'da04-01-mean', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{2+4+6}{3}\\\\&=\\frac{12}{3}\\\\&=4\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-01-setup', type: 'paragraph', derivationId: 'da04-01-mean', parts: [
+          { type: 'text', text: "平均は4ページです。各日の記録は、平均からどれくらい離れているでしょうか。" },
         ],
       },
       { id: 'baseline-number-line', type: 'figure', figureId: 'baseline-number-line' },
@@ -95,13 +105,28 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'explain-da04-01', type: 'paragraph', parts: [
-          { type: 'text', text: "2−4で−2ページ。各値から平均を引いた値を" },
+        id: 'da04-01-deviation', type: 'formula', derivationId: 'da04-01-calculation', parts: [
+          { type: 'math', latex: "2-4=-2" },
+        ],
+      },
+      {
+        id: 'explain-da04-01', type: 'paragraph', derivationId: 'da04-01-calculation', parts: [
+          { type: 'text', text: "2ページの日は平均より2ページ少ないことが分かります。各値から平均を引いた値を" },
           { type: 'term', text: "偏差" },
           { type: 'text', text: "といいます。" },
         ],
       },
       { id: 'deviations-table', type: 'figure', figureId: 'deviations-table', hideAfterItemId: 'da04-02' },
+      {
+        id: 'da04-02-deviations-intro', type: 'paragraph', derivationId: 'da04-02-preparation', parts: [
+          { type: 'text', text: "各日の記録から4を引き、三つの偏差を求めます。" },
+        ],
+      },
+      {
+        id: 'da04-02-deviations', type: 'formula', derivationId: 'da04-02-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}2-4&=-2\\\\4-4&=0\\\\6-4&=2\\end{aligned}" },
+        ],
+      },
       {
         id: 'ask-da04-02', type: 'paragraph', parts: [
           { type: 'text', text: "三つの偏差 −2、0、＋2 を足すと、いくつですか？" },
@@ -109,8 +134,18 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'explain-da04-02', type: 'paragraph', parts: [
-          { type: 'text', text: "偏差の和は0です。三つの記録には違いがありますが、正と負は打ち消し合います。平均を引くと一般にも、元の合計と、平均を個数倍した数が等しいので、偏差の和は0になります。" },
+        id: 'da04-02-example', type: 'formula', derivationId: 'da04-02-calculation', parts: [
+          { type: 'math', latex: "(-2)+0+2=0" },
+        ],
+      },
+      {
+        id: 'explain-da04-02', type: 'paragraph', derivationId: 'da04-02-calculation', parts: [
+          { type: 'text', text: "正と負の偏差が打ち消し合います。一般にも、記録がn個で平均がmなら、元の合計はn×mです。各値からmを引いた偏差の和は、次のようになります。" },
+        ],
+      },
+      {
+        id: 'da04-02-rule', type: 'formula', derivationId: 'da04-02-calculation', parts: [
+          { type: 'math', latex: "\\small \\begin{aligned}&(x_1-m)+\\cdots+(x_n-m)\\\\&=(x_1+\\cdots+x_n)-nm\\\\&=nm-nm\\\\&=0\\end{aligned}" },
         ],
       },
       {
@@ -126,10 +161,25 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'explain-da04-03', type: 'paragraph', parts: [
-          { type: 'text', text: "(4＋0＋4)÷3は8/3です。偏差の二乗の平均を" },
+        id: 'da04-03-squares', type: 'formula', derivationId: 'da04-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}(-2)^2&=4\\\\0^2&=0\\\\2^2&=4\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-03-average', type: 'paragraph', derivationId: 'da04-03-calculation', parts: [
+          { type: 'text', text: "二乗した値を足し、三日分なので3で割ります。" },
+        ],
+      },
+      {
+        id: 'da04-03-variance', type: 'formula', derivationId: 'da04-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{4+0+4}{3}\\\\&=\\frac{8}{3}\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'explain-da04-03', type: 'paragraph', derivationId: 'da04-03-calculation', parts: [
+          { type: 'text', text: "偏差の二乗の平均を" },
           { type: 'term', text: "分散" },
-          { type: 'text', text: "といいます。二乗すれば負の偏差も正の量になります。分散はゼロ以上で、すべての値が等しいときにゼロになります。" },
+          { type: 'text', text: "といいます。二乗した値はゼロ以上です。すべての値が平均と同じとき、すべての偏差が0になるので分散も0になります。分散が0なら、ゼロ以上の二乗を足した結果が0なので、どの偏差も0です。" },
         ],
       },
       { id: 'variance-table', type: 'figure', figureId: 'variance-table' },
@@ -139,16 +189,26 @@ const rawDa04Unit = {
         ],
       },
       {
+        id: 'da04-04-squared-unit', type: 'paragraph', derivationId: 'da04-04-preparation', parts: [
+          { type: 'text', text: "偏差の単位はページです。二乗して平均した分散の単位はページの二乗になります。" },
+        ],
+      },
+      {
         id: 'ask-da04-04', type: 'paragraph', parts: [
           { type: 'text', text: "ページと同じ単位で散らばりを表すには、分散にどんな操作をしますか？" },
           { type: 'choice', itemId: 'da04-04' },
         ],
       },
       {
-        id: 'explain-da04-04', type: 'paragraph', parts: [
+        id: 'da04-04-square-root', type: 'formula', derivationId: 'da04-04-calculation', parts: [
+          { type: 'math', latex: "\\sqrt{\\frac{8}{3}}" },
+        ],
+      },
+      {
+        id: 'explain-da04-04', type: 'paragraph', derivationId: 'da04-04-calculation', parts: [
           { type: 'text', text: "分散の平方根を" },
           { type: 'term', text: "標準偏差" },
-          { type: 'text', text: "といいます。この例は √(8/3) ページです。" },
+          { type: 'text', text: "といいます。この例の標準偏差の単位は、元の記録と同じページです。" },
         ],
       },
       {
@@ -223,14 +283,49 @@ const rawDa04Unit = {
         ],
       },
       {
+        id: 'da04-06-new-records', type: 'paragraph', derivationId: 'da04-06-preparation', parts: [
+          { type: 'text', text: "新しい記録は1、2、6です。先に値の平均と、二乗した値の平均を別々に求めます。" },
+        ],
+      },
+      {
+        id: 'da04-06-mean', type: 'formula', derivationId: 'da04-06-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{1+2+6}{3}\\\\&=\\frac{9}{3}\\\\&=3\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-06-mean-square', type: 'formula', derivationId: 'da04-06-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{1^2+2^2+6^2}{3}\\\\&=\\frac{1+4+36}{3}\\\\&=\\frac{41}{3}\\end{aligned}" },
+        ],
+      },
+      {
         id: 'ask-da04-06', type: 'paragraph', parts: [
           { type: 'text', text: "新しい記録 1、2、6 では平均が3、二乗の平均が41/3です。分散はどれですか？" },
           { type: 'choice', itemId: 'da04-06' },
         ],
       },
       {
-        id: 'explain-da04-06', type: 'paragraph', parts: [
-          { type: 'text', text: "分散は14/3です。偏差を直接出しても −2、−1、3 の二乗が4、1、9で、合計14を3で割るので一致します。" },
+        id: 'explain-da04-06', type: 'paragraph', derivationId: 'da04-06-calculation', parts: [
+          { type: 'text', text: "データの二乗の平均から、データの平均の二乗を引きます。" },
+        ],
+      },
+      {
+        id: 'da04-06-alternative', type: 'formula', derivationId: 'da04-06-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{41}{3}-3^2\\\\&=\\frac{41}{3}-\\frac{27}{3}\\\\&=\\frac{14}{3}\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-06-direct', type: 'paragraph', derivationId: 'da04-06-calculation', parts: [
+          { type: 'text', text: "平均との差は、1−3、2−3、6−3なので、順に−2、−1、3です。定義に戻って、偏差の二乗の平均を求めます。" },
+        ],
+      },
+      {
+        id: 'da04-06-verify', type: 'formula', derivationId: 'da04-06-calculation', parts: [
+          { type: 'math', latex: "\\small \\begin{aligned}&\\frac{(-2)^2+(-1)^2+3^2}{3}\\\\&=\\frac{4+1+9}{3}\\\\&=\\frac{14}{3}\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-06-result', type: 'paragraph', derivationId: 'da04-06-calculation', parts: [
+          { type: 'text', text: "どちらの方法でも分散は14/3になります。" },
         ],
       },
       { id: 'variance-identity-comparison', type: 'figure', figureId: 'variance-identity-comparison' },
@@ -243,11 +338,46 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'explain-da04-07', type: 'paragraph', parts: [
-          { type: 'text', text: "平均は4から5へ動き、偏差は−2、0、＋2のままです。分散も標準偏差も同じです。" },
+        id: 'explain-da04-07', type: 'paragraph', derivationId: 'da04-07-calculation', parts: [
+          { type: 'text', text: "全員に1を足した後の平均を求めます。" },
+        ],
+      },
+      {
+        id: 'da04-07-mean', type: 'formula', derivationId: 'da04-07-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{3+5+7}{3}\\\\&=\\frac{15}{3}\\\\&=5\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-07-deviation-intro', type: 'paragraph', derivationId: 'da04-07-calculation', parts: [
+          { type: 'text', text: "それぞれの値から、新しい平均の5を引きます。" },
+        ],
+      },
+      {
+        id: 'da04-07-deviations', type: 'formula', derivationId: 'da04-07-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}3-5&=-2\\\\5-5&=0\\\\7-5&=2\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-07-variance', type: 'formula', derivationId: 'da04-07-calculation', parts: [
+          { type: 'math', latex: "\\frac{4+0+4}{3}=\\frac{8}{3}" },
+        ],
+      },
+      {
+        id: 'da04-07-result', type: 'paragraph', derivationId: 'da04-07-calculation', parts: [
+          { type: 'text', text: "平均は1増えました。偏差は変わらず、分散も同じです。" },
         ],
       },
       { id: 'scaled-number-line', type: 'figure', figureId: 'scaled-number-line' },
+      {
+        id: 'da04-08-mean-intro', type: 'paragraph', derivationId: 'da04-08-preparation', parts: [
+          { type: 'text', text: "記録を5、9、13に換えたときの平均を先に求めます。" },
+        ],
+      },
+      {
+        id: 'da04-08-mean', type: 'formula', derivationId: 'da04-08-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{5+9+13}{3}\\\\&=\\frac{27}{3}\\\\&=9\\end{aligned}" },
+        ],
+      },
       {
         id: 'ask-da04-08', type: 'paragraph', parts: [
           { type: 'text', text: "すべてを2倍して1を足すと 5、9、13 です。新しい偏差を並べるとどうなりますか？" },
@@ -255,13 +385,43 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'explain-da04-08', type: 'paragraph', parts: [
-          { type: 'text', text: "平均は9。偏差は元の2倍です。偏差の二乗は元の4倍なので分散は32/3、標準偏差は元の2倍です。" },
+        id: 'explain-da04-08', type: 'paragraph', derivationId: 'da04-08-calculation', parts: [
+          { type: 'text', text: "各値から新しい平均9を引きます。" },
         ],
       },
       {
-        id: 'transform-mean', type: 'paragraph', parts: [
-          { type: 'text', text: "同じ操作を一般の式で考えます。もとの平均がmなら、全員をa倍してbを足した後の平均はam＋bです。" },
+        id: 'da04-08-deviations', type: 'formula', derivationId: 'da04-08-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}5-9&=-4\\\\9-9&=0\\\\13-9&=4\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-08-variance-intro', type: 'paragraph', derivationId: 'da04-08-calculation', parts: [
+          { type: 'text', text: "元の偏差の2倍になっています。新たな偏差を二乗して、平均を取ります。" },
+        ],
+      },
+      {
+        id: 'da04-08-variance', type: 'formula', derivationId: 'da04-08-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{16+0+16}{3}\\\\&=\\frac{32}{3}\\\\&=4\\left(\\frac{8}{3}\\right)\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-08-standard-deviation', type: 'formula', derivationId: 'da04-08-calculation', parts: [
+          { type: 'math', latex: "\\sqrt{4(8/3)}=2\\sqrt{8/3}" },
+        ],
+      },
+      {
+        id: 'da04-08-result', type: 'paragraph', derivationId: 'da04-08-calculation', parts: [
+          { type: 'text', text: "分散は元の4倍、標準偏差は元の2倍です。" },
+        ],
+      },
+      {
+        id: 'transform-mean', type: 'paragraph', derivationId: 'da04-09-preparation', parts: [
+          { type: 'text', text: "元の値をxᵢ、その平均をmとします。各値をa倍してbを足した後の合計は、元の合計をa倍し、bをn回足した量です。これをnで割って平均を求めます。" },
+        ],
+      },
+      {
+        id: 'da04-09-new-mean', type: 'formula', derivationId: 'da04-09-preparation', parts: [
+          { type: 'math', latex: "\\small \\begin{aligned}&\\frac{a(x_1+\\cdots+x_n)+nb}{n}\\\\&=a\\frac{x_1+\\cdots+x_n}{n}+b\\\\&=am+b\\end{aligned}" },
         ],
       },
       {
@@ -271,12 +431,40 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'explain-da04-09', type: 'paragraph', parts: [
-          { type: 'text', text: "差はa(x−m)です。分散はa²倍。標準偏差では √(a²)=｜a｜ なので ｜a｜倍です。aが0の場合は全員の値がbになり、分散と標準偏差が0になります。" },
+        id: 'explain-da04-09', type: 'paragraph', derivationId: 'da04-09-calculation', parts: [
+          { type: 'text', text: "変換後の値から変換後の平均を引きます。" },
         ],
       },
-      { id: 'transformed-deviation', type: 'formula', parts: [{ type: 'math', latex: "(ax+b)-(am+b)=a(x-m)" }] },
-      { id: 'transformed-spread', type: 'formula', parts: [{ type: 'math', latex: "s_y^2=a^2s_x^2,\\quad s_y=|a|s_x" }] },
+      {
+        id: 'transformed-deviation', type: 'formula', derivationId: 'da04-09-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&(ax_i+b)-(am+b)\\\\&=ax_i-am\\\\&=a(x_i-m)\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-09-variance-intro', type: 'paragraph', derivationId: 'da04-09-calculation', parts: [
+          { type: 'text', text: "この偏差を二乗して平均すると、どの項にもaの二乗が掛かっています。" },
+        ],
+      },
+      {
+        id: 'transformed-spread', type: 'formula', derivationId: 'da04-09-calculation', parts: [
+          { type: 'math', latex: "s_y^2=a^2s_x^2" },
+        ],
+      },
+      {
+        id: 'da04-09-root-intro', type: 'paragraph', derivationId: 'da04-09-calculation', parts: [
+          { type: 'text', text: "その平方根を取ります。元の標準偏差はゼロ以上です。" },
+        ],
+      },
+      {
+        id: 'da04-09-standard-deviation', type: 'formula', derivationId: 'da04-09-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}s_y&=\\sqrt{a^2s_x^2}\\\\&=\\sqrt{a^2}\\,s_x\\\\&=|a|s_x\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-09-result', type: 'paragraph', derivationId: 'da04-09-calculation', parts: [
+          { type: 'text', text: "分散はaの二乗倍、標準偏差はaの絶対値倍です。aが0なら全員の値がbになり、分散も標準偏差も0になります。" },
+        ],
+      },
       {
         id: 'ask-da04-10', type: 'paragraph', parts: [
           { type: 'text', text: "y＝−2x＋13に換えます。標準偏差は元の何倍ですか？" },
@@ -284,8 +472,23 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'explain-da04-10', type: 'paragraph', parts: [
-          { type: 'text', text: "値は9、5、1、平均は5です。偏差の符号は入れ替わり、離れ方は2倍です。標準偏差は2倍となります。" },
+        id: 'explain-da04-10', type: 'paragraph', derivationId: 'da04-10-calculation', parts: [
+          { type: 'text', text: "元の値2、4、6を変換すると9、5、1です。新しい平均を求めます。" },
+        ],
+      },
+      {
+        id: 'da04-10-mean', type: 'formula', derivationId: 'da04-10-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac{9+5+1}{3}\\\\&=\\frac{15}{3}\\\\&=5\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-10-deviations', type: 'formula', derivationId: 'da04-10-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}9-5&=4\\\\5-5&=0\\\\1-5&=-4\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-10-result', type: 'paragraph', derivationId: 'da04-10-calculation', parts: [
+          { type: 'text', text: "新しい偏差は元の−2、0、2を−2倍した値です。標準偏差の倍率は−2の絶対値なので2倍です。" },
         ],
       },
       { id: 'negative-scale', type: 'figure', figureId: 'negative-scale' },
@@ -296,8 +499,28 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'explain-da04-11', type: 'paragraph', parts: [
-          { type: 'text', text: "摂氏の値は10、15、20度です。華氏では平均からの差が−9、0、9度、摂氏では−5、0、5度になります。標準偏差は5/9倍です。" },
+        id: 'explain-da04-11', type: 'paragraph', derivationId: 'da04-11-calculation', parts: [
+          { type: 'text', text: "換算式を展開して、華氏の温度に掛かる倍率を見つけます。" },
+        ],
+      },
+      {
+        id: 'da04-11-conversion', type: 'formula', derivationId: 'da04-11-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}C&=\\frac{5}{9}(F-32)\\\\&=\\frac{5}{9}F-\\frac{160}{9}\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-11-deviations-intro', type: 'paragraph', derivationId: 'da04-11-calculation', parts: [
+          { type: 'text', text: "華氏50、59、68度を換算すると摂氏10、15、20度です。各平均の59度、15度からの差を記録順に並べます。" },
+        ],
+      },
+      {
+        id: 'da04-11-deviations', type: 'formula', derivationId: 'da04-11-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}50-59&=-9\\\\59-59&=0\\\\68-59&=9\\\\10-15&=-5\\\\15-15&=0\\\\20-15&=5\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-11-result', type: 'paragraph', derivationId: 'da04-11-calculation', parts: [
+          { type: 'text', text: "摂氏の偏差は対応する華氏の偏差の5/9倍です。一次変換後の標準偏差も5/9倍です。" },
         ],
       },
       {

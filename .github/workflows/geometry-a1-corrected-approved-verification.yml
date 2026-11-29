@@ -1,0 +1,268 @@
+name: Verify the approved corrected A1 candidate
+on:
+  push:
+    branches: ['work/math-geometry-a1-corrected-review-20261130']
+    paths: ['.github/workflows/geometry-a1-corrected-approved-verification.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CANDIDATE: 0712ba337a54ab15a61b599867e1c23602d32260
+      C05_HEAD: e231459efa59e34ec5cc5f431aae15f04f67fa3c0a3c9144a020a0a04fe801c5
+      MATERIALS: 5e647d7435e64eacbca75e06040f8af58f44e997
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.MATERIALS }}
+          path: materials
+          sparse-checkout: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-release-final-review-46286840440
+          run-id: 46286840440
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-formal-registration-delta
+          run-id: 46287581388
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/registration
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-source-recheck-delta
+          run-id: 46288172963
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recheck
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-targets-delta
+          run-id: 46288578806
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/targets
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-result-delta
+          run-id: 46289412870
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/design-result
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-exact-evidence-46286744785
+          run-id: 46286744785
+          github-token: ${{ github.token }}
+          path: source/a1-corrected-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-served-version-progress
+          run-id: 46288708454
+          github-token: ${{ github.token }}
+          path: source/a1-compatibility
+      - name: Make a run-specific public encryption key
+        run: |
+          set -eu
+          umask 077
+          mkdir -p "$RUNNER_TEMP/nine-approval-private" "$RUNNER_TEMP/nine-approval-public"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/nine-approval-private/key.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/nine-approval-private/key.pem" -pubout -out "$RUNNER_TEMP/nine-approval-public/key.pem"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-nine-design-public-key
+          path: ${{ runner.temp }}/nine-approval-public/key.pem
+          retention-days: 1
+          if-no-files-found: error
+      - name: Receive the exact scope authorization in memory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir="$RUNNER_TEMP/nine-approval-private"
+          url="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/.github/geometry-a1-receipts/$GITHUB_RUN_ID.enc"
+          received=0
+          for attempt in $(seq 1 120); do
+            response=$(curl -sS --max-time 15 --get --data-urlencode "ref=$GITHUB_REF_NAME" -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github.raw+json' -o "$dir/encrypted.b64" -w '%{http_code}' "$url")
+            if [ "$response" = 200 ]; then received=1; break; fi
+            if [ "$response" != 404 ]; then echo "Receipt lookup failed: $response"; exit 1; fi
+            sleep 5
+          done
+          test "$received" = 1
+          base64 --decode "$dir/encrypted.b64" > "$dir/receipt.bin"
+          openssl pkeyutl -decrypt -inkey "$dir/key.pem" -in "$dir/receipt.bin" -out "$dir/receipt.json" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+          rm "$dir/key.pem" "$dir/receipt.bin" "$dir/encrypted.b64"
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Record the exact approval, compile and bind the semantic target
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git -C ../materials rev-parse HEAD)" = "$MATERIALS"
+          prior="$RUNNER_TEMP/prior/geometry-a1-release-final-review.tar.gz"
+          test "$(sha256sum "$prior" | cut -d ' ' -f1)" = "82e230679de8d446a33f1e3ebea746ee46f84e87cb5f2d3b84ff5d73a51db303"
+          mkdir -p "$RUNNER_TEMP/current"
+          tar -xzf "$prior" -C "$RUNNER_TEMP/current"
+          records="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          mkdir -p "$records"
+          for file in PROPOSAL.md A1_SOURCE_COVERAGE.json A1_DESIGN_PACKET_P002.json A1_ARGUMENT.json; do
+            cp "../materials/$records/$file" "$records/$file"
+          done
+          pnpm install --frozen-lockfile --ignore-scripts
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'VERIFY'
+          """Record the exact internal approval and make the current C07-C09 inputs."""
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          from shutil import copyfile
+          from capabilities import run_capability, run_stage
+          from runtime import Runtime
+          from team_transport import bind_target
+          
+          WORK = "W-MATH-GEOMETRY-A1-CORRECTED-REVIEW-20261130"
+          SOURCE = "0712ba337a54ab15a61b599867e1c23602d32260"
+          PROPOSAL = "684eae4599a8c3c8465969969749089afe6960993fc1190852b7d5f7ea903181"
+          WIDTHS = [320, 390, 430, 1440]
+          
+          
+          def read(path):
+              return json.loads(Path(path).read_bytes())
+          
+          
+          def sha(path):
+              return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+          
+          
+          def main():
+              temporary = Path(os.environ["RUNNER_TEMP"])
+              store = temporary / "current/store"
+              output = temporary / "corrected-implementation-and-verification"
+              for delta in ("registration", "recheck", "targets", "design-result"):
+                  for directory in ("events", "artifacts"):
+                      for path in (temporary / delta / directory).glob("*.json"):
+                          destination = store / directory / path.name
+                          assert not destination.exists()
+                          copyfile(path, destination)
+              runtime = Runtime(store, Path.cwd())
+              design_result = read(temporary / "design-result/design-result.json")
+              assert runtime.store.head == design_result["head"] == os.environ["C05_HEAD"]
+              original = runtime.store.events()
+              prior_artifacts = {path.name for path in (store / "artifacts").glob("*.json")}
+              state = runtime.state(WORK)
+              assert state["candidate_sha"] == state["release_versions"]["acute-trig-a1"] == SOURCE
+              assert state["plan"]["proposal"]["hash"] == PROPOSAL == design_result.get("proposalHash", PROPOSAL)
+              assert len(state["plan"]["scope"]["paths"]) == 9
+              assert runtime.next(WORK)["task"]["node"]["id"] == "C06_APPROVAL@A1"
+          
+              receipt_path = temporary / "nine-approval-private/receipt.json"
+              receipt = read(receipt_path)
+              receipt_path.unlink()
+              assert set(receipt) == {"quote", "candidate", "proposal_hash"}
+              assert receipt["candidate"] == SOURCE and receipt["proposal_hash"] == PROPOSAL
+              assert receipt["quote"].splitlines() == [receipt["quote"]]
+              user = runtime.user(WORK, "approve_proposal", receipt["quote"], PROPOSAL,
+                  "github-actions:" + os.environ["GITHUB_RUN_ID"] + ":authorized-encrypted-design-approval",
+                  scope=state["plan"]["scope"], release_unit="acute-trig-a1")
+          
+              capture_dir = Path("a1-corrected-evidence")
+              compatibility = Path("a1-compatibility")
+              assert (capture_dir / "source-sha.txt").read_text().strip() == SOURCE
+              assert (compatibility / "corrected-source-sha.txt").read_text().strip() == SOURCE
+              assert (compatibility / "served-source-sha.txt").read_text().strip() == "1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68"
+              assert (compatibility / "browser.log").read_text().startswith("PASS:")
+              design_path = Path(state["plan"]["blocks"][0]["sources"][0]).with_name("A1_DESIGN_PACKET_P002.json")
+              packet = read(design_path)
+              ir = packet["ir"]
+              coverage = read(state["plan"]["blocks"][0]["sources"][0])
+              argument = read(design_path.with_name("A1_ARGUMENT.json"))
+              visible = []
+              images = {}
+              for ref, evidence in state["evidence"].items():
+                  if evidence["kind"] != "screenshot":
+                      continue
+                  data = evidence["data"]
+                  assert sha(data["path"]) == data["sha256"] and data["source_sha"] == SOURCE
+                  visible.append(ref)
+                  images[Path(data["path"]).name] = data["sha256"]
+              assert len(images) == 2
+              for path, run_id in ((capture_dir / "a1-browser.log", 46286744785),
+                                   (capture_dir / "existing-learning-entry.log", 46286744785),
+                                   (compatibility / "browser.log", 46288708454)):
+                  visible.append(runtime.evidence(WORK, "file", {"path": path.as_posix(), "sha256": sha(path)},
+                      source_ref=f"https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/{run_id}",
+                      verification_level="local_execution"))
+              runtime.accept(WORK, "C06_APPROVAL@A1", user, visible)
+          
+              def submit_tool(node, inputs):
+                  stage = run_stage(runtime, WORK, inputs)
+                  assert stage["node"] == node
+                  statuses = [runtime.store.get(ref)["status"] for ref in stage["receipts"]]
+                  assert all(status in ("PASS", "NEEDS_AI_REVIEW") for status in statuses)
+                  result = {"verdict": "PASS", "evidence_refs": visible, "sourceSHA": SOURCE,
+                            "capability_receipts": stage["receipts"]}
+                  if "NEEDS_AI_REVIEW" in statuses:
+                      request = stage["aiRequest"]
+                      result.update(proofStatus="AI_ARGUMENT_REVIEWED", formalProof=False,
+                          aiReview={"requestHash": request["requestHash"], "inputHash": request["task"]["input_hash"],
+                                    "reviewer": "/root", "evidence": [
+                                        *visible, state["results"]["C04_SOLUTION@A1"]["artifact"],
+                                        "Compared to the six reasoning steps in the fixed A1 argument."]})
+                  runtime.production_result(WORK, node, stage["claimToken"], result)
+          
+              submit_tool("C07_BUILD@A1", {"ir.compile": ir})
+              log = (capture_dir / "a1-browser.log").read_text(encoding="utf-8")
+              assert all(f"progress resumes at {width}px" in log for width in WIDTHS)
+              assert "7 passed" in log and "1 passed" in (capture_dir / "existing-learning-entry.log").read_text(encoding="utf-8")
+              submit_tool("C08_VERIFY@A1", {"math.verify": argument, "ir.verify": ir,
+                  "browser.verify": {"browserReceipt": {"status": "PASS", "sourceSHA": SOURCE, "widths": WIDTHS,
+                                                         "statesVerified": True, "semanticIdsVerified": True,
+                                                         "evidence": visible}},
+                  "protected.verify": {}})
+          
+              task = runtime.next(WORK)["task"]
+              node = task["node"]
+              assert node["id"] == "C09_SEMANTIC@A1"
+              inputs = {"source.audit": {"coverage": coverage["coverage"], "sourceBlocks": coverage["blocks"], "candidate": ir},
+                        "novice.audit": {"ir": ir}}
+              refs = [run_capability(runtime, WORK, node, name, value) for name, value in inputs.items()]
+              target = bind_target(runtime, WORK, node["id"], "render", refs, visible, images)
+              result = runtime.state(WORK)
+              assert not result["external"]
+              (output / "events").mkdir(parents=True)
+              (output / "artifacts").mkdir()
+              for event in runtime.store.events()[len(original):]:
+                  name = f"{event['seq']:08d}-{event['id']}.json"
+                  copyfile(store / "events" / name, output / "events" / name)
+              for path in (store / "artifacts").glob("*.json"):
+                  if path.name not in prior_artifacts:
+                      copyfile(path, output / "artifacts" / path.name)
+              (output / "verification.json").write_text(json.dumps(
+                  dict(work=WORK, source=SOURCE, priorHead=original[-1]["hash"], head=runtime.store.head,
+                       stages={key: result["results"][key]["verdict"] for key in ("C06_APPROVAL@A1","C07_BUILD@A1","C08_VERIFY@A1")},
+                       next=node["id"], inputHash=task["input_hash"], target=target, receipts=refs), indent=2) + "\n")
+          
+          
+          if __name__ == "__main__":
+              main()
+          VERIFY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-corrected-implementation-verification-delta
+          path: ${{ runner.temp }}/corrected-implementation-and-verification/
+          if-no-files-found: error

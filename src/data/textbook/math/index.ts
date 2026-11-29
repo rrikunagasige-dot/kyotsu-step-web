@@ -20,7 +20,8 @@ import { mathPropositionProofUnit } from './proposition/propositionProofLesson'
 import { mathDataAnalysisDa01Unit } from './data-analysis/da01Lesson'
 import { mathDataAnalysisDa02Unit } from './data-analysis/da02Lesson'
 import { mathDataAnalysisDa03Unit } from './data-analysis/da03Lesson'
+import { mathDataAnalysisDa04Unit } from './data-analysis/da04Lesson'
 
-export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathDataAnalysisDa01Unit, mathDataAnalysisDa02Unit, mathDataAnalysisDa03Unit]
+export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathDataAnalysisDa01Unit, mathDataAnalysisDa02Unit, mathDataAnalysisDa03Unit, mathDataAnalysisDa04Unit]
 
 export { mathTextbookTopics, mathTextbookTopicForUnit, mathTextbookTopicHasAllUnits, mathTextbookNextUnitId } from './mathCatalog'

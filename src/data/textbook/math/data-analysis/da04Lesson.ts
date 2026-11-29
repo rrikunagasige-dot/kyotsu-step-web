@@ -1,0 +1,395 @@
+import { validateTextbookUnits } from '../../../../domain/textbookSchema'
+
+const rawDa04Unit = {
+  schemaVersion: '1.1',
+  unitId: 'math-data-analysis-da04',
+  revision: 1,
+  status: 'review',
+  subject: 'math-1a',
+  chapter: {
+    chapterId: 'math-ch05-data-analysis',
+    chapterNumber: '5',
+    chapterTitle: 'データの分析',
+    unitCode: '5DA04',
+    orderInChapter: 4,
+    sourcePages: [148, 149, 150, 151],
+  },
+  title: '分散と標準偏差',
+  source: {
+    type: 'reference',
+    label: '啓林館版 深進数学Ⅰ 第5章 第1節 分散と標準偏差',
+    rightsNote: '準拠ガイド p.177–179 の対応範囲を参照。本文・設問・図表は新規制作。',
+  },
+  objectives: [
+    '偏差から分散と標準偏差を求め、その単位を区別する',
+    '偏差の二乗を展開して分散の別式を導く',
+    '同じ一次変換を各値に行うときの平均と散らばりを比べる',
+  ],
+  sections: [{
+    id: 'lesson',
+    number: '01',
+    title: '本文',
+    role: 'concept',
+    figures: [
+      {
+        id: 'baseline-number-line',
+        src: '/assets/math/textbook/data-analysis/da04/baseline-number-line.svg',
+        alt: "数直線に三日分の2、4、6ページを示す。平均は中央の4ページ。",
+        overlays: [],
+      },
+      {
+        id: 'deviations-table',
+        src: '/assets/math/textbook/data-analysis/da04/deviations-table.svg',
+        alt: "記録2、4、6ページと、平均との差−2、0、＋2ページ。",
+        overlays: [],
+      },
+      {
+        id: 'squared-deviations-table',
+        src: '/assets/math/textbook/data-analysis/da04/squared-deviations-table.svg',
+        alt: "記録2、4、6ページ。偏差は−2、0、＋2、二乗は4、0、4。",
+        overlays: [],
+      },
+      {
+        id: 'variance-table',
+        src: '/assets/math/textbook/data-analysis/da04/variance-table.svg',
+        alt: "偏差の二乗4、0、4を足し、3日で割ると分散は8/3。",
+        overlays: [],
+      },
+      {
+        id: 'variance-identity-comparison',
+        src: '/assets/math/textbook/data-analysis/da04/variance-identity-comparison.svg',
+        alt: "記録1、2、6の分散。偏差の二乗を平均すると(4＋1＋9)÷3。二乗の平均から平均の二乗を引くと41/3−9。どちらも14/3。",
+        overlays: [],
+      },
+      {
+        id: 'translated-number-line',
+        src: '/assets/math/textbook/data-analysis/da04/translated-number-line.svg',
+        alt: "同じ数直線に、元の2、4、6ページと、すべてに1を足した3、5、7ページを表示。",
+        overlays: [],
+      },
+      {
+        id: 'scaled-number-line',
+        src: '/assets/math/textbook/data-analysis/da04/scaled-number-line.svg',
+        alt: "同じ数直線に、元の2、4、6ページと、すべてを2倍して1を足した5、9、13ページを表示。",
+        overlays: [],
+      },
+      {
+        id: 'negative-scale',
+        src: '/assets/math/textbook/data-analysis/da04/negative-scale.svg',
+        alt: "元の2、4、6ページは、−2倍して13を足すと順に9、5、1ページ。平均は4から5へ動き、偏差の大きさは2倍。",
+        overlays: [],
+      },
+    ],
+    readingFlow: [
+      { id: 'deviations', type: 'heading', text: "離れ方を一つの値にまとめる" },
+      {
+        id: 'intro', type: 'paragraph', parts: [
+          { type: 'text', text: "三日間に読んだページ数は2、4、6ページでした。平均は4ページです。各日の記録が平均からどれくらい離れているかを見てみましょう。" },
+        ],
+      },
+      { id: 'baseline-number-line', type: 'figure', figureId: 'baseline-number-line' },
+      {
+        id: 'ask-da04-01', type: 'paragraph', parts: [
+          { type: 'text', text: "2ページの日は、平均からいくつずれていますか。左を負、右を正として答えましょう。" },
+          { type: 'choice', itemId: 'da04-01' },
+        ],
+      },
+      {
+        id: 'explain-da04-01', type: 'paragraph', parts: [
+          { type: 'text', text: "2−4で−2ページ。各値から平均を引いた値を" },
+          { type: 'term', text: "偏差" },
+          { type: 'text', text: "といいます。" },
+        ],
+      },
+      { id: 'deviations-table', type: 'figure', figureId: 'deviations-table', hideAfterItemId: 'da04-02' },
+      {
+        id: 'ask-da04-02', type: 'paragraph', parts: [
+          { type: 'text', text: "三つの偏差 −2、0、＋2 を足すと、いくつですか？" },
+          { type: 'choice', itemId: 'da04-02' },
+        ],
+      },
+      {
+        id: 'explain-da04-02', type: 'paragraph', parts: [
+          { type: 'text', text: "偏差の和は0です。三つの記録には違いがありますが、正と負は打ち消し合います。平均を引くと一般にも、元の合計と、平均を個数倍した数が等しいので、偏差の和は0になります。" },
+        ],
+      },
+      {
+        id: 'square-reason', type: 'paragraph', parts: [
+          { type: 'text', text: "違いがあっても、符号つきの偏差は平均すると0になります。離れた大きさを一つの値にするため、ここでは偏差をそれぞれ二乗します。" },
+        ],
+      },
+      { id: 'squared-deviations-table', type: 'figure', figureId: 'squared-deviations-table', hideAfterItemId: 'da04-03' },
+      {
+        id: 'ask-da04-03', type: 'paragraph', parts: [
+          { type: 'text', text: "すべての偏差を二乗しました。二乗した離れ方の平均を表す式はどれですか？" },
+          { type: 'choice', itemId: 'da04-03' },
+        ],
+      },
+      {
+        id: 'explain-da04-03', type: 'paragraph', parts: [
+          { type: 'text', text: "(4＋0＋4)÷3は8/3です。偏差の二乗の平均を" },
+          { type: 'term', text: "分散" },
+          { type: 'text', text: "といいます。二乗すれば負の偏差も正の量になります。分散はゼロ以上で、すべての値が等しいときにゼロになります。" },
+        ],
+      },
+      { id: 'variance-table', type: 'figure', figureId: 'variance-table' },
+      {
+        id: 'absolute-difference', type: 'paragraph', parts: [
+          { type: 'text', text: "平均からの距離をまとめるには、偏差の絶対値を平均する方法もあります。ここでは二乗を使う分散を学び、絶対偏差は探究で比べます。" },
+        ],
+      },
+      {
+        id: 'ask-da04-04', type: 'paragraph', parts: [
+          { type: 'text', text: "ページと同じ単位で散らばりを表すには、分散にどんな操作をしますか？" },
+          { type: 'choice', itemId: 'da04-04' },
+        ],
+      },
+      {
+        id: 'explain-da04-04', type: 'paragraph', parts: [
+          { type: 'text', text: "分散の平方根を" },
+          { type: 'term', text: "標準偏差" },
+          { type: 'text', text: "といいます。この例は √(8/3) ページです。" },
+        ],
+      },
+      {
+        id: 'unit-and-definition', type: 'paragraph', parts: [
+          { type: 'text', text: "標準偏差は「二乗した偏差の平均」の平方根です。求めるときは二乗してから平均し、最後に平方根をとります。" },
+        ],
+      },
+      { id: 'variance-identity', type: 'heading', text: "分散の別式がなぜ成り立つか" },
+      {
+        id: 'constant-mean', type: 'paragraph', parts: [
+          { type: 'text', text: "記録をx、その平均をmとします。一つの記録の偏差の二乗を展開します。n個の各項を平均するとき、mはどの記録でも同じです。" },
+        ],
+      },
+      { id: 'expand-deviation', type: 'formula', parts: [{ type: 'math', latex: "(x-m)^2=x^2-2mx+m^2" }] },
+      {
+        id: 'ask-da04-05', type: 'paragraph', parts: [
+          { type: 'text', text: "展開した中央の項 −2mx の平均を求めると、どうなりますか？" },
+          { type: 'choice', itemId: 'da04-05' },
+        ],
+      },
+      {
+        id: 'explain-da04-05', type: 'paragraph', parts: [
+          { type: 'text', text: "xの平均はmなので、−2m×mで−2m²です。最後の項m²も各記録で同じです。したがって分散は『x²の平均−2m²＋m²』、つまり" },
+          { type: 'term', text: "二乗の平均−平均の二乗" },
+          { type: 'text', text: "と表せます。" },
+        ],
+      },
+      { id: 'variance-identity-line', type: 'formula', parts: [{ type: 'math', latex: "\\frac{x_1^2+\\cdots+x_n^2}{n}-m^2" }] },
+      {
+        id: 'ask-da04-06', type: 'paragraph', parts: [
+          { type: 'text', text: "新しい記録 1、2、6 では平均が3、二乗の平均が41/3です。分散はどれですか？" },
+          { type: 'choice', itemId: 'da04-06' },
+        ],
+      },
+      {
+        id: 'explain-da04-06', type: 'paragraph', parts: [
+          { type: 'text', text: "分散は14/3です。偏差を直接出しても −2、−1、3 の二乗が4、1、9で、合計14を3で割るので一致します。" },
+        ],
+      },
+      { id: 'variance-identity-comparison', type: 'figure', figureId: 'variance-identity-comparison' },
+      { id: 'transformations', type: 'heading', text: "全員の値に同じ計算をするとき" },
+      { id: 'translated-number-line', type: 'figure', figureId: 'translated-number-line' },
+      {
+        id: 'ask-da04-07', type: 'paragraph', parts: [
+          { type: 'text', text: "すべてに1を足して 3、5、7 にすると、平均と分散はどうなりますか？" },
+          { type: 'choice', itemId: 'da04-07' },
+        ],
+      },
+      {
+        id: 'explain-da04-07', type: 'paragraph', parts: [
+          { type: 'text', text: "平均は4から5へ動き、偏差は−2、0、＋2のままです。分散も標準偏差も同じです。" },
+        ],
+      },
+      { id: 'scaled-number-line', type: 'figure', figureId: 'scaled-number-line' },
+      {
+        id: 'ask-da04-08', type: 'paragraph', parts: [
+          { type: 'text', text: "すべてを2倍して1を足すと 5、9、13 です。新しい偏差を並べるとどうなりますか？" },
+          { type: 'choice', itemId: 'da04-08' },
+        ],
+      },
+      {
+        id: 'explain-da04-08', type: 'paragraph', parts: [
+          { type: 'text', text: "平均は9。偏差は元の2倍です。偏差の二乗は元の4倍なので分散は32/3、標準偏差は元の2倍です。" },
+        ],
+      },
+      {
+        id: 'transform-mean', type: 'paragraph', parts: [
+          { type: 'text', text: "同じ操作を一般の式で考えます。もとの平均がmなら、全員をa倍してbを足した後の平均はam＋bです。" },
+        ],
+      },
+      {
+        id: 'ask-da04-09', type: 'paragraph', parts: [
+          { type: 'text', text: "一般に y＝ax＋b とすると、yの偏差はxの偏差の何倍になりますか？" },
+          { type: 'choice', itemId: 'da04-09' },
+        ],
+      },
+      {
+        id: 'explain-da04-09', type: 'paragraph', parts: [
+          { type: 'text', text: "差はa(x−m)です。分散はa²倍。標準偏差では √(a²)=｜a｜ なので ｜a｜倍です。aが0の場合は全員の値がbになり、分散と標準偏差が0になります。" },
+        ],
+      },
+      { id: 'transformed-deviation', type: 'formula', parts: [{ type: 'math', latex: "(ax+b)-(am+b)=a(x-m)" }] },
+      { id: 'transformed-spread', type: 'formula', parts: [{ type: 'math', latex: "s_y^2=a^2s_x^2,\\quad s_y=|a|s_x" }] },
+      {
+        id: 'ask-da04-10', type: 'paragraph', parts: [
+          { type: 'text', text: "y＝−2x＋13に換えます。標準偏差は元の何倍ですか？" },
+          { type: 'choice', itemId: 'da04-10' },
+        ],
+      },
+      {
+        id: 'explain-da04-10', type: 'paragraph', parts: [
+          { type: 'text', text: "値は9、5、1、平均は5です。偏差の符号は入れ替わり、離れ方は2倍です。標準偏差は2倍となります。" },
+        ],
+      },
+      { id: 'negative-scale', type: 'figure', figureId: 'negative-scale' },
+      {
+        id: 'ask-da04-11', type: 'paragraph', parts: [
+          { type: 'text', text: "華氏50、59、68度を摂氏に換えます。C＝(5/9)(F−32)を使うと、標準偏差は何倍ですか？" },
+          { type: 'choice', itemId: 'da04-11' },
+        ],
+      },
+      {
+        id: 'explain-da04-11', type: 'paragraph', parts: [
+          { type: 'text', text: "摂氏の値は10、15、20度です。華氏では平均からの差が−9、0、9度、摂氏では−5、0、5度になります。標準偏差は5/9倍です。" },
+        ],
+      },
+      {
+        id: 'summary', type: 'paragraph', parts: [
+          { type: 'text', text: "一つの値の散らばりを測りました。次は二つの測定値を組にすると、どんな関係が見えるでしょうか。" },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: 'da04-01', label: "平均との差の符号を決める",
+        prompt: "2ページの日は、平均からいくつずれていますか。左を負、右を正として答えましょう。", answer: "−2ページ", answerType: 'text',
+        purpose: 'concept-formation', scaffoldLevel: 'strong',
+        choices: ["−2ページ", "＋2ページ"],
+        wrongChoiceHints: {
+          "＋2ページ": "2は4より数直線のどちら側ですか。",
+        },
+        hints: ["その日の値から平均を引きましょう。"],
+      },
+      {
+        id: 'da04-02', label: "偏差を足して打ち消しを確かめる",
+        prompt: "三つの偏差 −2、0、＋2 を足すと、いくつですか？", answer: "0", answerType: 'number',
+        purpose: 'concept-formation', scaffoldLevel: 'strong',
+        choices: ["0", "4"],
+        wrongChoiceHints: {
+          "4": "負の偏差も符号を保って足しましょう。",
+        },
+        hints: ["−2と＋2を先に足すとどうなりますか。"],
+      },
+      {
+        id: 'da04-03', label: "偏差の二乗を平均する",
+        prompt: "すべての偏差を二乗しました。二乗した離れ方の平均を表す式はどれですか？", answer: "(4＋0＋4)÷3", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["(4＋0＋4)÷3", "(4＋0＋4)÷2", "(−2＋0＋2)÷3"],
+        wrongChoiceHints: {
+          "(4＋0＋4)÷2": "0も4ページだった日の偏差の二乗です。記録は何日分ありますか。",
+          "(−2＋0＋2)÷3": "二乗した列を使いましょう。",
+        },
+        hints: ["三つの二乗を足し、記録の日数で割りましょう。"],
+      },
+      {
+        id: 'da04-04', label: "元の単位に戻す演算を選ぶ",
+        prompt: "ページと同じ単位で散らばりを表すには、分散にどんな操作をしますか？", answer: "平方根をとる", answerType: 'text',
+        purpose: 'concept-formation', scaffoldLevel: 'medium',
+        choices: ["平方根をとる", "二乗する", "日数でさらに割る"],
+        wrongChoiceHints: {
+          "二乗する": "ページの二乗からページの単位へ戻す操作を考えましょう。",
+          "日数でさらに割る": "日数で割る操作は分散を求めるときに済ませました。",
+        },
+        hints: ["ある量を二乗する前の大きさは、どう求められますか。"],
+      },
+      {
+        id: 'da04-05', label: "展開した交差項の平均を求める",
+        prompt: "展開した中央の項 −2mx の平均を求めると、どうなりますか？", answer: "−2m²", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'light',
+        choices: ["−2m²", "−2m", "0", "＋2m²"],
+        wrongChoiceHints: {
+          "−2m": "−2mは記録ごとに変わりませんが、xの平均はいくつでしょうか。",
+          "0": "ここで平均する項は、符号のある偏差そのものではありません。",
+          "＋2m²": "中央の項の符号を確認しましょう。",
+        },
+        hints: ["−2mをまとめて外に出し、xの平均を代入しましょう。"],
+      },
+      {
+        id: 'da04-06', label: "新しい例に分散の別式を用いる",
+        prompt: "新しい記録 1、2、6 では平均が3、二乗の平均が41/3です。分散はどれですか？", answer: "41/3−9＝14/3", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: ["41/3−9＝14/3", "41/3", "41/3−3", "9−41/3"],
+        wrongChoiceHints: {
+          "41/3": "各値を二乗した平均だけでは、平均からの離れ方を測れません。",
+          "41/3−3": "引くのは平均そのものか、平均を二乗した数かを確かめましょう。",
+          "9−41/3": "どちらの項から引くか、導いた式をたどりましょう。",
+        },
+        hints: ["平均3を二乗してから、二乗の平均より引きましょう。"],
+      },
+      {
+        id: 'da04-07', label: "平行移動の前後を比べる",
+        prompt: "すべてに1を足して 3、5、7 にすると、平均と分散はどうなりますか？", answer: "平均は1増え、分散は同じ", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: ["平均は1増え、分散は同じ", "平均と分散がどちらも1増える", "平均も分散も同じ", "平均は同じで分散が1増える"],
+        wrongChoiceHints: {
+          "平均と分散がどちらも1増える": "値と平均が同じだけ動くと、差も変わるでしょうか。",
+          "平均も分散も同じ": "列全体を数直線の右へ動かしたとき、平均はどこに動きますか。",
+          "平均は同じで分散が1増える": "平均の位置と、平均からの差を一つずつ比べましょう。",
+        },
+        hints: ["3、5、7の平均5を先に求め、差を元の−2、0、＋2と比べましょう。"],
+      },
+      {
+        id: 'da04-08', label: "倍率で偏差が変わる理由を確かめる",
+        prompt: "すべてを2倍して1を足すと 5、9、13 です。新しい偏差を並べるとどうなりますか？", answer: "−4、0、＋4", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'light',
+        choices: ["−4、0、＋4", "−3、1、5", "−2、0、＋2", "−4、0、＋8"],
+        wrongChoiceHints: {
+          "−3、1、5": "1を足したとき、平均も同じだけ動くことを使いましょう。",
+          "−2、0、＋2": "2倍すると、平均との距離はどうなりますか。",
+          "−4、0、＋8": "左と右の値をそれぞれ新しい平均9から見ましょう。",
+        },
+        hints: ["5−9、9−9、13−9を一つずつ求めましょう。"],
+      },
+      {
+        id: 'da04-09', label: "一次変換後の偏差を導く",
+        prompt: "一般に y＝ax＋b とすると、yの偏差はxの偏差の何倍になりますか？", answer: "a倍", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'light',
+        choices: ["a倍", "b倍", "a²倍", "常に同じ"],
+        wrongChoiceHints: {
+          "b倍": "bは値と平均の両方に加わります。",
+          "a²倍": "二乗するのは、偏差を出した次の段階です。",
+          "常に同じ": "値の間隔がa倍になったとき、平均からの差を考えましょう。",
+        },
+        hints: ["yの平均はam＋bです。ax＋bからam＋bを引いてまとめましょう。"],
+      },
+      {
+        id: 'da04-10', label: "負の倍率と標準偏差を区別する",
+        prompt: "y＝−2x＋13に換えます。標準偏差は元の何倍ですか？", answer: "2倍", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: ["2倍", "−2倍", "4倍", "13倍"],
+        wrongChoiceHints: {
+          "−2倍": "標準偏差は0以上の平方根です。倍率の符号を確かめましょう。",
+          "4倍": "4倍になるのは分散です。",
+          "13倍": "13は全体に加える量です。偏差を取るとどうなるでしょうか。",
+        },
+        hints: ["分散の倍率4の平方根をとりましょう。"],
+      },
+      {
+        id: 'da04-11', label: "温度換算で標準偏差の倍率を読む",
+        prompt: "華氏50、59、68度を摂氏に換えます。C＝(5/9)(F−32)を使うと、標準偏差は何倍ですか？", answer: "5/9倍", answerType: 'text',
+        purpose: 'transfer', scaffoldLevel: 'light',
+        choices: ["5/9倍", "9/5倍", "25/81倍", "32倍"],
+        wrongChoiceHints: {
+          "9/5倍": "華氏から摂氏にするときに掛ける数を式で読みましょう。",
+          "25/81倍": "その倍率は分散に対応します。",
+          "32倍": "−32は全体を移す操作です。単位の刻みを変える倍率を探しましょう。",
+        },
+        hints: ["Cの式でFに掛かっている係数を見ましょう。"],
+      },
+    ],
+  }],
+}
+
+export const [mathDataAnalysisDa04Unit] = validateTextbookUnits([rawDa04Unit])

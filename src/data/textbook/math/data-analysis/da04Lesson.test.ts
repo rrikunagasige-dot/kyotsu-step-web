@@ -1,0 +1,67 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { renderToString } from 'katex'
+import { describe, expect, it } from 'vitest'
+import { getTextbookChoices } from '../../../../domain/textbook'
+import { textbookRepository } from '../../../../repositories/textbookRepository'
+import { mathDataAnalysisDa04Unit as unit } from './da04Lesson'
+
+const section = unit.sections[0]
+const figure = (name: string) => readFileSync(resolve(process.cwd(), 'public/assets/math/textbook/data-analysis/da04', name + '.svg'), 'utf8')
+const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
+const variance = (values: number[]) => average(values.map(value => (value - average(values)) ** 2))
+
+describe('DA04 variance and standard deviation', () => {
+  it('registers the eleven decisions, staged choice counts and distractor hints', () => {
+    expect(section.items.map(item => item.answer)).toEqual([
+      '−2ページ', '0', '(4＋0＋4)÷3', '平方根をとる', '−2m²', '41/3−9＝14/3',
+      '平均は1増え、分散は同じ', '−4、0、＋4', 'a倍', '2倍', '5/9倍',
+    ])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4])
+    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph'
+      ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
+      : [])
+    expect(readingIds).toEqual(section.items.map(item => item.id))
+    for (const item of section.items) {
+      expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
+      expect(item.hints).toHaveLength(1)
+    }
+  })
+
+  it('checks both variance formulas, all transformations and the temperature example', () => {
+    const base = [2, 4, 6]
+    expect(variance(base)).toBe(8 / 3)
+    expect(variance([1, 2, 6])).toBe(14 / 3)
+    for (const [a, b] of [[1, 1], [2, 1], [-2, 13], [0, 13]]) {
+      const transformed = base.map(value => a * value + b)
+      expect(average(transformed)).toBe(a * average(base) + b)
+      expect(variance(transformed)).toBeCloseTo(a ** 2 * variance(base))
+      expect(Math.sqrt(variance(transformed))).toBeCloseTo(Math.abs(a) * Math.sqrt(variance(base)))
+    }
+    const fahrenheit = [50, 59, 68]
+    const celsius = fahrenheit.map(value => (value - 32) * 5 / 9)
+    expect(celsius).toEqual([10, 15, 20])
+    expect(Math.sqrt(variance(celsius) / variance(fahrenheit))).toBeCloseTo(5 / 9)
+    for (const values of [base, [1, 2, 6], fahrenheit, celsius]) {
+      expect(variance(values)).toBeCloseTo(average(values.map(value => value ** 2)) - average(values) ** 2)
+    }
+  })
+
+  it('renders formulas, checks the staged table values and preserves the review boundary', async () => {
+    const latex = section.readingFlow.flatMap(block => block.type === 'formula' ? block.parts.flatMap(part => part.type === 'math' ? [part.latex] : []) : [])
+    expect(latex).toHaveLength(4)
+    for (const formula of latex) expect(renderToString(formula, { throwOnError: true })).toContain('katex')
+    expect(figure('squared-deviations-table')).not.toContain('>8/3<')
+    expect(figure('variance-table')).toContain('>8/3<')
+    expect(figure('variance-identity-comparison').match(/>14\/3<\/text>/g)).toHaveLength(2)
+    expect(section.figures).toHaveLength(8)
+    for (const { id, alt } of section.figures) {
+      expect(figure(id)).toContain('viewBox=')
+      expect(alt).toBeTruthy()
+    }
+    expect(await textbookRepository.getById(unit.unitId)).toEqual(unit)
+    expect(unit.status).toBe('review')
+    expect((await textbookRepository.listPublished()).map(entry => entry.unitId)).not.toContain(unit.unitId)
+    expect((await textbookRepository.listLearningSetup()).map(entry => entry.unitId)).not.toContain(unit.unitId)
+  })
+})

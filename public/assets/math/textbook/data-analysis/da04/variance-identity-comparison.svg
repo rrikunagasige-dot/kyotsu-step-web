@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="118" viewBox="0 0 408 118">
+  <rect x="0" y="0" width="408" height="118" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <rect x="8" y="8" width="392" height="34" fill="#dbeafe"/>
+    <path d="M8 8V110" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M190 8V110" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M315 8V110" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M400 8V110" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M8 8H400" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M8 42H400" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M8 76H400" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M8 110H400" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <text x="99" y="31" font-size="15" text-anchor="middle" font-weight="600">求め方</text>
+    <text x="252.5" y="31" font-size="15" text-anchor="middle" font-weight="600">計算</text>
+    <text x="357.5" y="31" font-size="15" text-anchor="middle" font-weight="600">分散</text>
+    <text x="99" y="65" font-size="15" text-anchor="middle" font-weight="400">偏差の二乗の平均</text>
+    <text x="252.5" y="65" font-size="15" text-anchor="middle" font-weight="400">(4＋1＋9)÷3</text>
+    <text x="357.5" y="65" font-size="15" text-anchor="middle" font-weight="400">14/3</text>
+    <text x="99" y="99" font-size="15" text-anchor="middle" font-weight="400">二乗の平均−平均の二乗</text>
+    <text x="252.5" y="99" font-size="15" text-anchor="middle" font-weight="400">41/3−9</text>
+    <text x="357.5" y="99" font-size="15" text-anchor="middle" font-weight="400">14/3</text>
+  </g>
+</svg>

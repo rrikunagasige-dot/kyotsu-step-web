@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="152" viewBox="0 0 408 152">
+  <rect x="0" y="0" width="408" height="152" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <rect x="8" y="8" width="392" height="34" fill="#dbeafe"/>
+    <path d="M8 8V144" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M140 8V144" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M270 8V144" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M400 8V144" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M8 8H400" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M8 42H400" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M8 76H400" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M8 110H400" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <path d="M8 144H400" fill="none" stroke="#8999aa" stroke-width="1.5"/>
+    <text x="74" y="31" font-size="15" text-anchor="middle" font-weight="600">記録（ページ）</text>
+    <text x="205" y="31" font-size="15" text-anchor="middle" font-weight="600">偏差（ページ）</text>
+    <text x="335" y="31" font-size="15" text-anchor="middle" font-weight="600">偏差の二乗</text>
+    <text x="74" y="65" font-size="15" text-anchor="middle" font-weight="400">2</text>
+    <text x="205" y="65" font-size="15" text-anchor="middle" font-weight="400">−2</text>
+    <text x="335" y="65" font-size="15" text-anchor="middle" font-weight="400">4</text>
+    <text x="74" y="99" font-size="15" text-anchor="middle" font-weight="400">4</text>
+    <text x="205" y="99" font-size="15" text-anchor="middle" font-weight="400">0</text>
+    <text x="335" y="99" font-size="15" text-anchor="middle" font-weight="400">0</text>
+    <text x="74" y="133" font-size="15" text-anchor="middle" font-weight="400">6</text>
+    <text x="205" y="133" font-size="15" text-anchor="middle" font-weight="400">＋2</text>
+    <text x="335" y="133" font-size="15" text-anchor="middle" font-weight="400">4</text>
+  </g>
+</svg>

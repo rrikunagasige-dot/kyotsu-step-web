@@ -218,9 +218,14 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
   const wideMathChoices = unit.subject === 'math-1a'
     && activeItem?.answerType === 'formula'
     && activeChoices.some(choice => choice.length > 27 || choice.includes('\\quad'))
-  const activeHint = activeItem && activeRecord && !isTextbookItemResolved(activeItem, activeRecord) && activeRecord.attemptCount > 0 && activeItem.hints.length
-    ? activeItem.hints[Math.min(activeRecord.attemptCount - 1, activeItem.hints.length - 1)]
-    : undefined
+  let activeHint: string | undefined
+  if (activeItem && activeRecord && !isTextbookItemResolved(activeItem, activeRecord) && activeRecord.attemptCount > 0) {
+    const lastAnswer = normalizeTextbookAnswer(activeRecord.value)
+    const wrongChoiceHint = activeRecord.attemptCount === 1 && activeItem.wrongChoiceHints
+      ? Object.entries(activeItem.wrongChoiceHints).find(([choice]) => normalizeTextbookAnswer(choice) === lastAnswer)?.[1]
+      : undefined
+    activeHint = wrongChoiceHint ?? activeItem.hints[Math.min(activeRecord.attemptCount - 1, activeItem.hints.length - 1)]
+  }
   const continuousLesson = unit.sections.length === 1 && section.id === 'lesson'
 
   const visibleBlocksInGroup = (group: TextbookReadingBlock[]) => {
@@ -375,6 +380,10 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
   }
 
   const renderBlockWithReviewMark = (block: TextbookReadingBlock) => {
+    if ((block.type === 'paragraph' || block.type === 'figure') && block.hideAfterItemId) {
+      const item = section.items.find(candidate => candidate.id === block.hideAfterItemId)
+      if (item && isTextbookItemResolved(item, currentProgress?.answers[item.id])) return null
+    }
     const mark = reviewMarks?.[block.id]
     if (!mark) return renderBlock(block)
     return (

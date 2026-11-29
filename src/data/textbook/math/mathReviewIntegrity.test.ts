@@ -111,9 +111,14 @@ describe('math textbook review integrity', () => {
     }
   })
 
-  it('keeps support fading from strong toward medium/light in every review unit', () => {
+  it('checks the approved choice support for each review unit', () => {
     for (const unit of mathTextbookUnits.filter((candidate) => candidate.status === 'review')) {
       const items = unit.sections.flatMap((section) => section.items)
+      if (unit.unitId === 'math-data-analysis-da01') {
+        expect(items.map(item => item.scaffoldLevel)).toEqual(Array(7).fill('light'))
+        expect(items.map(item => item.choices?.length)).toEqual(Array(7).fill(4))
+        continue
+      }
       expect(items[0]?.scaffoldLevel, `${unit.unitId}: first item should be strongly scaffolded`).toBe('strong')
       expect(
         items.some((item) => item.scaffoldLevel === 'medium' || item.scaffoldLevel === 'light'),

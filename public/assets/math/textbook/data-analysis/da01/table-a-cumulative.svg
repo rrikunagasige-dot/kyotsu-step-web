@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="186" viewBox="0 0 408 186">
+  <rect width="408" height="186" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <rect x="8" y="8" width="392" height="34" fill="#dbeafe"/>
+    <path d="M8 8V178" stroke="#718096"/>
+    <path d="M162 8V178" stroke="#718096"/>
+    <path d="M226 8V178" stroke="#718096"/>
+    <path d="M302 8V178" stroke="#718096"/>
+    <path d="M400 8V178" stroke="#718096"/>
+    <path d="M8 8H400" stroke="#718096"/>
+    <text x="85" y="31" font-size="15" text-anchor="middle" font-weight="600">通学時間（分）</text>
+    <text x="194" y="31" font-size="15" text-anchor="middle" font-weight="600">度数（人）</text>
+    <text x="264" y="31" font-size="15" text-anchor="middle" font-weight="600">累積度数</text>
+    <text x="351" y="31" font-size="15" text-anchor="middle" font-weight="600">累積相対度数</text>
+    <path d="M8 42H400" stroke="#718096"/>
+    <text x="85" y="65" font-size="15" text-anchor="middle" font-weight="400">10以上15未満</text>
+    <text x="194" y="65" font-size="15" text-anchor="middle" font-weight="400">2</text>
+    <text x="264" y="65" font-size="15" text-anchor="middle" font-weight="400">2</text>
+    <text x="351" y="65" font-size="15" text-anchor="middle" font-weight="400">2/12</text>
+    <path d="M8 76H400" stroke="#718096"/>
+    <text x="85" y="99" font-size="15" text-anchor="middle" font-weight="400">15以上20未満</text>
+    <text x="194" y="99" font-size="15" text-anchor="middle" font-weight="400">3</text>
+    <text x="264" y="99" font-size="15" text-anchor="middle" font-weight="400">5</text>
+    <text x="351" y="99" font-size="15" text-anchor="middle" font-weight="400">5/12</text>
+    <path d="M8 110H400" stroke="#718096"/>
+    <text x="85" y="133" font-size="15" text-anchor="middle" font-weight="400">20以上25未満</text>
+    <text x="194" y="133" font-size="15" text-anchor="middle" font-weight="400">5</text>
+    <text x="264" y="133" font-size="15" text-anchor="middle" font-weight="400">10</text>
+    <text x="351" y="133" font-size="15" text-anchor="middle" font-weight="400">10/12</text>
+    <path d="M8 144H400" stroke="#718096"/>
+    <text x="85" y="167" font-size="15" text-anchor="middle" font-weight="400">25以上30未満</text>
+    <text x="194" y="167" font-size="15" text-anchor="middle" font-weight="400">2</text>
+    <text x="264" y="167" font-size="15" text-anchor="middle" font-weight="400">12</text>
+    <text x="351" y="167" font-size="15" text-anchor="middle" font-weight="400">1</text>
+    <path d="M8 178H400" stroke="#718096"/>
+  </g>
+</svg>

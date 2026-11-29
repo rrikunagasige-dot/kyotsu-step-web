@@ -32,6 +32,7 @@ export const TextbookItemSchema = z.object({
   purpose: TextbookQuestionPurposeSchema.optional(),
   scaffoldLevel: TextbookScaffoldLevelSchema.default('strong'),
   hints: z.array(z.string().min(1)).max(3).default([]),
+  wrongChoiceHints: z.record(z.string().min(1), z.string().min(1)).optional(),
   unit: z.string().optional(),
 })
 
@@ -77,9 +78,9 @@ export const TextbookReadingBlockSchema = z.discriminatedUnion('type', [
     speaker: z.enum(['hanako', 'taro', 'teacher']),
     text: z.string().min(1),
   }),
-  z.object({ id: IdSchema, type: z.literal('paragraph'), parts: z.array(TextbookReadingPartSchema).min(1), derivationId: IdSchema.optional() }),
+  z.object({ id: IdSchema, type: z.literal('paragraph'), parts: z.array(TextbookReadingPartSchema).min(1), derivationId: IdSchema.optional(), hideAfterItemId: IdSchema.optional() }),
   z.object({ id: IdSchema, type: z.literal('formula'), parts: z.array(TextbookReadingPartSchema).min(1), derivationId: IdSchema.optional() }),
-  z.object({ id: IdSchema, type: z.literal('figure'), figureId: IdSchema }),
+  z.object({ id: IdSchema, type: z.literal('figure'), figureId: IdSchema, hideAfterItemId: IdSchema.optional() }),
   z.object({ id: IdSchema, type: z.literal('note'), text: z.string().min(1), derivationId: IdSchema.optional() }),
 ])
 
@@ -167,6 +168,16 @@ export const TextbookUnitSchema = TextbookUnitBaseSchema.superRefine((unit, cont
       if (itemIds.has(item.id)) context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'items', itemIndex, 'id'], message: 'item id が重複しています' })
       itemIds.add(item.id)
 
+      if (item.wrongChoiceHints) {
+        const answer = normalizeChoiceValue(item.answer)
+        const wrongChoices = new Set(item.choices?.map(normalizeChoiceValue).filter(choice => choice !== answer))
+        const hintChoices = Object.keys(item.wrongChoiceHints).map(normalizeChoiceValue)
+        if (!wrongChoices.size || hintChoices.length !== wrongChoices.size ||
+            new Set(hintChoices).size !== hintChoices.length || hintChoices.some(choice => !wrongChoices.has(choice))) {
+          context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'items', itemIndex, 'wrongChoiceHints'], message: '個別ヒントは明示された誤答ごとに1件ずつ指定してください' })
+        }
+      }
+
       if (unit.schemaVersion === '1.1' && unit.status === 'published') {
         if (!item.choices?.length) {
           context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'items', itemIndex, 'choices'], message: '公開済み schemaVersion 1.1 item には明示的な choices が必要です' })
@@ -208,6 +219,15 @@ export const TextbookUnitSchema = TextbookUnitBaseSchema.superRefine((unit, cont
     section.readingFlow.forEach((block, blockIndex) => {
       if (block.type === 'figure' && !figureIds.has(block.figureId)) {
         context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, 'figureId'], message: `存在しない figure 参照: ${block.figureId}` })
+      }
+
+      if ((block.type === 'paragraph' || block.type === 'figure') && block.hideAfterItemId) {
+        const containsInteraction = block.type === 'paragraph'
+          ? block.parts.some(part => part.type === 'choice')
+          : section.figures.some(figure => figure.id === block.figureId && figure.overlays.length > 0)
+        if (!sectionItemIds.has(block.hideAfterItemId) || containsInteraction) {
+          context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, 'hideAfterItemId'], message: '表示条件には同じ節の設問を指定し、回答操作を含まないブロックに付けてください' })
+        }
       }
       if (block.type === 'paragraph' || block.type === 'formula') {
         block.parts.forEach((part, partIndex) => {

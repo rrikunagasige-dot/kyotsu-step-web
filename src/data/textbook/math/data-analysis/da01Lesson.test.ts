@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { TextbookUnitSchema } from '../../../../domain/textbookSchema'
+import { textbookRepository } from '../../../../repositories/textbookRepository'
+import { mathDataAnalysisDa01Unit as unit } from './da01Lesson'
+
+describe('DA01 data analysis pilot', () => {
+  const section = unit.sections[0]
+  const svg = (name: string) => readFileSync(resolve(process.cwd(), 'public/assets/math/textbook/data-analysis/da01', name + '.svg'), 'utf8')
+
+  it('registers the seven approved choices and distractor sets in the reading order', () => {
+    const approvedChoices = [
+      ['10分以上15分未満', '15分以上20分未満', '両方の区間', 'どちらの区間にも入らない'],
+      ['4', '5', '6', '3'],
+      ['20分から25分までを覆い、高さは5人', '20分から25分までを覆い、高さは3人', '15分から20分までを覆い、高さは5人', '22分から23分までを覆い、高さは5人'],
+      ['20分以上25分未満の階級が最も多い', '20分ちょうどの人が5人いる', '20分以上25分未満の人が全員の半分以上いる', '25分ちょうどの人はいない'],
+      ['3割', '4割', '7割', '8割'],
+      ['(3+5)/10', '(3+5)/12', '5/12', '12/(3+5)'],
+      ['3+5', '2+3', '2+3+5', '2+3+5+2'],
+    ]
+    expect(section.items.map(item => item.choices)).toEqual(approvedChoices)
+    expect(section.items.map((item, index) => approvedChoices[index].indexOf(item.answer))).toEqual([1, 1, 0, 0, 2, 1, 2])
+    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph'
+      ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
+      : [])
+    expect(readingIds).toEqual(section.items.map(item => item.id))
+    for (const item of section.items) {
+      expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(item.choices?.filter(choice => choice !== item.answer).sort())
+      expect(item.hints).toHaveLength(1)
+    }
+  })
+
+  it('rejects a missing wrong-choice hint or a visibility rule on the question itself', () => {
+    const badHint = structuredClone(unit)
+    delete badHint.sections[0].items[0].wrongChoiceHints?.['両方の区間']
+    expect(TextbookUnitSchema.safeParse(badHint).success).toBe(false)
+
+    const badVisibility = structuredClone(unit)
+    const question = badVisibility.sections[0].readingFlow.find(block => block.id === 'ask-da01-01')
+    if (question?.type !== 'paragraph') throw new Error('DA01-01 is missing')
+    question.hideAfterItemId = 'da01-01'
+    expect(TextbookUnitSchema.safeParse(badVisibility).success).toBe(false)
+  })
+
+  it('uses adjacent, equal-width bars and cumulative values consistent with the class totals', () => {
+    expect(section.figures).toHaveLength(7)
+    for (const { src, alt } of section.figures) {
+      expect(readFileSync(resolve(process.cwd(), 'public', '.' + src), 'utf8')).toContain('viewBox=')
+      expect(alt).toBeTruthy()
+    }
+    for (const [name, counts] of [
+      ['histogram-a-start', [2]],
+      ['histogram-a-complete', [2, 3, 5, 2]],
+      ['histogram-b', [2, 3, 4, 1]],
+      ['histogram-b-highlighted', [2, 3, 4, 1]],
+    ] as const) {
+      const bars = [...svg(name).matchAll(/<rect x="(\d+)" y="(\d+)" width="79" height="(\d+)"/g)]
+      expect(bars.map(bar => Number(bar[1]))).toEqual(counts.map((_, index) => 51 + index * 79))
+      expect(bars.map(bar => Number(bar[2]) + Number(bar[3]))).toEqual(counts.map(() => 198))
+      expect(bars.map(bar => Number(bar[3]) / 29)).toEqual(counts)
+    }
+    expect([...svg('table-a-cumulative').matchAll(/x="264"[^>]+>(\d+)<\/text>/g)].map(cell => Number(cell[1]))).toEqual([2, 5, 10, 12])
+    expect([...svg('table-a-cumulative').matchAll(/x="351"[^>]+>([0-9/]+)<\/text>/g)].map(cell => cell[1])).toEqual(['2/12', '5/12', '10/12', '1'])
+  })
+
+  it('resolves the review unit directly and omits it from both normal lists', async () => {
+    expect(await textbookRepository.getById(unit.unitId)).toEqual(unit)
+    expect(unit.status).toBe('review')
+    expect((await textbookRepository.listPublished()).map(entry => entry.unitId)).not.toContain(unit.unitId)
+    expect((await textbookRepository.listLearningSetup()).map(entry => entry.unitId)).not.toContain(unit.unitId)
+  })
+})

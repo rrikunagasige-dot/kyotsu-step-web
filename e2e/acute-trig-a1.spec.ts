@@ -43,6 +43,25 @@ for (const width of [320, 390, 430, 1440]) {
       await expect(choices).toHaveCount(3)
       await expect(blank).toHaveText('［　］')
       await expect(explanation).toHaveCount(0)
+      if (i === 2 || i === 3) {
+        await expect(figure.getByText('AB＝5 m', { exact: true })).toBeVisible()
+        await expect(figure.getByText('AD＝10 m', { exact: true })).toBeVisible()
+        expect(await figure.evaluate(svg => {
+          const bounds = svg.getBoundingClientRect()
+          const labels = Array.from(svg.querySelectorAll('text'))
+          return labels.every(label => {
+            const box = label.getBoundingClientRect()
+            return box.left >= bounds.left && box.right <= bounds.right
+              && box.top >= bounds.top && box.bottom <= bounds.bottom
+              && labels.every(other => {
+                if (label === other) return true
+                const nearby = other.getBoundingClientRect()
+                return box.right <= nearby.left || box.left >= nearby.right
+                  || box.bottom <= nearby.top || box.top >= nearby.bottom
+              })
+          })
+        })).toBe(true)
+      }
       if (i === 2) await expect(figure.getByText('6 m')).toHaveCount(0)
       if (i === 4) await expect(lesson.locator('#a1-prompt')).toContainText('正弦 sin A')
       if (i >= 5) {

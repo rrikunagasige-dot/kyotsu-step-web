@@ -436,6 +436,149 @@ def verify_implementation(rt, plan, previous, args, prior_files):
                  "head": rt.store.head, "stages": passed, "next": rt.next(work)})
 
 
+
+def record_post_build_review(rt, work, node, source, claim, role, proof, target_ref, target_hash, report):
+    from store import digest
+    from team_transport import capture_harness, record_output, reconcile_task, register_task
+
+    task = rt.task(work, node)
+    target = rt.store.get(target_ref)
+    actor = report["agent"]
+    task_ref = report["taskRef"]
+    assert report["verdict"] in {"PASS", "FAIL"} and report["candidate"] == source
+    assert target["sourceSHA"] == source and target["inputHash"] == task["input_hash"]
+    assert target_hash in target["artifactHashes"].values()
+    seen = capture_harness(rt, work, {"agentRef": actor, "taskRef": task_ref, "parentRef": "/root",
+        "toolName": "collaboration.spawn_agent", "attestationMethod": "transcribed-tool-result",
+        "rawResult": {"task_name": actor}})["artifactRef"]
+    packet = {"baseNodeInputHash": task["input_hash"], "sourceSHA": source,
+              "sourceRefs": [*task["node"]["source_refs"], *report["sources"]], "nativeEvidenceRefs": proof,
+              "authorHistory": [{"claimRef": claim, "facet": "render", "block": task["node"]["block"],
+                                 "semanticContributorRefs": ["/root"]}],
+              "contextExposure": {"forkMode": "none", "authorRationaleVisibleAtFirstPass": False},
+              "taskInstruction": report["instruction"], "targetManifestRef": target_ref}
+    packet["packetHash"] = digest(packet)
+    assignment = {"assignmentId": task_ref, "node": node, "block": task["node"]["block"],
+                  "facet": "render", "claimRefs": [claim], "performerRef": actor, "role": "reviewer",
+                  "roleEpoch": 1, "inputHash": task["input_hash"], "sourceSHA": source,
+                  "artifactHashes": target["artifactHashes"], "writeMode": "READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX",
+                  "allowedPaths": [], "dependsOnTasks": [], "budget": {"tokenBudget": None},
+                  "independent": True, "targetManifestRef": target_ref}
+    reg = register_task(rt, work, assignment, packet, {"agentRef": actor, "taskRef": task_ref,
+        "parentRef": "/root", "attestationMethod": "transcribed-tool-result", "logicalRole": role, "toolResultRef": seen})
+    first_ref = rt.store.put({"assignmentHash": reg["assignmentHash"], "packetHash": packet["packetHash"],
+                             "agentRef": actor, "recordType": "collector-summary", "text": report["firstPass"]})
+    findings = []
+    if report["verdict"] == "FAIL":
+        findings.append({"findingId": "A1-G2-COUNTING-CHAPTER-ACEF",
+                         "claimRef": claim, "facet": "render", "reason": report["summary"],
+                         "evidenceRefs": proof, "resolution": "OPEN"})
+    decision = {"assignmentHash": reg["assignmentHash"], "packetHash": packet["packetHash"],
+                "performerRef": actor, "kind": "review", "claimRef": claim, "facet": "render",
+                "reviewKind": "learner-visible-review", "targetHash": target_hash, "verdict": report["verdict"],
+                "findings": findings, "authorSeparation": True, "sourceFirst": True, "firstPass": True,
+                "firstPassArtifactRef": first_ref, "evidenceRefs": proof,
+                "rationale": report["summary"] + " " + report["limits"]}
+    transcript = capture_harness(rt, work, {"agentRef": actor, "taskRef": task_ref, "channel": "subagent-message",
+        "rawResult": {"recordType": "collector-summary", "text": report["summary"], "limits": report["limits"]},
+        "structuredOutputHash": digest(decision), "attestationMethod": "transcribed-tool-result"})["artifactRef"]
+    saved = record_output(rt, work, reg["registrationRef"], {**decision, "harnessOutputRef": transcript})
+    done = capture_harness(rt, work, {"agentRef": actor, "taskRef": task_ref, "toolName": "collaboration.list_agents",
+        "observedStatus": "COMPLETED", "rawResult": {"agent_name": actor, "agent_status": "completed"},
+        "attestationMethod": "transcribed-tool-result"})["artifactRef"]
+    reconcile_task(rt, work, reg["registrationRef"], "COMPLETED", [done])
+    return reg["registrationRef"], saved["outputRef"]
+
+
+def final_audit(rt, plan, previous, args, prior_files):
+    from capabilities import run_stage
+    from team_transport import bind_target
+
+    work = plan["work_id"]
+    source = plan["source_sha"]
+    integration = plan["releaseIntegration"]
+    record = integration["finalAudit"]
+    active_release = read(args.archives / "live-release.json")
+    assert active_release["sourceSHA"] == record["expectedLive"] == active_release["countingChapter"]["sourceSHA"]
+    assert active_release["countingChapter"]["previousSourceSHA"] == integration["servedBase"]
+    assert active_release["countingChapter"]["lessons"] == 19 and active_release["countingChapter"]["questions"] == 89
+    checked = (args.archives / "public-difference.txt").read_text().splitlines()
+    assert set(checked) == set(record["newPublishedPaths"]) and len(checked) == 117
+    assert active_release["storageKey"] == "kyotsu-step-gate3-math-20261023"
+    state = rt.state(work)
+    assert state["results"]["C08_VERIFY@A1"]["verdict"] == "PASS"
+    index_path, = plan["blocks"][0]["sources"]
+    index = read(args.root / index_path)
+    packet_path = args.archives / "a1-design.json"
+    assert sha(packet_path.read_bytes()) == integration["designReadiness"]["packetSha256"]
+    ir = read(packet_path)["ir"]
+    permit = record["approval"]
+    rt.user(work, "continue", permit["answer"], plan["proposal"]["hash"], permit["reference"],
+            release_unit="acute-trig-a1", event_id="A1-2755-FINAL-AUDIT-REGISTRATION")
+    proof = sorted(key for key, evidence in state["evidence"].items()
+                   if evidence["kind"] in ("ci", "capture", "screenshot"))
+    public_check = rt.evidence(work, "check", {"status": "PASS", "source_sha": source, "checks": {
+        "currentPublicSource": active_release["sourceSHA"], "reviewedPublicSource": integration["servedBase"],
+        "storageKey": active_release["storageKey"], "missingPublicPaths": checked}}, source_ref=
+        "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json", verification_level="local_execution")
+    proof.append(public_check)
+    image_hashes = {Path(e["data"]["path"]).name: e["data"]["sha256"] for e in state["evidence"].values()
+                    if e["kind"] == "screenshot"}
+    assert image_hashes == integration["capture"]["images"]
+    image_target = image_hashes["a1-03-before-320.png"]
+    case_record = rt.store.get(state["results"]["C03_PATTERN@A1"]["artifact"])
+
+    def audited(node, inputs, claim, key, role, fields):
+        result = run_stage(rt, work, inputs)
+        assert result["node"] == node
+        assert all(rt.store.get(re)["status"] in ("PASS", "NEEDS_AI_REVIEW") for re in result["receipts"])
+        target = bind_target(rt, work, node, "render", result["receipts"], proof, image_hashes)["targetManifestRef"]
+        reg, out = record_post_build_review(rt, work, node, source, claim, role, proof, target, image_target,
+                                            record["reports"][key])
+        request = result["aiRequest"]
+        rt.submit(work, node, result["claimToken"], {
+            **fields, "verdict": record["reports"][key]["verdict"], "evidence_refs": proof, "capability_receipts": result["receipts"],
+            "teamCollection": {"submissionActor": "M", "registrationRefs": [reg], "outputRefs": [out]},
+            "aiReview": {"requestHash": request["requestHash"], "inputHash": request["task"]["input_hash"],
+                         "reviewer": "/root", "evidence": [out]},
+        })
+        return target
+
+    semantic = audited("C09_SEMANTIC@A1", {
+        "source.audit": {"coverage": index["coverage"], "sourceBlocks": index["blocks"], "candidate": ir},
+        "novice.audit": {"ir": ir}}, "implemented-visible", "semantics", "A", {
+        "reasoning_review": integration["designRegistration"]["reports"]["design"]["summary"],
+        "prose_figure_review": record["reports"]["semantics"]["summary"],
+        "choice_review": "All eight decisions and hints, correction, progress and four viewport widths were verified.",
+        "case_dispositions": case_record["case_dispositions"], "unknowns": [],
+    })
+    rows = [
+        {"artifact": index_path, "surface": "Fixed source coverage and material semantics"},
+        {"artifact": "Integrated existing curriculum", "surface": "Historical 27557afb source; C03 through C05 retained on that baseline"},
+        {"artifact": "A1 application", "surface": "Four widths and two exact images of screen 3"},
+        {"artifact": "Existing progress", "surface": "Byte-matched builds and synthetic history transfer"},
+        {"artifact": "Cross-unit tests", "surface": "Exact shared test suite and published counting items"},
+    ]
+    for row in rows:
+        row.update(block_id="A1", version=source, status="PASS", evidence_refs=proof)
+    rows.append({"artifact": "Current public counting chapter", "block_id": "A1", "version": source,
+                 "surface": "117 live-only paths for the 19 published lessons are missing from this candidate",
+                 "status": "FAIL", "new_regression": True, "evidence_refs": proof})
+    audits = audited("G2_AUDIT@acute-trig-a1", {"protected.verify": {}, "impact.inventory": {}},
+        "integrated-release", "integration", "B", {
+        "audit_rows": rows, "release_readiness": "BLOCKED", "impact_sweep_completion": "BLOCKED", "unknowns": [],
+        "audit_method": {"method": "Independent review of the public baseline, exact source, test evidence and history transfer.",
+                         "reviewer": record["reports"]["integration"]["agent"], "independent": True,
+                         "independence_evidence": record["reports"]["integration"]["firstPass"]},
+    })
+    next_task = rt.next(work)
+    assert next_task["status"] == "FAILED" and next_task["node"] == "G2_AUDIT@acute-trig-a1"
+    assert not rt.state(work)["external"]
+    finish_delta(args, prior_files, {"work": work, "candidate": source, "priorHead": record["head"],
+        "head": rt.store.head, "stages": {"C09_SEMANTIC@A1": "PASS", "G2_AUDIT@acute-trig-a1": "FAIL"},
+        "semanticTarget": semantic, "auditTarget": audits, "next": next_task})
+
+
 def main():
     cli = argparse.ArgumentParser()
     for key in ("root", "archives", "store", "plan", "out", "delta"):
@@ -463,8 +606,11 @@ def main():
     implementation = integration.get("implementationCheck")
     if implementation:
         replay_registration(args.archives / f"{implementation['artifact']}.zip", implementation, args.store)
+    final = integration.get("finalAudit")
+    if final:
+        replay_registration(args.archives / f"{final['artifact']}.zip", final, args.store)
     runtime = Runtime(args.store, root)
-    boundary = implementation or registration or ready or resume
+    boundary = final or implementation or registration or ready or resume
     expected_head = boundary["head"] if boundary else integration["historicalHead"]
     assert runtime.store.head == expected_head
     work = plan["work_id"]
@@ -491,7 +637,9 @@ def main():
     if resume:
         for name, image in images.items():
             write_identical(root / "a1-current-capture" / name, image)
-        if implementation:
+        if final:
+            final_audit(runtime, plan, previous, args, prior_files)
+        elif implementation:
             verify_implementation(runtime, plan, previous, args, prior_files)
         elif registration:
             submit_design(runtime, plan, previous, args, prior_files)

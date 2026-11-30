@@ -55,7 +55,7 @@ jobs:
           import sys
           record = json.loads(Path(sys.argv[1]).read_bytes())["releaseIntegration"]
           ids = [*(item["id"] for item in record["historyArchives"]), record["capture"]["artifact"]]
-          for phase in ("resumption", "designReadiness", "designRegistration", "implementationCheck"):
+          for phase in ("resumption", "designReadiness", "designRegistration", "implementationCheck", "finalAudit"):
               if phase in record:
                   ids.append(record[phase]["artifact"])
           for artifact in ids:
@@ -69,6 +69,11 @@ jobs:
               "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o "$workspace/archives/$id.zip"
           done < "$workspace/ids.txt"
           curl --fail --silent --show-error --location --retry 2 --max-time 30             'https://raw.githubusercontent.com/rrikunagasige-dot/kyotsu-step-web/5e647d7435e64eacbca75e06040f8af58f44e997/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json'             -o "$workspace/archives/a1-design.json"
+          if grep -q '"finalAudit"' "runner/$RECORDS/A1_REAUDIT_PLAN.json"; then
+            curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json?geometry-audit=$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" > "$workspace/archives/live-release.json"
+            git -C source fetch --no-tags --depth=1 origin 27557afb8272c133dfb0f80a43eafcbe7a907a38 acef5f0bda202e13142c3881489467ad916e7735
+            git -C source diff --name-only 27557afb8272c133dfb0f80a43eafcbe7a907a38 acef5f0bda202e13142c3881489467ad916e7735 > "$workspace/archives/public-difference.txt"
+          fi
           (cd source && pnpm install --frozen-lockfile --ignore-scripts)
           python3 -B "runner/$RECORDS/A1_REGISTER.py" --root source --archives "$workspace/archives" \
             --store "$workspace/store" --plan "runner/$RECORDS/A1_REAUDIT_PLAN.json" \

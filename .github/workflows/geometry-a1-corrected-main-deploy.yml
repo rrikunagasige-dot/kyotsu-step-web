@@ -1,0 +1,234 @@
+name: Publish the authorized acute trigonometry correction
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/geometry-a1-corrected-main-deploy.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  A1_SOURCE: 6c89d5f155c032541eb8ff0b7c4a1d8fb062d613
+  A1_BASE: acef5f0bda202e13142c3881489467ad916e7735
+  A1_DRIVER_BASE: 8b11376e10a67a266df2c7d371b3daae09a75d49
+  A1_PREVIOUS: 1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68
+  A1_LEDGER_HEAD: 92fe6cd0229732326275a97aa18acfb171e04411a4da972aec4352f19d89f962
+  A1_AUDIT_JSON: d3efe7633e5ddc3f6f5d9a26b26d3c4055c6d0050e07408fef538378c4ab1924
+  A1_DIST: 160e485779d4f576cd18a45858e3a8d01db4a4a5f4d09922ef813c6a703c6ade
+  A1_PROPOSAL: e35e3ea633d3c3a1f78e6ce2ed9ca2d19ab97cf07c4db96b7d21ef0e4522d8eb
+  A1_SITE: https://rrikunagasige-dot.github.io/kyotsu-step-web/
+  A1_ROUTE: '#/learning/textbook/math-geometry-acute-trig-a1'
+  VITE_BASE_PATH: /kyotsu-step-web/
+  VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+  VITE_PREVIEW_COMMIT: 6c89d5f155c032541eb8ff0b7c4a1d8fb062d613
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      previous_manifest_sha: ${{ steps.previous.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          path: driver
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_SOURCE }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: app
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46343856751
+          name: geometry-a1-full-counting-formal-audit-delta
+          path: ${{ runner.temp }}/a1-audit
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46342613675
+          name: geometry-a1-full-counting-fixed-browser
+          path: ${{ runner.temp }}/a1-browser
+      - name: Check exact candidate, audit, trigger and current public source
+        id: previous
+        working-directory: app
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git -C ../driver rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../driver show -s --format=%P HEAD)" = "$A1_DRIVER_BASE"
+          test "$(git -C ../driver diff --name-only HEAD^ HEAD)" = .github/workflows/geometry-a1-corrected-main-deploy.yml
+          test "$(git rev-parse HEAD)" = "$A1_SOURCE"
+          test "$(git rev-parse HEAD^^)" = "$A1_BASE"
+          test "$(cat "$RUNNER_TEMP/a1-browser/source-sha.txt")" = "$A1_SOURCE"
+          printf '%s  %s\n' "$A1_AUDIT_JSON" "$RUNNER_TEMP/a1-audit/audit.json" | sha256sum --check
+          curl -fsS --retry 2 --max-time 20 -H 'Cache-Control: no-cache' "${A1_SITE}release.json?a1-before=$GITHUB_RUN_ID" > "$RUNNER_TEMP/a1-prior.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          e = os.environ
+          t = Path(e['RUNNER_TEMP'])
+          audit = json.loads((t / 'a1-audit/audit.json').read_bytes())
+          assert audit['source'] == e['A1_SOURCE'] and audit['against'] == e['A1_BASE']
+          assert audit['head'] == e['A1_LEDGER_HEAD'] and audit['node'] == 'G2_AUDIT@acute-trig-a1'
+          assert audit['verdict'] == audit['semantic'] == audit['candidateRechecks'] == 'PASS'
+          assert audit['wholeTestSuite'] == 946 and audit['next'] == 'G3_HOST@acute-trig-a1'
+          prior = json.loads((t / 'a1-prior.json').read_bytes())
+          assert prior['sourceSHA'] == prior['source_sha'] == e['A1_BASE']
+          assert prior['workflowSHA'] == e['A1_DRIVER_BASE']
+          assert prior['storageKey'] == e['VITE_STORAGE_NAMESPACE']
+          assert prior['a1']['sourceSHA'] == e['A1_PREVIOUS'] and prior['a1']['route'] == e['A1_ROUTE']
+          chapter = prior['countingChapter']
+          assert (chapter['sourceSHA'], chapter['lessons'], chapter['questions']) == (e['A1_BASE'], 19, 89)
+          PY
+          digest=$(sha256sum "$RUNNER_TEMP/a1-prior.json" | cut -d ' ' -f 1)
+          echo "sha=$digest" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: app/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild and compare every tested distribution file
+        working-directory: app
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/a1-dist-sha256.txt"
+          printf '%s  %s\n' "$A1_DIST" "$RUNNER_TEMP/a1-dist-sha256.txt" | sha256sum --check
+          cmp "$RUNNER_TEMP/a1-dist-sha256.txt" "$RUNNER_TEMP/a1-browser/dist-sha256.txt"
+      - name: Preserve release metadata and record this scoped publication
+        working-directory: app
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          e = os.environ
+          t = Path(e['RUNNER_TEMP'])
+          prior = json.loads((t / 'a1-prior.json').read_bytes())
+          authorization = {
+              'operation': 'DEPLOY', 'approved': True, 'releaseUnit': 'acute-trig-a1',
+              'proposalHash': e['A1_PROPOSAL'], 'auditHead': e['A1_LEDGER_HEAD'],
+              'previousPublicSource': e['A1_BASE'], 'sourceSHA': e['A1_SOURCE'],
+              'route': e['A1_ROUTE'], 'workflowSHA': e['GITHUB_SHA'], 'run': int(e['GITHUB_RUN_ID']),
+          }
+          (t / 'a1-publication.json').write_text(json.dumps(authorization, indent=2) + '\n')
+          updated = dict(prior, sourceSHA=e['A1_SOURCE'], source_sha=e['A1_SOURCE'], workflowSHA=e['GITHUB_SHA'])
+          updated['a1'] = {
+              'work': 'W-MATH-GEOMETRY-A1-CORRECTED-REVIEW-20261130',
+              'releaseUnit': 'acute-trig-a1', 'route': e['A1_ROUTE'], 'sourceSHA': e['A1_SOURCE'],
+              'previousSourceSHA': e['A1_BASE'], 'previousA1SourceSHA': e['A1_PREVIOUS'],
+              'distManifestSHA256': e['A1_DIST'], 'auditRun': 46343856751,
+              'evidenceRun': 46342613675, 'run': int(e['GITHUB_RUN_ID']),
+          }
+          Path('dist/release.json').write_text(json.dumps(updated, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-corrected-publication-proof
+          path: |
+            ${{ runner.temp }}/a1-dist-sha256.txt
+            ${{ runner.temp }}/a1-prior.json
+            ${{ runner.temp }}/a1-publication.json
+            app/dist/release.json
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Recheck the same baseline immediately before deploying
+        env:
+          PREVIOUS_MANIFEST_SHA: ${{ needs.prepare.outputs.previous_manifest_sha }}
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 2 --max-time 20 -H 'Cache-Control: no-cache' "${A1_SITE}release.json?a1-still-current=$GITHUB_RUN_ID" > "$RUNNER_TEMP/a1-immediate.json"
+          printf '%s  %s\n' "$PREVIOUS_MANIFEST_SHA" "$RUNNER_TEMP/a1-immediate.json" | sha256sum --check
+      - uses: actions/deploy-pages@v4
+        id: pages
+
+  verify-hosted:
+    needs: [prepare, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A1_SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-publication-proof
+          path: ${{ runner.temp }}/a1-publication-proof
+      - name: Verify the served identity and unchanged metadata of all retained lessons
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/a1-hosted"
+          expected="$(find "$RUNNER_TEMP/a1-publication-proof" -name release.json -type f -print -quit)"
+          test -n "$expected"
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 15 -H 'Cache-Control: no-cache' "${A1_SITE}release.json?a1-hosted=$GITHUB_RUN_ID-$attempt" > "$RUNNER_TEMP/a1-hosted/release.json" &&
+              cmp "$expected" "$RUNNER_TEMP/a1-hosted/release.json"; then
+              break
+            fi
+            sleep 4
+          done
+          cmp "$expected" "$RUNNER_TEMP/a1-hosted/release.json"
+          printf '%s\n' "${A1_SITE}${A1_ROUTE}" > "$RUNNER_TEMP/a1-hosted/route.txt"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Exercise the actual public lesson and retained counting lessons
+        run: |
+          set -euo pipefail
+          cat > hosted-a1.config.ts <<'TS'
+          import { defineConfig, devices } from '@playwright/test'
+          export default defineConfig({
+            testDir: './e2e',
+            use: { baseURL: process.env.A1_SITE, serviceWorkers: 'block' },
+            projects: [
+              { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
+              { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
+            ],
+          })
+          TS
+          out="$RUNNER_TEMP/a1-hosted"
+          pnpm exec playwright test --config hosted-a1.config.ts e2e/acute-trig-a1.spec.ts --project=desktop-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$out/a1.log"
+          pnpm exec playwright test --config hosted-a1.config.ts e2e/math-textbook-set-smoke.spec.ts --grep 'learning setup' --project=desktop-chromium --retries=0 --reporter=list | tee "$out/entry.log"
+          pnpm exec playwright test --config hosted-a1.config.ts e2e/math-counting-chapter.spec.ts --project=desktop-chromium --project=mobile-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$out/counting.log"
+          grep -F '6 passed' "$out/a1.log"
+          grep -F '1 passed' "$out/entry.log"
+          grep -F '4 passed' "$out/counting.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-a1-corrected-hosted-proof
+          path: ${{ runner.temp }}/a1-hosted
+          if-no-files-found: error

@@ -1,4 +1,4 @@
-name: Record the independent screen 12 design review
+name: Verify implementation for geometry screens 9 through 13
 on:
   push:
     branches: [work/geometry-a2-combined-ledger-20261130]
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify and record the two design review reports
+      - name: Record approval and confirm the exact implementation and learner interaction
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,13 +45,13 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$CANDIDATE"
-          test "$(git -C runner rev-parse HEAD^)" = 07e3901c9fd512b1cce4fcd68087f9b442cf2bb5
+          test "$(git -C runner rev-parse HEAD^)" = 7e23b00fe84ab3a6e52d41e30593d4efee6da603
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-combined-ledger.yml "$RECORDS/A2_REVIEW_PLAN.json" "$RECORDS/A2_REGISTER.py" | sort) <(git -C runner diff --name-only HEAD^ HEAD | sort)
           test "$(git -C source rev-parse 'HEAD^{tree}')" = c4033aab3e3f51fc9af2936c2a14aedc6fe8afbf
           (cd source && pnpm install --frozen-lockfile --ignore-scripts)
           workspace="$(mktemp -d "$RUNNER_TEMP/a2-ledger.XXXXXX")"
           mkdir -p "$workspace/delta"
-          for artifact in 15321489661 15346622985 15346709490 15350110897 15352033216 15352093725 15352798883; do
+          for artifact in 15321489661 15346622985 15346709490 15350110897 15352033216 15352093725 15352798883 15353302299; do
             curl --fail --silent --show-error --location --retry 2 --max-time 40 \
               -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
               "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" -o "$workspace/$artifact.zip"
@@ -66,7 +66,7 @@ jobs:
           python3 -B "runner/$RECORDS/A2_REGISTER.py" --root source --store "$workspace/store" \
             --plan "runner/$RECORDS/A2_REVIEW_PLAN.json" --previous "$workspace/15321489661.zip" \
             --evidence "$workspace/15352033216.zip" --registered "$workspace/15346622985.zip" --accepted "$workspace/15346709490.zip" --display "$workspace/15350110897.zip" \
-            --screen12 "$workspace/15352093725.zip" --design "$workspace/design" --bound "$workspace/15352798883.zip" --out "$workspace/delta/registration.json" --delta "$workspace/delta"
+            --screen12 "$workspace/15352093725.zip" --design "$workspace/design" --bound "$workspace/15352798883.zip" --design-verdict "$workspace/15353302299.zip" --out "$workspace/delta/registration.json" --delta "$workspace/delta"
           tar -C "$workspace/delta" -czf "$RUNNER_TEMP/a2-combined-ledger-delta.tar.gz" .
           (cd "$RUNNER_TEMP" && sha256sum a2-combined-ledger-delta.tar.gz > a2-combined-ledger-delta.sha256)
       - uses: actions/upload-artifact@v4

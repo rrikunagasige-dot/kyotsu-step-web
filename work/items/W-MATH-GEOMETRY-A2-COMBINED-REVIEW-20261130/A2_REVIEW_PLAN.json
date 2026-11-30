@@ -369,6 +369,17 @@
           }
         }
       }
+    },
+    "implementationApproval": {
+      "ledger": {
+        "head": "07e4154eec7d7c36009edb64ac54488a2357980625f602c896653721dc166e13",
+        "run": 46368341902,
+        "artifact": 15353302299,
+        "events": 531,
+        "archiveSha256": "0cfdaa3e71e5a04e8e20ba609de5e42ff58f318a402e4fd2ad618b27be3431a0"
+      },
+      "answer": "C05\u304c\u5408\u683c\u3059\u308c\u3070C06\u301cC08\u3092\u627f\u8a8d\u3059\u308b",
+      "reference": "request_user_input_async/call_cafb88981fa5412fb510205b8f60060d/question/0"
     }
   }
 }

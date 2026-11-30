@@ -133,6 +133,13 @@ export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
     learnerHeadings: [],
   },
   {
+    id: 'counting-three-sets',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '研究　三つの集合の要素の個数', zh: '探究　三集合中的元素个数' },
+    flow: { ja: '三つすべてに入る要素の数え方を追う', zh: '跟踪三个集合共有的元素' },
+    practiceLinks: [], unitIds: ['math-counting-c02'], learnerHeadings: [],
+  },
+  {
     id: 'counting-tree-enumeration',
     chapterId: 'math-a-ch01-counting',
     label: { ja: '樹形図と列挙', zh: '树状图与列举' },
@@ -153,11 +160,115 @@ export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
     flow: { ja: '各枝の次の候補を調べる → 約数の個数を数える', zh: '检查各分支的下一步选项 → 数约数' },
     practiceLinks: [], unitIds: ['math-counting-c05'], learnerHeadings: [],
   },
+  {
+    id: 'counting-section1-exercises',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '第1節の節末問題', zh: '第1节练习' },
+    flow: { ja: '集合・硬貨・さいころで方法を選ぶ', zh: '在集合、硬币和骰子问题中选择方法' },
+    practiceLinks: [], unitIds: ['math-counting-c06'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-set-ranges',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '補足　和集合と共通部分の範囲', zh: '补充　并集与交集的范围' },
+    flow: { ja: '重なりが最大・最小になるときを考える', zh: '比较重叠最大与最小的情况' },
+    practiceLinks: [], unitIds: ['math-counting-c06-e2'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-interval-multiples',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '補足　両端がある区間の倍数', zh: '补充　整数区间内的倍数' },
+    flow: { ja: '両端を含めて倍数を数える', zh: '在包含两端的区间内数倍数' },
+    practiceLinks: [], unitIds: ['math-counting-c06-e3'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-coin-values',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '補足　限られた硬貨から作る金額', zh: '补充　用有限硬币组成的金额' },
+    flow: { ja: '枚数の組と異なる金額を対応づける', zh: '把硬币数量组合对应到金额' },
+    practiceLinks: [], unitIds: ['math-counting-c06-e4'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-permutation',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '順列と階乗', zh: '排列与阶乘' },
+    flow: { ja: '使ったものを戻さず順に並べる', zh: '在不放回的条件下排列' },
+    practiceLinks: [], unitIds: ['math-counting-c07'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-circular',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '円順列', zh: '圆排列' },
+    flow: { ja: '一人を基準に、回転で同じ並びをまとめる', zh: '固定一人，把旋转相同的排列视为同一种' },
+    practiceLinks: [], unitIds: ['math-counting-c08'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-repeated-permutation',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '重複順列', zh: '可重复排列' },
+    flow: { ja: '同じものを再使用し、先頭の条件も考える', zh: '允许重复选取，并检查首位限制' },
+    practiceLinks: [], unitIds: ['math-counting-c09'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-combination',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '組合せ', zh: '组合' },
+    flow: { ja: '同じ組の並べ方をまとめて数える', zh: '将同一组的不同顺序合并' },
+    practiceLinks: [], unitIds: ['math-counting-c10'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-selection-groups',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '選抜とグループ分け', zh: '挑选与分组' },
+    flow: { ja: '条件で選び、組の名前を区別するか決める', zh: '按条件挑选，并判断是否区分组名' },
+    practiceLinks: [], unitIds: ['math-counting-c11'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-repeated-items-paths',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '同じものを含む順列・最短経路', zh: '含相同元素的排列与最短路径' },
+    flow: { ja: '同じ記号の列と最短経路を対応づける', zh: '把重复符号序列对应到最短路径' },
+    practiceLinks: [], unitIds: ['math-counting-c12'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-repeated-combination',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '研究　重複を許してとる組合せ', zh: '探究　可重复组合' },
+    flow: { ja: '個数の組を丸と仕切りで表す', zh: '用圆点与隔板表示数量组合' },
+    practiceLinks: [], unitIds: ['math-counting-c13'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-section2-exercises',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '第2節の節末問題', zh: '第2节练习' },
+    flow: { ja: '回転・選抜・図形・組分けを数える', zh: '计算圆排列、挑选、图形与分组' },
+    practiceLinks: [], unitIds: ['math-counting-c14'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-subsets',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '補足　部分集合を数える', zh: '补充　数子集' },
+    flow: { ja: '各要素を入れるか一つずつ決める', zh: '逐个决定是否选取元素' },
+    practiceLinks: [], unitIds: ['math-counting-c14-e2'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-adjacent-beads',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '補足　同じ色の玉を並べる', zh: '补充　排列同色小球' },
+    flow: { ja: '隣り合う赤い玉を一まとまりにする', zh: '把相邻的红色小球视为一组' },
+    practiceLinks: [], unitIds: ['math-counting-c14-e6'], learnerHeadings: [],
+  },
 ] as const
 
-export const mathCountingBasicOrder: readonly string[] = [
+const mathCountingBasicOrder: readonly string[] = [
   'math-counting-c01', 'math-counting-c03', 'math-counting-c04', 'math-counting-c05',
+  'math-counting-c06', 'math-counting-c07', 'math-counting-c08', 'math-counting-c09',
+  'math-counting-c10', 'math-counting-c11', 'math-counting-c12', 'math-counting-c14',
 ]
+
+export const mathCountingEntryIds = mathTextbookTopics
+  .filter((topic) => topic.chapterId === 'math-a-ch01-counting')
+  .flatMap((topic) => topic.unitIds)
 
 // The chapter-1 units are deliberately learner-visible as review previews.
 export const mathNumbersReviewUnitIds = mathTextbookTopics

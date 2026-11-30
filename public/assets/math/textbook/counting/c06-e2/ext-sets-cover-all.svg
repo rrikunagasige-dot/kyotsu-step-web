@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="194" viewBox="0 0 420 194" font-family="system-ui, sans-serif">
+<rect width="420" height="194" rx="11" fill="#f8faf9"/>
+<rect x="19" y="17" width="382" height="161" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<circle cx="163" cy="96" r="66" fill="#deeee980" stroke="#176459" stroke-width="2"/>
+<circle cx="250" cy="96" r="66" fill="#dae4f280" stroke="#3c4c91" stroke-width="2"/>
+<text x="127" y="68" text-anchor="middle" font-size="19" fill="#243741">A</text>
+<text x="284" y="68" text-anchor="middle" font-size="19" fill="#243741">B</text>
+<text x="141" y="111" text-anchor="middle" font-size="19" fill="#243741">7人</text>
+<text x="206" y="104" text-anchor="middle" font-size="19" fill="#243741">3人</text>
+<text x="272" y="111" text-anchor="middle" font-size="19" fill="#243741">14人</text>
+<text x="353" y="150" text-anchor="middle" font-size="18" fill="#243741">外0人</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="166" viewBox="0 0 392 166" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="166" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="93" y="29" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">A班</text>
+<text x="280" y="29" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">B班</text>
+<rect x="19" y="41" width="34" height="33" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="36.0" y="64.5" fill="#233845" text-anchor="middle" font-size="18" font-weight="500">A</text>
+<rect x="57" y="41" width="34" height="33" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="74.0" y="64.5" fill="#233845" text-anchor="middle" font-size="18" font-weight="500">B</text>
+<rect x="95" y="41" width="34" height="33" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="112.0" y="64.5" fill="#233845" text-anchor="middle" font-size="18" font-weight="500">C</text>
+<rect x="133" y="41" width="34" height="33" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="150.0" y="64.5" fill="#233845" text-anchor="middle" font-size="18" font-weight="500">D</text>
+<rect x="189" y="41" width="33" height="33" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="205.5" y="64.5" fill="#233845" text-anchor="middle" font-size="18" font-weight="500">E</text>
+<rect x="226" y="41" width="33" height="33" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="242.5" y="64.5" fill="#233845" text-anchor="middle" font-size="18" font-weight="500">F</text>
+<rect x="263" y="41" width="33" height="33" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="279.5" y="64.5" fill="#233845" text-anchor="middle" font-size="18" font-weight="500">G</text>
+<rect x="300" y="41" width="33" height="33" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="316.5" y="64.5" fill="#233845" text-anchor="middle" font-size="18" font-weight="500">H</text>
+<rect x="337" y="41" width="33" height="33" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="353.5" y="64.5" fill="#233845" text-anchor="middle" font-size="18" font-weight="500">I</text>
+<text x="29" y="108" fill="#4d646f" text-anchor="start" font-size="17" font-weight="500">代表</text>
+<rect x="127" y="91" width="36" height="44" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="167" y="91" width="36" height="44" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="207" y="91" width="36" height="44" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="247" y="91" width="36" height="44" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+</svg>

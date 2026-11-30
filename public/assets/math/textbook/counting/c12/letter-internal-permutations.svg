@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="140" viewBox="0 0 392 140" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="140" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<rect x="20" y="18" width="145" height="104" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="92.5" y="45" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">Aの番号</text>
+<text x="92.5" y="75" fill="#233845" text-anchor="middle" font-size="17" font-weight="500">A₁ A₂ ／ A₂ A₁</text>
+<text x="92.5" y="105" fill="#176355" text-anchor="middle" font-size="20" font-weight="700">2! 通り</text>
+<rect x="177" y="18" width="195" height="104" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="274.5" y="45" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">Bの番号</text>
+<text x="274.5" y="75" fill="#233845" text-anchor="middle" font-size="17" font-weight="500">B₁ B₂ B₃ など</text>
+<text x="274.5" y="105" fill="#176355" text-anchor="middle" font-size="20" font-weight="700">3! 通り</text>
+</svg>

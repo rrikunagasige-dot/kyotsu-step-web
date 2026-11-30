@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="107" viewBox="0 0 360 107" font-family="system-ui, sans-serif">
+<rect width="360" height="107" rx="12" fill="#f8fbfa"/>
+<text x="45.6" y="42" text-anchor="middle" fill="#213743" font-size="19">左から1</text>
+<rect x="16.0" y="52" width="59.2" height="42" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="2"/>
+<text x="45.6" y="81" text-anchor="middle" fill="#213743" font-size="22">0</text>
+<text x="112.80000000000001" y="42" text-anchor="middle" fill="#213743" font-size="19">2</text>
+<rect x="83.20000000000002" y="52" width="59.2" height="42" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="2"/>
+<text x="112.80000000000001" y="81" text-anchor="middle" fill="#213743" font-size="22">1</text>
+<text x="180.0" y="42" text-anchor="middle" fill="#213743" font-size="19">3</text>
+<rect x="150.4" y="52" width="59.2" height="42" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="2"/>
+<text x="180.0" y="81" text-anchor="middle" fill="#213743" font-size="22">2</text>
+<text x="247.20000000000002" y="42" text-anchor="middle" fill="#213743" font-size="19">4</text>
+<rect x="217.60000000000002" y="52" width="59.2" height="42" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="2"/>
+<text x="247.20000000000002" y="81" text-anchor="middle" fill="#213743" font-size="22">3</text>
+<text x="314.40000000000003" y="42" text-anchor="middle" fill="#213743" font-size="19">5</text>
+<rect x="284.8" y="52" width="59.2" height="42" rx="5" fill="white" stroke="#718894" stroke-width="1.5"/>
+<text x="314.40000000000003" y="81" text-anchor="middle" fill="#213743" font-size="22"></text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="107" viewBox="0 0 360 107" font-family="system-ui, sans-serif">
+<rect width="360" height="107" rx="12" fill="#f8fbfa"/>
+<text x="54.0" y="42" text-anchor="middle" fill="#213743" font-size="19">最初</text>
+<rect x="16.0" y="52" width="76.0" height="42" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="2"/>
+<text x="54.0" y="81" text-anchor="middle" fill="#213743" font-size="22">0・1・2</text>
+<text x="138.0" y="42" text-anchor="middle" fill="#213743" font-size="19">2番目</text>
+<rect x="100.0" y="52" width="76.0" height="42" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="2"/>
+<text x="138.0" y="81" text-anchor="middle" fill="#213743" font-size="22">0・1・2</text>
+<text x="222.0" y="42" text-anchor="middle" fill="#213743" font-size="19">3番目</text>
+<rect x="184.0" y="52" width="76.0" height="42" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="2"/>
+<text x="222.0" y="81" text-anchor="middle" fill="#213743" font-size="22">0・1・2</text>
+<text x="306.0" y="42" text-anchor="middle" fill="#213743" font-size="19">最後</text>
+<rect x="268.0" y="52" width="76.0" height="42" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="2"/>
+<text x="306.0" y="81" text-anchor="middle" fill="#213743" font-size="22">0・1・2</text>
+</svg>

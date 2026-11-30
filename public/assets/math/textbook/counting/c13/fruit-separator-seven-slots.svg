@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="137" viewBox="0 0 392 137" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="137" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<rect x="47" y="18" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="90" y="18" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="133" y="18" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="176" y="18" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="219" y="18" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="262" y="18" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="305" y="18" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="47" y="78" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="66.5" y="104.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">○</text>
+<rect x="90" y="78" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="109.5" y="104.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">○</text>
+<rect x="133" y="78" width="39" height="38" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="152.5" y="104.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">｜</text>
+<rect x="176" y="78" width="39" height="38" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="195.5" y="104.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">｜</text>
+<rect x="219" y="78" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="238.5" y="104.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">○</text>
+<rect x="262" y="78" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="281.5" y="104.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">○</text>
+<rect x="305" y="78" width="39" height="38" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="324.5" y="104.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">○</text>
+</svg>

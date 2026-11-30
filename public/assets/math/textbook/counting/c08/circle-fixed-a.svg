@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="182" height="177" viewBox="0 0 182 177" font-family="system-ui, sans-serif">
+<rect width="182" height="177" rx="12" fill="#f8fbfa"/>
+<circle cx="91" cy="87" r="42" fill="#e6effb" stroke="#35528b" stroke-width="1.8"/>
+<circle cx="91" cy="28" r="16" fill="#dff1ea" stroke="#176459" stroke-width="1.8"/>
+<text x="91" y="35" text-anchor="middle" fill="#213743" font-size="20">A</text>
+<circle cx="147" cy="69" r="16" fill="white" stroke="#718894" stroke-width="1.8"/>
+<text x="147" y="76" text-anchor="middle" fill="#213743" font-size="20"></text>
+<circle cx="126" cy="135" r="16" fill="white" stroke="#718894" stroke-width="1.8"/>
+<text x="126" y="142" text-anchor="middle" fill="#213743" font-size="20"></text>
+<circle cx="56" cy="135" r="16" fill="white" stroke="#718894" stroke-width="1.8"/>
+<text x="56" y="142" text-anchor="middle" fill="#213743" font-size="20"></text>
+<circle cx="35" cy="69" r="16" fill="white" stroke="#718894" stroke-width="1.8"/>
+<text x="35" y="76" text-anchor="middle" fill="#213743" font-size="20"></text>
+</svg>

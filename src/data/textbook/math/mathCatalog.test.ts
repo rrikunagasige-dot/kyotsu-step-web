@@ -33,9 +33,24 @@ describe('math textbook catalog', () => {
       'read-propositions',
       'prove-propositions',
       'counting-set-cardinality',
+      'counting-three-sets',
       'counting-tree-enumeration',
       'counting-addition-principle',
       'counting-multiplication-principle',
+      'counting-section1-exercises',
+      'counting-set-ranges',
+      'counting-interval-multiples',
+      'counting-coin-values',
+      'counting-permutation',
+      'counting-circular',
+      'counting-repeated-permutation',
+      'counting-combination',
+      'counting-selection-groups',
+      'counting-repeated-items-paths',
+      'counting-repeated-combination',
+      'counting-section2-exercises',
+      'counting-subsets',
+      'counting-adjacent-beads',
     ])
     expect(mathTextbookTopicForUnit('math-sets')?.unitIds).toEqual(['math-sets'])
     expect(mathTextbookTopicForUnit('math-propositions-reading')?.unitIds).toEqual(['math-propositions-reading', 'math-quantifiers-all-exists'])
@@ -160,6 +175,21 @@ describe('math textbook catalog', () => {
       'math-counting-c03',
       'math-counting-c04',
       'math-counting-c05',
+      'math-counting-c02',
+      'math-counting-c06',
+      'math-counting-c07',
+      'math-counting-c08',
+      'math-counting-c09',
+      'math-counting-c10',
+      'math-counting-c11',
+      'math-counting-c12',
+      'math-counting-c13',
+      'math-counting-c14',
+      'math-counting-c06-e2',
+      'math-counting-c06-e3',
+      'math-counting-c06-e4',
+      'math-counting-c14-e2',
+      'math-counting-c14-e6',
     ])
   })
 
@@ -217,21 +247,25 @@ describe('math textbook catalog', () => {
 
 import { mathTextbookEntryTopics } from './mathCatalog'
 
-it('gives C01 its own Math A chapter entry and counts its twelve decisions', async () => {
-  const unit = await textbookRepository.getById('math-counting-c01')
-  expect(unit?.chapter?.chapterId).toBe('math-a-ch01-counting')
-  const topics = mathTextbookEntryTopics.filter(topic => topic.chapterId === unit?.chapter?.chapterId)
-  expect(topics.map(topic => topic.unitIds)).toEqual([
-    ['math-counting-c01'], ['math-counting-c03'], ['math-counting-c04'], ['math-counting-c05'],
-  ])
-  for (const [i, topic] of topics.entries()) {
-    const id = topic.unitIds[0]
-    expect(await textbookRepository.getById(id)).toBeDefined()
-    expect(mathTextbookNextUnitId(id)).toBe(topics[i + 1]?.unitIds[0])
+it('gives the two counting sections independent learner cards and a basic continuation', async () => {
+  const plain = ['c01', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11', 'c12', 'c14']
+  const additional = ['c02', 'c06-e2', 'c06-e3', 'c06-e4', 'c13', 'c14-e2', 'c14-e6']
+  const lessonId = (id: string) => 'math-counting-' + id
+  const topics = mathTextbookEntryTopics.filter(topic => topic.chapterId === 'math-a-ch01-counting')
+  expect(topics).toHaveLength(19)
+  expect(topics.every(topic => topic.unitIds.length === 1)).toBe(true)
+  expect(topics.flatMap(topic => topic.unitIds).sort()).toEqual([...plain, ...additional].map(lessonId).sort())
+
+  const checked = async (ids: string[], totals: number[], follows: boolean) => {
+    for (const [i, id] of ids.entries()) {
+      const unit = await textbookRepository.getById(lessonId(id))
+      expect(unit?.chapter?.chapterId).toBe('math-a-ch01-counting')
+      expect(textbookUnitProgress(unit!, undefined)).toMatchObject({ completed: 0, total: totals[i] })
+      expect(mathTextbookNextUnitId(lessonId(id))).toBe(follows && ids[i + 1] ? lessonId(ids[i + 1]) : undefined)
+    }
   }
-  expect(mathTextbookTopicHasAllUnits('counting-set-cardinality', ['math-counting-c01'])).toBe(true)
-  expect(mathTextbookTopicHasAllUnits('counting-set-cardinality', [])).toBe(false)
-  expect(textbookUnitProgress(unit!, undefined)).toMatchObject({ completed: 0, total: 12 })
+  await checked(plain, [12, 8, 5, 6, 8, 5, 3, 3, 4, 4, 5, 7], true)
+  await checked(additional, [4, 2, 3, 2, 4, 2, 2], false)
 })
 
 describe('P011 current chapter-2 entry contract', () => {

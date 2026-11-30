@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="131" viewBox="0 0 340 131" font-family="system-ui, sans-serif">
+<rect width="340" height="131" rx="12" fill="#f8fbfa"/>
+<text x="170.0" y="29" text-anchor="middle" fill="#213743" font-size="22">残り100円</text>
+<text x="64.66666666666666" y="66" text-anchor="middle" fill="#213743" font-size="19">100円</text>
+<rect x="15.999999999999993" y="76" width="97.33333333333333" height="42" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="2"/>
+<text x="64.66666666666666" y="105" text-anchor="middle" fill="#213743" font-size="22">1枚</text>
+<text x="170.0" y="66" text-anchor="middle" fill="#213743" font-size="19">50円</text>
+<rect x="121.33333333333334" y="76" width="97.33333333333333" height="42" rx="5" fill="white" stroke="#718894" stroke-width="1.5"/>
+<text x="170.0" y="105" text-anchor="middle" fill="#213743" font-size="22"></text>
+<text x="275.3333333333333" y="66" text-anchor="middle" fill="#213743" font-size="19">10円</text>
+<rect x="226.66666666666666" y="76" width="97.33333333333333" height="42" rx="5" fill="white" stroke="#718894" stroke-width="1.5"/>
+<text x="275.3333333333333" y="105" text-anchor="middle" fill="#213743" font-size="22"></text>
+</svg>

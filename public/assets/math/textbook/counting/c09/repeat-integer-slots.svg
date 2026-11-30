@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="131" viewBox="0 0 360 131" font-family="system-ui, sans-serif">
+<rect width="360" height="131" rx="12" fill="#f8fbfa"/>
+<text x="180.0" y="29" text-anchor="middle" fill="#213743" font-size="22">4桁の整数</text>
+<text x="54.0" y="66" text-anchor="middle" fill="#213743" font-size="19">千の位</text>
+<rect x="16.0" y="76" width="76.0" height="42" rx="5" fill="white" stroke="#718894" stroke-width="1.5"/>
+<text x="54.0" y="105" text-anchor="middle" fill="#213743" font-size="22"></text>
+<text x="138.0" y="66" text-anchor="middle" fill="#213743" font-size="19">百の位</text>
+<rect x="100.0" y="76" width="76.0" height="42" rx="5" fill="white" stroke="#718894" stroke-width="1.5"/>
+<text x="138.0" y="105" text-anchor="middle" fill="#213743" font-size="22"></text>
+<text x="222.0" y="66" text-anchor="middle" fill="#213743" font-size="19">十の位</text>
+<rect x="184.0" y="76" width="76.0" height="42" rx="5" fill="white" stroke="#718894" stroke-width="1.5"/>
+<text x="222.0" y="105" text-anchor="middle" fill="#213743" font-size="22"></text>
+<text x="306.0" y="66" text-anchor="middle" fill="#213743" font-size="19">一の位</text>
+<rect x="268.0" y="76" width="76.0" height="42" rx="5" fill="white" stroke="#718894" stroke-width="1.5"/>
+<text x="306.0" y="105" text-anchor="middle" fill="#213743" font-size="22"></text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="419" viewBox="0 0 420 419" font-family="system-ui, sans-serif">
+<rect width="420" height="419" rx="11" fill="#f8faf9"/>
+<circle cx="143" cy="105" r="61" fill="none" stroke="#176459" stroke-width="2"/>
+<circle cx="227" cy="105" r="61" fill="none" stroke="#3c4c91" stroke-width="2"/>
+<circle cx="185" cy="157" r="61" fill="none" stroke="#6a8287" stroke-width="2"/>
+<text x="81" y="37" text-anchor="middle" font-size="17" fill="#176459">A：2の倍数</text>
+<text x="291" y="37" text-anchor="middle" font-size="17" fill="#3c4c91">B：3の倍数</text>
+<text x="185" y="242" text-anchor="middle" font-size="17" fill="#243741">C：5の倍数</text>
+<path d="M190 122H298" fill="none" stroke="#176459" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="185" cy="122" r="4" fill="#176459"/>
+<text x="185" y="144" text-anchor="middle" font-size="17" fill="#243741">30</text>
+<rect x="298" y="107" width="115" height="30" rx="6" fill="#e7f3ee" stroke="#176459" stroke-width="2"/>
+<text x="355" y="128" text-anchor="middle" font-size="17" fill="#243741">30：0→1回</text>
+<text x="339" y="198" text-anchor="middle" font-size="17" fill="#243741">輪の外の1</text>
+<text x="339" y="221" text-anchor="middle" font-size="17" fill="#243741">0回</text>
+<rect x="8.0" y="253" width="68.0" height="26" rx="6" fill="#e9f3f0" stroke="#6a8287" stroke-width="2"/>
+<text x="42.0" y="272" text-anchor="middle" font-size="17" fill="#243741">整数</text>
+<rect x="92.0" y="253" width="68.0" height="26" rx="6" fill="#e9f3f0" stroke="#6a8287" stroke-width="2"/>
+<text x="126.0" y="272" text-anchor="middle" font-size="17" fill="#243741">所属数</text>
+<rect x="176.0" y="253" width="68.0" height="26" rx="6" fill="#e9f3f0" stroke="#6a8287" stroke-width="2"/>
+<text x="210.0" y="272" text-anchor="middle" font-size="17" fill="#243741">足した後</text>
+<rect x="260.0" y="253" width="68.0" height="26" rx="6" fill="#e9f3f0" stroke="#6a8287" stroke-width="2"/>
+<text x="294.0" y="272" text-anchor="middle" font-size="17" fill="#243741">引いた後</text>
+<rect x="344.0" y="253" width="68.0" height="26" rx="6" fill="#e9f3f0" stroke="#6a8287" stroke-width="2"/>
+<text x="378.0" y="272" text-anchor="middle" font-size="17" fill="#243741">戻した後</text>
+<rect x="8.0" y="284" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="42.0" y="303" text-anchor="middle" font-size="17" fill="#243741">1</text>
+<rect x="92.0" y="284" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="126.0" y="303" text-anchor="middle" font-size="17" fill="#243741">0</text>
+<rect x="176.0" y="284" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="210.0" y="303" text-anchor="middle" font-size="17" fill="#243741">0回</text>
+<rect x="260.0" y="284" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="294.0" y="303" text-anchor="middle" font-size="17" fill="#243741">0回</text>
+<rect x="344.0" y="284" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="378.0" y="303" text-anchor="middle" font-size="17" fill="#243741">0回</text>
+<rect x="8.0" y="315" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="42.0" y="334" text-anchor="middle" font-size="17" fill="#243741">2</text>
+<rect x="92.0" y="315" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="126.0" y="334" text-anchor="middle" font-size="17" fill="#243741">1</text>
+<rect x="176.0" y="315" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="210.0" y="334" text-anchor="middle" font-size="17" fill="#243741">1回</text>
+<rect x="260.0" y="315" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="294.0" y="334" text-anchor="middle" font-size="17" fill="#243741">1回</text>
+<rect x="344.0" y="315" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="378.0" y="334" text-anchor="middle" font-size="17" fill="#243741">1回</text>
+<rect x="8.0" y="346" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="42.0" y="365" text-anchor="middle" font-size="17" fill="#243741">6</text>
+<rect x="92.0" y="346" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="126.0" y="365" text-anchor="middle" font-size="17" fill="#243741">2</text>
+<rect x="176.0" y="346" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="210.0" y="365" text-anchor="middle" font-size="17" fill="#243741">2回</text>
+<rect x="260.0" y="346" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="294.0" y="365" text-anchor="middle" font-size="17" fill="#243741">1回</text>
+<rect x="344.0" y="346" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="378.0" y="365" text-anchor="middle" font-size="17" fill="#243741">1回</text>
+<rect x="8.0" y="377" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="42.0" y="396" text-anchor="middle" font-size="17" fill="#243741">30</text>
+<rect x="92.0" y="377" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="126.0" y="396" text-anchor="middle" font-size="17" fill="#243741">3</text>
+<rect x="176.0" y="377" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="210.0" y="396" text-anchor="middle" font-size="17" fill="#243741">3回</text>
+<rect x="260.0" y="377" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="294.0" y="396" text-anchor="middle" font-size="17" fill="#243741">0回</text>
+<rect x="344.0" y="377" width="68.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="378.0" y="396" text-anchor="middle" font-size="17" fill="#243741">1回</text>
+</svg>

@@ -1,0 +1,180 @@
+name: Counting chapter browser evidence
+
+on:
+  push:
+    branches: ['work/counting-chapter-ci-evidence-20261130']
+    paths: ['.github/workflows/counting-chapter-evidence.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/work/counting-chapter-ci-evidence-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      E2E_USE_PREVIEW: '1'
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: counting-chapter-isolated-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify the checked-out application tree
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/counting-chapter-index"
+          git read-tree HEAD
+          git update-index --force-remove -- .github/workflows/c01-browser-evidence.yml .github/workflows/counting-followons-evidence.yml .github/workflows/counting-chapter-evidence.yml
+          test "$(git write-tree)" = 'a296ae6d9d83d72e79a0e1976ca6b698d0275024'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck && pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify all 89 decisions in each browser and capture the 58 new decisions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("e2e/math-counting-chapter.spec.ts").read_text(encoding="utf-8")
+          def replace(anchor, value):
+              global source
+              assert source.count(anchor) == 1, anchor
+              source = source.replace(anchor, value, 1)
+
+          imports = "\n".join(
+              f"import {{ mathCountingC{n:02d}Unit }} from '../src/data/textbook/math/counting/c{n:02d}Lesson'"
+              for n in (1, 3, 4)
+          )
+          anchor = "import type { TextbookUnit } from '../src/domain/textbookSchema'"
+          replace(anchor, f"{anchor}\nimport {{ mkdirSync }} from 'node:fs'\n{imports}")
+          replace(
+              "async function finishUnit(page: Page, unit: TextbookUnit, tryWrong = true)",
+              "async function finishUnit(page: Page, unit: TextbookUnit, tryWrong = true, capture?: (name: string) => Promise<void>)",
+          )
+          anchor = "    await expect(panel.locator('.reading-choice-option')).toHaveCount(3)"
+          replace(anchor, anchor + """
+              if (capture) {
+                await panel.scrollIntoViewIfNeeded()
+                await capture(item.id + '-choices')
+              }""")
+          anchor = "      await expect(page.getByTestId('textbook-hint-' + item.id)).toBeVisible()"
+          replace(anchor, anchor + """
+                if (capture && wrong === item.choices!.find(value => value !== item.answer)) {
+                  await page.getByTestId('textbook-hint-' + item.id).scrollIntoViewIfNeeded()
+                  await capture(item.id + '-retry')
+                }""")
+          anchor = "    for (const figure of figures) await expect(figure).toBeVisible()"
+          replace(anchor, anchor + """
+              if (capture) {
+                const solved = figures[0] ?? page.getByTestId('resolved-' + item.id)
+                await solved.scrollIntoViewIfNeeded()
+                await capture(item.id + '-solved')
+              }""")
+          anchor = "  await expect(page.getByTestId('textbook-unit-complete')).toBeVisible()"
+          replace(anchor, anchor + """
+            if (capture) {
+              await page.getByTestId('textbook-unit-complete').scrollIntoViewIfNeeded()
+              await capture(unit.unitId + '-complete')
+            }""")
+          anchor = "    await page.setViewportSize({ width, height: 900 })"
+          replace(anchor, anchor + """
+              const capture = async (name: string) => {
+                mkdirSync('e2e-evidence', { recursive: true })
+                await page.screenshot({ path: 'e2e-evidence/' + width + '-' + name + '.png', animations: 'disabled', scale: 'css' })
+              }""")
+          replace(
+              """    await card(mathCountingC05Unit.unitId).click()
+              await finishUnit(page, mathCountingC05Unit, false)""",
+              """    await chapter.getByRole('heading', { name: '第1節　場合の数' }).scrollIntoViewIfNeeded()
+              await capture('setup')
+              await chapter.getByRole('heading', { name: '第2節　順列・組合せ' }).scrollIntoViewIfNeeded()
+              await capture('setup-part2')
+              const early = [mathCountingC01Unit, mathCountingC03Unit, mathCountingC04Unit, mathCountingC05Unit]
+              await card(early[0].unitId).click()
+              for (const [i, unit] of early.entries()) {
+                if (i > 0) await page.getByTestId('textbook-next-unit').click()
+                await finishUnit(page, unit, false)
+              }""",
+          )
+          assert source.count("await finishUnit(page, unit)")==2
+          source = source.replace("await finishUnit(page, unit)", "await finishUnit(page, unit, true, capture)")
+          anchor = "    const after = await getRecords(page)"
+          replace(anchor, anchor + """
+              const all = [...early, ...basic, ...extra]
+              expect(all).toHaveLength(19)
+              expect(all.reduce((sum, unit) => sum + Object.keys(after[unit.unitId].answers).length, 0)).toBe(89)
+              for (const unit of all) {
+                const total = unit.sections[0].items.length
+                await expect(card(unit.unitId)).toContainText(total + '/' + total)
+              }
+              await chapter.getByRole('heading', { name: '第1節　場合の数' }).scrollIntoViewIfNeeded()
+              await capture('setup-complete')
+              await chapter.getByRole('heading', { name: '第2節　順列・組合せ' }).scrollIntoViewIfNeeded()
+              await capture('setup-complete-part2')""")
+          Path("e2e/counting-chapter-ci.generated.spec.ts").write_text(source, encoding="utf-8")
+          PY
+          pnpm exec playwright test e2e/counting-chapter-ci.generated.spec.ts e2e/math-counting-followons.spec.ts --reporter=list --workers=2 --retries=0
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          folder = Path("e2e-evidence")
+          widths = [320, 390, 430, 1440]
+          states = ["choices", "retry", "solved"]
+          counts = {
+              "c02": 4, "c06": 8, "c07": 5, "c08": 3, "c09": 3, "c10": 4,
+              "c11": 4, "c12": 5, "c13": 4, "c14": 7,
+              "c06-e2": 2, "c06-e3": 3, "c06-e4": 2, "c14-e2": 2, "c14-e6": 2,
+          }
+          assert sum(counts.values()) == 58
+          expected = {
+              f"{width}-{unit}-{question:02d}-{state}.png"
+              for width in widths for unit, count in counts.items()
+              for question in range(1, count + 1) for state in states
+          } | {
+              f"{width}-math-counting-{unit}-complete.png" for width in widths for unit in counts
+          } | {
+              f"{width}-{state}.png" for width in widths
+              for state in ("setup", "setup-part2", "setup-complete", "setup-complete-part2")
+          }
+          found = {path.name: path for path in folder.glob("*.png")}
+          assert set(found) == expected, (expected - set(found), set(found) - expected)
+          files = {}
+          for name, path in sorted(found.items()):
+              data = path.read_bytes()
+              assert data.startswith(b"\x89PNG\r\n\x1a\n"), name
+              files[name] = hashlib.sha256(data).hexdigest()
+          manifest = {
+              "sourceSHA": os.environ["GITHUB_SHA"],
+              "applicationTree": "a296ae6d9d83d72e79a0e1976ca6b698d0275024",
+              "runId": os.environ["GITHUB_RUN_ID"],
+              "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "widths": widths,
+              "files": files,
+          }
+          (folder / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: counting-chapter-browser-evidence
+          path: e2e-evidence/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: counting-chapter-browser-manifest
+          path: e2e-evidence/manifest.json
+          if-no-files-found: error
+          retention-days: 7

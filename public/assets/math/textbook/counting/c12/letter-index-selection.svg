@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="139" viewBox="0 0 392 139" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="139" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="24" y="30" fill="#4d646f" text-anchor="start" font-size="16" font-weight="500">位置</text>
+<text x="101" y="31" fill="#233845" text-anchor="middle" font-size="17" font-weight="500">1</text>
+<text x="155" y="31" fill="#233845" text-anchor="middle" font-size="17" font-weight="500">2</text>
+<text x="209" y="31" fill="#233845" text-anchor="middle" font-size="17" font-weight="500">3</text>
+<text x="263" y="31" fill="#233845" text-anchor="middle" font-size="17" font-weight="500">4</text>
+<text x="317" y="31" fill="#233845" text-anchor="middle" font-size="17" font-weight="500">5</text>
+<rect x="76" y="45" width="50" height="48" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="101.0" y="76.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">B</text>
+<rect x="130" y="45" width="50" height="48" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="155.0" y="76.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">A</text>
+<rect x="184" y="45" width="50" height="48" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="209.0" y="76.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">B</text>
+<rect x="238" y="45" width="50" height="48" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="263.0" y="76.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">A</text>
+<rect x="292" y="45" width="50" height="48" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="317.0" y="76.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">B</text>
+<text x="196" y="122" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">残りの3か所はB</text>
+</svg>

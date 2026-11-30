@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="177" viewBox="0 0 192 177" font-family="system-ui, sans-serif">
+<rect width="192" height="177" rx="12" fill="#f8fbfa"/>
+<circle cx="96" cy="87" r="42" fill="#e6effb" stroke="#35528b" stroke-width="1.8"/>
+<rect x="51" y="12" width="90" height="30" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="1.4"/>
+<text x="96" y="33" text-anchor="middle" fill="#213743" font-size="17">まとまり</text>
+<circle cx="156" cy="87" r="16" fill="white" stroke="#718894" stroke-width="1.8"/>
+<text x="156" y="94" text-anchor="middle" fill="#213743" font-size="20">C</text>
+<circle cx="96" cy="147" r="16" fill="white" stroke="#718894" stroke-width="1.8"/>
+<text x="96" y="154" text-anchor="middle" fill="#213743" font-size="20">D</text>
+<circle cx="36" cy="87" r="16" fill="white" stroke="#718894" stroke-width="1.8"/>
+<text x="36" y="94" text-anchor="middle" fill="#213743" font-size="20">E</text>
+</svg>

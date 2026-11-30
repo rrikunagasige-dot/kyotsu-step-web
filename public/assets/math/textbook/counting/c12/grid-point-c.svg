@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="194" viewBox="0 0 392 194" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="194" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<line x1="98.00" y1="151.00" x2="274.00" y2="151.00" stroke="#7a919a" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="98.00" y1="107.00" x2="274.00" y2="107.00" stroke="#7a919a" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="98.00" y1="63.00" x2="274.00" y2="63.00" stroke="#7a919a" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="98.00" y1="19.00" x2="274.00" y2="19.00" stroke="#7a919a" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="98.00" y1="151.00" x2="98.00" y2="19.00" stroke="#7a919a" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="142.00" y1="151.00" x2="142.00" y2="19.00" stroke="#7a919a" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="186.00" y1="151.00" x2="186.00" y2="19.00" stroke="#7a919a" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="230.00" y1="151.00" x2="230.00" y2="19.00" stroke="#7a919a" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="274.00" y1="151.00" x2="274.00" y2="19.00" stroke="#7a919a" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="98.00" cy="151.00" r="4" fill="#233845" stroke="#233845" stroke-width="1.5"/>
+<circle cx="274.00" cy="19.00" r="4" fill="#233845" stroke="#233845" stroke-width="1.5"/>
+<circle cx="186.00" cy="107.00" r="5" fill="#a4422e" stroke="#a4422e" stroke-width="1.5"/>
+<text x="81" y="156" fill="#4d646f" text-anchor="end" font-size="15" font-weight="500">出発</text>
+<text x="287" y="24" fill="#4d646f" text-anchor="start" font-size="15" font-weight="500">終点</text>
+<text x="205" y="133" fill="#a4422e" text-anchor="middle" font-size="16" font-weight="700">C</text>
+<text x="319" y="113" fill="#4d646f" text-anchor="start" font-size="16" font-weight="500">北 ↑</text>
+<text x="319" y="139" fill="#4d646f" text-anchor="start" font-size="16" font-weight="500">東 →</text>
+</svg>

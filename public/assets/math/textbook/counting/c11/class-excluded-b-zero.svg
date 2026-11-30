@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="166" viewBox="0 0 392 166" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="166" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="196" y="42" fill="#176355" text-anchor="middle" font-size="20" font-weight="500">A班だけを選んだ組</text>
+<rect x="90" y="57" width="50" height="52" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="115.0" y="90.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">A</text>
+<rect x="144" y="57" width="50" height="52" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="169.0" y="90.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">B</text>
+<rect x="198" y="57" width="50" height="52" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="223.0" y="90.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">C</text>
+<rect x="252" y="57" width="50" height="52" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="277.0" y="90.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">D</text>
+<text x="196" y="143" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">B班から選んだ人は0人</text>
+</svg>

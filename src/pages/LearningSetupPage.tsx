@@ -1,5 +1,5 @@
 import { BookOpenCheck, ListChecks } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { NumberedSection, RaisedButton } from '../components/ui/Primitives'
 import type { LearningVariant, Question } from '../domain/questionSchema'
@@ -8,7 +8,7 @@ import type { TextbookUnit } from '../domain/textbookSchema'
 import { textbookRepository } from '../repositories/textbookRepository'
 import { physicsTextbookParts } from '../data/textbook/chapterCatalog'
 import { chapter1LearningChunks, chapter1Localized } from '../data/textbook/ch01/chapter1Architecture'
-import { mathCountingBasicOrder, mathTextbookTopicHasAllUnits } from '../data/textbook/math'
+import { mathCountingEntryIds, mathTextbookTopicHasAllUnits } from '../data/textbook/math'
 import { mathTextbookEntryTopics as mathTextbookTopics } from '../data/textbook/math/mathCatalog'
 import { acuteTrigA1ChapterId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
@@ -101,7 +101,7 @@ export function LearningSetupPage() {
     Promise.all([
       textbookRepository.listLearningSetup(),
       textbookRepository.getById('math-quadratic-qf01'),
-      ...mathCountingBasicOrder.map((unitId) => textbookRepository.getById(unitId)),
+      ...mathCountingEntryIds.map((unitId) => textbookRepository.getById(unitId)),
     ]).then(([units, ...additionalUnits]) => {
       setTextbookUnits([...units, ...additionalUnits.filter(
         (unit): unit is TextbookUnit => Boolean(unit && !units.some(existing => existing.unitId === unit.unitId)),
@@ -389,6 +389,14 @@ export function LearningSetupPage() {
                     {mathTextbookTopics
                       .filter((topic) => topic.chapterId === chapter.id)
                       .map((topic) => {
+                        const countingSection = topic.id === 'counting-set-cardinality'
+                          ? text('第1節　場合の数', '第1节　计数')
+                          : topic.id === 'counting-permutation'
+                            ? text('第2節　順列・組合せ', '第2节　排列与组合')
+                            : undefined
+                        const sectionHeading = countingSection && (
+                          <h3 style={{ gridColumn: '1 / -1', marginBlock: '0.75rem 0' }}>{countingSection}</h3>
+                        )
                         const topicUnits = textbookUnits.filter((unit) =>
                           unit.subject === 'math-1a' &&
                           topic.unitIds.some((unitId) => unitId === unit.unitId),
@@ -399,19 +407,21 @@ export function LearningSetupPage() {
                         )
                         if (!topicReady) {
                           return (
-                            <div
-                              className="textbook-unit-link textbook-chunk-link textbook-unit-link--pending"
-                              data-testid={`math-textbook-topic-${topic.id}`}
-                              aria-disabled="true"
-                              key={topic.id}
-                            >
-                              <div>
-                                <strong>{topic.label[language]}</strong>
-                                <small className="textbook-chunk-flow">{topic.flow[language]}</small>
-                                <small>{text('準備中', '准备中')}</small>
+                            <Fragment key={topic.id}>
+                              {sectionHeading}
+                              <div
+                                className="textbook-unit-link textbook-chunk-link textbook-unit-link--pending"
+                                data-testid={`math-textbook-topic-${topic.id}`}
+                                aria-disabled="true"
+                              >
+                                <div>
+                                  <strong>{topic.label[language]}</strong>
+                                  <small className="textbook-chunk-flow">{topic.flow[language]}</small>
+                                  <small>{text('準備中', '准备中')}</small>
+                                </div>
+                                <span className="textbook-unit-percent">—</span>
                               </div>
-                              <span className="textbook-unit-percent">—</span>
-                            </div>
+                            </Fragment>
                           )
                         }
 
@@ -427,29 +437,31 @@ export function LearningSetupPage() {
                         }) ?? topicUnits[0]
 
                         return (
-                          <Link
-                            className="textbook-unit-link textbook-chunk-link"
-                            data-testid={`math-textbook-topic-${topic.id}`}
-                            key={topic.id}
-                            to={`/learning/textbook/${resumeUnit.unitId}`}
-                          >
-                            <div>
-                              <strong>{topic.label[language]}</strong>
-                              <small className="textbook-chunk-flow">{topic.flow[language]}</small>
-                              {topic.chapterId === 'math-ch01-numbers-expressions' && (
-                                <small>{text('レビュー公開中', '公开试用中')}</small>
-                              )}
-                              {topic.availability === 'partial' ? (
-                                <>
-                                  <small>{text('一部公開', '部分公开')}</small>
-                                  <small>{text('公開中：', '已公开：')}{topic.publishedLabel?.[language]}</small>
-                                  <small>{text(`公開中の内容：${completed}/${total} 完了`, `已公开的内容：已完成 ${completed}/${total}`)}</small>
-                                  <small>{text('この節の一部を公開中', '本节部分内容已公开')}</small>
-                                </>
-                              ) : <small>{text(`${completed}/${total} 完了`, `已完成 ${completed}/${total}`)}</small>}
-                            </div>
-                            {topic.availability !== 'partial' && <span className="textbook-unit-percent">{percent}%</span>}
-                          </Link>
+                          <Fragment key={topic.id}>
+                            {sectionHeading}
+                            <Link
+                              className="textbook-unit-link textbook-chunk-link"
+                              data-testid={`math-textbook-topic-${topic.id}`}
+                              to={`/learning/textbook/${resumeUnit.unitId}`}
+                            >
+                              <div>
+                                <strong>{topic.label[language]}</strong>
+                                <small className="textbook-chunk-flow">{topic.flow[language]}</small>
+                                {topic.chapterId === 'math-ch01-numbers-expressions' && (
+                                  <small>{text('レビュー公開中', '公开试用中')}</small>
+                                )}
+                                {topic.availability === 'partial' ? (
+                                  <>
+                                    <small>{text('一部公開', '部分公开')}</small>
+                                    <small>{text('公開中：', '已公开：')}{topic.publishedLabel?.[language]}</small>
+                                    <small>{text(`公開中の内容：${completed}/${total} 完了`, `已公开的内容：已完成 ${completed}/${total}`)}</small>
+                                    <small>{text('この節の一部を公開中', '本节部分内容已公开')}</small>
+                                  </>
+                                ) : <small>{text(`${completed}/${total} 完了`, `已完成 ${completed}/${total}`)}</small>}
+                              </div>
+                              {topic.availability !== 'partial' && <span className="textbook-unit-percent">{percent}%</span>}
+                            </Link>
+                          </Fragment>
                         )
                       })}
                   </div>

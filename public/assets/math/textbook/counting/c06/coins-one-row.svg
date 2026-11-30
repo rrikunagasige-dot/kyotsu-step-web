@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="348" height="172" viewBox="0 0 348 172" font-family="system-ui, sans-serif">
+<rect width="348" height="172" rx="12" fill="#f8fbfa"/>
+<rect x="12" y="9" width="108" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="66.0" y="32" text-anchor="middle" fill="#213743" font-size="19">100円</text>
+<rect x="12" y="43" width="108" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="66.0" y="70" text-anchor="middle" fill="#213743" font-size="20">1枚</text>
+<rect x="12" y="82" width="108" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="66.0" y="109" text-anchor="middle" fill="#213743" font-size="20">1枚</text>
+<rect x="12" y="121" width="108" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="66.0" y="148" text-anchor="middle" fill="#213743" font-size="20">1枚</text>
+<rect x="120" y="9" width="108" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="174.0" y="32" text-anchor="middle" fill="#213743" font-size="19">50円</text>
+<rect x="120" y="43" width="108" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="174.0" y="70" text-anchor="middle" fill="#213743" font-size="20">0枚</text>
+<rect x="120" y="82" width="108" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="174.0" y="109" text-anchor="middle" fill="#213743" font-size="20">1枚</text>
+<rect x="120" y="121" width="108" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="174.0" y="148" text-anchor="middle" fill="#213743" font-size="20">2枚</text>
+<rect x="228" y="9" width="108" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="282.0" y="32" text-anchor="middle" fill="#213743" font-size="19">10円</text>
+<rect x="228" y="43" width="108" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="282.0" y="70" text-anchor="middle" fill="#213743" font-size="20">10枚</text>
+<rect x="228" y="82" width="108" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="282.0" y="109" text-anchor="middle" fill="#213743" font-size="20">5枚</text>
+<rect x="228" y="121" width="108" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="282.0" y="148" text-anchor="middle" fill="#213743" font-size="20">0枚</text>
+</svg>

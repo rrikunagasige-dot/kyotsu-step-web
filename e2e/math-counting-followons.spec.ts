@@ -107,9 +107,9 @@ for (const width of [320, 390, 430, 1440]) {
       if (unit !== mathCountingC05Unit) await expect(page.getByTestId('textbook-unit-complete')).toContainText('「次へ」で次の教材を開けます。')
     }
 
-    await expect(page.getByTestId('textbook-next-unit')).toHaveCount(0)
-    await page.getByTestId('textbook-return-to-setup').click()
-    await expect(page).toHaveURL(/learning\/setup/)
+    await page.getByTestId('textbook-next-unit').click()
+    await expect(page).toHaveURL(/learning\/textbook\/math-counting-c06$/)
+    await page.goto(setup)
     for (const [index, title] of titles.entries()) {
       await expect(chapter.getByRole('link').filter({ hasText: title })).toContainText(totals[index] + '/' + totals[index])
     }

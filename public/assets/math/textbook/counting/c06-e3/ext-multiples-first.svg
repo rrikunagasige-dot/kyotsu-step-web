@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="150" viewBox="0 0 420 150" font-family="system-ui, sans-serif">
+<rect width="420" height="150" rx="11" fill="#f8faf9"/>
+<path d="M34 61H387" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<text x="34" y="38" text-anchor="middle" font-size="18" fill="#243741">20</text>
+<text x="387" y="38" text-anchor="middle" font-size="18" fill="#243741">50</text>
+<path d="M34.00 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M45.77 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M57.53 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M69.30 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M81.07 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M92.83 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M104.60 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M116.37 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M128.13 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M139.90 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M151.67 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M163.43 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M175.20 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M186.97 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M198.73 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M210.50 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M222.27 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M234.03 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M245.80 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M257.57 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M269.33 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M281.10 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M292.87 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M304.63 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M316.40 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M328.17 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M339.93 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M351.70 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M363.47 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M375.23 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M387.00 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
+<path d="M34.00 81v14" fill="none" stroke="#176459" stroke-width="2" stroke-dasharray=""/>
+<path d="M81.07 117v14" fill="none" stroke="#3c4c91" stroke-width="2" stroke-dasharray="3 2"/>
+<text x="114" y="97" text-anchor="middle" font-size="18" fill="#176459">4の倍数の最初：20</text>
+<text x="159" y="134" text-anchor="middle" font-size="18" fill="#3c4c91">6の倍数の最初：24</text>
+</svg>

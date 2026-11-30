@@ -1,3 +1,18 @@
+import { mathCountingC02Unit } from './counting/c02Lesson'
+import { mathCountingC06Unit } from './counting/c06Lesson'
+import { mathCountingC07Unit } from './counting/c07Lesson'
+import { mathCountingC08Unit } from './counting/c08Lesson'
+import { mathCountingC09Unit } from './counting/c09Lesson'
+import { mathCountingC10Unit } from './counting/c10Lesson'
+import { mathCountingC11Unit } from './counting/c11Lesson'
+import { mathCountingC12Unit } from './counting/c12Lesson'
+import { mathCountingC13Unit } from './counting/c13Lesson'
+import { mathCountingC14Unit } from './counting/c14Lesson'
+import { mathCountingC06E2Unit } from './counting/c06e2Lesson'
+import { mathCountingC06E3Unit } from './counting/c06e3Lesson'
+import { mathCountingC06E4Unit } from './counting/c06e4Lesson'
+import { mathCountingC14E2Unit } from './counting/c14e2Lesson'
+import { mathCountingC14E6Unit } from './counting/c14e6Lesson'
 import { mathCountingC01Unit } from './counting/c01Lesson'
 import { mathCountingC03Unit } from './counting/c03Lesson'
 import { mathCountingC04Unit } from './counting/c04Lesson'
@@ -26,8 +41,8 @@ import { mathFunctionConditionsUnit } from './function/functionConditionsLesson'
 import { mathPropositionProofUnit } from './proposition/propositionProofLesson'
 import { acuteTrigA1Unit } from './geometry/acuteTrigA1Lesson'
 
-export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathNumbersNE01Unit, mathNumbersNE02Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathQuadraticQF01Unit, acuteTrigA1Unit, mathCountingC01Unit, mathCountingC03Unit, mathCountingC04Unit, mathCountingC05Unit]
+export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathNumbersNE01Unit, mathNumbersNE02Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathQuadraticQF01Unit, acuteTrigA1Unit, mathCountingC01Unit, mathCountingC03Unit, mathCountingC04Unit, mathCountingC05Unit, mathCountingC02Unit, mathCountingC06Unit, mathCountingC07Unit, mathCountingC08Unit, mathCountingC09Unit, mathCountingC10Unit, mathCountingC11Unit, mathCountingC12Unit, mathCountingC13Unit, mathCountingC14Unit, mathCountingC06E2Unit, mathCountingC06E3Unit, mathCountingC06E4Unit, mathCountingC14E2Unit, mathCountingC14E6Unit]
 
 export { mathTextbookTopics, mathTextbookTopicForUnit, mathTextbookTopicHasAllUnits, mathTextbookNextUnitId } from './mathCatalog'
-export { mathCountingBasicOrder } from './mathCatalog'
+export { mathCountingEntryIds } from './mathCatalog'
 

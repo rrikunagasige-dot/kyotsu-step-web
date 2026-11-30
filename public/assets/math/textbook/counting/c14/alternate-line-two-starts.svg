@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="154" viewBox="0 0 392 154" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="154" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="16" y="49" fill="#4d646f" text-anchor="start" font-size="15" font-weight="500">大人から</text>
+<rect x="111" y="24" width="41" height="40" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="131.5" y="51.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">大</text>
+<rect x="156" y="24" width="41" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="176.5" y="51.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">子</text>
+<rect x="201" y="24" width="41" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="221.5" y="51.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">大</text>
+<rect x="246" y="24" width="41" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="266.5" y="51.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">子</text>
+<rect x="291" y="24" width="41" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="311.5" y="51.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">大</text>
+<rect x="336" y="24" width="41" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="356.5" y="51.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">子</text>
+<text x="16" y="116" fill="#4d646f" text-anchor="start" font-size="15" font-weight="500">子どもから</text>
+<rect x="111" y="91" width="41" height="40" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="131.5" y="118.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">子</text>
+<rect x="156" y="91" width="41" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="176.5" y="118.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">大</text>
+<rect x="201" y="91" width="41" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="221.5" y="118.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">子</text>
+<rect x="246" y="91" width="41" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="266.5" y="118.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">大</text>
+<rect x="291" y="91" width="41" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="311.5" y="118.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">子</text>
+<rect x="336" y="91" width="41" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="356.5" y="118.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">大</text>
+</svg>

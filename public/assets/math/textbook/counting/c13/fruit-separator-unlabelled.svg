@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="108" viewBox="0 0 392 108" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="108" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="99" y="35" fill="#4d646f" text-anchor="middle" font-size="16" font-weight="500">りんご</text>
+<text x="181" y="35" fill="#4d646f" text-anchor="middle" font-size="16" font-weight="500">みかん</text>
+<text x="285" y="35" fill="#4d646f" text-anchor="middle" font-size="16" font-weight="500">バナナ</text>
+<circle cx="75.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="114.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<line x1="153.00" y1="57.00" x2="153.00" y2="83.00" stroke="#235a7a" stroke-width="3" stroke-linecap="round"/>
+<line x1="192.00" y1="57.00" x2="192.00" y2="83.00" stroke="#235a7a" stroke-width="3" stroke-linecap="round"/>
+<circle cx="231.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="270.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="309.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+</svg>

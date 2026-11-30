@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="137" viewBox="0 0 392 137" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="137" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<rect x="22" y="44" width="112" height="58" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="78" y="29" fill="#176355" text-anchor="middle" font-size="20" font-weight="500">x</text>
+<circle cx="78.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<text x="78" y="122" fill="#4d646f" text-anchor="middle" font-size="16" font-weight="500">1個</text>
+<rect x="138" y="44" width="112" height="58" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="194" y="29" fill="#176355" text-anchor="middle" font-size="20" font-weight="500">y</text>
+<circle cx="184.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="204.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<text x="194" y="122" fill="#4d646f" text-anchor="middle" font-size="16" font-weight="500">2個</text>
+<rect x="254" y="44" width="112" height="58" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="310" y="29" fill="#176355" text-anchor="middle" font-size="20" font-weight="500">z</text>
+<circle cx="280.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="300.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="320.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="340.00" cy="70.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<text x="310" y="122" fill="#4d646f" text-anchor="middle" font-size="16" font-weight="500">4個</text>
+</svg>

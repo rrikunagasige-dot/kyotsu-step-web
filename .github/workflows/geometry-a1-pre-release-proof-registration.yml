@@ -152,7 +152,7 @@ jobs:
         with:
           ref: ${{ env.REPAIRED }}
           path: test-repair
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:

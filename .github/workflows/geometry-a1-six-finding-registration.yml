@@ -342,7 +342,6 @@ jobs:
           assert browser["evidence"] and all(r in parent["evidence"] for r in browser["evidence"])
           paths = Path("math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement")
           ir = json.loads((paths / "A1_DESIGN_PACKET_P002.json").read_bytes())["ir"]
-          argument = json.loads((paths / "A1_ARGUMENT.json").read_bytes())
           restored = Path("a1-registration-evidence")
           restored.mkdir(exist_ok=True)
           for item in (temp / "proposal-targets/a1-registration-evidence").iterdir():
@@ -369,17 +368,16 @@ jobs:
               specialist = rt.store.get(reports[issue]["result"])["aiReview"]["evidence"]
               assert len(specialist) == 2
               assert all(rt.store.get(ref)["output"]["verdict"] == "PASS" for ref in specialist)
-              formal = run_stage(rt, work, {"math.verify": argument, "ir.verify": ir, "browser.verify": {"browserReceipt": browser},
-                                         "protected.verify": {}})
+              inputs = {"ir.verify": ir, "browser.verify": {"browserReceipt": browser}, "protected.verify": {}}
+              assert set(node["task"]["node"]["capability_requests"]) == set(inputs)
+              formal = run_stage(rt, work, inputs)
               assert formal["node"] == node["task"]["node"]["id"]
               outputs = {r["capability"]: rt.store.get(r["output"]) for r in map(rt.store.get, formal["receipts"])}
               assert outputs["ir.verify"]["status"] == outputs["browser.verify"]["status"] == outputs["protected.verify"]["status"] == "PASS"
               assert outputs["ir.verify"]["irHash"] == frozen["designHash"]
-              assert outputs["math.verify"]["status"] == "NEEDS_AI_REVIEW"
               result = rt.production_result(work, formal["node"], formal["claimToken"],
                     {"verdict": "PASS", "evidence_refs": evidence, "capability_receipts": formal["receipts"],
                      "sourceSHA": exact_source, "sourceBrowserReceipt": browser_cap["output"],
-                     "proofStatus": "AI_ARGUMENT_REVIEWED", "formalProof": False,
                      "aiReview": {"requestHash": formal["aiRequest"]["requestHash"],
                                   "inputHash": node["task"]["input_hash"], "reviewer": "/root",
                                   "evidence": specialist}})

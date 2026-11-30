@@ -119,6 +119,14 @@ def main():
         "applicability": ["関係を導く14〜17", "条件・図から比を選ぶ18〜20", "関係を組み合わせる21"],
         "non_applicability": ["入力式7問に選択式の文字列一致を適用しない", "未回答の表の強調を先に出さない", "過去事例を本教材の不具合とみなさない"],
         "unknowns": [],
+        "case_dispositions": [
+            {"id": "N07-USER-F01", "disposition": "APPLY", "reason": "15Aの三平方と平方表記を15Bより先に説明する。"},
+            {"id": "N07-USER-F02", "disposition": "APPLY", "reason": "18Aの二距離を18B、20Aの近似値を20Bへ引き継ぐ。"},
+            {"id": "N07-USER-F03", "disposition": "APPLY", "reason": "15Aで斜辺の平方を選ぶ理由と、18Aで水平距離を求める理由を示す。"},
+            {"id": "N07-USER-F04", "disposition": "APPLY", "reason": "19の大小の直角三角形を分け、同じ辺BCの役割を引き継ぐ。"},
+            {"id": "N07-USER-F05", "disposition": "APPLY", "reason": "17Aで基準角と対辺・底辺の対応を明示する。"},
+            {"id": "N07-USER-F06", "disposition": "APPLY", "reason": "18の角弧と正接、20の角弧と表を図・本文・読み上げで照合する。"},
+        ],
     }, refs)
     pattern_out = rt.store.get(rt.store.get(pattern_refs[0])["output"])
     assert pattern_out.get("retrievalMode") == "SCOPED_CATALOG"

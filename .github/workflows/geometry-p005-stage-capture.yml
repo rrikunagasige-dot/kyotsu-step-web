@@ -1,0 +1,132 @@
+name: Verify P-005 against the published app and capture the result
+on:
+  push:
+    branches: [work/geometry-p005-stage-audit-20261130]
+    paths: [.github/workflows/geometry-p005-stage-capture.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PUBLISHED: b32509c0a37c78d7b0f27c0341fa783840a859a7
+      APP_PARENT: fa75ee93e32e4a2e7e7512aa96f87b4f49edc593
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      P005_BROWSER_GRADING: '1'
+      GEOMETRY_BASE_URL: http://127.0.0.1:4173
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b32509c0a37c78d7b0f27c0341fa783840a859a7
+          path: published
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Freeze and compare both app sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git -C candidate rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C candidate rev-parse HEAD^)" = "$APP_PARENT"
+          test "$(git -C published rev-parse HEAD)" = "$PUBLISHED"
+          test "$(git -C candidate diff --name-only HEAD^ HEAD)" = ".github/workflows/geometry-p005-stage-capture.yml"
+          git -C candidate merge-base --is-ancestor "$PUBLISHED" HEAD
+          for same in package.json pnpm-lock.yaml eslint.config.js; do cmp "candidate/$same" "published/$same"; done
+          curl -fsS 'https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json' |
+            node -e 'let p=JSON.parse(require("fs").readFileSync(0)); if(p.sourceSHA!==process.env.PUBLISHED || p.storageKey!==process.env.VITE_STORAGE_NAMESPACE) process.exit(1)'
+          evidence="$RUNNER_TEMP/p005-capture"
+          mkdir -p "$evidence"
+          echo "$GITHUB_SHA" > "$evidence/tested-sha.txt"
+          printf 'P005_EVIDENCE=%s\n' "$evidence" >> "$GITHUB_ENV"
+          for side in published candidate; do
+            (
+              cd "$side"
+              pnpm install --frozen-lockfile --ignore-scripts
+              pnpm run typecheck > "$evidence/$side-typecheck.log" 2>&1
+              pnpm exec eslint . --max-warnings 0 --format json --output-file "$evidence/$side-lint.json" || test "$?" = 1
+              pnpm exec vitest run --maxWorkers 4 --testTimeout 15000 --reporter json --outputFile "$evidence/$side-tests.json" > "$evidence/$side-vitest.log" 2>&1 || test "$?" = 1
+            )
+          done
+          python3 - "$evidence" <<'PY'
+          from collections import Counter
+          import json
+          from pathlib import Path
+          import os
+          import re
+          import sys
+
+          evidence = Path(sys.argv[1])
+          def compare_items(side):
+              root = Path(side).resolve()
+              def relative(name):
+                  return Path(name).resolve().relative_to(root).as_posix()
+              lint = json.loads((evidence / f"{side}-lint.json").read_bytes())
+              tests = json.loads((evidence / f"{side}-tests.json").read_bytes())
+              assert lint and tests["numTotalTests"] == 952
+              assert sum(len(suite["assertionResults"]) for suite in tests["testResults"]) == 952
+              messages = Counter(
+                  (relative(file["filePath"]), item["ruleId"], item["severity"], item["message"])
+                  for file in lint for item in file["messages"]
+              )
+              failed = Counter(
+                  (relative(suite["name"]), item["fullName"],
+                   tuple(re.sub(r"\x1b\[[0-9;]*m", "", message).splitlines()[0] for message in item["failureMessages"]))
+                  for suite in tests["testResults"] for item in suite["assertionResults"] if item["status"] == "failed"
+              )
+              assert sum(failed.values()) == tests["numFailedTests"]
+              return messages, failed
+
+          base_lint, base_tests = compare_items("published")
+          candidate_lint, candidate_tests = compare_items("candidate")
+          result = {"baseline": os.environ["PUBLISHED"], "candidate": os.environ["GITHUB_SHA"],
+                    "sharedLint": sum((base_lint & candidate_lint).values()),
+                    "sharedTestFailures": sum((base_tests & candidate_tests).values()),
+                    "addedLint": sum((candidate_lint - base_lint).values()),
+                    "addedTestFailures": sum((candidate_tests - base_tests).values())}
+          (evidence / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
+          print(json.dumps(result))
+          assert result["addedLint"] == result["addedTestFailures"] == 0
+          PY
+      - name: Build the frozen candidate
+        working-directory: candidate
+        run: |
+          bash tools/geometry-p005/prepare-browser-grader.sh
+          pnpm run build
+          (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$P005_EVIDENCE/build-files.sha256"
+          pnpm exec playwright install --with-deps chromium
+      - name: Exercise the full lesson at four widths and save screenshots
+        working-directory: candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$P005_EVIDENCE/preview.txt" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in {1..30}; do
+            if curl -sSf "$GEOMETRY_BASE_URL/kyotsu-step-web/" >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          node e2e/geometry-p005-operation.cjs
+          P005_REQUEST_RACE_ONLY=1 node e2e/geometry-p005-operation.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p005-matched-capture
+          path: ${{ runner.temp }}/p005-capture/
+          if-no-files-found: error

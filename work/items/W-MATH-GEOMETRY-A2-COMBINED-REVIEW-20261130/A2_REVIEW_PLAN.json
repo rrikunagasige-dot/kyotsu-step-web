@@ -243,6 +243,14 @@
     "registrationApproval": {
       "answer": "3ファイルの掲載と関連Workの正式登録を承認する",
       "reference": "request_user_input_async/call_feaa813f6add402580d8780b1b8ecc17/question/0"
+    },
+    "resumption": {
+      "id": 15346622985,
+      "events": 396,
+      "archiveSha256": "249e7474af051afd69dbae73cf589d7b009daec62489a72fac85d8bd9870cf67",
+      "head": "eeb7fa96e2a36db64923df62856c1323233c8b8cb06f6484c17b107ca4c2ff33",
+      "answer": "6件の照合と画面9〜13の再審査を並行する",
+      "reference": "request_user_input_async/call_e138d4536cbb438eaee6f3456e273f98/question/0"
     }
   }
 }

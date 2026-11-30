@@ -1,0 +1,53 @@
+name: Check browser behavior of the fixed geometry 9–13 candidate
+on:
+  push:
+    branches: [work/geometry-a2-6c89-review-20261130]
+    paths: [.github/workflows/math-geometry-a2-6c89-browser-only.yml]
+permissions:
+  contents: read
+jobs:
+  candidate-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BASE: 6c89d5f155c032541eb8ff0b7c4a1d8fb062d613
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_PREVIEW_COMMIT: d77479f3122cb0c646bf2ef38d025ad0262e8595
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d77479f3122cb0c646bf2ef38d025ad0262e8595
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the exact candidate and its existing learner routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$VITE_PREVIEW_COMMIT"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-6c89-review.yml e2e/acute-trig-a2-a3.spec.ts src/components/textbook/AcuteTrigA2A3ReadingFlow.tsx src/components/textbook/acute-trig-a2-a3-reading.css src/data/textbook/math/geometry/acuteTrigA2A3Lesson.ts src/data/textbook/math/index.ts src/data/textbook/math/mathCatalog.test.ts src/data/textbook/math/mathCatalog.ts src/pages/TextbookUnitPage.tsx src/stores/useAppStore.ts src/domain/textbook.test.ts src/data/textbook/math/mathReviewIntegrity.test.ts | sort) <(git diff --name-only "$BASE" HEAD | sort)
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          pnpm exec playwright install --with-deps chromium
+          out="$RUNNER_TEMP/a2-review"
+          mkdir -p "$out"
+          git rev-parse HEAD > "$out/source-sha.txt"
+          printf '%s\n' "$BASE" > "$out/baseline-sha.txt"
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$out/dist-sha256.txt"
+          pnpm exec playwright test e2e/acute-trig-a1.spec.ts e2e/acute-trig-a2-a3.spec.ts e2e/math-counting-c01.spec.ts e2e/math-counting-followons.spec.ts e2e/math-counting-chapter.spec.ts --project=mobile-chromium --project=desktop-chromium --workers=2 --retries=0 --reporter=list | tee "$out/browser.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-a2-6c89-browser-evidence
+          path: ${{ runner.temp }}/a2-review/
+          if-no-files-found: error

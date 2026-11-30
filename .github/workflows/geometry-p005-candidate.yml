@@ -38,8 +38,6 @@ jobs:
           printf 'typecheck=%s\nlint=%s\nunit=%s\n' "$types" "$lint" "$tests" | tee "$P005_EVIDENCE/common-results.txt"
           cat "$P005_EVIDENCE/lint.txt"
           tail -65 "$P005_EVIDENCE/unit.txt"
-      - name: Package pinned browser grading resources
-        run: bash tools/geometry-p005/prepare-browser-grader.sh
       - run: pnpm run build
       - run: pnpm exec playwright install --with-deps chromium
       - name: Check full lesson and saved progress at four widths

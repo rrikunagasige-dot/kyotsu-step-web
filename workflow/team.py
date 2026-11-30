@@ -235,6 +235,8 @@ def validate_informed_authority_body(rt, work, s, body):
         need(repair_context['mixedInlineRepair']['evidenceRef'] in body['evidenceRefs'],'D05_AUTHORITY_ACTUAL_SUPPLEMENT_REQUIRED')
     if repair_context['inlineLayoutRepair']:
         need(repair_context['inlineLayoutRepair']['evidenceRef'] in body['evidenceRefs'],'D06_AUTHORITY_ACTUAL_SUPPLEMENT_REQUIRED')
+    if repair_context.get('exampleMarkerFontRepair'):
+        need(repair_context['exampleMarkerFontRepair']['evidenceRef'] in body['evidenceRefs'],'D07_AUTHORITY_ACTUAL_SUPPLEMENT_REQUIRED')
     return deepcopy(body)
 
 

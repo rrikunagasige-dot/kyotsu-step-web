@@ -640,8 +640,28 @@ describe('D05 V2の登録R3混在表面（実ピクセルPASSではない）',()
   const standalone=document.querySelector('[data-qf01-mixed-field="hint"][data-qf01-mixed-index="0"]')!.parentElement!
   expect(standalone.tagName).toBe('P');expect(standalone.classList.contains('reading-choice-hint')).toBe(true);expect(standalone.hasAttribute('style')).toBe(false)
  })
- it('旧R2にはD06局所styleも新mixed sourceも挿入しない',async()=>{
+ it('D07はR3の例題ラベル内にある数式だけに18pxを指定する',async()=>{
+  const id='qf01-r3-n10-operation-order-answer'
+  const index=active.findIndex(item=>item.id===id)
+  act(()=>{for(const item of active.slice(0,index))useAppStore.getState().answerTextbook(unit,item.id,item.answer)})
+  localStorage.setItem('math-textbook-compact-v1:'+unit.unitId+':r3:scope:r3-react-dom-test','4')
+  render(<Lesson/>);await screen.findByTestId('textbook-item-'+id)
+  const flow=screen.getByTestId('textbook-reading-flow')
+  const style=flow.querySelector<HTMLStyleElement>('[data-qf01-r3-example-marker-math-font]')!
+  expect(style.sheet!.cssRules).toHaveLength(1)
+  const rule=style.sheet!.cssRules[0] as CSSStyleRule
+  expect(rule.selectorText).toBe('[data-qf01-revision="3"] .reading-role-marker--example .typeset-inline-math .katex')
+  expect(rule.style.length).toBe(1)
+  expect(rule.style.getPropertyValue('font-size')).toBe('18px')
+  const math=flow.querySelectorAll(rule.selectorText)
+  expect(math).toHaveLength(1)
+  expect(math[0].querySelector('annotation')?.textContent).toBe('{\\relax 2}')
+  expect(math[0].closest('[data-source-node]')?.getAttribute('data-source-node')).toBe('qf01-r3-c2-s05-m01')
+ })
+ it('旧R2にはD06とD07の局所styleも新mixed sourceも挿入しない',async()=>{
   render(<MemoryRouter><QF01Revision2Archive/></MemoryRouter>);await screen.findByTestId('qf01-revision2-archive')
-  expect(document.querySelector('[data-qf01-r3-narrow-inline-layout]')).toBeNull();expect(document.querySelector('[data-qf01-mixed-inline-flow]')).toBeNull()
+  expect(document.querySelector('[data-qf01-r3-narrow-inline-layout]')).toBeNull()
+  expect(document.querySelector('[data-qf01-r3-example-marker-math-font]')).toBeNull()
+  expect(document.querySelector('[data-qf01-mixed-inline-flow]')).toBeNull()
  })
 })

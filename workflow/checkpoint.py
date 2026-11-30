@@ -982,14 +982,86 @@ def current_inline_layout_repair(rt,state, *, mixed=None):
     return record
 
 
+EXAMPLE_MARKER_FONT_PROPOSAL_SHA256 = '489a885be971ed7486355002c7938ef568c64993605c7a30b21d1684632a09d6'
+EXAMPLE_MARKER_FONT_PROPOSAL_ID = 'P-QF01-EXAMPLE-MARKER-MATH-FONT-D07'
+EXAMPLE_MARKER_FONT_PROPOSAL_PATH = 'work/items/'+RECOVERY_WORK+'/EXAMPLE_MARKER_MATH_FONT_PROPOSAL_D07.md'
+EXAMPLE_MARKER_FONT_TRANSCRIPT_SHA256 = '1564aa5ff71e6df6ab9adb3049b0bfbb178d304bfff0cb4fc19e3c838afbbc77'
+EXAMPLE_MARKER_FONT_BASELINE = '3918123a43ea6c413f30a5a83cf641a554bf7a00'
+EXAMPLE_MARKER_FONT_BEFORE = dict(zip(MIXED_INLINE_REPAIR_PRODUCT_PATHS, (
+    '4cae8980953fbff2ad3e4f6315b9621ce17e1dd1b8cf1db47b229684a4fa8aa0',
+    'effbd220021f6ffa01261e394015ce146f275707e1b28b37650b72576cc5a9eb',
+)))
+EXAMPLE_MARKER_FONT_AFTER = dict(zip(MIXED_INLINE_REPAIR_PRODUCT_PATHS, (
+    '57a54db09b7291aff465e681d9ddc65d548c99cd52ad6064d926af4197a04c4b',
+    'e805b6aced78fb03fafc3657ab4513b73cc13003f8483a2fef08b253297bb350',
+)))
+
+def example_marker_font_transcript(record):
+    return {key:record.get(key) for key in ('schemaVersion','proposalSHA256','quote','source_ref',
+        'questionItemIndex','verification_level')}
+
+
+def example_marker_font_adoption_file(rt, state, reference):
+    from contracts import file, need
+    evidence=state['evidence'].get(reference,{})
+    data=evidence.get('data',{})
+    need(evidence.get('kind')=='file' and evidence.get('verification_level')=='tool_result_transcribed'
+        and data.get('sha256')==EXAMPLE_MARKER_FONT_TRANSCRIPT_SHA256,'D07_ACTUAL_ADOPTION_FILE_REQUIRED')
+    raw=read_regular(file(rt.root,data['path']),4096)
+    need(sha(raw)==EXAMPLE_MARKER_FONT_TRANSCRIPT_SHA256,'D07_ACTUAL_ADOPTION_BYTES')
+    adopted=strict_json(raw)
+    need(isinstance(adopted,dict) and adopted==example_marker_font_transcript(adopted)
+        and evidence.get('source_ref')==adopted['source_ref'],'D07_EXACT_ACTUAL_ADOPTION')
+    need(sha(read_regular(file(rt.root,EXAMPLE_MARKER_FONT_PROPOSAL_PATH),65536))
+        ==EXAMPLE_MARKER_FONT_PROPOSAL_SHA256,'D07_FIXED_PROPOSAL_BYTES')
+    return {**adopted,'evidenceRef':reference,'transcriptionSHA256':sha(raw)}
+
+
+def validate_example_marker_font_transition(previous, current, *, previous_mixed, mixed,
+                                            previous_layout, layout, check=require):
+    if current is None:
+        check(previous is None,'D07_ADOPTION_CANNOT_BE_STRIPPED')
+        if previous_layout is not None:
+            check(isinstance(mixed,dict) and mixed.get('afterRepair')==previous_mixed['afterRepair'],
+                'D06_PRODUCT_CHANGE_REQUIRES_ADOPTION')
+        return
+    check(isinstance(current,dict) and set(current)=={'schemaVersion','proposalSHA256','quote','source_ref',
+        'questionItemIndex','verification_level','evidenceRef','transcriptionSHA256'},'D07_EXACT_REPAIR_FIELDS')
+    transcript=example_marker_font_transcript(current)
+    raw=(json.dumps(transcript,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+    check(current['schemaVersion']=='qf01-d07-actual-user-adoption/1'
+        and current['proposalSHA256']==EXAMPLE_MARKER_FONT_PROPOSAL_SHA256
+        and sha(raw)==EXAMPLE_MARKER_FONT_TRANSCRIPT_SHA256
+        and type(current['questionItemIndex']) is int and current['questionItemIndex']==0
+        and current['verification_level']=='conversation_transcribed'
+        and current['transcriptionSHA256']==EXAMPLE_MARKER_FONT_TRANSCRIPT_SHA256
+        and isinstance(current['evidenceRef'],str) and EVENT_ID.fullmatch(current['evidenceRef']),
+        'D07_EXACT_ADOPTION_RECORD')
+    check(previous_layout is not None and layout is not None and previous_mixed is not None and mixed is not None,
+        'D07_PRESERVED_D06_REQUIRED')
+    check(mixed['afterRepair']==EXAMPLE_MARKER_FONT_AFTER,'D07_EXACT_PRODUCT_AFTERIMAGE')
+    if previous is None:
+        check(mixed['candidateBeforeSHA']==EXAMPLE_MARKER_FONT_BASELINE
+            and previous_mixed['afterRepair']==EXAMPLE_MARKER_FONT_BEFORE,'D07_EXACT_D06_PREIMAGE')
+    else:
+        check(current==previous and previous_mixed['afterRepair']==EXAMPLE_MARKER_FONT_AFTER,
+            'D07_PRESERVED_ADOPTION_AND_PRODUCT')
+
+
 def current_product_repair_context(rt, state):
     mixed=current_mixed_inline_repair(rt,state)
     math_repair=preserved_math_rendering_repair(rt,state) if mixed else current_math_rendering_repair(rt,state)
     nearby=preserved_nearby_repair(rt,state) if math_repair else current_nearby_repair(rt,state)
     layout=current_inline_layout_repair(rt,state,mixed=mixed)
+    font=state.get('checkpoint_definition_migration',{}).get('exampleMarkerFontRepair')
+    if font is not None:
+        from contracts import need
+        need(layout is not None and mixed['afterRepair']==EXAMPLE_MARKER_FONT_AFTER,'D07_CURRENT_REPAIR_BYTES')
+        need(font==example_marker_font_adoption_file(rt,state,font['evidenceRef']),'D07_REPAIR_ADOPTION_CHANGED')
     return {'nearbyRepair':nearby,'mathRenderingRepair':math_repair,'mixedInlineRepair':mixed,'inlineLayoutRepair':layout,
+            'exampleMarkerFontRepair':font,
             'effectiveAfter':{**CURRENT_REPAIR_AFTER,**((mixed or math_repair or nearby or {}).get('afterRepair',{}))},
-            'ownerProposalSHA256':INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256 if layout else MIXED_INLINE_REPAIR_PROPOSAL_SHA256 if mixed else MATH_RENDERING_REPAIR_PROPOSAL_SHA256 if math_repair else
+            'ownerProposalSHA256':EXAMPLE_MARKER_FONT_PROPOSAL_SHA256 if font else INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256 if layout else MIXED_INLINE_REPAIR_PROPOSAL_SHA256 if mixed else MATH_RENDERING_REPAIR_PROPOSAL_SHA256 if math_repair else
                 NEARBY_REPAIR_PROPOSAL_SHA256 if nearby else INFORMED_REVIEW_PROPOSAL_SHA256}
 
 
@@ -1003,7 +1075,11 @@ def validate_math_rendering_owner_revision(owner_state, primary_state, new_plan,
     previously authenticated records and the last actual owner proof.
     """
     before=owner_state.get('plan',{});after=new_plan
-    is_layout=before.get('proposal',{}).get('hash')==INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256
+    migration=primary_state.get('checkpoint_definition_migration',{})
+    font=migration.get('exampleMarkerFontRepair')
+    before_proposal=before.get('proposal',{}).get('hash')
+    had_font=before_proposal==EXAMPLE_MARKER_FONT_PROPOSAL_SHA256
+    is_layout=had_font or before_proposal==INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256
     is_mixed=is_layout or before.get('proposal',{}).get('hash')==MIXED_INLINE_REPAIR_PROPOSAL_SHA256
     proposal=INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256 if is_layout else MIXED_INLINE_REPAIR_PROPOSAL_SHA256 if is_mixed else MATH_RENDERING_REPAIR_PROPOSAL_SHA256
     repair_key='mixedInlineRepair' if is_mixed else 'mathRenderingRepair'
@@ -1022,13 +1098,21 @@ def validate_math_rendering_owner_revision(owner_state, primary_state, new_plan,
             and not any(not p.get('outcome') for p in state.get('external',{}).values()),
             'D04_OWNER_REVISION_OPERATION_UNCERTAIN')
     bp=before.get('proposal',{});ap=after.get('proposal',{})
+    next_proposal=proposal
+    proposal_changes={'currentMaterialSourceSHA'}
+    if font is not None:
+        check(is_layout and ap.get('id')==EXAMPLE_MARKER_FONT_PROPOSAL_ID,'D07_OWNER_NEW_ADOPTION_REQUIRED')
+        next_proposal=EXAMPLE_MARKER_FONT_PROPOSAL_SHA256
+        if not had_font:
+            proposal_changes.update(('id','hash'))
+    check(not had_font or font is not None,'D07_OWNER_ADOPTION_CANNOT_BE_STRIPPED')
     check(isinstance(bp,dict) and isinstance(ap,dict)
-        and bp.get('hash')==ap.get('hash')==proposal,
+        and bp.get('hash')==(EXAMPLE_MARKER_FONT_PROPOSAL_SHA256 if had_font else proposal) and ap.get('hash')==next_proposal,
         'D04_OWNER_REVISION_SAME_ADOPTION_REQUIRED')
     check(set(before)==set(after)
         and all(before[k]==after[k] for k in before if k not in ('proposal','protected_manifest'))
         and set(bp)==set(ap) and 'currentMaterialSourceSHA' in bp
-        and all(bp[k]==ap[k] for k in bp if k!='currentMaterialSourceSHA'),
+        and all(bp[k]==ap[k] for k in bp if k not in proposal_changes),
         'D04_OWNER_REVISION_ONLY_SOURCE_AND_TWO_PROTECTIONS')
     check(isinstance(original_plan,dict) and original_plan.get('work_id')==RECOVERY_WORK
         and original_plan.get('proposal',{}).get('hash')==RECOVERY_PROPOSAL_SHA256
@@ -1036,7 +1120,6 @@ def validate_math_rendering_owner_revision(owner_state, primary_state, new_plan,
         and all(before.get(k)==original_plan.get(k) for k in
             ('source_sha','source_manifest','rules','scope','parent_work','agent_team','source_extension')),
         'D04_OWNER_REVISION_ORIGINAL_SOURCE_AND_SCOPE')
-    migration=primary_state.get('checkpoint_definition_migration',{})
     check(is_layout or migration.get('inlineLayoutRepair') is None,'D06_OWNER_CANNOT_REUSE_EARLIER_ADOPTION')
     check(is_mixed or migration.get('mixedInlineRepair') is None,'D05_OWNER_CANNOT_REUSE_D04_ADOPTION')
     current=migration.get(repair_key)
@@ -1084,6 +1167,7 @@ def validate_math_rendering_owner_revision(owner_state, primary_state, new_plan,
         and body.get('implementationHash')==current['implementationHash']
         and current['evidenceRef'] in body.get('evidenceRefs',[])
         and (not is_layout or current_layout['evidenceRef'] in body.get('evidenceRefs',[]))
+        and (font is None or font['evidenceRef'] in body.get('evidenceRefs',[]))
         and all(body.get(k) is False for k in ('independent','sourceFirst','firstPass')),
         'D04_OWNER_REVISION_CURRENT_AUTHORITY')
     wrapper=owner_state.get('informed_technical_candidate_reconciliation',{})
@@ -1092,7 +1176,7 @@ def validate_math_rendering_owner_revision(owner_state, primary_state, new_plan,
     check(isinstance(proof,dict) and wrapper.get('proofRef')==digest(proof)
         and proof.get('schemaVersion')=='qf01-informed-technical-candidate-proof/1'
         and proof.get('work')==RECOVERY_WORK and proof.get('parentWork')==FIXED_WORK
-        and proof.get('proposalSHA256')==proposal
+        and proof.get('proposalSHA256')==bp['hash']
         and proof.get('checkpointEpoch')==epoch and proof.get('planSHA256')==digest(before)
         and proof.get('originalSourceSHA')==original_plan.get('source_sha')
         and proof.get('sourceManifestSHA256')==digest(original_plan.get('source_manifest',{}))
@@ -1114,6 +1198,8 @@ def validate_math_rendering_owner_revision(owner_state, primary_state, new_plan,
         check(old_layout in layout_records and layout_records[records.index(old_math)]==old_layout,
             'D06_OWNER_REVISION_LAST_PROOF_JOINT_RECORDS')
         validate_inline_layout_repair_record(old_layout,mixed=old_math,epoch=epoch,check=check)
+    check(proof.get('gitProof',{}).get('currentMaterialGitProof',{}).get('exampleMarkerFontRepair')
+        ==(font if had_font else None),'D07_OWNER_LAST_PROOF_ADOPTION')
     original=original_plan.get('protected_manifest',{})
     old=before.get('protected_manifest',{});new=after.get('protected_manifest',{})
     check(isinstance(old,dict) and isinstance(new,dict) and len(original)==418
@@ -2125,7 +2211,9 @@ class CheckpointStore:
         active_math_repair=None;math_after_history=[];math_records=[]
         active_mixed_repair=None;mixed_after_history=[];mixed_records=[]
         active_layout_repair=None;layout_records=[]
+        active_font_repair=None
         d06_adoption_refs=set()
+        d07_adoption_refs={}
         owner_candidate=None;owner_manifest=None;owner_plan=None
         owner_original_plan=None;owner_last_reconciliation=None
         operation_flags={FIXED_WORK:{key:copy.deepcopy(origin.get(key,default)) for key,default in
@@ -2137,6 +2225,10 @@ class CheckpointStore:
                 and payload.get('verification_level')!='simulation'
                 and payload.get('data',{}).get('sha256')==INLINE_LAYOUT_ACTUAL_ADOPTION_SHA256):
                 d06_adoption_refs.add(payload['id'])
+            if (kind=='evidence' and row['work']==FIXED_WORK and payload.get('kind')=='file'
+                and payload.get('verification_level')=='tool_result_transcribed'
+                and payload.get('data',{}).get('sha256')==EXAMPLE_MARKER_FONT_TRANSCRIPT_SHA256):
+                d07_adoption_refs[payload['id']]=payload['source_ref']
             require(not isinstance(payload,dict) or payload.get('mathRenderingRepair') is None
                 or kind=='checkpoint_definition_migrated' and row['work']==FIXED_WORK,
                 'D04_MIGRATION_EVENT_SCOPE')
@@ -2144,6 +2236,8 @@ class CheckpointStore:
                 or kind=='checkpoint_definition_migrated' and row['work']==FIXED_WORK,'D05_MIGRATION_EVENT_SCOPE')
             require(not isinstance(payload,dict) or payload.get('inlineLayoutRepair') is None
                 or kind=='checkpoint_definition_migrated' and row['work']==FIXED_WORK,'D06_MIGRATION_EVENT_SCOPE')
+            require(payload.get('exampleMarkerFontRepair') is None
+                or kind=='checkpoint_definition_migrated' and row['work']==FIXED_WORK,'D07_MIGRATION_EVENT_SCOPE')
             if kind=='patch_intent':
                 require('completed' not in payload,'CHECKPOINT_PATCH_INTENT_SELF_COMPLETION')
             elif kind=='external_intent':
@@ -2166,7 +2260,8 @@ class CheckpointStore:
                     owner_original_plan=copy.deepcopy(owner_plan)
                 elif kind=='revised':
                     after=payload['plan']
-                    if owner_plan['proposal']['hash']==after['proposal']['hash']:
+                    if (owner_plan['proposal']['hash']==after['proposal']['hash'] or active_font_repair is not None
+                            or after['proposal']['hash']==EXAMPLE_MARKER_FONT_PROPOSAL_SHA256):
                         owner_state={**operation_flags[RECOVERY_WORK],'plan':owner_plan,
                             'candidate_sha':owner_candidate,'candidate_manifest':owner_manifest,
                             'informed_technical_candidate_reconciliation':owner_last_reconciliation}
@@ -2174,7 +2269,7 @@ class CheckpointStore:
                             'candidate_sha':primary_candidate,'candidate_manifest':primary_manifest,
                             'definition_hash':primary_definition,
                             'checkpoint_definition_migration':{'mathRenderingRepair':active_math_repair,'mixedInlineRepair':active_mixed_repair,
-                                'inlineLayoutRepair':active_layout_repair},
+                                'inlineLayoutRepair':active_layout_repair,'exampleMarkerFontRepair':active_font_repair},
                             'informed_review_method':{'authorityRef':active_method,'authority':self.get(active_method)} if active_method else None}
                         validate_math_rendering_owner_revision(owner_state,primary_state,after,
                             original_plan=owner_original_plan,math_records=math_records,mixed_records=mixed_records,
@@ -2192,11 +2287,21 @@ class CheckpointStore:
                 mixed=payload.get('mixedInlineRepair')
                 require(active_mixed_repair is None or mixed is not None,'D05_SUPPLEMENT_CANNOT_BE_STRIPPED')
                 layout=payload.get('inlineLayoutRepair')
+                font=payload.get('exampleMarkerFontRepair')
+                require(not d07_adoption_refs or isinstance(font,dict) and font.get('evidenceRef') in d07_adoption_refs,
+                    'D07_PRIOR_ACTUAL_ADOPTION_FILE_EVENT')
+                require(font is None or isinstance(font,dict)
+                    and d07_adoption_refs.get(font.get('evidenceRef'))==font.get('source_ref'),
+                    'D07_PRIOR_ACTUAL_ADOPTION_FILE_EVENT')
+                validate_example_marker_font_transition(active_font_repair,font,previous_mixed=active_mixed_repair,
+                    mixed=mixed,previous_layout=active_layout_repair,layout=layout)
+                active_font_repair=copy.deepcopy(font)
                 require(active_layout_repair is None or layout is not None,'D06_SUPPLEMENT_CANNOT_BE_STRIPPED')
                 require(not d06_adoption_refs or isinstance(layout,dict) and layout.get('evidenceRef') in d06_adoption_refs,
                     'D06_ACTUAL_ADOPTION_REQUIRES_JOINT_FIRST_MIGRATION')
                 require(layout is None or mixed is not None,'D06_JOINT_D05_MIGRATION_REQUIRED')
                 layout_preflight=self.get(payload['preflightRef'])
+                require(layout_preflight.get('exampleMarkerFontRepair')==font,'D07_PREFLIGHT_EVENT_REPAIR_ALIAS')
                 require(layout_preflight.get('inlineLayoutRepair')==layout if layout is not None
                     else 'inlineLayoutRepair' not in layout_preflight,'D06_PREFLIGHT_EVENT_LAYOUT_ALIAS')
                 if mixed is not None:
@@ -2383,6 +2488,7 @@ class CheckpointStore:
                         and current_repair['evidenceRef'] in body.get('evidenceRefs',[])
                         and (active_math_repair is None or active_math_repair['evidenceRef'] in body.get('evidenceRefs',[]))
                         and (active_layout_repair is None or active_layout_repair['evidenceRef'] in body.get('evidenceRefs',[]))
+                        and (active_font_repair is None or active_font_repair['evidenceRef'] in body.get('evidenceRefs',[]))
                         and active_repair['evidenceRef'] in body.get('evidenceRefs',[]),
                         'D03_AUTHORITY_SUPPLEMENT_BINDING')
                 active_method=ref
@@ -2408,7 +2514,7 @@ class CheckpointStore:
                 require(proof.get('schemaVersion')=='qf01-informed-technical-candidate-proof/1'
                         and proof.get('work')==RECOVERY_WORK and proof.get('parentWork')==FIXED_WORK
                         and proof.get('methodAuthorityRef')==active_method
-                        and proof.get('proposalSHA256')==(INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256 if active_layout_repair else MIXED_INLINE_REPAIR_PROPOSAL_SHA256 if active_mixed_repair else MATH_RENDERING_REPAIR_PROPOSAL_SHA256 if active_math_repair else NEARBY_REPAIR_PROPOSAL_SHA256 if active_repair else INFORMED_REVIEW_PROPOSAL_SHA256)
+                        and proof.get('proposalSHA256')==(EXAMPLE_MARKER_FONT_PROPOSAL_SHA256 if active_font_repair else INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256 if active_layout_repair else MIXED_INLINE_REPAIR_PROPOSAL_SHA256 if active_mixed_repair else MATH_RENDERING_REPAIR_PROPOSAL_SHA256 if active_math_repair else NEARBY_REPAIR_PROPOSAL_SHA256 if active_repair else INFORMED_REVIEW_PROPOSAL_SHA256)
                         and proof.get('checkpointEpoch')==self.checkpoint_epoch
                         and proof.get('expectedHead')==row['previous']
                         and proof.get('candidateSHA')==authority.get('currentSourceSHA')
@@ -2436,7 +2542,7 @@ class CheckpointStore:
                     require(owner_plan is not None and owner_plan['source_sha']==original['source_sha']
                         and all(owner_plan.get(key)==original.get(key) for key in ('source_manifest','rules','scope'))
                         and owner_plan.get('protected_manifest',{})==protected
-                        and owner_plan['proposal']['hash']==(INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256 if active_layout_repair else MIXED_INLINE_REPAIR_PROPOSAL_SHA256 if active_mixed_repair else MATH_RENDERING_REPAIR_PROPOSAL_SHA256 if active_math_repair else NEARBY_REPAIR_PROPOSAL_SHA256)
+                        and owner_plan['proposal']['hash']==proof['proposalSHA256']
                         and proof.get('planSHA256')==digest(owner_plan)
                         and proof.get('previousCandidateSHA')==owner_candidate
                         and proof.get('previousCandidateManifestSHA256')==digest(owner_manifest),
@@ -2455,6 +2561,9 @@ class CheckpointStore:
                     if active_layout_repair:
                         require(gitproof.get('currentMaterialGitProof',{}).get('inlineLayoutRepair')==active_layout_repair,
                             'D06_OWNER_GIT_SUPPLEMENT_BINDING')
+                    if active_font_repair:
+                        require(gitproof.get('currentMaterialGitProof',{}).get('exampleMarkerFontRepair')==active_font_repair,
+                            'D07_OWNER_GIT_SUPPLEMENT_BINDING')
                 owner_candidate=proof['candidateSHA'];owner_manifest=copy.deepcopy(proof['candidateManifest'])
                 owner_last_reconciliation=copy.deepcopy(payload)
             elif kind == 'informed_review_receipt_sealed':

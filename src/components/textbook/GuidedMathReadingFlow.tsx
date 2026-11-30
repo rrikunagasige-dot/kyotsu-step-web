@@ -1183,6 +1183,10 @@ const R3_NARROW_INLINE_LAYOUT = `@media (max-width:360px) {
 [data-qf01-revision="3"] .reading-inline-choice-panel > aside.reading-choice-hint { padding-left:0; padding-right:0; min-width:0; }
 [data-qf01-revision="3"] .reading-inline-choice-panel > aside.reading-choice-hint > p { min-width:0; }
 }`
+const R3_EXAMPLE_MARKER_MATH_FONT = `
+[data-qf01-revision="3"] .reading-role-marker--example .typeset-inline-math .katex {
+  font-size: 18px;
+}`
 type R3NearbyMeasurement = { status: R3NearbyVisibility; reason: string }
 type R3BodyPlan = { parts: TextbookReadingPart[]; origins: R3BodyOrigin[] }
 
@@ -1576,6 +1580,7 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
   if (progressState.error) return <p role="alert">学習記録の対応を確認できません。回答操作はできません。</p>
   return <article ref={flow} className="textbook-reading-flow guided-reading qf01-full-reading" data-qf01-revision="3" data-testid="textbook-reading-flow" data-typeset-theme="true" data-qf01-nearby-visibility={JSON.stringify(nearbySources)} tabIndex={-1}>
     <style data-qf01-r3-narrow-inline-layout>{R3_NARROW_INLINE_LAYOUT}</style>
+    <style data-qf01-r3-example-marker-math-font>{R3_EXAMPLE_MARKER_MATH_FONT}</style>
     {nearbyBlocked && <p role="alert" data-testid="qf01-r3-nearby-error">参照元の表示を確認できません。回答操作を停止しています。</p>}
     {bodyBlocked && <p role="alert" data-testid="qf01-r3-prose-error">本文の数学との対応を確認できません。回答操作を停止しています。</p>}
     {mixedBlocked && <p role="alert" data-testid="qf01-r3-mixed-error">表示する数学と参照元の対応を確認できません。回答操作を停止しています。</p>}

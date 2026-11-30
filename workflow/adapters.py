@@ -1062,7 +1062,8 @@ _CHECKPOINT_CANDIDATE_FIELDS = frozenset((
     'patchExecutedAgain','originalPatchEventRecovered','semanticAcceptance','gateAccepted'))
 
 
-def _checkpoint_scope_diff(changed,*,nearby_repair=False,math_rendering_repair=False,mixed_inline_repair=False,inline_layout_repair=False):
+def _checkpoint_scope_diff(changed,*,nearby_repair=False,math_rendering_repair=False,mixed_inline_repair=False,
+                           inline_layout_repair=False,example_marker_font_repair=False):
     """Bound the entire candidate delta, including files outside product/core."""
     import re
     from contracts import Rejected
@@ -1091,6 +1092,10 @@ def _checkpoint_scope_diff(changed,*,nearby_repair=False,math_rendering_repair=F
         from checkpoint import INLINE_LAYOUT_REPAIR_PROPOSAL_PATH
         need(mixed_inline_repair,'D06_JOINT_D05_SCOPE_REQUIRED')
         records.add(INLINE_LAYOUT_REPAIR_PROPOSAL_PATH)
+    if example_marker_font_repair:
+        from checkpoint import EXAMPLE_MARKER_FONT_PROPOSAL_PATH
+        need(inline_layout_repair,'D07_PRESERVED_D06_REQUIRED')
+        records.add(EXAMPLE_MARKER_FONT_PROPOSAL_PATH)
     records.update('work/items/W-MATH-QF01-P046-R3-continuation-20261122/'+name+'.md'
                    for name in ('WORK','ACTION_LOG','FINDINGS','VERIFICATION','RECOVERY_HANDOFF'))
     native='work/recovery-checkpoints/qf01-p046-r3/'
@@ -1107,7 +1112,8 @@ def _checkpoint_scope_diff(changed,*,nearby_repair=False,math_rendering_repair=F
 
 
 def _checkpoint_git_proof(rt, state, origin, core,*,review_method=False,nearby_repair=None,
-                          math_rendering_repair=None,mixed_inline_repair=None,inline_layout_repair=None):
+                          math_rendering_repair=None,mixed_inline_repair=None,inline_layout_repair=None,
+                          example_marker_font_repair=None):
     """Read Git trees and current bytes; do not fetch, change refs, or refresh index."""
     from checkpoint import (FIXED_SOURCE,CURRENT_REPAIR_AFTER,current_nearby_repair,
         validate_nearby_repair_record,nearby_repair_adoption_file,NEARBY_REPAIR_BASELINE,
@@ -1122,13 +1128,16 @@ def _checkpoint_git_proof(rt, state, origin, core,*,review_method=False,nearby_r
         MIXED_INLINE_REPAIR_D04_SUPPLEMENT_SHA256,MIXED_INLINE_REPAIR_CORE_PATHS,
         MIXED_INLINE_REPAIR_PRODUCT_PATHS,MIXED_INLINE_REPAIR_PROPOSAL_PATH,MIXED_INLINE_REPAIR_PROPOSAL_SHA256,
         validate_inline_layout_repair_record,inline_layout_repair_adoption_file,
-        INLINE_LAYOUT_REPAIR_PROPOSAL_PATH,INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256)
+        INLINE_LAYOUT_REPAIR_PROPOSAL_PATH,INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256,
+        EXAMPLE_MARKER_FONT_BASELINE,EXAMPLE_MARKER_FONT_PROPOSAL_PATH,EXAMPLE_MARKER_FONT_PROPOSAL_SHA256,
+        EXAMPLE_MARKER_FONT_AFTER)
     from capabilities import implementation_hash
     if nearby_repair is None and math_rendering_repair is None and mixed_inline_repair is None and inline_layout_repair is None:
         context=current_product_repair_context(rt,state)
         nearby_repair=context['nearbyRepair'];math_rendering_repair=context['mathRenderingRepair']
         mixed_inline_repair=context['mixedInlineRepair']
         inline_layout_repair=context['inlineLayoutRepair']
+        example_marker_font_repair=context.get('exampleMarkerFontRepair')
     else:
         nearby_repair=validate_nearby_repair_record(nearby_repair,epoch=rt.store.checkpoint_epoch,check=need)
         adopted=nearby_repair_adoption_file(rt,state,nearby_repair['evidenceRef'])
@@ -1193,7 +1202,8 @@ def _checkpoint_git_proof(rt, state, origin, core,*,review_method=False,nearby_r
     all_changed={raw.decode('utf-8') for raw in git('diff','--name-only','-z',baseline,candidate).split(b'\0') if raw}
     adopted_changed=_checkpoint_scope_diff(all_changed,nearby_repair=bool(nearby_repair),
         math_rendering_repair=bool(math_rendering_repair),mixed_inline_repair=bool(mixed_inline_repair),
-        inline_layout_repair=inline_layout_repair is not None)
+        inline_layout_repair=inline_layout_repair is not None,
+        example_marker_font_repair=example_marker_font_repair is not None)
     before=tree(FIXED_SOURCE,_CHECKPOINT_PRODUCT_ROOTS);after=tree(candidate,_CHECKPOINT_PRODUCT_ROOTS)
     need(before and set(before)==set(after),'CHECKPOINT_PRODUCT_INVENTORY_CHANGED')
     changed={name for name in before if before[name]!=after[name]}
@@ -1270,6 +1280,8 @@ def _checkpoint_git_proof(rt, state, origin, core,*,review_method=False,nearby_r
         mixed_changed=sorted(raw.decode('utf-8') for raw in git('diff','--name-only','-z',
             MIXED_INLINE_REPAIR_BASELINE,candidate).split(b'\0') if raw)
         mixed_docs={MIXED_INLINE_REPAIR_PROPOSAL_PATH}|({INLINE_LAYOUT_REPAIR_PROPOSAL_PATH} if inline_layout_repair is not None else set())
+        if example_marker_font_repair is not None:
+            mixed_docs.add(EXAMPLE_MARKER_FONT_PROPOSAL_PATH)
         need(set(mixed_changed)<=MIXED_INLINE_REPAIR_CORE_PATHS|set(MIXED_INLINE_REPAIR_PRODUCT_PATHS)|mixed_docs,
             'D05_DIFF_OUTSIDE_EXACT_PROPOSAL')
         need(MIXED_INLINE_REPAIR_PROPOSAL_PATH in mixed_changed,'D05_FIXED_PROPOSAL_NOT_IN_DIFF')
@@ -1289,6 +1301,20 @@ def _checkpoint_git_proof(rt, state, origin, core,*,review_method=False,nearby_r
             need(hashlib.sha256(raw).hexdigest()==INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256
                 and hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==proposal[INLINE_LAYOUT_REPAIR_PROPOSAL_PATH]['blobSHA']
                 and raw==file(root,INLINE_LAYOUT_REPAIR_PROPOSAL_PATH).read_bytes(),'D06_FIXED_PROPOSAL_GIT_BYTES')
+        if example_marker_font_repair is not None:
+            path=EXAMPLE_MARKER_FONT_PROPOSAL_PATH
+            need(inline_layout_repair is not None and mixed_inline_repair['afterRepair']==EXAMPLE_MARKER_FONT_AFTER,
+                 'D07_GIT_EXACT_PRODUCT')
+            git('merge-base','--is-ancestor',EXAMPLE_MARKER_FONT_BASELINE,candidate)
+            font_changed={raw.decode('utf-8') for raw in git('diff','--name-only','-z',
+                EXAMPLE_MARKER_FONT_BASELINE,candidate).split(b'\0') if raw}
+            fixed={*MIXED_INLINE_REPAIR_PRODUCT_PATHS,path}
+            need(fixed<=font_changed<=fixed|MIXED_INLINE_REPAIR_CORE_PATHS,'D07_GIT_EXACT_SCOPE')
+            entries=tree(candidate,(path,))
+            need(set(entries)=={path} and entries[path]['mode']=='100644','D07_FIXED_PROPOSAL_GIT_ENTRY')
+            raw=git('cat-file','blob',candidate+':'+path)
+            need(hashlib.sha256(raw).hexdigest()==EXAMPLE_MARKER_FONT_PROPOSAL_SHA256
+                and raw==file(root,path).read_bytes(),'D07_FIXED_PROPOSAL_GIT_BYTES')
     actual=set()
     for prefix in ('src','public'):
         for path in (root/prefix).rglob('*'):
@@ -1347,6 +1373,7 @@ def _checkpoint_git_proof(rt, state, origin, core,*,review_method=False,nearby_r
     if mixed_inline_repair:
         proof.update(mixedInlineRepair=mixed_inline_repair,mixedInlineChangedPaths=mixed_changed)
     if inline_layout_repair is not None:proof['inlineLayoutRepair']=inline_layout_repair
+    if example_marker_font_repair is not None:proof['exampleMarkerFontRepair']=example_marker_font_repair
     return proof
 
 

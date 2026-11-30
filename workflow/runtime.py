@@ -596,15 +596,19 @@ class Runtime:
             from checkpoint import INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256
             need(new_plan['proposal']['hash']==s['plan']['proposal']['hash'],
                  'PUB_REVISION_SAME_D06_HASH_REQUIRED')
-        if new_plan['proposal']['hash']==s['plan']['proposal']['hash']:
+        from checkpoint import RECOVERY_WORK,FIXED_WORK,EXAMPLE_MARKER_FONT_PROPOSAL_SHA256
+        is_recovery=getattr(self.store,'checkpoint_mode',False) and work==RECOVERY_WORK
+        d07_transition=is_recovery and (new_plan['proposal']['hash']==EXAMPLE_MARKER_FONT_PROPOSAL_SHA256
+            or self.state(FIXED_WORK).get('checkpoint_definition_migration',{}).get('exampleMarkerFontRepair') is not None)
+        if new_plan['proposal']['hash']==s['plan']['proposal']['hash'] or d07_transition:
             if (getattr(self.store,'checkpoint_mode',False) and work=='W-TECH-QF01-CHECKPOINT-PUBLISHER-20261122'
                     and new_plan['proposal']['hash']==INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256):
                 new_plan=self._publisher_revision_validate(s,new_plan)
             else:
                 from checkpoint import (RECOVERY_WORK,FIXED_WORK,MATH_RENDERING_REPAIR_PROPOSAL_SHA256,MIXED_INLINE_REPAIR_PROPOSAL_SHA256,INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256,
                     current_core_identity,history_events,validate_math_rendering_owner_revision)
-                need(getattr(self.store,'checkpoint_mode',False) and work==RECOVERY_WORK
-                    and new_plan['proposal']['hash'] in (MATH_RENDERING_REPAIR_PROPOSAL_SHA256,MIXED_INLINE_REPAIR_PROPOSAL_SHA256,INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256),
+                need(is_recovery
+                    and new_plan['proposal']['hash'] in (MATH_RENDERING_REPAIR_PROPOSAL_SHA256,MIXED_INLINE_REPAIR_PROPOSAL_SHA256,INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256,EXAMPLE_MARKER_FONT_PROPOSAL_SHA256),
                     '意味の変更には新しい提案版が必要')
                 expected_head=self._head;primary=self.state(FIXED_WORK)
                 need(self._head==self.store.head==expected_head,'D04_OWNER_REVISION_HEAD_CHANGED')
@@ -812,7 +816,8 @@ class Runtime:
         return self.append('definition_migrated',work,{'from':from_hash,'to':DEFINITION_HASH,'evidence_refs':evidence_refs,**({'recoveryProof':recovery_proof} if recovery_proof else {})})
 
     def checkpoint_preflight(self,work,*,candidate_sha=None,informed_adoption_ref=None,repair_adoption_ref=None,
-                             math_rendering_adoption_ref=None,mixed_inline_adoption_ref=None,inline_layout_adoption_ref=None):
+                             math_rendering_adoption_ref=None,mixed_inline_adoption_ref=None,inline_layout_adoption_ref=None,
+                             example_marker_font_adoption_ref=None):
         from checkpoint import FIXED_WORK, CURRENT_REPAIR_AFTER, RECOVERY_PROPOSAL_SHA256, current_core_identity, verify_candidate_git, sha as bytes_sha
         need(getattr(self.store,'checkpoint_mode',False) and work==FIXED_WORK,'対象限定checkpointだけのpreflight')
         s=self.state(work);origin=self.store._view.state_snapshot(work)
@@ -831,6 +836,9 @@ class Runtime:
         prior_math=s.get('checkpoint_definition_migration',{}).get('mathRenderingRepair')
         prior_mixed=s.get('checkpoint_definition_migration',{}).get('mixedInlineRepair')
         prior_layout=s.get('checkpoint_definition_migration',{}).get('inlineLayoutRepair')
+        prior_font=s.get('checkpoint_definition_migration',{}).get('exampleMarkerFontRepair')
+        need(example_marker_font_adoption_ref is None or inline_layout_adoption_ref is not None,
+            'D07_PRESERVED_D06_REQUIRED')
         from checkpoint import INLINE_LAYOUT_ACTUAL_ADOPTION_SHA256
         actual_layout_refs=[ref for ref,e in s['evidence'].items() if e.get('kind')=='file'
             and e.get('verification_level')!='simulation' and e.get('data',{}).get('sha256')==INLINE_LAYOUT_ACTUAL_ADOPTION_SHA256]
@@ -959,12 +967,18 @@ class Runtime:
                     'allowedProductPaths':list(MIXED_INLINE_REPAIR_PRODUCT_PATHS)}
                 validate_inline_layout_repair_record(layout,mixed=repair,epoch=self.store.checkpoint_epoch,check=need)
                 validate_inline_layout_repair_continuation(prior_layout,layout,mixed=repair,previous_mixed=prior_mixed,check=need)
+            from checkpoint import example_marker_font_adoption_file,validate_example_marker_font_transition
+            font=example_marker_font_adoption_file(self,s,example_marker_font_adoption_ref) if example_marker_font_adoption_ref else None
+            validate_example_marker_font_transition(prior_font,font,previous_mixed=prior_mixed,mixed=repair,
+                previous_layout=prior_layout,layout=layout,check=need)
             from adapters import _checkpoint_git_proof
             target={**s,'candidate_sha':after,'candidate_manifest':current,'definition_hash':identity['definitionHash']}
             _checkpoint_git_proof(self,target,origin,identity,review_method=True,nearby_repair=prior_repair,
-                math_rendering_repair=prior_math,mixed_inline_repair=repair,inline_layout_repair=layout)
+                math_rendering_repair=prior_math,mixed_inline_repair=repair,inline_layout_repair=layout,
+                example_marker_font_repair=font)
             proof.update(repairAdoption=copy.deepcopy(prior_repair),mathRenderingRepair=copy.deepcopy(prior_math),mixedInlineRepair=repair)
             if layout is not None:proof['inlineLayoutRepair']=layout
+            if font is not None:proof['exampleMarkerFontRepair']=font
         elif math_rendering_adoption_ref is not None:
             from checkpoint import (MATH_RENDERING_REPAIR_PROPOSAL_SHA256,MATH_RENDERING_REPAIR_BASELINE,
                 MATH_RENDERING_REPAIR_BEFORE,MATH_RENDERING_REPAIR_PRODUCT_PATHS,
@@ -1058,7 +1072,8 @@ class Runtime:
             repair_adoption_ref=proof.get('repairAdoption',{}).get('evidenceRef'),
             math_rendering_adoption_ref=proof.get('mathRenderingRepair',{}).get('evidenceRef'),
             mixed_inline_adoption_ref=proof.get('mixedInlineRepair',{}).get('evidenceRef'),
-            inline_layout_adoption_ref=proof.get('inlineLayoutRepair',{}).get('evidenceRef'))
+            inline_layout_adoption_ref=proof.get('inlineLayoutRepair',{}).get('evidenceRef'),
+            example_marker_font_adoption_ref=proof.get('exampleMarkerFontRepair',{}).get('evidenceRef'))
         need(current==proof and current['ledgerHead']==expected_head,'preflight後の版/承認/入力/HEADが違う')
         reference=self.store.put(proof)
         payload={
@@ -1078,6 +1093,8 @@ class Runtime:
             payload['mixedInlineRepair']=current['mixedInlineRepair']
         if current.get('inlineLayoutRepair'):
             payload['inlineLayoutRepair']=current['inlineLayoutRepair']
+        if current.get('exampleMarkerFontRepair'):
+            payload['exampleMarkerFontRepair']=current['exampleMarkerFontRepair']
         return self.append('checkpoint_definition_migrated',work,payload)
 
     def reconcile_checkpoint_candidate(self,work,node_id,token,*,owner_result_refs,
@@ -1199,7 +1216,7 @@ class Runtime:
             NEARBY_REPAIR_ADOPTION_CALL_ID,NEARBY_REPAIR_CORE_PATHS,current_product_repair_context,
             MATH_RENDERING_REPAIR_PROPOSAL_SHA256,MATH_RENDERING_REPAIR_ADOPTION_QUOTE,
             MATH_RENDERING_REPAIR_ADOPTION_CALL_ID,MIXED_INLINE_REPAIR_ADOPTION_QUOTE,MIXED_INLINE_REPAIR_ADOPTION_CALL_ID,
-            INLINE_LAYOUT_REPAIR_ADOPTION_QUOTE,INLINE_LAYOUT_REPAIR_ADOPTION_CALL_ID)
+            INLINE_LAYOUT_REPAIR_ADOPTION_QUOTE,INLINE_LAYOUT_REPAIR_ADOPTION_CALL_ID,INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256)
         from team import current_informed_authority
         from adapters import (_checkpoint_informed_technical_git,_CHECKPOINT_D02_CORE_PATHS,
                               _CHECKPOINT_D02_BASELINE)
@@ -1214,9 +1231,14 @@ class Runtime:
         nearby=repair_context['nearbyRepair'];math_repair=repair_context['mathRenderingRepair']
         mixed=repair_context['mixedInlineRepair']
         layout=repair_context['inlineLayoutRepair']
+        font=repair_context.get('exampleMarkerFontRepair')
         owner_proposal=repair_context['ownerProposalSHA256']
         owner_quote=INLINE_LAYOUT_REPAIR_ADOPTION_QUOTE if layout else MIXED_INLINE_REPAIR_ADOPTION_QUOTE if mixed else MATH_RENDERING_REPAIR_ADOPTION_QUOTE if math_repair else NEARBY_REPAIR_ADOPTION_QUOTE if nearby else '限定D02案を採用して進める'
         owner_call=INLINE_LAYOUT_REPAIR_ADOPTION_CALL_ID if layout else MIXED_INLINE_REPAIR_ADOPTION_CALL_ID if mixed else MATH_RENDERING_REPAIR_ADOPTION_CALL_ID if math_repair else NEARBY_REPAIR_ADOPTION_CALL_ID if nearby else INFORMED_ADOPTION_CALL_ID
+        owner_source_ref='request_user_input_async/'+owner_call
+        if font:
+            owner_quote=font['quote']
+            owner_source_ref=font['source_ref']
         core=current_core_identity();plan=owner['plan']
         need(plan['profile']=='technical' and not plan.get('workflow_version')
              and not plan.get('simulation') and plan.get('parent_work')==FIXED_WORK
@@ -1251,8 +1273,14 @@ class Runtime:
         need(approval and approval.get('reply_to')==owner_proposal
              and approval.get('quote')==owner_quote
              and approval.get('verification_level')=='conversation_transcribed'
-             and approval.get('source_ref')=='request_user_input_async/'+owner_call,
+             and approval.get('source_ref')==owner_source_ref,
              'D02_ACTUAL_TECHNICAL_ADOPTION_REQUIRED')
+        if font:
+            need(any(e['kind']=='user' and e['payload'].get('reply_to')==INLINE_LAYOUT_REPAIR_PROPOSAL_SHA256
+                and e['payload'].get('quote')==INLINE_LAYOUT_REPAIR_ADOPTION_QUOTE
+                and e['payload'].get('source_ref')=='request_user_input_async/'+INLINE_LAYOUT_REPAIR_ADOPTION_CALL_ID
+                and e['payload'].get('verification_level')=='conversation_transcribed' for e in events),
+                'D07_ORIGINAL_D06_TECHNICAL_ADOPTION_NOT_RETAINED')
         need(any(e['kind']=='user' and e['payload'].get('reply_to')==RECOVERY_PROPOSAL_SHA256
                  and e['payload'].get('verification_level')=='conversation_transcribed'
                  and ADOPTION_CALL_ID in e['payload'].get('source_ref','') for e in events),

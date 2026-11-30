@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 from checkpoint import FIXED_WORK, CheckpointRejected
+import checkpoint
 from contracts import Rejected
 from definitions import IMPLEMENTATION_FILES, instantiate
 from runtime import Runtime
@@ -27,6 +28,45 @@ def copy_engine(destination):
         if not source.name.startswith('test_'):
             shutil.copyfile(source, destination / source.name)
     return destination
+
+
+class ExampleMarkerFontTransitionTests(unittest.TestCase):
+    def setUp(self):
+        self.record={'schemaVersion':'qf01-d07-actual-user-adoption/1',
+            'proposalSHA256':checkpoint.EXAMPLE_MARKER_FONT_PROPOSAL_SHA256,
+            'quote':'Synthetic fixture approval','source_ref':'fixture/d07',
+            'questionItemIndex':0,'verification_level':'conversation_transcribed',
+            'evidenceRef':'TEST-FIXTURE-D07'}
+        raw=(json.dumps(checkpoint.example_marker_font_transcript(self.record),ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+        self.record['transcriptionSHA256']=checkpoint.sha(raw)
+        override=patch.object(checkpoint,'EXAMPLE_MARKER_FONT_TRANSCRIPT_SHA256',self.record['transcriptionSHA256'])
+        override.start()
+        self.addCleanup(override.stop)
+        self.bounds={'previous_mixed':{'afterRepair':checkpoint.EXAMPLE_MARKER_FONT_BEFORE},
+            'mixed':{'candidateBeforeSHA':checkpoint.EXAMPLE_MARKER_FONT_BASELINE,
+                     'afterRepair':checkpoint.EXAMPLE_MARKER_FONT_AFTER},
+            'previous_layout':{},'layout':{}}
+
+    def test_font_change_requires_its_own_adoption(self):
+        with self.assertRaisesRegex(CheckpointRejected,'D06_PRODUCT_CHANGE_REQUIRES_ADOPTION'):
+            checkpoint.validate_example_marker_font_transition(None,None,**self.bounds)
+        checkpoint.validate_example_marker_font_transition(None,self.record,**self.bounds)
+
+    def test_changed_receipt_source_or_product_cannot_be_replayed(self):
+        with self.assertRaisesRegex(CheckpointRejected,'D07_EXACT_ADOPTION_RECORD'):
+            checkpoint.validate_example_marker_font_transition(None,{**self.record,'source_ref':'TEST'},**self.bounds)
+        with self.assertRaisesRegex(CheckpointRejected,'D07_EXACT_D06_PREIMAGE'):
+            bounds={**self.bounds,'mixed':{**self.bounds['mixed'],'candidateBeforeSHA':'a'*40}}
+            checkpoint.validate_example_marker_font_transition(None,self.record,**bounds)
+        with self.assertRaisesRegex(CheckpointRejected,'D07_EXACT_PRODUCT_AFTERIMAGE'):
+            bounds={**self.bounds,'mixed':{**self.bounds['mixed'],'afterRepair':checkpoint.EXAMPLE_MARKER_FONT_BEFORE}}
+            checkpoint.validate_example_marker_font_transition(None,self.record,**bounds)
+
+    def test_later_rebinding_preserves_adoption_and_product(self):
+        bounds={**self.bounds,'previous_mixed':self.bounds['mixed']}
+        checkpoint.validate_example_marker_font_transition(self.record,self.record,**bounds)
+        with self.assertRaisesRegex(CheckpointRejected,'D07_ADOPTION_CANNOT_BE_STRIPPED'):
+            checkpoint.validate_example_marker_font_transition(self.record,None,**bounds)
 
 
 class CheckpointDefinitionTests(unittest.TestCase):
@@ -241,9 +281,9 @@ class SourceOnlyIdentityTests(unittest.TestCase):
             cache.write_bytes(bytecode._code_to_timestamp_pyc(code, int(before.st_mtime), before.st_size))
             ordinary = subprocess.run([sys.executable, '-I', '-B', '-c',
                 'import sys;sys.path.insert(0,sys.argv[1]);import runtime', str(engine)],
-                capture_output=True, text=True, timeout=30)
+                capture_output=True, timeout=30)
             self.assertNotEqual(ordinary.returncode, 0)
-            self.assertIn(marker, ordinary.stderr)
+            self.assertIn(marker.encode('ascii'), ordinary.stderr)
             # Execute cli.py as a script, so cli's own pyc is not an entrypoint.
             direct = subprocess.run([sys.executable, '-I', '-S', '-B', str(engine / 'cli.py'), '--help'],
                                     capture_output=True, text=True, timeout=30)

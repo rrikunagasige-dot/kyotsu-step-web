@@ -218,6 +218,10 @@ jobs:
           for file in PROPOSAL.md A1_SOURCE_COVERAGE.json P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_ARGUMENT.json A1_KNOWLEDGE.json; do
             cp "../materials/$records/$file" "$records/$file"
           done
+          for relative in src/data/textbook/math/geometry/acuteTrigA1Lesson.ts src/components/textbook/AcuteTrigA1ReadingFlow.tsx src/stores/useAppStore.ts e2e/acute-trig-a1.spec.ts; do
+            mkdir -p "a1-exact-106d-preview/$(dirname "$relative")"
+            cp "../test-repair/$relative" "a1-exact-106d-preview/$relative"
+          done
           pnpm install --frozen-lockfile --ignore-scripts
           PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'PY'
           from hashlib import sha256

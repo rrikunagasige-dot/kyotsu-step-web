@@ -1,4 +1,4 @@
-name: Review the six registered A1 findings
+name: Analyze the causes of the six A1 findings
 on:
   push:
     branches: [work/geometry-a1-6c89-close-register-20261130]
@@ -213,7 +213,21 @@ jobs:
           run-id: 46365666276
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/registered-ledger
-      - name: Verify original findings and the accepted release evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-six-finding-initial-review-delta
+          run-id: 46366233012
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/findings-reviewed
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Analyze original causes with the accepted content and regression evidence
         working-directory: source
         run: |
           set -euo pipefail
@@ -243,6 +257,7 @@ jobs:
           for file in PROPOSAL.md A1_SOURCE_COVERAGE.json P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_ARGUMENT.json A1_KNOWLEDGE.json; do
             cp "../materials/$records/$file" "$records/$file"
           done
+          pnpm install --frozen-lockfile --ignore-scripts
           PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'PY'
           import os
           from pathlib import Path
@@ -251,7 +266,7 @@ jobs:
               'registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure',
               'spacing-register','spacing-bound','spacing-verified','spacing-semantic','audit-failure','shared-findings',
               'exact-preflight','exact-registration','exact-verification','followons-block','followons-scaffold',
-              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger',
+              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed',
           )
           
           temp=Path(os.environ['RUNNER_TEMP'])
@@ -269,73 +284,86 @@ jobs:
           from runtime import Runtime
           from capabilities import run_stage
 
+          from store import digest
+
           PARENT = "W-MATH-GEOMETRY-A1-CORRECTED-REVIEW-20261130"
           SOURCE = "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
-          HEAD = "01c0bbf899e45276b9f8b4b1dbe3c5c17591e893b6ba8cbfd5d07b6cf53b0e89"
-          DESC = {
-              "A1-SHARED-PUBLISHED-CHAPTER-ORDER": "以前の共通検査は公開済み教材を2章と想定して失敗した。受入版は図形を含む3章を検査する。",
-              "A1-SHARED-DEDICATED-DECISION-COVERAGE": "以前の共有検査は専用表示の8問を通常の表示から数えていた。受入版では専用表示とその操作を検査する。",
-              "A1-G2-PUBLISHED-COUNTING-FOLLOWONS-BASE": "以前の候補を配信すると、先に公開された場合の数のC03〜C05が落ちる。受入版は同じ入口と学習記録を保持する。",
-              "A1-SHARED-COUNTING-GUIDED-CHOICES": "汎用の選択肢の検査が承認済みのC03〜C05の三択を拒否した。受入版は三択と図付きの導入を検査する。",
-              "A1-G2-PUBLISHED-FULL-COUNTING-BASE": "候補の公開基点が先行した場合の数の全章公開より古かった。受入版では保護対象117パスの保持と全章のブラウザー操作を確認した。",
-              "A1-SHARED-COUNTING-CHAPTER-GUIDED-CHOICES": "汎用の検査が全章版の三択を拒否した。受入版は追加15単元58問で導入・図・三択・解答・ヒントを検査する。",
+          HEAD = "93ff436938a7376be761ae030574438812f51eac0fd8f09dbd489294596e8de1"
+          CAUSE = {
+              "A1-SHARED-PUBLISHED-CHAPTER-ORDER": "共通検査が固定の2章を期待し、図形を含む公開済み3章と一致しなかった。教材章の実装の誤りはこの指摘で確認されていない。",
+              "A1-SHARED-DEDICATED-DECISION-COVERAGE": "汎用の本文内の問いを数える条件が、専用表示の8問に適用されていた。専用表示の順序と採点の検査を使う。",
+              "A1-G2-PUBLISHED-COUNTING-FOLLOWONS-BASE": "旧候補の作成後にC03〜C05が公開された。旧基点のまま配信すると先行公開の入口が失われる。受入版では同じ3単元の操作と保存を検査した。",
+              "A1-SHARED-COUNTING-GUIDED-CHOICES": "汎用の導入・最初の設問に対する期待値をC03〜C05にも適用し、承認済みの図付き三択を誤って拒否した。",
+              "A1-G2-PUBLISHED-FULL-COUNTING-BASE": "旧候補を固定した後で場合の数の全章が公開された。受入版では新しい公開基点を採用し既公開117パスを保持した。",
+              "A1-SHARED-COUNTING-CHAPTER-GUIDED-CHOICES": "章全体への拡張後も一部単元だけの条件が使われ、C02以降の三択を誤って拒否した。受入版は追加15単元58問の導入、図、三択、正答、ヒントを検査した。",
           }
-          registration = json.loads((temp/"registered-ledger/registration.json").read_bytes())
+
           rt = Runtime(store, Path.cwd())
           before = rt.store.events()
-          assert len(before) == registration["events"] == 1167 and rt.store.head == registration["head"] == HEAD
-          assert registration["parent"] == PARENT and registration["source"] == SOURCE
-          assert len(registration["opened"]) == 6 and {r["issue"] for r in registration["opened"]} == DESC.keys()
-          s = rt.state(PARENT)
-          assert not rt.integrity(s) and s["candidate_sha"] == SOURCE
-          proof = temp/"registered-ledger/a1-registration-evidence"
+          review = json.loads((temp/"findings-reviewed/reviewed.json").read_bytes())
+          registration = json.loads((temp/"registered-ledger/registration.json").read_bytes())
+          assert len(before) == review["events"] == 1203 and rt.store.head == review["head"] == HEAD
+          assert review["source"] == registration["source"] == SOURCE and review["parent"] == PARENT
+          assert review["resolved"] == 0 and {row["issue"] for row in review["reviewed"]} == CAUSE.keys()
+          parent = rt.state(PARENT)
+          assert not rt.integrity(parent) and parent["candidate_sha"] == SOURCE
           target = Path("a1-registration-evidence")
           target.mkdir(exist_ok=True)
-          for item in proof.iterdir():
+          for item in (temp/"registered-ledger/a1-registration-evidence").iterdir():
               copyfile(item,target/item.name)
-          prior_artifacts = {item.name for item in (store/"artifacts").glob("*.json")}
-          reviewed = []
-          for item in registration["opened"]:
-              issue, work = item["issue"], item["work"]
+          records_dir=Path("math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement")
+          ir=json.loads((records_dir/"A1_DESIGN_PACKET_P002.json").read_bytes())["ir"]
+          assert ir["schemaVersion"]=="production-ir/1" and len(ir["nodes"])==8
+          prior_artifacts={item.name for item in (store/"artifacts").glob("*.json")}
+          registered={r["issue"]:r for r in registration["opened"]}
+          analyzed=[]
+          for row in review["reviewed"]:
+              issue, work = row["issue"], row["work"]
+              item=registered[issue]
+              assert item["work"] == work
               state = rt.state(work)
-              parent_issue = s["issues"][issue]
-              refs = item["evidence"]
+              original = parent["issues"][issue]
               assert state["plan"]["parent_issue"] == {"work":PARENT, "id":issue}
-              assert state["candidate_sha"] == SOURCE and not rt.integrity(state)
-              origin_name = next(name for name in refs if name.endswith("-origin.json"))
-              origin = json.loads((target/origin_name).read_bytes())
-              assert origin == item["origin"] and origin["beforeSource"] == parent_issue["version"]
-              for name, ref in refs.items():
-                  assert sha(target/name) == state["evidence"][ref]["data"]["sha256"]
-              step = run_stage(rt, work, {"source.fixed":{}, "feedback.capture":{}})
-              assert step["node"] == "R01_CAPTURE@A1"
-              receipts = [rt.store.get(ref) for ref in step["receipts"]]
-              assert all(receipt["status"] == "PASS" for receipt in receipts)
-              request = step["aiRequest"]
-              result = {
-                  "verdict":"PASS", "complaint": parent_issue["description"],
-                  "before_evidence":[refs[origin_name]],
-                  "reproduction":{
-                      "status":"HISTORICAL_EVIDENCE_CONFIRMED",
-                      "observation":DESC[issue], "beforeSource":parent_issue["version"],
-                      "currentSource":SOURCE, "currentChecks":list(refs.values()),
-                      "basis":"元の正式指摘と受入済み版の同版検査を照合。ここでの判定対象は指摘の確認。",
-                  },
-                  "target_versions":[parent_issue["version"],SOURCE],
-                  "evidence_refs":list(refs.values()), "capability_receipts":step["receipts"],
+              assert row["result"]==state["results"]["R01_CAPTURE@A1"]["artifact"]
+              prior=rt.store.get(row["result"])
+              assert prior["verdict"]=="PASS" and prior["reproduction"]["beforeSource"]==original["version"]
+              refs=list(item["evidence"].values())
+              for name, ref in item["evidence"].items():
+                  assert sha(target/name)==state["evidence"][ref]["data"]["sha256"]
+              step=run_stage(rt,work,{
+                  "case.retrieve":{"request":{"query":original["description"],"cases":[],
+                      "corpusHash":digest([]),"scope":{"subject":"math","mode":"textbook"},
+                      "cache":str(temp/"a1-offline-corpus"),"encoder":{"local_only":True},
+                      "mandatoryInputs":refs}},
+                  "ir.verify":ir,
+                  "source.audit":{"coverage":ir["coverage"],"sourceBlocks":ir["sourceBlocks"],"candidate":ir},
+                  "novice.audit":{"ir":ir},
+              })
+              assert step["node"]=="R02_CAUSE@A1"
+              request=step["aiRequest"]
+              receipts={receipt["capability"]:receipt for receipt in (rt.store.get(ref) for ref in step["receipts"])}
+              audit=rt.store.get(receipts["novice.audit"]["output"])
+              assert len(audit["snapshots"])==8
+              assert receipts["ir.verify"]["status"]=="PASS"
+              result={
+                  "verdict":"PASS","symptoms":[original["description"]],
+                  "confirmed_causes":[{"analysis":CAUSE[issue],"source":original["version"],"evidence_refs":refs}],
+                  "hypotheses":[],"missing_learning_actions":[],
+                  "root_cause_signatures":[original["root_cause"]],
+                  "scopeNotes":"検査または配信元の指摘。既存の8問は承認済み資料で確認。教材の新規変更や配信の判定を行わない。",
+                  "evidence_refs":refs,"capability_receipts":step["receipts"],
                   "aiReview":{"requestHash":request["requestHash"],"inputHash":request["task"]["input_hash"],
-                              "reviewer":"/root","evidence":list(refs.values())},
+                              "reviewer":"/root","evidence":refs},
               }
-              result_ref = rt.submit(work,step["node"],step["claimToken"],result)
-              after = rt.next(work)
-              assert after["status"] == "READY" and after["task"]["node"]["id"] == "R02_CAUSE@A1"
-              reviewed.append({"issue":issue,"work":work,"result":result_ref,"next":"R02_CAUSE@A1"})
+              result_ref=rt.submit(work,step["node"],step["claimToken"],result)
+              after=rt.next(work)
+              assert after["status"]=="READY" and after["task"]["node"]["id"]=="R03_IMPACT@A1"
+              analyzed.append({"issue":issue,"work":work,"result":result_ref,"next":"R03_IMPACT@A1"})
 
           latest=rt.store.events()
-          delta=latest[len(before):]
-          assert latest[:len(before)]==before and len(reviewed)==6
-          assert not any(e["kind"] in ("work_closed","issue_resolved","external_intent") for e in delta)
-          out=temp/"a1-six-review"
+          assert latest[:len(before)]==before and len(analyzed)==6
+          assert not any(e["kind"] in ("work_closed","issue_resolved","external_intent") for e in latest[len(before):])
+          out=temp/"a1-six-cause"
           for kind in ("events","artifacts"):
               (out/kind).mkdir(parents=True,exist_ok=True)
               for item in (store/kind).glob("*.json"):
@@ -343,12 +371,12 @@ jobs:
                       or kind=="events" and int(item.name.split("-",1)[0])>len(before)):
                       copyfile(item,out/kind/item.name)
           result={"parent":PARENT,"source":SOURCE,"previousHead":HEAD,"head":rt.store.head,
-                  "previousEvents":len(before),"events":len(latest),"reviewed":reviewed,"resolved":0}
-          (out/"reviewed.json").write_text(json.dumps(result,indent=2)+chr(10),encoding="utf-8")
-          print("Captured the original findings and same-version release evidence for six correction works.")
+                  "previousEvents":len(before),"events":len(latest),"analyzed":analyzed,"resolved":0}
+          (out/"causes.json").write_text(json.dumps(result,indent=2)+chr(10),encoding="utf-8")
+          print("Analyzed all six causes; each correction is ready for impact review.")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: geometry-a1-six-finding-initial-review-delta
-          path: ${{ runner.temp }}/a1-six-review/
+          name: geometry-a1-six-finding-cause-delta
+          path: ${{ runner.temp }}/a1-six-cause/
           if-no-files-found: error

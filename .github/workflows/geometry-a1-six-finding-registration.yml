@@ -1,4 +1,4 @@
-name: Register the six outstanding A1 findings
+name: Review the six registered A1 findings
 on:
   push:
     branches: [work/geometry-a1-6c89-close-register-20261130]
@@ -207,7 +207,13 @@ jobs:
           run-id: 46342613675
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/proof-progress
-      - name: Restore the accepted ledger and register the six findings
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-six-finding-registration-delta
+          run-id: 46365666276
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/registered-ledger
+      - name: Verify original findings and the accepted release evidence
         working-directory: source
         run: |
           set -euo pipefail
@@ -245,7 +251,7 @@ jobs:
               'registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure',
               'spacing-register','spacing-bound','spacing-verified','spacing-semantic','audit-failure','shared-findings',
               'exact-preflight','exact-registration','exact-verification','followons-block','followons-scaffold',
-              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger',
+              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger',
           )
           
           temp=Path(os.environ['RUNNER_TEMP'])
@@ -258,157 +264,91 @@ jobs:
                       assert not destination.exists(),destination.name
                       copyfile(file,destination)
           
-          """Register the six unresolved A1 findings and bind their existing release evidence."""
           import json
-          import os
-          from pathlib import Path
-          from shutil import copyfile
-          
-          from contracts import manifest, sha
+          from contracts import sha
           from runtime import Runtime
-          from store import digest
-          
+          from capabilities import run_stage
+
           PARENT = "W-MATH-GEOMETRY-A1-CORRECTED-REVIEW-20261130"
           SOURCE = "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
-          BASE = "acef5f0bda202e13142c3881489467ad916e7735"
-          HEAD = "48cf7f096359f106eada96604894d5e7ea54bb6a8340c7bcb44904bef2c8408c"
-          REPO = "https://github.com/rrikunagasige-dot/kyotsu-step-web"
-          RUN = 46342613675
-          ROUTE = "/learning/textbook/math-geometry-acute-trig-a1"
-          COMMON = "shared-vitest.log"
-          INTEGRITY = "src/data/textbook/math/mathReviewIntegrity.test.ts"
-          CATALOG = "src/data/textbook/math/mathCatalog.ts"
-          FINDINGS = {
-              "A1-SHARED-PUBLISHED-CHAPTER-ORDER": ("CHAPTER-ORDER", ("src/domain/textbook.test.ts",), (COMMON,)),
-              "A1-SHARED-DEDICATED-DECISION-COVERAGE": ("DECISION-COVERAGE", (INTEGRITY, "e2e/acute-trig-a1.spec.ts"), (COMMON, "a1-browser.log")),
-              "A1-G2-PUBLISHED-COUNTING-FOLLOWONS-BASE": ("COUNTING-FOLLOWONS-BASE", (CATALOG, "e2e/math-counting-followons.spec.ts"), ("counting-followons-browser.log", "published-counting-paths.txt", "progress-browser.log")),
-              "A1-SHARED-COUNTING-GUIDED-CHOICES": ("COUNTING-GUIDED-CHOICES", (INTEGRITY,), (COMMON, "counting-followons-browser.log")),
-              "A1-G2-PUBLISHED-FULL-COUNTING-BASE": ("FULL-COUNTING-BASE", (CATALOG, "e2e/math-counting-chapter.spec.ts"), ("published-counting-paths.txt", "counting-chapter-browser.log", "progress-browser.log")),
-              "A1-SHARED-COUNTING-CHAPTER-GUIDED-CHOICES": ("CHAPTER-GUIDED-CHOICES", (INTEGRITY, "e2e/math-counting-chapter.spec.ts"), (COMMON, "counting-chapter-browser.log")),
+          HEAD = "01c0bbf899e45276b9f8b4b1dbe3c5c17591e893b6ba8cbfd5d07b6cf53b0e89"
+          DESC = {
+              "A1-SHARED-PUBLISHED-CHAPTER-ORDER": "以前の共通検査は公開済み教材を2章と想定して失敗した。受入版は図形を含む3章を検査する。",
+              "A1-SHARED-DEDICATED-DECISION-COVERAGE": "以前の共有検査は専用表示の8問を通常の表示から数えていた。受入版では専用表示とその操作を検査する。",
+              "A1-G2-PUBLISHED-COUNTING-FOLLOWONS-BASE": "以前の候補を配信すると、先に公開された場合の数のC03〜C05が落ちる。受入版は同じ入口と学習記録を保持する。",
+              "A1-SHARED-COUNTING-GUIDED-CHOICES": "汎用の選択肢の検査が承認済みのC03〜C05の三択を拒否した。受入版は三択と図付きの導入を検査する。",
+              "A1-G2-PUBLISHED-FULL-COUNTING-BASE": "候補の公開基点が先行した場合の数の全章公開より古かった。受入版では保護対象117パスの保持と全章のブラウザー操作を確認した。",
+              "A1-SHARED-COUNTING-CHAPTER-GUIDED-CHOICES": "汎用の検査が全章版の三択を拒否した。受入版は追加15単元58問で導入・図・三択・解答・ヒントを検査する。",
           }
-          ARTIFACT = {COMMON: 15343005544, "progress-browser.log": 15343350232}
-          ISSUE_HEADS = {
-              "A1-SHARED-PUBLISHED-CHAPTER-ORDER": "7c94095e68f2941e8d4e93e7804fdd01610b30bdf06e9be571a090837d1bd0c9",
-              "A1-SHARED-DEDICATED-DECISION-COVERAGE": "68900044be8e2241d92f2b9ca62919b073240dd7f4f2740248d68efa669775f6",
-              "A1-G2-PUBLISHED-COUNTING-FOLLOWONS-BASE": "c5aa11dce7af23ad2b3f864286b4a1073ad4dda7e9733de31c8a6f83e3d5ed3d",
-              "A1-SHARED-COUNTING-GUIDED-CHOICES": "fd783e6b5951973866224070afd4ad3300c86c653aa0b82bbf57263eb8bb8540",
-              "A1-G2-PUBLISHED-FULL-COUNTING-BASE": "a0055a93628501c97946acd872d4a5eec4bc4d0eac25690872a1dabb1324f1a5",
-              "A1-SHARED-COUNTING-CHAPTER-GUIDED-CHOICES": "998fb6218018b4875c609d366807642091766b21ead038eb5cd12af286441464",
-          }
-          
-          
-          def validate_evidence(temp, destination):
-              common = temp / "proof-common"
-              browser = temp / "proof-browser"
-              progress = temp / "proof-progress"
-              assert (common / "source-sha.txt").read_text().strip() == SOURCE
-              assert (browser / "source-sha.txt").read_text().strip() == SOURCE
-              assert (browser / "published-base-sha.txt").read_text().strip() == BASE
-              assert (progress / "corrected-source-sha.txt").read_text().strip() == SOURCE
-              assert (progress / "served-source-sha.txt").read_text().strip() == BASE
-              common_log = (common / COMMON).read_text()
-              assert "946 passed" in common_log and INTEGRITY in common_log
-              expected = set((browser / "expected-paths.txt").read_text().splitlines())
-              actual = set((browser / "actual-paths.txt").read_text().splitlines())
-              preserve = set((browser / "published-counting-paths.txt").read_text().splitlines())
-              assert expected == actual and len(actual) == 5 and len(preserve) == 117 and not actual & preserve
-              for name, passed in (("a1-browser.log", 7), ("counting-followons-browser.log", 4), ("counting-chapter-browser.log", 4)):
-                  assert f"{passed} passed" in (browser / name).read_text(), name
-              assert "PASS: A1 resumes screens 3 and 4" in (progress / "browser.log").read_text()
-              destination.mkdir(parents=True, exist_ok=True)
-              for name in {n for _, _, names in FINDINGS.values() for n in names}:
-                  evidence = common / name if name == COMMON else browser / name
-                  if name == "progress-browser.log":
-                      evidence = progress / "browser.log"
-                  copyfile(evidence, destination / name)
-          
-          
-          def register(root, store, temp, out):
-              rt = Runtime(store, root)
-              events = rt.store.events()
-              assert len(events) == 1130 and rt.store.head == HEAD
-              parent = rt.state(PARENT)
-              assert not rt.integrity(parent)
-              assert parent["candidate_sha"] == SOURCE
-              assert {key for key, issue in parent["issues"].items() if not issue.get("resolved_by")} == FINDINGS.keys()
-              assert all(parent["results"][f"{stage}@acute-trig-a1"]["verdict"] == "PASS"
-                         for stage in ("G2_AUDIT", "G3_FINAL", "L01_LEARNING"))
-          
-              found = {e["payload"]["id"]: e for e in events if e["work"] == PARENT and e["kind"] == "issue"}
-              proof_path = root / "a1-registration-evidence"
-              validate_evidence(temp, proof_path)
-              policy = json.loads((root / "governance/TEAM_POLICY.json").read_bytes())["default_policy"]
-              original_artifacts = {p.name for p in (store / "artifacts").glob("*.json")}
-              records = []
-              for issue, (label, paths, logs) in FINDINGS.items():
-                  original = found[issue]
-                  assert original["hash"] == ISSUE_HEADS[issue]
-                  work = f"W-MATH-GEOMETRY-A1-REPAIR-{label}-20261130"
-                  before = original["payload"]
-                  origin = {
-                      "parent": PARENT, "issue": issue, "event": original["id"],
-                      "eventHash": original["hash"], "beforeSource": before["version"],
-                      "beforeEvidence": {ref: parent["evidence"][ref]["source_ref"] for ref in before["evidence_refs"]},
-                      "afterSource": SOURCE, "historicalResolutionEvidenceOnly": True,
-                  }
-                  before_file = proof_path / f"{label.lower()}-origin.json"
-                  before_file.write_text(json.dumps(origin, indent=2) + "\n", encoding="utf-8")
-                  sources = manifest(root, paths)
-                  plan = {
-                      "work_id": work, "parent_work": PARENT, "parent_issue": {"work": PARENT, "id": issue},
-                      "profile": "material", "command": "CMD-WORK-001", "subject": "math", "mode": "textbook",
-                      "workflow_version": "production/2", "agent_team": policy,
-                      "source_sha": SOURCE, "rules": parent["plan"]["rules"], "source_manifest": sources,
-                      "scope": {"paths": [], "preserve": list(paths), "prohibit": ["G3_HOST"]},
-                      "proposal": {"id": f"A1-{label}-EVIDENCE-RECONCILIATION",
-                                   "hash": digest({"origin": origin, "sources": sources, "mode": "evidence-reconciliation"})},
-                      "blocks": [{"id": "A1", "sources": list(paths), "change_facets": ["cases"],
-                                  "release_unit": "acute-trig-a1"}],
-                      "release_units": [{"id": "acute-trig-a1", "block_ids": ["A1"], "review_route": ROUTE}],
-                  }
-                  rt.open(plan)
-                  refs = {}
-                  for path in [before_file, *(proof_path / log for log in logs)]:
-                      source = (f"{REPO}/actions/runs/{RUN}/artifacts/{ARTIFACT.get(path.name, 15343266133)}"
-                                if path.name in logs else f"ledger:{PARENT}:{original['id']}:{original['hash']}")
-                      refs[path.name] = rt.evidence(work, "file",
-                          {"path": path.relative_to(root).as_posix(), "sha256": sha(path)},
-                          source_ref=source)
-                  rt.execute(work, "S00_RECOVER")
-                  rt.execute(work, "S01_ROUTE")
-                  next_step = rt.next(work)
-                  assert next_step["status"] == "READY" and next_step["task"]["node"]["id"] == "R01_CAPTURE@A1"
-                  records.append({"issue": issue, "work": work, "origin": origin, "proposal": plan["proposal"]["hash"],
-                                  "evidence": refs, "next": next_step["task"]["node"]["id"]})
-          
-              latest = rt.store.events()
-              assert latest[:len(events)] == events
-              assert sum(e["kind"] == "opened" for e in latest[len(events):]) == 6
-              assert not any(e["kind"] in ("work_closed", "issue_resolved", "external_intent")
-                             for e in latest[len(events):])
-              for kind in ("events", "artifacts"):
-                  (out / kind).mkdir(parents=True, exist_ok=True)
-                  for item in (store / kind).glob("*.json"):
-                      previous = item.name in original_artifacts if kind == "artifacts" else int(item.name.split("-", 1)[0]) <= len(events)
-                      if not previous:
-                          copyfile(item, out / kind / item.name)
-              evidence_out = out / "a1-registration-evidence"
-              evidence_out.mkdir(exist_ok=True)
-              for item in proof_path.iterdir():
-                  copyfile(item, evidence_out / item.name)
-              result = {"parent": PARENT, "source": SOURCE, "priorHead": HEAD, "priorEvents": len(events),
-                        "events": len(latest), "head": rt.store.head, "opened": records,
-                        "resolved": 0, "review": "R01_CAPTURE_READY"}
-              (out / "registration.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-              print(f"Registered {len(records)} findings at {SOURCE}; R01_CAPTURE is ready for each.")
-          
-          
-          if __name__ == "__main__":
-              temp = Path(os.environ["RUNNER_TEMP"])
-              register(Path.cwd(), temp / "current/store", temp, temp / "a1-close-registration")
+          registration = json.loads((temp/"registered-ledger/registration.json").read_bytes())
+          rt = Runtime(store, Path.cwd())
+          before = rt.store.events()
+          assert len(before) == registration["events"] == 1167 and rt.store.head == registration["head"] == HEAD
+          assert registration["parent"] == PARENT and registration["source"] == SOURCE
+          assert len(registration["opened"]) == 6 and {r["issue"] for r in registration["opened"]} == DESC.keys()
+          s = rt.state(PARENT)
+          assert not rt.integrity(s) and s["candidate_sha"] == SOURCE
+          proof = temp/"registered-ledger/a1-registration-evidence"
+          target = Path("a1-registration-evidence")
+          target.mkdir(exist_ok=True)
+          for item in proof.iterdir():
+              copyfile(item,target/item.name)
+          prior_artifacts = {item.name for item in (store/"artifacts").glob("*.json")}
+          reviewed = []
+          for item in registration["opened"]:
+              issue, work = item["issue"], item["work"]
+              state = rt.state(work)
+              parent_issue = s["issues"][issue]
+              refs = item["evidence"]
+              assert state["plan"]["parent_issue"] == {"work":PARENT, "id":issue}
+              assert state["candidate_sha"] == SOURCE and not rt.integrity(state)
+              origin_name = next(name for name in refs if name.endswith("-origin.json"))
+              origin = json.loads((target/origin_name).read_bytes())
+              assert origin == item["origin"] and origin["beforeSource"] == parent_issue["version"]
+              for name, ref in refs.items():
+                  assert sha(target/name) == state["evidence"][ref]["data"]["sha256"]
+              step = run_stage(rt, work, {"source.fixed":{}, "feedback.capture":{}})
+              assert step["node"] == "R01_CAPTURE@A1"
+              receipts = [rt.store.get(ref) for ref in step["receipts"]]
+              assert all(receipt["status"] == "PASS" for receipt in receipts)
+              request = step["aiRequest"]
+              result = {
+                  "verdict":"PASS", "complaint": parent_issue["description"],
+                  "before_evidence":[refs[origin_name]],
+                  "reproduction":{
+                      "status":"HISTORICAL_EVIDENCE_CONFIRMED",
+                      "observation":DESC[issue], "beforeSource":parent_issue["version"],
+                      "currentSource":SOURCE, "currentChecks":list(refs.values()),
+                      "basis":"元の正式指摘と受入済み版の同版検査を照合。ここでの判定対象は指摘の確認。",
+                  },
+                  "target_versions":[parent_issue["version"],SOURCE],
+                  "evidence_refs":list(refs.values()), "capability_receipts":step["receipts"],
+                  "aiReview":{"requestHash":request["requestHash"],"inputHash":request["task"]["input_hash"],
+                              "reviewer":"/root","evidence":list(refs.values())},
+              }
+              result_ref = rt.submit(work,step["node"],step["claimToken"],result)
+              after = rt.next(work)
+              assert after["status"] == "READY" and after["task"]["node"]["id"] == "R02_CAUSE@A1"
+              reviewed.append({"issue":issue,"work":work,"result":result_ref,"next":"R02_CAUSE@A1"})
+
+          latest=rt.store.events()
+          delta=latest[len(before):]
+          assert latest[:len(before)]==before and len(reviewed)==6
+          assert not any(e["kind"] in ("work_closed","issue_resolved","external_intent") for e in delta)
+          out=temp/"a1-six-review"
+          for kind in ("events","artifacts"):
+              (out/kind).mkdir(parents=True,exist_ok=True)
+              for item in (store/kind).glob("*.json"):
+                  if (kind=="artifacts" and item.name not in prior_artifacts
+                      or kind=="events" and int(item.name.split("-",1)[0])>len(before)):
+                      copyfile(item,out/kind/item.name)
+          result={"parent":PARENT,"source":SOURCE,"previousHead":HEAD,"head":rt.store.head,
+                  "previousEvents":len(before),"events":len(latest),"reviewed":reviewed,"resolved":0}
+          (out/"reviewed.json").write_text(json.dumps(result,indent=2)+chr(10),encoding="utf-8")
+          print("Captured the original findings and same-version release evidence for six correction works.")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: geometry-a1-six-finding-registration-delta
-          path: ${{ runner.temp }}/a1-close-registration/
+          name: geometry-a1-six-finding-initial-review-delta
+          path: ${{ runner.temp }}/a1-six-review/
           if-no-files-found: error

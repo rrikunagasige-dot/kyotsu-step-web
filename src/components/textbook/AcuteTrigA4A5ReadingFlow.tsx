@@ -73,10 +73,13 @@ function Diagram({ screen, id, solved, alternate, history = false }: {
     : "AからCへ水平な辺b、CからBへ垂直な辺a、AとBを結ぶ辺c。Cが直角。"
   return <>
     <div className="geometry-study-drawing">
-    <svg viewBox={measure ? '0 0 320 260' : altitude ? '0 0 320 196' : '0 0 320 172'} className="geometry-study-figure" role="img" aria-label={description} data-testid={history ? 'p005-history-figure' : 'p005-figure'}>
+    <svg viewBox={measure ? '0 0 336 260' : altitude ? '0 0 320 196' : '0 0 320 172'} className="geometry-study-figure" role="img" aria-label={description} data-testid={history ? 'p005-history-figure' : 'p005-figure'}>
       <path data-p005-diagram-edge d={'M '+ax+' '+base+' L '+cx+' '+cy+' L '+bx+' '+by+' Z'} />
       {!altitude && !tower && <path d={'M '+rightX+' '+base+' v -10 h 10'}/>}
-      {tower && <path data-p005-diagram-edge d={`M ${cx} ${base} h 9 v -9 h -9`}/>}
+      {tower && <>
+        <path data-p005-diagram-edge data-p005-tower-ground d={`M ${cx} ${base} h 42`}/>
+        <path data-p005-diagram-edge data-p005-tower-right-angle d={`M ${cx + 9} ${base} v -9 h -9`}/>
+      </>}
       <path d={angle} className={id === '20B' && solved ? 'p005-angle-emphasis' : undefined}/>
       {id === '14A' && solved && <>
         <path d={`M ${cx} ${base} V ${by}`} className="p005-side-a"/>
@@ -111,14 +114,15 @@ function Diagram({ screen, id, solved, alternate, history = false }: {
       <text x={ax-15} y={base+16}>A</text><text data-p005-diagram-label={measure || undefined} x={bx+5} y={by-(measure ? 9 : 5)}>B</text><text data-p005-diagram-label={altitude || undefined} x={altitude ? cx : cx+6} y={altitude ? cy-8 : cy+16}>C</text>
       {screen <= 16 && <><text x={128} y={154}>{alternate ? '2' : 'b'}</text><text x={cx+16} y={88}>{alternate ? '√5' : 'a'}</text><text x={113} y={69}>{alternate ? '3' : 'c'}</text></>}
       {measure && <>
-        <path d={`M ${cx} 108 H ${cx+16}`} className="p005-figure-leader"/>
-        <text data-p005-diagram-label x={cx+37} y={107}>{id==='18B' && solved ? 'x = 12/7' : 'x'}</text>
+        <path data-p005-diagram-edge d={`M ${cx} 108 H ${cx + 10}`} className="p005-figure-leader"/>
+        <text data-p005-diagram-label x={cx + 20} y={107} style={{ textAnchor: 'start' }}>{id==='18B' && solved ? 'x = 12/7' : 'x'}</text>
       </>}
       {tower && <>
-        <path d="M 85 72 H 98 M 102 91 H 123" className="p005-figure-leader"/>
+        <path data-p005-diagram-edge d="M 85 72 H 98 M 102 91 H 123" className="p005-figure-leader"/>
         <text data-p005-diagram-label x={52} y={66}>58.4 m</text><text data-p005-diagram-label x={158} y={84}>58.2 m</text>{id==='20B' && solved && <text x={30} y={125}>約85°</text>}</>}
     </svg>
     </div>
+    {screen === 21 && <p aria-hidden="true">辺の長さや角の大きさは表していません。</p>}
     {screen === 17 && (id !== '17A' || solved) && <ComplementaryRolesTable />}
     {showDistances && <p><MathText text={'\\(AC=5x,\\ DC=3x/2\\)'} /></p>}
   </>
@@ -143,6 +147,11 @@ const priorFacts: Record<string,string> = {
   '21C': '\\(\\sin A=2\\sqrt2/3\\)',
   '21D': '\\(\\sin A=2\\sqrt2/3,\\ \\tan A=2\\sqrt2\\)',
   '21E': '\\(\\tan A=2\\sqrt2,\\ \\tan(90^\\circ-A)=1/\\tan A\\)',
+}
+
+function focusInView(element: HTMLElement | null) {
+  element?.focus({ preventScroll: true })
+  element?.scrollIntoView({ block: 'center', inline: 'nearest' })
 }
 
 export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUnit; progress?: TextbookUnitProgress }) {
@@ -186,17 +195,14 @@ export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUni
     setInput('')
     setHint('')
     setAlternate(false)
-    requestAnimationFrame(() => {
-      heading.current?.focus({ preventScroll: true })
-      heading.current?.scrollIntoView({ block: 'center', inline: 'nearest' })
-    })
+    requestAnimationFrame(() => focusInView(heading.current))
   }
 
   function record(value: string, correct: boolean) {
     localStorage.setItem(key,String(index))
     setCursor(String(index))
     answerTextbook(unit,item.id,value)
-    if (correct) requestAnimationFrame(() => feedback.current?.focus())
+    if (correct) requestAnimationFrame(() => focusInView(feedback.current))
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -265,7 +271,7 @@ export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUni
         <p><MathText text={decision.explanation}/></p>
         {decision.id === '17A' && <ComplementaryRules />}
         {decision.id==='16B' && <><button type="button" aria-expanded={alternate} onClick={()=>setAlternate(!alternate)}>別解</button>
-          {alternate && <p><MathText text={alternateExplanation} /></p>}</>}
+          {alternate && <p data-testid="p005-alternate-explanation"><MathText text={alternateExplanation} /></p>}</>}
         {index<items.length-1 ? <button type="button" className="raised-link" onClick={()=>move(index+1)}>次へ</button>
           : <>
             <p>次は、90°より大きい角にも三角比を広げます。</p>
@@ -283,7 +289,7 @@ export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUni
             {previous.id === '17A' && <><ComplementaryRolesTable /><ComplementaryRules /></>}
             {previous.id === '16B' && <details>
               <summary>別解と補助図</summary>
-              <p><MathText text={alternateExplanation} /></p>
+              <p data-testid="p005-alternate-explanation"><MathText text={alternateExplanation} /></p>
               <Diagram screen={16} id="16B" solved alternate history />
             </details>}
           </li>

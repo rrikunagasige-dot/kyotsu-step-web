@@ -99,15 +99,50 @@ async function assertWidth(page, lesson) {
   assert.ok(scrollWidth <= width + 2 && width <= viewport + 1, `horizontal overflow: ${scrollWidth}/${width}/${viewport}`)
 }
 
-async function assertFocusVisible(heading) {
-  await expect(heading).toBeFocused()
-  await expect.poll(() => heading.evaluate(element => {
+async function assertFocusVisible(target) {
+  await expect(target).toBeFocused()
+  await expect.poll(() => target.evaluate(element => {
     const rect = element.getBoundingClientRect()
     if (rect.top < 0 || rect.bottom > window.innerHeight) return false
     return [rect.top + 2, rect.bottom - 2].every(y =>
       element.contains(document.elementFromPoint(rect.left + Math.min(rect.width / 2, 24), y))
     )
   })).toBe(true)
+}
+
+async function assertAlternateResult(container) {
+  const solution = container.getByTestId('p005-alternate-explanation')
+  await expect(solution).toBeVisible()
+  await expect(solution).toContainText('を掛けると')
+  await expect(solution.locator('annotation[encoding="application/x-tex"]')).toHaveText([
+    '1+\\tan^2 A=9/4', '\\tan A=\\sqrt5/2', '\\cos A=2/3', '\\sin A=\\sqrt5/3',
+  ])
+}
+
+async function openAlternate(lesson, figure) {
+  const alternate = button(lesson, '別解')
+  await expect(alternate).toHaveAttribute('aria-expanded', 'false')
+  await alternate.click()
+  await expect(figure).toHaveAccessibleName(/底辺2.+対辺ルート5/)
+  await assertAlternateResult(lesson)
+}
+
+async function assertTowerGround(figure) {
+  await expect(figure.locator('[data-p005-tower-ground]')).toHaveCount(1)
+  await expect(figure.locator('[data-p005-tower-right-angle]')).toHaveCount(1)
+  const coordinates = await figure.evaluate(svg => {
+    const ground = svg.querySelector('[data-p005-tower-ground]')
+    const marker = svg.querySelector('[data-p005-tower-right-angle]')
+    const start = ground.getPointAtLength(0)
+    const end = ground.getPointAtLength(ground.getTotalLength())
+    const box = marker.getBBox()
+    return {
+      startsAtCorner: Math.abs(start.x - box.x) < 0.1,
+      staysHorizontal: Math.abs(start.y - end.y) < 0.1 && Math.abs(start.y - box.y - box.height) < 0.1,
+      extendsPastMarker: end.x > box.x + box.width,
+    }
+  })
+  assert.deepEqual(coordinates, { startsAtCorner: true, staysHorizontal: true, extendsPastMarker: true })
 }
 
 async function assertDiagramLabels(figure) {
@@ -226,6 +261,7 @@ async function walkthrough(browser, width) {
     const figure = lesson.getByTestId('p005-figure')
     const tower = lesson.getByTestId('p005-tower-table')
     const roles = lesson.getByRole('table', { name: '基準角と辺の役割' })
+    const introduction = lesson.locator('#p005-heading + p')
     const next = button(lesson, '次へ')
     for (const [index, decision] of decisions.entries()) {
       const { id } = decision
@@ -242,6 +278,7 @@ async function walkthrough(browser, width) {
         if (id === '16C') {
           await history.getByText('別解と補助図', { exact: true }).click()
           await expect(history.getByTestId('p005-history-figure')).toHaveAccessibleName(/底辺2.+対辺ルート5/)
+          await assertAlternateResult(history)
         } else {
           await expect(history.getByTestId('p005-complementary-rules')).toBeVisible()
           await expect(history.getByRole('table', { name: '基準角と辺の役割' })).toBeVisible()
@@ -249,6 +286,26 @@ async function walkthrough(browser, width) {
         await summary.click()
       }
       if (/^(18|19|20)/.test(id)) await assertDiagramLabels(figure)
+      if (/^(19|20|21A)/.test(id)) await expect(introduction).toBeVisible()
+      if (id.startsWith('19')) await expect(introduction).toContainText(/角BACを.+とし/)
+      if (id.startsWith('20')) {
+        await expect(introduction).toContainText('塔と地面がつくる鋭角BACを求めます')
+        await assertTowerGround(figure)
+      }
+      if (id === '21A') {
+        await expect(introduction).toContainText('を求めます')
+        await expect(introduction.locator('annotation[encoding="application/x-tex"]')).toHaveText([
+          '\\cos A=1/3', '\\sin A', '\\tan A', '\\cos(90^\\circ-A)', '\\tan(90^\\circ-A)',
+        ])
+        const schematic = button(lesson, '補助図')
+        const visibleQualifier = lesson.getByText('辺の長さや角の大きさは表していません。', { exact: true })
+        await expect(schematic).toHaveAttribute('aria-expanded', 'false')
+        await expect(figure).toHaveCount(0)
+        await expect(visibleQualifier).toHaveCount(0)
+        await schematic.click()
+        await expect(figure).toHaveAccessibleName(/辺の長さや角の大きさは表していません/)
+        await expect(visibleQualifier).toBeVisible()
+      }
       if (id === '19A') await expect(figure).not.toHaveAccessibleName(/角CBDは/)
       if (id === '19B') await expect(figure).not.toHaveAccessibleName(/BCはcかける/)
       if (id === '19C') await expect(figure).not.toHaveAccessibleName(/CDはcかける/)
@@ -301,7 +358,9 @@ async function walkthrough(browser, width) {
       }
       await expect(explanation).toBeVisible()
       await expect(explanation).toBeFocused()
+      if (id === '17D') await assertFocusVisible(explanation)
       await assertWidth(page, lesson)
+      if (id === '16B') await openAlternate(lesson, figure)
       if (['16B', '18B', '20A', '20B', '21E'].includes(id)) {
         await page.reload()
         await awaitReader(page, lesson)
@@ -318,14 +377,12 @@ async function walkthrough(browser, width) {
         await expect(lesson).toContainText('0.9966')
       }
       if (id === '16B') {
-        const alternate = button(lesson, '別解')
-        await expect(alternate).toHaveAttribute('aria-expanded', 'false')
-        await alternate.click()
-        await expect(figure).toHaveAccessibleName(/底辺2.+対辺ルート5/)
+        await openAlternate(lesson, figure)
       }
       if (id === '18B') {
         await expect(figure).toHaveAccessibleName(/12\/7/)
         await expect(figure.getByText('x = 12/7', { exact: true })).toBeVisible()
+        await expect(figure.locator('.p005-figure-leader[data-p005-diagram-edge]')).toHaveCount(1)
         if (browserGrading) assert.equal(fallbackAssets.size, 0, 'fraction grading loaded the detailed grader')
       }
       if (id === '20B') {
@@ -336,7 +393,7 @@ async function walkthrough(browser, width) {
         await expect(figure).toHaveAccessibleName(/約85/)
       }
       if (/^(18|19|20)/.test(id)) await assertDiagramLabels(figure)
-      if (process.env.P005_EVIDENCE && ['14A', '17A', '18A', '18B', '19A', '19B', '19C', '19D', '20A', '20B', '21D'].includes(id)) {
+      if (process.env.P005_EVIDENCE && ['14A', '16B', '17A', '18A', '18B', '19A', '19B', '19C', '19D', '20A', '20B', '21A', '21D'].includes(id)) {
         await mkdir(process.env.P005_EVIDENCE, { recursive: true })
         await page.evaluate(() => window.scrollTo(0, 0))
         await page.screenshot({ path: path.join(process.env.P005_EVIDENCE, `${width}-${id}.png`), fullPage: true })

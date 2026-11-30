@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mathTextbookUnits } from './index'
+import { acuteTrigA1UnitId, acuteTrigScreens } from './geometry/acuteTrigA1Lesson'
 import n09Compiled from './numbers/n09ConstructionCompiled.json'
 import n10Compiled from './numbers/n10ConstructionCompiled.json'
 const nestedFor = (id: string) => id === n09Compiled.unitId ? n09Compiled : id === n10Compiled.unitId ? n10Compiled : undefined
@@ -48,6 +49,8 @@ describe('math textbook review integrity', () => {
   it('uses one answer per decision, including explicitly shared operation slots', () => {
     for (const unit of mathTextbookUnits) {
       if (unit.constructionLessonVersion) for (const node of nestedFor(unit.unitId)!.nodeDesign) for (const part of node.parts) expect(node.rows.reduce((n, row) => n + row.template.split('{' + part.key + '}').length - 1, 0), part.id).toBe(1)
+      const usesAcuteTrigScreenFlow = unit.unitId === acuteTrigA1UnitId && unit.revision === 1
+      if (usesAcuteTrigScreenFlow) expect(unit.sections).toHaveLength(1)
       for (const section of unit.sections) {
         const counts = new Map<string, number>()
 
@@ -57,6 +60,19 @@ describe('math textbook review integrity', () => {
             if (part.type !== 'choice') continue
             counts.set(part.itemId, (counts.get(part.itemId) ?? 0) + 1)
           }
+        }
+
+        if (usesAcuteTrigScreenFlow) {
+          const expectedIds = ['a1-01', 'a1-02', 'a1-03', 'a1-04', 'a1-05', 'a1-06', 'a1-07', 'a1-08']
+          expect(counts.size, 'A1 decisions belong to the dedicated screen flow').toBe(0)
+          expect(acuteTrigScreens.map((screen) => screen.id)).toEqual(expectedIds)
+          expect(section.items.map((item) => item.id)).toEqual(expectedIds)
+          for (const [index, item] of section.items.entries()) {
+            const screen = acuteTrigScreens[index]
+            expect(item.answer, item.id).toBe(screen.answer)
+            expect(item.choices, item.id).toEqual(screen.choices.map((choice) => choice.value))
+          }
+          continue
         }
 
         for (const item of section.items) {

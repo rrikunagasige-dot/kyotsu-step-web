@@ -1,0 +1,67 @@
+name: Verify the A1 shared test repair on Linux
+on:
+  push:
+    branches: ['work/math-geometry-a1-shared-findings-20261130']
+    paths: ['.github/workflows/geometry-a1-shared-test-verification.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      REPAIRED: 106d5d37ba87767f58fb18a2947899d9dd167922
+      INTEGRATED: ba12484dfdd115518cd3f49ec8a1e8b6ac9881e9
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_PREVIEW_COMMIT: 106d5d37ba87767f58fb18a2947899d9dd167922
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 106d5d37ba87767f58fb18a2947899d9dd167922
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm the exact test-only candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$REPAIRED"
+          test "$(git rev-parse HEAD^)" = "$INTEGRATED"
+          out="$RUNNER_TEMP/a1-shared-test-verification"
+          mkdir -p "$out"
+          git rev-parse HEAD > "$out/source-sha.txt"
+          git rev-parse HEAD^ > "$out/parent-sha.txt"
+          git diff --name-only "$INTEGRATED" HEAD | LC_ALL=C sort > "$out/actual-paths.txt"
+          printf '%s\n' src/data/textbook/math/mathReviewIntegrity.test.ts src/domain/textbook.test.ts > "$out/expected-paths.txt"
+          diff -u "$out/expected-paths.txt" "$out/actual-paths.txt"
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Re-run the shared regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/a1-shared-test-verification"
+          pnpm exec vitest run --exclude src/data/physicsTaxonomy.test.ts --exclude src/domain/questionSchema.test.ts | tee "$out/shared-vitest.log"
+          pnpm run build | tee "$out/build.log"
+      - name: Check A1 and C01 together on the exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/a1-shared-test-verification"
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test e2e/acute-trig-a1.spec.ts --project=desktop-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$out/a1-browser.log"
+          pnpm exec playwright test e2e/math-counting-c01.spec.ts --project=desktop-chromium --project=mobile-chromium --retries=0 --workers=2 --reporter=list | tee "$out/c01-browser.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-a1-shared-tests-verified
+          path: ${{ runner.temp }}/a1-shared-test-verification/
+          if-no-files-found: error

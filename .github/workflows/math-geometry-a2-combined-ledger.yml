@@ -1,0 +1,61 @@
+name: Register the combined geometry candidate and exact evidence
+on:
+  push:
+    branches: [work/geometry-a2-combined-ledger-20261130]
+    paths: [.github/workflows/math-geometry-a2-combined-ledger.yml, work/items/W-MATH-GEOMETRY-A2-COMBINED-REVIEW-20261130/A2_REGISTER.py]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: math-geometry-a2-combined-ledger
+  cancel-in-progress: false
+jobs:
+  register-a2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CANDIDATE: 1e16115a9c6c4f2120b17527b835c67d6894e84b
+      PYTHONUTF8: '1'
+      RECORDS: work/items/W-MATH-GEOMETRY-A2-COMBINED-REVIEW-20261130
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+          path: runner
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          persist-credentials: false
+          path: source
+      - name: Restore the prior ledger and register the exact reviewed source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$CANDIDATE"
+          git -C runner fetch --no-tags --depth=1 origin "$CANDIDATE"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-combined-ledger.yml "$RECORDS/A2_REVIEW_PLAN.json" "$RECORDS/A2_REGISTER.py" | sort) <(git -C runner diff --name-only "$CANDIDATE" HEAD | sort)
+          test "$(git -C source rev-parse 'HEAD^{tree}')" = 8058c7476e0ede0be055657ee5ef17b3a919f1e8
+          workspace="$(mktemp -d "$RUNNER_TEMP/a2-ledger.XXXXXX")"
+          mkdir -p "$workspace/delta"
+          for artifact in 15321489661 15346487661; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" -o "$workspace/$artifact.zip"
+          done
+          python3 -B "runner/$RECORDS/A2_REGISTER.py" --root source --store "$workspace/store" \
+            --plan "runner/$RECORDS/A2_REVIEW_PLAN.json" --previous "$workspace/15321489661.zip" \
+            --evidence "$workspace/15346487661.zip" --out "$workspace/delta/registration.json" --delta "$workspace/delta"
+          tar -C "$workspace/delta" -czf "$RUNNER_TEMP/a2-combined-ledger-delta.tar.gz" .
+          (cd "$RUNNER_TEMP" && sha256sum a2-combined-ledger-delta.tar.gz > a2-combined-ledger-delta.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a2-combined-ledger-delta
+          path: |
+            ${{ runner.temp }}/a2-combined-ledger-delta.tar.gz
+            ${{ runner.temp }}/a2-combined-ledger-delta.sha256
+          if-no-files-found: error

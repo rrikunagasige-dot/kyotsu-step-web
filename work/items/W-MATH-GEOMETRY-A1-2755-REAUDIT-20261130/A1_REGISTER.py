@@ -251,7 +251,7 @@ def prepare_design(rt, plan, args, prior_files):
         "design": bind_target(rt, work, node["id"], "design",
                               [receipts["ir.verify"], receipts["source.audit"]], proof, identity),
         "render": bind_target(rt, work, node["id"], "render",
-                              [receipts["figure.verify"], receipts["novice.audit"]], proof, identity),
+                              [receipts["figure.verify"], receipts["novice.audit"]], proof, {"packet": record["packetSha256"]}),
     }
     finish_delta(args, prior_files, {
         "work": work, "candidate": plan["source_sha"], "priorHead": record["head"], "head": rt.store.head,

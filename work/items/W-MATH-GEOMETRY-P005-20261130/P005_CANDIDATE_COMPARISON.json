@@ -1,0 +1,211 @@
+{
+  "published": {
+    "commit": "b32509c0a37c78d7b0f27c0341fa783840a859a7",
+    "checks": 952,
+    "passed": 950,
+    "lintFiles": 623
+  },
+  "candidate": {
+    "commit": "c6c5a9eda028e206fe10149e9a48a9a5bc20a2f2",
+    "checks": 952,
+    "passed": 950,
+    "lintFiles": 630
+  },
+  "identicalLintFindings": [
+    {
+      "finding": [
+        "e2e/math-counting-chapter.spec.ts",
+        "@typescript-eslint/no-unused-vars",
+        2,
+        "'reader' is assigned a value but never used."
+      ],
+      "count": 1
+    },
+    {
+      "finding": [
+        "e2e/math-practice-pilot.spec.ts",
+        "@typescript-eslint/no-unused-vars",
+        2,
+        "'currentTarget' is assigned a value but never used."
+      ],
+      "count": 1
+    },
+    {
+      "finding": [
+        "src/components/textbook/AcuteTrigA1ReadingFlow.tsx",
+        "no-irregular-whitespace",
+        2,
+        "Irregular whitespace not allowed."
+      ],
+      "count": 1
+    },
+    {
+      "finding": [
+        "src/components/textbook/AcuteTrigA2A3ReadingFlow.tsx",
+        "no-irregular-whitespace",
+        2,
+        "Irregular whitespace not allowed."
+      ],
+      "count": 1
+    },
+    {
+      "finding": [
+        "src/components/textbook/N0106SemanticText.tsx",
+        "react-refresh/only-export-components",
+        1,
+        "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+      ],
+      "count": 2
+    },
+    {
+      "finding": [
+        "src/data/mathPractice/setsBatchA.zh.ts",
+        "prefer-const",
+        2,
+        "'next' is never reassigned. Use 'const' instead."
+      ],
+      "count": 1
+    },
+    {
+      "finding": [
+        "src/data/textbook/ch01/chapter1Continuous.ts",
+        "no-irregular-whitespace",
+        2,
+        "Irregular whitespace not allowed."
+      ],
+      "count": 5
+    },
+    {
+      "finding": [
+        "src/data/textbook/math/proposition/propositionReadingLesson.ts",
+        "no-useless-escape",
+        2,
+        "Unnecessary escape character: \\ ."
+      ],
+      "count": 10
+    },
+    {
+      "finding": [
+        "src/data/textbookUnits.test.ts",
+        "no-irregular-whitespace",
+        2,
+        "Irregular whitespace not allowed."
+      ],
+      "count": 1
+    },
+    {
+      "finding": [
+        "src/domain/textbookMath.ts",
+        "no-misleading-character-class",
+        2,
+        "Unexpected combined character in character class."
+      ],
+      "count": 5
+    },
+    {
+      "finding": [
+        "src/domain/textbookMath.ts",
+        "no-useless-escape",
+        2,
+        "Unnecessary escape character: \\-."
+      ],
+      "count": 1
+    },
+    {
+      "finding": [
+        "work/items/W-MATH-035-choice-order-factor-audit/implementation.test.tsx",
+        "@typescript-eslint/no-unused-vars",
+        2,
+        "'renderToStaticMarkup' is defined but never used."
+      ],
+      "count": 1
+    },
+    {
+      "finding": [
+        "work/items/W-MATH-038-transformation-groups/fixture.tsx",
+        "react-refresh/only-export-components",
+        1,
+        "Fast refresh only works when a file has exports. Move your component(s) to a separate file."
+      ],
+      "count": 1
+    }
+  ],
+  "identicalTestFailures": [
+    {
+      "finding": [
+        "src/data/physicsTaxonomy.test.ts",
+        "physics taxonomy classifies the current published physics catalog without leftovers",
+        [
+          "AssertionError: expected [ …(3) ] to have a length of 17 but got 3"
+        ]
+      ],
+      "count": 1
+    },
+    {
+      "finding": [
+        "src/domain/questionSchema.test.ts",
+        "question catalog schema accepts the full built-in versioned question catalog",
+        [
+          "AssertionError: expected [ …(39) ] to have a length of 19 but got 39"
+        ]
+      ],
+      "count": 1
+    }
+  ],
+  "candidateOnlyLint": [],
+  "candidateOnlyTestFailures": [],
+  "publishedOnlyLint": [],
+  "publishedOnlyTestFailures": [],
+  "noAdditionalFailures": true,
+  "separateFindings": [
+    {
+      "id": "P005-EXISTING-PHYSICS-TAXONOMY",
+      "root_cause": "published physics taxonomy inventory discrepancy",
+      "description": "公開版と候補の両方で同じ物理分類の検査が失敗。別件で分類と検査の期待値を照合する。"
+    },
+    {
+      "id": "P005-EXISTING-QUESTION-SCHEMA",
+      "root_cause": "published question catalog count discrepancy",
+      "description": "公開版と候補の両方で問題目録の件数検査が失敗。別件で発行済み目録と期待件数を照合する。"
+    },
+    {
+      "id": "P005-EXISTING-SHARED-LINT",
+      "root_cause": "published lint findings same in candidate",
+      "description": "公開版と候補の静的検査に同じ28エラー・3警告。別件で対象と優先順位を整理する。"
+    }
+  ],
+  "changedFiles": [
+    ".github/workflows/geometry-p005-candidate.yml",
+    "e2e/geometry-p005-operation.cjs",
+    "public/p005-grade/grade.py",
+    "public/p005-grade/worker.mjs",
+    "src/components/textbook/AcuteTrigA4A5ReadingFlow.tsx",
+    "src/components/textbook/GeometryStudyMathText.tsx",
+    "src/components/textbook/acute-trig-a4-a5-reading.css",
+    "src/data/textbook/math/geometry/acuteTrigA4A5Data.json",
+    "src/data/textbook/math/geometry/acuteTrigA4A5Lesson.ts",
+    "src/data/textbook/math/index.ts",
+    "src/data/textbook/math/mathCatalog.test.ts",
+    "src/data/textbook/math/mathCatalog.ts",
+    "src/data/textbook/math/mathReviewIntegrity.test.ts",
+    "src/domain/p005CommonGrade.ts",
+    "src/domain/p005GeometryGrade.ts",
+    "src/domain/textbook.test.ts",
+    "src/domain/textbookSchema.ts",
+    "src/pages/TextbookUnitPage.tsx",
+    "src/stores/useAppStore.ts",
+    "tools/geometry-p005/prepare-browser-grader.sh"
+  ],
+  "appDataSha256": "e003a3358d1da68efc46a4be4ef84fe9f943f65e2b0394294d1ea805e0029994",
+  "browser": {
+    "runId": 46401585947,
+    "artifactId": 15371280525,
+    "artifactUrl": "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46401585947/artifacts/15371280525",
+    "runConclusion": "failure in shared gate; four viewport operation step passed",
+    "files": {
+      "tested-sha.txt": "87390f4d17c454d3a31d78fa38692a81ac948c0649669307619100a1e2059442",
+      "p005-browser-operation-results.json": "82763420f991def34129d3b871aba446845698c0399361605b22ca5862adec1c",
+      "p005-browser-delayed-attempt-results.json": "3fbb1ceaef14e06f92b574188e0734a2d69450ad56960cf6efede4e2ba123632"
+    }
+  }
+}

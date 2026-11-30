@@ -1,0 +1,124 @@
+name: Record the P-005 build and operation verification
+on:
+  push:
+    branches: [work/geometry-p005-design-review-20261130]
+    paths:
+      - .github/workflows/math-geometry-p005-verify-candidate.yml
+      - work/items/W-MATH-GEOMETRY-P005-20261130/P005_VERIFY_CANDIDATE.py
+      - work/items/W-MATH-GEOMETRY-P005-20261130/P005_CANDIDATE_COMPARISON.json
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: math-geometry-p005-formal-verification
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c6c5a9eda028e206fe10149e9a48a9a5bc20a2f2
+          path: candidate-app
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46335201394
+          name: math-geometry-p005-source-46335201394
+          path: ${{ runner.temp }}/p005-chain/math-geometry-p005-source-46335201394
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46387372815
+          name: p005-screen20-evidence-46387372815
+          path: ${{ runner.temp }}/p005-chain/p005-screen20-evidence-46387372815
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46388943951
+          name: p005-guide-source-46388943951
+          path: ${{ runner.temp }}/p005-chain/p005-guide-source-46388943951
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46389610645
+          name: p005-concept-review-46389610645
+          path: ${{ runner.temp }}/p005-chain/p005-concept-review-46389610645
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46390584302
+          name: p005-pattern-solution-46390584302
+          path: ${{ runner.temp }}/p005-chain/p005-pattern-solution-46390584302
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46393057635
+          name: p005-design-targets-46393057635
+          path: ${{ runner.temp }}/p005-chain/p005-design-targets-46393057635
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46394705291
+          name: p005-design-revision-46394705291
+          path: ${{ runner.temp }}/p005-chain/p005-design-revision-46394705291
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46395089085
+          name: p005-design-collection-46395089085
+          path: ${{ runner.temp }}/p005-chain/p005-design-collection-46395089085
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46396367053
+          name: p005-approval-46396367053
+          path: ${{ runner.temp }}/p005-chain/p005-approval-46396367053
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46401585947
+          name: geometry-p005-verification
+          path: ${{ runner.temp }}/p005-chain/geometry-p005-verification
+      - name: Check exact build and append the verified results
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          start=7e9877c6eddbb01b2630973c253f7648053fc77a
+          git merge-base --is-ancestor "$start" HEAD
+          item=work/items/W-MATH-GEOMETRY-P005-20261130
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-p005-verify-candidate.yml "$item/P005_VERIFY_CANDIDATE.py" "$item/P005_CANDIDATE_COMPARISON.json" | sort) <(git diff --name-only "$start" HEAD | sort)
+          chain="$RUNNER_TEMP/p005-chain"
+          previous="$chain/math-geometry-p005-source-46335201394/math-geometry-p005-source.tar.gz"
+          printf '%s  %s\n' d24d6cecf9a666b6217987db319de0c31670ed3070e80fa76829624ddd059999 "$previous" | sha256sum --check
+          out="$(mktemp -d "$RUNNER_TEMP/p005-formal-verification.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$previous" -C "$out"
+          pnpm install --frozen-lockfile --ignore-scripts
+          python3 -B "$item/P005_VERIFY_CANDIDATE.py" --root . --store "$out/store" --chain "$chain" --browser "$chain/geometry-p005-verification" --candidate-root candidate-app --out "$out/verification.json"
+          tar -C "$out" -czf "$RUNNER_TEMP/p005-formal-verification.tar.gz" store verification.json
+          (cd "$RUNNER_TEMP" && sha256sum p005-formal-verification.tar.gz > p005-formal-verification.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p005-formal-verification-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/p005-formal-verification.tar.gz
+            ${{ runner.temp }}/p005-formal-verification.sha256
+          if-no-files-found: error

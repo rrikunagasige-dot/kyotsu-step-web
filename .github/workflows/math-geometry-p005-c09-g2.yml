@@ -23,6 +23,12 @@ jobs:
         with:
           fetch-depth: 5
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 574102e9f72d2378977a0a6aceb6187be39365bc
+          path: candidate-app
+          fetch-depth: 0
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
           version: 11.9.0
@@ -33,14 +39,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46403127070
-          name: p005-formal-verification-46403127070
+          run-id: 46404828611
+          name: p005-c09-g2-46404828611
           path: ${{ runner.temp }}/p005-formal
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46401585947
-          name: geometry-p005-verification
+          run-id: 46405549843
+          name: p005-matched-capture
           path: ${{ runner.temp }}/p005-browser
       - name: Record the exact learner review
         shell: bash
@@ -48,16 +54,17 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          start=86851bbee8fff9d50dab47de2eeebc59f31feb3a
+          start=268e5d710990baa02ff0fc29ec175acc280f43e9
           git merge-base --is-ancestor "$start" HEAD
           item=work/items/W-MATH-GEOMETRY-P005-20261130
           diff -u <(printf '%s\n' .github/workflows/math-geometry-p005-c09-g2.yml "$item/P005_REVIEW_C09_G2.py" "$item/P005_C09_G2_REPORT.json" | sort) <(git diff --name-only "$start" HEAD | sort)
           old="$RUNNER_TEMP/p005-formal"
-          (cd "$old" && sha256sum --check p005-formal-verification.sha256)
+          (cd "$old" && sha256sum --check p005-c09-g2.sha256)
+          printf '%s  %s\n' 4629a9e1930395946b979f02ab05f48193e28cd9faefa4bd79a9f2fbaa149761 "$old/p005-c09-g2.tar.gz" | sha256sum --check
           out="$(mktemp -d "$RUNNER_TEMP/p005-c09-g2.XXXXXX")"
-          tar --no-same-owner --no-same-permissions -xzf "$old/p005-formal-verification.tar.gz" -C "$out"
+          tar --no-same-owner --no-same-permissions -xzf "$old/p005-c09-g2.tar.gz" -C "$out"
           pnpm install --frozen-lockfile --ignore-scripts
-          python3 -B "$item/P005_REVIEW_C09_G2.py" --root . --store "$out/store" --browser "$RUNNER_TEMP/p005-browser" --out "$out/review.json"
+          python3 -B "$item/P005_REVIEW_C09_G2.py" --root . --store "$out/store" --browser "$RUNNER_TEMP/p005-browser" --candidate-root candidate-app --out "$out/review.json"
           tar -C "$out" -czf "$RUNNER_TEMP/p005-c09-g2.tar.gz" store review.json
           (cd "$RUNNER_TEMP" && sha256sum p005-c09-g2.tar.gz > p005-c09-g2.sha256)
       - uses: actions/upload-artifact@v4

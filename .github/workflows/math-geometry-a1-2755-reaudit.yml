@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "$A1_PUBLISHED_BASE"
+          git merge-base --is-ancestor "$A1_PUBLISHED_BASE" HEAD
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a1-2755-reaudit.yml e2e/acute-trig-a1.spec.ts src/components/textbook/AcuteTrigA1ReadingFlow.tsx src/data/textbook/math/mathReviewIntegrity.test.ts src/domain/textbook.test.ts src/stores/useAppStore.ts | sort) <(git diff --name-only "$A1_PUBLISHED_BASE" HEAD | sort)
           verify_active_release() {
             curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json?geometry=$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT.$1" | node -e 'let body = ""; process.stdin.on("data", c => body += c); process.stdin.on("end", () => { const release = JSON.parse(body); if (release.sourceSHA !== process.env.A1_PUBLISHED_BASE || release.countingC03ToC05?.sourceSHA !== process.env.A1_PUBLISHED_BASE || release.storageKey !== process.env.VITE_STORAGE_NAMESPACE) process.exit(1); });'
@@ -49,6 +49,8 @@ jobs:
           git rev-parse HEAD > "$out/source-sha.txt"
           printf '%s\n' "$A1_PUBLISHED_BASE" > "$out/published-base-sha.txt"
           (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$out/dist-sha256.txt"
+          git fetch --no-tags --depth=1 origin e6fc1017f3ce8f5cdce6102720b32afdc73f652b
+          cmp <(git show e6fc1017f3ce8f5cdce6102720b32afdc73f652b:work/items/W-MATH-032-n07-semantic-repair/NODE_DESIGN.json) work/items/W-MATH-032-n07-semantic-repair/NODE_DESIGN.json
           pnpm exec vitest run --exclude src/data/physicsTaxonomy.test.ts --exclude src/domain/questionSchema.test.ts | tee "$out/shared-vitest.log"
           pnpm exec playwright install --with-deps chromium
           pnpm exec playwright test e2e/acute-trig-a1.spec.ts --project=desktop-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$out/a1-browser.log"

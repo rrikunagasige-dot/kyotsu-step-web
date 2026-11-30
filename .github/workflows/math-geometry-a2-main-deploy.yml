@@ -1,0 +1,284 @@
+name: Publish the authorized geometry screens 9 through 13
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/math-geometry-a2-main-deploy.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+env:
+  A2_CANDIDATE: b32509c0a37c78d7b0f27c0341fa783840a859a7
+  A2_TREE: 5eadefb8ba6bfc7e2e1cc048f960ed7fcd596e28
+  A2_PUBLIC_BASE: 6c89d5f155c032541eb8ff0b7c4a1d8fb062d613
+  A2_MAIN_BASE: 673ba3a459bd42c333a1337cee50e1b948d60d98
+  A2_SUPPORT: 817075249e3bd53232f9496e4d01ffbb5307a76b
+  A2_SUPPORT_ARTIFACT: '15356077640'
+  A2_SUPPORT_DIGEST: 7a464f0e703242ae3d4ef17d976079f7d6c8592ce2e995d67c6cfdb33a5ba3fb
+  A2_SITE: https://rrikunagasige-dot.github.io/kyotsu-step-web/
+  A2_RECORDS: work/items/W-MATH-GEOMETRY-A2-COMBINED-REVIEW-20261130
+  VITE_BASE_PATH: /kyotsu-step-web/
+  VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+  VITE_PREVIEW_COMMIT: b32509c0a37c78d7b0f27c0341fa783840a859a7
+  PYTHONUTF8: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      authorization-id: ${{ steps.authorization.outputs.artifact-id }}
+      authorization-digest: ${{ steps.authorization.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          path: driver
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A2_SUPPORT }}
+          persist-credentials: false
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A2_CANDIDATE }}
+          persist-credentials: false
+          path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, rebuild and record the authorization against the unchanged public baseline
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git -C driver rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C driver rev-parse HEAD^)" = "$A2_MAIN_BASE"
+          test "$(git -C driver diff --name-only HEAD^ HEAD)" = .github/workflows/math-geometry-a2-main-deploy.yml
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git -C source rev-parse HEAD)" = "$A2_CANDIDATE"
+          test "$(git -C source rev-parse 'HEAD^{tree}')" = "$A2_TREE"
+          test "$(git -C publisher rev-parse HEAD)" = "$A2_SUPPORT"
+          (cd source && pnpm install --frozen-lockfile --ignore-scripts)
+          workspace="$(mktemp -d "$RUNNER_TEMP/a2-ledger.XXXXXX")"
+          mkdir -p "$workspace/delta"
+          for artifact in 15321489661 15346622985 15346709490 15350110897 15352093725 15352798883 15353302299 15353059011 15354520186 15354477942 15355027542 15355571070 15356265459 15356022048; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" -o "$workspace/$artifact.zip"
+          done
+          folder=math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          design_commit=8155d33cf93eb595036b241f0fd9e6199e66e1fc
+          mkdir -p "$workspace/design"
+          for name in P-004_A2_A3_COPY.md P003_DISPLAY_SPEC.md P004_REVIEW_PACKET.json; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$design_commit/$folder/$name" -o "$workspace/design/$name"
+          done
+          history=(
+            --root source
+            --store "$workspace/store"
+            --plan "runner/$RECORDS/A2_REVIEW_PLAN.json"
+            --previous "$workspace/15321489661.zip"
+            --newer "$workspace"
+            --evidence "$workspace/15354477942.zip"
+            --registered "$workspace/15346622985.zip"
+            --accepted "$workspace/15346709490.zip"
+            --display "$workspace/15350110897.zip"
+            --screen9 "$workspace/15355027542.zip"
+            --design "$workspace/design"
+            --bound "$workspace/15355571070.zip"
+            --implemented "$workspace/15356265459.zip"
+            --g2 "$workspace/15356022048.zip"
+          )
+          curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$A2_SUPPORT_ARTIFACT/zip" -o "$workspace/support.zip"
+          printf '%s  %s\n' "$A2_SUPPORT_DIGEST" "$workspace/support.zip" | sha256sum --check
+          (cd source && pnpm run build)
+          curl --fail --silent --show-error --retry 2 --max-time 25 -H 'Cache-Control: no-cache' \
+            "${A2_SITE}release.json?geometry-authorize=$GITHUB_RUN_ID" -o "$workspace/previous.json"
+          python3 -B "publisher/$A2_RECORDS/A2_REGISTER.py" "${history[@]}" \
+            --phase authorize --publisher "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --manifest "$workspace/previous.json" \
+            --out "$workspace/delta/registration.json" --delta "$workspace/delta"
+          tar -C "$workspace/delta" -czf "$RUNNER_TEMP/a2-combined-ledger-delta.tar.gz" .
+          (cd "$RUNNER_TEMP" && sha256sum a2-combined-ledger-delta.tar.gz > a2-combined-ledger-delta.sha256)
+      - uses: actions/upload-artifact@v4
+        id: authorization
+        with:
+          name: geometry-a2-authorized-main
+          path: |
+            ${{ runner.temp }}/a2-combined-ledger-delta.tar.gz
+            ${{ runner.temp }}/a2-combined-ledger-delta.sha256
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: source/dist
+  publish:
+    runs-on: ubuntu-24.04
+    needs: prepare
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm the Pages site still serves the authorized baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          curl --fail --silent --show-error --max-time 25 -H 'Cache-Control: no-cache' \
+            "${A2_SITE}release.json?geometry-immediate=$GITHUB_RUN_ID" |
+            node -e 'const p=JSON.parse(require("fs").readFileSync(0)); if(p.sourceSHA!==process.env.A2_PUBLIC_BASE || p.source_sha!==process.env.A2_PUBLIC_BASE || p.storageKey!==process.env.VITE_STORAGE_NAMESPACE) process.exit(1)'
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  verify-hosted:
+    runs-on: ubuntu-24.04
+    needs: [prepare, publish]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A2_SUPPORT }}
+          persist-credentials: false
+          path: publisher
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.A2_CANDIDATE }}
+          persist-credentials: false
+          path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the actual public route, existing entries, and learning progress
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          A2_AUTH_ID: ${{ needs.prepare.outputs.authorization-id }}
+          A2_AUTH_DIGEST: ${{ needs.prepare.outputs.authorization-digest }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git -C source rev-parse HEAD)" = "$A2_CANDIDATE"
+          test "$(git -C source rev-parse 'HEAD^{tree}')" = "$A2_TREE"
+          test "$(git -C publisher rev-parse HEAD)" = "$A2_SUPPORT"
+          (cd source && pnpm install --frozen-lockfile --ignore-scripts)
+          workspace="$(mktemp -d "$RUNNER_TEMP/a2-ledger.XXXXXX")"
+          mkdir -p "$workspace/delta"
+          for artifact in 15321489661 15346622985 15346709490 15350110897 15352093725 15352798883 15353302299 15353059011 15354520186 15354477942 15355027542 15355571070 15356265459 15356022048; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" -o "$workspace/$artifact.zip"
+          done
+          folder=math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          design_commit=8155d33cf93eb595036b241f0fd9e6199e66e1fc
+          mkdir -p "$workspace/design"
+          for name in P-004_A2_A3_COPY.md P003_DISPLAY_SPEC.md P004_REVIEW_PACKET.json; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$design_commit/$folder/$name" -o "$workspace/design/$name"
+          done
+          history=(
+            --root source
+            --store "$workspace/store"
+            --plan "runner/$RECORDS/A2_REVIEW_PLAN.json"
+            --previous "$workspace/15321489661.zip"
+            --newer "$workspace"
+            --evidence "$workspace/15354477942.zip"
+            --registered "$workspace/15346622985.zip"
+            --accepted "$workspace/15346709490.zip"
+            --display "$workspace/15350110897.zip"
+            --screen9 "$workspace/15355027542.zip"
+            --design "$workspace/design"
+            --bound "$workspace/15355571070.zip"
+            --implemented "$workspace/15356265459.zip"
+            --g2 "$workspace/15356022048.zip"
+          )
+          test -n "$A2_AUTH_ID" && test -n "$A2_AUTH_DIGEST"
+          curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$A2_AUTH_ID/zip" -o "$workspace/authorization.zip"
+          for attempt in $(seq 1 20); do
+            curl --fail --silent --show-error --max-time 15 -H 'Cache-Control: no-cache' \
+              "${A2_SITE}release.json?geometry-hosted=$GITHUB_RUN_ID-$attempt" -o "$workspace/hosted-release.json"
+            if node -e 'const p=require(process.argv[1]); if(p.sourceSHA!==process.env.A2_CANDIDATE || p.workflowSHA!==process.env.GITHUB_SHA) process.exit(1)' "$workspace/hosted-release.json"; then
+              break
+            fi
+            sleep 5
+          done
+          node -e 'const p=require(process.argv[1]); if(p.sourceSHA!==process.env.A2_CANDIDATE || p.workflowSHA!==process.env.GITHUB_SHA) process.exit(1)' "$workspace/hosted-release.json"
+          export A2_HOSTED_PROOF="$workspace"
+          (
+            cd source
+            pnpm exec playwright install --with-deps chromium
+            cat > a2-hosted-check.config.ts <<'PLAYWRIGHT'
+          import { defineConfig, devices } from '@playwright/test'
+          export default defineConfig({
+            testDir: './e2e',
+            projects: [{ name: 'desktop-chromium', use: { ...devices['Desktop Chrome'], baseURL: process.env.A2_SITE } }],
+          })
+          PLAYWRIGHT
+            pnpm exec playwright test --config a2-hosted-check.config.ts e2e/acute-trig-a2-a3.spec.ts --project=desktop-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$workspace/hosted-a2.log"
+            pnpm exec playwright test --config a2-hosted-check.config.ts e2e/acute-trig-a1.spec.ts --project=desktop-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$workspace/hosted-a1.log"
+            pnpm exec playwright test --config a2-hosted-check.config.ts e2e/math-textbook-set-smoke.spec.ts --grep 'learning setup' --project=desktop-chromium --timeout=60000 --retries=0 --reporter=list | tee "$workspace/hosted-existing-entry.log"
+            node --input-type=module <<'DIRECT'
+          import { chromium, expect } from '@playwright/test'
+          import { readFile, writeFile } from 'node:fs/promises'
+          import { join } from 'node:path'
+          const path = process.env.A2_HOSTED_PROOF
+          const result = await Promise.all(['a2', 'a1', 'existing-entry'].map(name => readFile(join(path, 'hosted-' + name + '.log'), 'utf8')))
+          const [a2Tests, a1Tests, existingEntryTests] = result.map(log => Number(log.match(/(\d+) passed\b/)?.[1] ?? 0))
+          const widths = [320, 390, 430, 1440]
+          const directWidths = [320, 1440]
+          if (a2Tests !== 6 || a1Tests < 5 || existingEntryTests < 1 ||
+              widths.some(width => !result[0].includes('resumes at ' + width + 'px')) ||
+              !result[0].includes('touch and reset preserve real A1 progress')) throw Error('Incomplete hosted check')
+          const browser = await chromium.launch()
+          const url = process.env.A2_SITE + '#/learning/textbook/math-geometry-acute-trig-9-13'
+          try {
+            for (const width of directWidths) {
+              const page = await browser.newPage({ viewport: { width, height: 900 } })
+              if ((await page.goto(url))?.status() !== 200) throw Error('Expected an unauthenticated HTTP 200')
+              const lesson = page.getByTestId('acute-trig-a2-a3')
+              await expect(lesson.getByRole('heading', { name: '特殊角の比をつくる' })).toBeVisible()
+              await expect(lesson.getByRole('radio')).toHaveCount(3)
+              await page.close()
+            }
+          } finally {
+            await browser.close()
+          }
+          await writeFile(join(path, 'hosted-browser.json'), JSON.stringify({
+            url, authWall: false, directWidths, widths, a2Tests, a1Tests, existingEntryTests, progressIsolated: true,
+          }, null, 2))
+          DIRECT
+          )
+          python3 -B "publisher/$A2_RECORDS/A2_REGISTER.py" "${history[@]}" \
+            --phase verify --publisher "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --manifest "$workspace/hosted-release.json" \
+            --authorization "$workspace/authorization.zip" --authorization-hash "${A2_AUTH_DIGEST#sha256:}" \
+            --hosted "$workspace/hosted-browser.json" --out "$workspace/delta/registration.json" --delta "$workspace/delta"
+          cp "$workspace"/hosted-*.json "$workspace"/hosted-*.log "$workspace/delta/"
+          tar -C "$workspace/delta" -czf "$RUNNER_TEMP/a2-combined-ledger-delta.tar.gz" .
+          (cd "$RUNNER_TEMP" && sha256sum a2-combined-ledger-delta.tar.gz > a2-combined-ledger-delta.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a2-hosted
+          path: |
+            ${{ runner.temp }}/a2-combined-ledger-delta.tar.gz
+            ${{ runner.temp }}/a2-combined-ledger-delta.sha256
+          if-no-files-found: error

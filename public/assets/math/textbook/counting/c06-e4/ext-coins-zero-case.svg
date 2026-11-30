@@ -23,5 +23,5 @@
 <rect x="218.0" y="90" width="89.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
 <text x="262.5" y="109" text-anchor="middle" font-size="17" fill="#243741">0枚</text>
 <rect x="323.0" y="90" width="89.0" height="26" rx="6" fill="white" stroke="#6a8287" stroke-width="2"/>
-<text x="367.5" y="109" text-anchor="middle" font-size="17" fill="#243741">0円（除く）</text>
+<text x="367.5" y="109" text-anchor="middle" font-size="17" fill="#243741">0円</text>
 </svg>

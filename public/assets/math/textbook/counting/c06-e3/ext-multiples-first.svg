@@ -36,6 +36,6 @@
 <path d="M387.00 56V67" fill="none" stroke="#6a8287" stroke-width="2" stroke-dasharray=""/>
 <path d="M34.00 81v14" fill="none" stroke="#176459" stroke-width="2" stroke-dasharray=""/>
 <path d="M81.07 117v14" fill="none" stroke="#3c4c91" stroke-width="2" stroke-dasharray="3 2"/>
-<text x="114" y="97" text-anchor="middle" font-size="18" fill="#176459">4の倍数の最初：20</text>
-<text x="159" y="134" text-anchor="middle" font-size="18" fill="#3c4c91">6の倍数の最初：24</text>
+<text x="130" y="97" text-anchor="middle" font-size="18" fill="#176459">4の倍数の最初：20</text>
+<text x="175" y="134" text-anchor="middle" font-size="18" fill="#3c4c91">6の倍数の最初：24</text>
 </svg>

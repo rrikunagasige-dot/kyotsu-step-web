@@ -28,7 +28,7 @@ jobs:
           export GIT_INDEX_FILE="$RUNNER_TEMP/counting-chapter-index"
           git read-tree HEAD
           git update-index --force-remove -- .github/workflows/c01-browser-evidence.yml .github/workflows/counting-followons-evidence.yml .github/workflows/counting-chapter-evidence.yml
-          test "$(git write-tree)" = 'a296ae6d9d83d72e79a0e1976ca6b698d0275024'
+          test "$(git write-tree)" = 'd2d87ea48ed3e21850a753d34cc1c7e59599afb9'
       - uses: pnpm/action-setup@v4
         with:
           version: 11.9.0
@@ -158,7 +158,7 @@ jobs:
               files[name] = hashlib.sha256(data).hexdigest()
           manifest = {
               "sourceSHA": os.environ["GITHUB_SHA"],
-              "applicationTree": "a296ae6d9d83d72e79a0e1976ca6b698d0275024",
+              "applicationTree": "d2d87ea48ed3e21850a753d34cc1c7e59599afb9",
               "runId": os.environ["GITHUB_RUN_ID"],
               "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
               "widths": widths,

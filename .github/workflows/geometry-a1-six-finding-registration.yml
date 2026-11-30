@@ -1,4 +1,4 @@
-name: Verify the compiled design for the six A1 findings
+name: Verify the six reconciliations against the accepted release
 on:
   push:
     branches: [work/geometry-a1-6c89-close-register-20261130]
@@ -249,6 +249,12 @@ jobs:
           run-id: 46373156939
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/approval-ledger
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-six-finding-compile-delta
+          run-id: 46373692492
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/compile-ledger
       - uses: pnpm/action-setup@v4
         with:
           version: 11.9.0
@@ -257,7 +263,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Recompile the unchanged design approved for all six findings
+      - name: Verify the approved release evidence and protected files
         working-directory: source
         run: |
           set -euo pipefail
@@ -296,7 +302,7 @@ jobs:
               'registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure',
               'spacing-register','spacing-bound','spacing-verified','spacing-semantic','audit-failure','shared-findings',
               'exact-preflight','exact-registration','exact-verification','followons-block','followons-scaffold',
-              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets','proposal-review','approval-ledger',
+              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets','proposal-review','approval-ledger','compile-ledger',
           )
           
           temp=Path(os.environ['RUNNER_TEMP'])
@@ -310,66 +316,92 @@ jobs:
                       copyfile(file,destination)
           
           import json
+          from pathlib import Path
           from runtime import Runtime
           from capabilities import run_stage
+          from contracts import sha
 
-          approval = json.loads((temp / "approval-ledger/approval.json").read_bytes())
+          compiled = json.loads((temp / "compile-ledger/compile.json").read_bytes())
           frozen = json.loads((temp / "proposal-targets/targets.json").read_bytes())
-          exact_source = "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
-          exact_design = "14deb7a46617074dd80ac17ddd859836e628a204dc4eb51337beeff38b1f2321"
-          assert approval["source"] == frozen["source"] == exact_source and frozen["designHash"] == exact_design
-          assert len(approval["accepted"]) == 6
+          review = json.loads((temp / "proposal-review/proposal-review.json").read_bytes())
+          assert compiled["source"] == frozen["source"] == review["source"] == "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
+          exact_source = compiled["source"]
           rt = Runtime(store, Path.cwd())
           before = rt.store.events()
-          assert len(before) == approval["events"] and rt.store.head == approval["head"]
-          assert not rt.integrity(rt.state(approval["parent"]))
+          assert len(before) == compiled["events"] and rt.store.head == compiled["head"]
+          parent = rt.state(compiled["parent"])
+          assert not rt.integrity(parent) and parent["candidate_sha"] == exact_source
+          assert parent["results"]["G3_FINAL@acute-trig-a1"]["verdict"] == "PASS"
+          parent_result = rt.store.get(parent["results"]["C08_VERIFY@A1"]["artifact"])
+          receipt_refs = [rt.store.get(r) for r in parent_result["capability_receipts"]]
+          browser_cap = next(r for r in receipt_refs if r["capability"] == "browser.verify")
+          browser = rt.store.get(browser_cap["output"])["browserReceipt"]
+          assert browser["sourceSHA"] == exact_source and browser["status"] == "PASS"
+          assert set(browser["widths"]) == {320, 390, 430, 1440}
+          assert browser["semanticIdsVerified"] and browser["statesVerified"]
+          assert browser["evidence"] and all(r in parent["evidence"] for r in browser["evidence"])
+          paths = Path("math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement")
+          ir = json.loads((paths / "A1_DESIGN_PACKET_P002.json").read_bytes())["ir"]
+          argument = json.loads((paths / "A1_ARGUMENT.json").read_bytes())
           restored = Path("a1-registration-evidence")
           restored.mkdir(exist_ok=True)
           for item in (temp / "proposal-targets/a1-registration-evidence").iterdir():
               copyfile(item, restored / item.name)
-          pack = Path("math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json")
-          ir = json.loads(pack.read_bytes())["ir"]
-          assert len(ir["nodes"]) == 8
+          tests = restored / "shared-vitest.log"
+          assert tests.is_file()
           previous_artifacts = {item.name for item in (store / "artifacts").glob("*.json")}
           targets = {item["issue"]: item for item in frozen["targets"]}
-          compiled = []
-          for row in approval["accepted"]:
-              work = row["work"]
+          reports = {item["issue"]: item for item in review["reviewed"]}
+          checked = []
+          for row in compiled["compiled"]:
+              work, issue = row["work"], row["issue"]
               state = rt.state(work)
               node = rt.next(work)
-              assert node["task"]["node"]["id"] == "R06_PATCH@A1" and node["status"] == "READY"
+              assert node["task"]["node"]["id"] == "R07_VERIFY@A1" and node["status"] == "READY"
               assert state["candidate_sha"] == exact_source and not state["plan"]["scope"]["paths"]
-              assert row["proposal"] == state["plan"]["proposal"]["hash"]
-              assert state["results"]["R05_APPROVAL@A1"]["artifact"] == row["result"]
-              compile_result = run_stage(rt, work, {"ir.compile": ir})
-              assert compile_result["node"] == node["task"]["node"]["id"]
-              out = [rt.store.get(rt.store.get(ref)["output"]) for ref in compile_result["receipts"]]
-              assert len(out) == 1 and out[0]["status"] == "PASS"
-              assert out[0].get("compiled", out[0])["irHash"] == exact_design
-              evidence = targets[row["issue"]]["evidence"]["render"]
-              result = rt.production_result(work, compile_result["node"], compile_result["claimToken"],
-                     {"verdict": "PASS", "evidence_refs": evidence, "capability_receipts": compile_result["receipts"],
-                      "sourceSHA": exact_source, "compiledDesign": exact_design, "changedPaths": []})
+              assert state["plan"]["scope"]["preserve"]
+              assert state["results"]["R06_PATCH@A1"]["artifact"] == row["result"]
+              for path in state["plan"]["scope"]["preserve"]:
+                  assert sha(Path(path)) == state["plan"]["protected_manifest"][path]
+                  assert sha(Path("../candidate") / path) == state["plan"]["protected_manifest"][path]
+              target = targets[issue]
+              evidence = target["evidence"]["render"]
+              specialist = rt.store.get(reports[issue]["result"])["aiReview"]["evidence"]
+              assert len(specialist) == 2
+              assert all(rt.store.get(ref)["output"]["verdict"] == "PASS" for ref in specialist)
+              formal = run_stage(rt, work, {"math.verify": argument, "ir.verify": ir, "browser.verify": {"browserReceipt": browser},
+                                         "protected.verify": {}})
+              assert formal["node"] == node["task"]["node"]["id"]
+              outputs = {r["capability"]: rt.store.get(r["output"]) for r in map(rt.store.get, formal["receipts"])}
+              assert outputs["ir.verify"]["status"] == outputs["browser.verify"]["status"] == outputs["protected.verify"]["status"] == "PASS"
+              assert outputs["ir.verify"]["irHash"] == frozen["designHash"]
+              assert outputs["math.verify"]["status"] == "NEEDS_AI_REVIEW"
+              result = rt.production_result(work, formal["node"], formal["claimToken"],
+                    {"verdict": "PASS", "evidence_refs": evidence, "capability_receipts": formal["receipts"],
+                     "sourceSHA": exact_source, "sourceBrowserReceipt": browser_cap["output"],
+                     "proofStatus": "AI_ARGUMENT_REVIEWED", "formalProof": False,
+                     "aiReview": {"requestHash": formal["aiRequest"]["requestHash"],
+                                  "inputHash": node["task"]["input_hash"], "reviewer": "/root",
+                                  "evidence": specialist}})
               nxt = rt.next(work)
-              assert nxt["status"] == "READY" and nxt["task"]["node"]["id"] == "R07_VERIFY@A1"
-              compiled.append({"issue": row["issue"], "work": work, "proposal": row["proposal"], "result": result,
-                               "next": "R07_VERIFY@A1"})
+              assert nxt["status"] == "READY" and nxt["task"]["node"]["id"] == "R07_SEMANTIC@A1"
+              checked.append({"issue": issue, "work": work, "result": result, "next": "R07_SEMANTIC@A1"})
           events = rt.store.events()
-          assert len(compiled) == 6 and events[:len(before)] == before
+          assert len(checked) == 6 and events[:len(before)] == before
           assert not any(e["kind"] in ("issue_resolved", "work_closed", "external_intent", "user") for e in events[len(before):])
-          output = temp / "a1-six-compile"
+          output = temp / "a1-six-verify"
           for kind in ("events", "artifacts"):
               (output / kind).mkdir(parents=True, exist_ok=True)
               for item in (store / kind).glob("*.json"):
                   if (kind == "events" and int(item.name.split("-", 1)[0]) > len(before)
                      or kind == "artifacts" and item.name not in previous_artifacts):
                       copyfile(item, output / kind / item.name)
-          (output / "compile.json").write_text(json.dumps({"parent": approval["parent"], "source": exact_source,
-              "design": exact_design, "previousEvents": len(before), "previousHead": approval["head"], "events": len(events),
-              "head": rt.store.head, "compiled": compiled, "resolved": 0}, indent=2) + chr(10), encoding="utf-8")
+          (output / "verify.json").write_text(json.dumps({"parent": compiled["parent"], "source": exact_source,
+              "previousEvents": len(before), "previousHead": compiled["head"], "events": len(events),
+              "head": rt.store.head, "checked": checked, "resolved": 0}, indent=2) + chr(10), encoding="utf-8")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: geometry-a1-six-finding-compile-delta
-          path: ${{ runner.temp }}/a1-six-compile/
+          name: geometry-a1-six-finding-verify-delta
+          path: ${{ runner.temp }}/a1-six-verify/
           if-no-files-found: error

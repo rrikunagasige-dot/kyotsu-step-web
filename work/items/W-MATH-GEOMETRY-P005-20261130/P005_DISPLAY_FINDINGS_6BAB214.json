@@ -1,0 +1,25 @@
+{
+  "sourceSHA": "6bab2144759c572b74b304880254ded28fd9e787",
+  "imageArtifact": 15370270038,
+  "source": "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46400184949/artifacts/15370270038",
+  "reviewer": "/root/p005_build_review",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "P005-VIS-19A",
+      "statement": "画面19Aの点Cと直角記号、90°−Aと辺BCがそれぞれ重なる。",
+      "captures": [
+        "320-19A.png"
+      ]
+    },
+    {
+      "id": "P005-VIS-20A-B",
+      "statement": "画面20A・20Bの58.4 mが左端で切れ、58.2 mが塔の辺に重なる。",
+      "captures": [
+        "320-20A.png",
+        "320-20B.png",
+        "1440-20B.png"
+      ]
+    }
+  ]
+}

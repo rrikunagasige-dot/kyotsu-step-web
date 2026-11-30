@@ -200,7 +200,7 @@ jobs:
       - name: Wait for the pinned verification result
         env:
           GH_TOKEN: ${{ github.token }}
-          UPSTREAM_RUN: '46337097556'
+          UPSTREAM_RUN: '46337370991'
         shell: bash
         run: |
           set -euo pipefail
@@ -218,7 +218,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: geometry-a1-exact-candidate-verification-delta
-          run-id: 46337097556
+          run-id: 46337370991
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/exact-verification
       - uses: pnpm/action-setup@v4
@@ -242,6 +242,10 @@ jobs:
           mkdir -p "$records"
           for file in PROPOSAL.md A1_SOURCE_COVERAGE.json P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_ARGUMENT.json A1_KNOWLEDGE.json; do
             cp "../materials/$records/$file" "$records/$file"
+          done
+          for relative in src/data/textbook/math/geometry/acuteTrigA1Lesson.ts src/components/textbook/AcuteTrigA1ReadingFlow.tsx src/stores/useAppStore.ts e2e/acute-trig-a1.spec.ts; do
+            mkdir -p "a1-exact-106d-preview/$(dirname "$relative")"
+            cp "$relative" "a1-exact-106d-preview/$relative"
           done
           pnpm install --frozen-lockfile --ignore-scripts
           mkdir -p a1-exact-audit
@@ -330,12 +334,14 @@ jobs:
           assert task['node']['id']==semantic and task['input_hash']==measured['inputHash']
           semantic_target=measured['target']['targetManifestRef']
           semantic_data=rt.store.get(semantic_target)
+          previous_semantic=read(temp/'failure/semantic-failure.json')
+          prior_semantic=('A1-C09-AD-LENGTH',previous_semantic['semanticOutput'])
           reg,output,_,refs=record_review(semantic,semantic_target,'/root/figure_spacing_semantic','A','implemented-visible',
               'learner-visible-review','a1-03-after-320.png',templates['semantic'],[
                   'I first rechecked the Guide coverage and complete argument, then compared the SHA-pinned lesson and display.',
                   'The eight screens cover perpendicular height, AA similarity, 10/5 scaling to 6 m, invariant ratio, side names and tangent, and the three correct right-triangle ratio examples.',
                   'Mathematical fits and distractor meanings hold across all eight screens. The three new 320 px images match the six prior hash checks, AB and AD remain distinct, and DE appears at the correct stage.'],
-              ['Three 320 px images were inspected or revalidated by direct hash comparison; Chromium logs cover the four widths.'])
+              ['Three 320 px images were inspected or revalidated by direct hash comparison; Chromium logs cover the four widths.'],prior=prior_semantic)
           claim=rt.claim(work,semantic,'a1-106d-semantic-collector')
           req=ai_request(rt,work,semantic)
           cases=rt.store.get(s['results']['C03_PATTERN@A1']['artifact'])['case_dispositions']

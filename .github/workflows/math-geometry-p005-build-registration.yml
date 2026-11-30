@@ -111,8 +111,8 @@ jobs:
           job_candidate="$(jq -er '.jobs[] | select(.name=="verify" and .status=="completed") | .id' <<< "$jobs")"
           job_base="$(jq -er '.jobs[] | select(.name=="published-baseline" and .conclusion=="success") | .id' <<< "$jobs")"
           jq -e '.jobs[] | select(.name=="verify") | [.steps[] | select(.name=="Check full lesson and saved progress at four widths" and .conclusion=="success")] | length==1' <<< "$jobs" >/dev/null
-          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job_candidate/logs" > "$RUNNER_TEMP/geometry-p005-app.log"
-          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job_base/logs" > "$RUNNER_TEMP/geometry-p005-base.log"
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$job_candidate/logs" > "$RUNNER_TEMP/geometry-p005-app.log"
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$job_base/logs" > "$RUNNER_TEMP/geometry-p005-base.log"
           (
             cd "$RUNNER_TEMP/p005-prior"
             sha256sum --check math-geometry-p005-source.sha256

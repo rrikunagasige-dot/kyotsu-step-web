@@ -339,7 +339,7 @@ const rawUnit = {
             },
             {
               "type": "text",
-              "text": " です。選んだ側と残る側の対応を表に出します。",
+              "text": " です。表では、選んだ組と残る組が同じ行に並びます。",
               "semanticId": "c10-04-after-p5"
             }
           ]

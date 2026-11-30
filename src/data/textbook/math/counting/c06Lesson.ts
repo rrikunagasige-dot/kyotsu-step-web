@@ -177,7 +177,7 @@ const rawUnit = {
             {
               "semanticId": "c06-01-after-p3",
               "type": "text",
-              "text": " 人です。Bだけの領域と二つの輪の外側を強調します。Bだけは "
+              "text": " 人です。図の網掛けは、Bだけの領域と二つの輪の外側です。Bだけは "
             },
             {
               "semanticId": "c06-01-after-p4",
@@ -234,7 +234,7 @@ const rawUnit = {
             {
               "semanticId": "c06-02-after-p3",
               "type": "text",
-              "text": " 人です。左右の輪の内側全体を強調します。"
+              "text": " 人です。図の網掛けは、左右の輪の内側全体です。"
             }
           ]
         },

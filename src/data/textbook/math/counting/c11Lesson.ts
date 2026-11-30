@@ -226,7 +226,7 @@ const rawUnit = {
             },
             {
               "type": "text",
-              "text": " 通り。P・Q・Rの枠を決めた順に表示します。",
+              "text": " 通り。",
               "semanticId": "c11-03-after-p3"
             }
           ]
@@ -288,7 +288,7 @@ const rawUnit = {
             },
             {
               "type": "text",
-              "text": " 通りです。同じ三組に名札を付け替えた図を出します。",
+              "text": " 通りです。図の二つの例でも、部屋の名前を外すと同じ三組になります。",
               "semanticId": "c11-04-after-p5"
             }
           ]

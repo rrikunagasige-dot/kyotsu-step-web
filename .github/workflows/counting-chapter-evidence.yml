@@ -28,7 +28,7 @@ jobs:
           export GIT_INDEX_FILE="$RUNNER_TEMP/counting-chapter-index"
           git read-tree HEAD
           git update-index --force-remove -- .github/workflows/c01-browser-evidence.yml .github/workflows/counting-followons-evidence.yml .github/workflows/counting-chapter-evidence.yml
-          test "$(git write-tree)" = 'd2d87ea48ed3e21850a753d34cc1c7e59599afb9'
+          test "$(git write-tree)" = '0eb589c148c123f1b874a402ef3baac858c0df50'
       - uses: pnpm/action-setup@v4
         with:
           version: 11.9.0
@@ -40,7 +40,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck && pnpm run build
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Verify all 89 decisions in each browser and capture the 58 new decisions
+      - name: Verify all 89 decisions in each browser and recapture the edited explanations
         shell: bash
         run: |
           python3 - <<'PY'
@@ -88,7 +88,9 @@ jobs:
             }""")
           anchor = "    await page.setViewportSize({ width, height: 900 })"
           replace(anchor, anchor + """
+              const textEvidence = new Set(["c06-01-solved", "c06-02-solved", "c06-e2-01-solved", "c06-e3-01-solved", "c06-e3-02-solved", "c06-e4-01-solved", "c06-e4-02-solved", "c09-02-solved", "c10-04-solved", "c11-03-solved", "c11-04-solved", "c14-01-solved", "c14-03-solved", "c14-04-solved", "c14-05-solved"])
               const capture = async (name: string) => {
+                if (!textEvidence.has(name) && !name.startsWith('setup')) return
                 mkdirSync('e2e-evidence', { recursive: true })
                 await page.screenshot({ path: 'e2e-evidence/' + width + '-' + name + '.png', animations: 'disabled', scale: 'css' })
               }""")
@@ -133,21 +135,10 @@ jobs:
           folder = Path("e2e-evidence")
           widths = [320, 390, 430, 1440]
           states = ["choices", "retry", "solved"]
-          counts = {
-              "c02": 4, "c06": 8, "c07": 5, "c08": 3, "c09": 3, "c10": 4,
-              "c11": 4, "c12": 5, "c13": 4, "c14": 7,
-              "c06-e2": 2, "c06-e3": 3, "c06-e4": 2, "c14-e2": 2, "c14-e6": 2,
-          }
-          assert sum(counts.values()) == 58
+          edited = ["c06-01-solved", "c06-02-solved", "c06-e2-01-solved", "c06-e3-01-solved", "c06-e3-02-solved", "c06-e4-01-solved", "c06-e4-02-solved", "c09-02-solved", "c10-04-solved", "c11-03-solved", "c11-04-solved", "c14-01-solved", "c14-03-solved", "c14-04-solved", "c14-05-solved"]
           expected = {
-              f"{width}-{unit}-{question:02d}-{state}.png"
-              for width in widths for unit, count in counts.items()
-              for question in range(1, count + 1) for state in states
-          } | {
-              f"{width}-math-counting-{unit}-complete.png" for width in widths for unit in counts
-          } | {
-              f"{width}-{state}.png" for width in widths
-              for state in ("setup", "setup-part2", "setup-complete", "setup-complete-part2")
+              f"{width}-{name}.png" for width in widths
+              for name in [*edited, "setup", "setup-part2", "setup-complete", "setup-complete-part2"]
           }
           found = {path.name: path for path in folder.glob("*.png")}
           assert set(found) == expected, (expected - set(found), set(found) - expected)
@@ -158,7 +149,7 @@ jobs:
               files[name] = hashlib.sha256(data).hexdigest()
           manifest = {
               "sourceSHA": os.environ["GITHUB_SHA"],
-              "applicationTree": "d2d87ea48ed3e21850a753d34cc1c7e59599afb9",
+              "applicationTree": "0eb589c148c123f1b874a402ef3baac858c0df50",
               "runId": os.environ["GITHUB_RUN_ID"],
               "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
               "widths": widths,

@@ -1,4 +1,4 @@
-name: Freeze the six implemented-display review targets
+name: Record the six implemented-display resolution reviews
 on:
   push:
     branches: [work/geometry-a1-6c89-close-register-20261130]
@@ -261,6 +261,12 @@ jobs:
           run-id: 46374688090
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/verify-ledger
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-six-finding-semantic-targets-delta
+          run-id: 46375202509
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/semantic-targets
       - uses: pnpm/action-setup@v4
         with:
           version: 11.9.0
@@ -269,7 +275,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Bind verified screenshots to the accepted release and each finding
+      - name: Reconcile the independent implemented-display reports
         working-directory: source
         run: |
           set -euo pipefail
@@ -308,7 +314,7 @@ jobs:
               'registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure',
               'spacing-register','spacing-bound','spacing-verified','spacing-semantic','audit-failure','shared-findings',
               'exact-preflight','exact-registration','exact-verification','followons-block','followons-scaffold',
-              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets','proposal-review','approval-ledger','compile-ledger','verify-ledger',
+              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets','proposal-review','approval-ledger','compile-ledger','verify-ledger','semantic-targets',
           )
           
           temp=Path(os.environ['RUNNER_TEMP'])
@@ -322,92 +328,106 @@ jobs:
                       copyfile(file,destination)
           
           import json
-          from copy import deepcopy
           from runtime import Runtime
-          from capabilities import run_capability
-          from definitions import instantiate
-          from contracts import sha
-          from team_transport import bind_target
+          from store import digest
+          from production import ai_request
+          from team_transport import capture_harness, register_task, record_output, reconcile_task
 
-          verification = json.loads((temp / "verify-ledger/verify.json").read_bytes())
-          frozen = json.loads((temp / "proposal-targets/targets.json").read_bytes())
-          approved_source = "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
-          assert verification["source"] == frozen["source"] == approved_source
+          raw = json.loads("{\"agent\":\"/root/a1_r07_semantic\",\"task\":\"/root/a1_r07_semantic\",\"spawn\":{\"task_name\":\"/root/a1_r07_semantic\",\"forkMode\":\"none\"},\"completion\":{\"agent_name\":\"/root/a1_r07_semantic\",\"status\":\"completed\"},\"sourceRefs\":[\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md\",\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P-002_A1_COPY.md\",\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json\",\"source/src/components/textbook/AcuteTrigA1ReadingFlow.tsx\",\"images-for-independent-review/a1-03-before-320.png\",\"images-for-independent-review/a1-03-after-320.png\",\"images-for-independent-review/a1-04-before-320.png\"],\"instruction\":\"Review original approved copy and visible screens first, then independently verify the six exact accepted-release findings against saved browser artifacts, current rerun scope and each bound target. Read only.\",\"sourceFirst\":\"P-001の高さ、相似、辺の倍率、比の不変、定義、例題3問の順とP-002の承認文を確認。320px画像3枚で画面3の回答前に高さ6 mが図に出ないこと、正答後は穴・図・説明・次への順で出ること、画面4の既知量6 mと新しい空欄を目視。専用表示の分岐と6〜8の分数を照合してから対象証拠に進んだ。\",\"entries\":{\"A1-SHARED-PUBLISHED-CHAPTER-ORDER\":{\"target\":\"53765c05e256c65dcce566e1c0d39600195014444137d659b68e96c220b24af5\",\"input\":\"8c027932ebee4c4a04b327f1a31d58b1ae3ec463bf4a1c9635cbd7eafd107a92\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"共有テストで物理1章、集合3章、図形4章の順序、従来の教材ID、4A1の所属を確認。\",\"limits\":[\"今回の公開再試験では図形4章からのA1入口を確認。全章の画面上の並びは受入版のテストに依拠。\"]},\"A1-SHARED-DEDICATED-DECISION-COVERAGE\":{\"target\":\"932327daf5da2e19c9f8249d965b2707fc4f895b8dcee1ae9fda1c00fd7a2b95\",\"input\":\"bfb13a2f4a0fb214de6aff12e084893d3f225fc517029b5beaa10d0fc22efd44\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"専用画面と教材の8固定ID、回答、選択肢が対応。A1の8正答経路、16誤答経路、明示遷移を4画面幅で確認。\",\"limits\":[\"実機の読み上げは確認範囲外。\"]},\"A1-G2-PUBLISHED-COUNTING-FOLLOWONS-BASE\":{\"target\":\"9cf156a9079c35bd6b3934dd8ec3fac19abad10f48b7966c3a0af3c9d69682da\",\"input\":\"d89c95e092628e9404dce0d9330e1f35a874a9d02a506b16448b9f04be4736ae\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"受入版でC01からC03、C04、C05、C06への遷移、図の解放、再開、C05リセット時のC01・C03・C04・A1・QF01進捗保全を確認。\",\"limits\":[\"今回の公開再試験で直接確認したのはA1とC01。後続教材は受入版のログに依拠。\"]},\"A1-SHARED-COUNTING-GUIDED-CHOICES\":{\"target\":\"de4150b562a0e6383227a45c99c70bd3d27ad703cd7e92cf34b71fd343140db1\",\"input\":\"12d6ec9a787e923656e28d716262b7047bbf07023e41a59a2dfed9d434b446c3\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"C03〜C05の見出し、導入、図、第1問の順序と、三択、一意の正答、ヒントを確認。誤答時は後続図が伏せられ、正答後に解放される。\",\"limits\":[\"3教材の全本文の校正は確認範囲外。\"]},\"A1-G2-PUBLISHED-FULL-COUNTING-BASE\":{\"target\":\"d53f6f3c2b1f47aba0f40b1ad9d1a432f41267a3ce7f76551b1218e4458d472d\",\"input\":\"e5ebd7fea033bc682b8a15339e442d1845aa2433c78bd996de77aa83f8500c38\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"受入版で場合の数の2節と19リンク、追加15教材58問の解答、図、完了、進捗保全を確認。補足教材のリセットは対象教材に限られる。\",\"limits\":[\"追加15教材の動作は受入版のログに依拠。履歴移行は前公開版と受入候補の比較。\"]},\"A1-SHARED-COUNTING-CHAPTER-GUIDED-CHOICES\":{\"target\":\"b0de65da86a1719db4bac32cbe602ff01412a5e650e58e36bc7b93abe7c658d7\",\"input\":\"2938d9e07fba3c6ecb7a9c477032548b717fef4e2c9cc7799df50d06eb0dad3b\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"共有テストが18教材の導入構造と、各問の三択、一意の正答、ヒントを検証。受入版のブラウザーテストが追加15教材の実操作を補完。\",\"limits\":[\"ヒントの個数と内容の有無を確認。全ヒントの教育上の表現評価は範囲外。\"]}}}")
+          bundle = json.loads((temp / "semantic-targets/semantic-targets.json").read_bytes())
+          verified = json.loads((temp / "verify-ledger/verify.json").read_bytes())
+          exact = "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
+          assert bundle["source"] == verified["source"] == exact
+          assert bundle["previousHead"] == verified["head"]
           rt = Runtime(store, Path.cwd())
           before = rt.store.events()
-          assert len(before) == verification["events"] and rt.store.head == verification["head"]
-          parent = rt.state(verification["parent"])
-          assert parent["candidate_sha"] == approved_source and not rt.integrity(parent)
-          evidence = parent["evidence"]
-          parent_result = rt.store.get(parent["results"]["C08_VERIFY@A1"]["artifact"])
-          browser_cap = next(r for r in map(rt.store.get, parent_result["capability_receipts"]) if r["capability"] == "browser.verify")
-          original = rt.store.get(browser_cap["output"])["browserReceipt"]
-          assert original["sourceSHA"] == approved_source and original["status"] == "PASS"
-          originals = [evidence[r] for r in original["evidence"] if evidence[r]["kind"] == "screenshot"]
-          assert len(originals) == 3
-          capture_ref, = {img["data"]["capture_ref"] for img in originals}
-          capture_evidence = evidence[capture_ref]
-          assert capture_evidence["kind"] == "capture"
-          capture_data = deepcopy(capture_evidence["data"])
-          original_ci = evidence[capture_data["ci_ref"]]
-          assert original_ci["kind"] == "ci" and original_ci["data"]["head_sha"] == approved_source
+          assert len(before) == bundle["events"] and rt.store.head == bundle["head"]
+          assert not rt.integrity(rt.state(bundle["parent"]))
           restored = Path("a1-registration-evidence")
           restored.mkdir(exist_ok=True)
           for item in (temp / "proposal-targets/a1-registration-evidence").iterdir():
               copyfile(item, restored / item.name)
-          image_data = []
-          for source_image in originals:
-              data = deepcopy(source_image["data"])
-              actual = restored / Path(data["path"]).name
-              assert sha(actual) == data["sha256"] == capture_data["files"][data["path"]]
-              data["path"] = actual.as_posix()
-              image_data.append(data)
-          pack = Path("math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json")
-          ir = json.loads(pack.read_bytes())["ir"]
           previous_artifacts = {item.name for item in (store / "artifacts").glob("*.json")}
-          previous = {item["issue"]: item for item in frozen["targets"]}
-          targets = []
-          for item in verification["checked"]:
-              work = item["work"]
+          reviewed = []
+          for item in bundle["targets"]:
+              work, issue = item["work"], item["issue"]
+              node = "R07_SEMANTIC@A1"
               state = rt.state(work)
-              task = rt.next(work)
-              node = task["task"]["node"]
-              assert task["status"] == "READY" and node["id"] == "R07_SEMANTIC@A1"
-              assert state["candidate_sha"] == approved_source and state["results"]["R07_VERIFY@A1"]["artifact"] == item["result"]
-              ci = rt.evidence(work, "ci", original_ci["data"], source_ref=original_ci["source_ref"])
-              capture = rt.evidence(work, "capture", {**capture_data, "ci_ref": ci,
-                      "files": {data["path"]: data["sha256"] for data in image_data}}, source_ref=capture_evidence["source_ref"])
-              images = [rt.evidence(work, "screenshot", {**data, "capture_ref": capture},
-                          source_ref=originals[i]["source_ref"]) for i, data in enumerate(image_data)]
-              by_capability = {"source.audit": {"coverage": ir["coverage"], "sourceBlocks": ir["sourceBlocks"], "candidate": ir},
-                               "novice.audit": {"ir": ir}}
-              assert set(by_capability) == set(node["capability_requests"])
-              receipts = {key: run_capability(rt, work, node, key, payload) for key, payload in by_capability.items()}
-              outputs = {key: rt.store.get(rt.store.get(ref)["output"]) for key, ref in receipts.items()}
-              assert all(value["status"] in {"PASS", "NEEDS_AI_REVIEW"} for value in outputs.values())
-              assert len(outputs["novice.audit"]["snapshots"]) == 8
-              prior_native = previous[item["issue"]]["evidence"]["design"]
-              target = bind_target(rt, work, node["id"], "render", list(receipts.values()), [*prior_native, ci, capture, *images],
-                                   {"before": image_data[0]["sha256"], "after": image_data[1]["sha256"], "nextScreen": image_data[2]["sha256"]})
-              targets.append({"issue": item["issue"], "work": work, "source": approved_source,
-                              "previousResult": item["result"], "inputHash": task["task"]["input_hash"], **target,
-                              "receipts": receipts, "images": [data["path"] for data in image_data]})
+              nxt = rt.next(work)
+              assert nxt["status"] == "READY" and nxt["task"]["node"]["id"] == node
+              assert nxt["task"]["input_hash"] == item["inputHash"] and state["candidate_sha"] == exact
+              assert state["results"]["R07_VERIFY@A1"]["artifact"] == item["previousResult"]
+              target_ref = item["targetManifestRef"]
+              target = rt.store.get(target_ref)
+              passed = raw["entries"][issue]
+              assert passed["target"] == target_ref and passed["input"] == item["inputHash"]
+              assert passed["verdict"] == "PASS" and not passed["findings"]
+              native = target["evidenceRefs"]
+              agent, task_ref = raw["agent"], raw["task"]
+              sn = capture_harness(rt, work, {"agentRef": agent, "taskRef": task_ref, "parentRef": "/root",
+                      "toolName": "collaboration.spawn_agent", "attestationMethod": "transcribed-tool-result",
+                      "rawResult": raw["spawn"], "work": work, "batchIssue": issue})
+              harness = {"agentRef": agent, "taskRef": task_ref, "parentRef": "/root", "logicalRole": "A",
+                         "attestationMethod": "transcribed-tool-result", "toolResultRef": sn["artifactRef"]}
+              claim = "implemented-visible"
+              packet = {"baseNodeInputHash": item["inputHash"], "sourceRefs": [*nxt["task"]["node"]["source_refs"], *raw["sourceRefs"]],
+                        "sourceSHA": exact, "nativeEvidenceRefs": native,
+                        "authorHistory": [{"claimRef": claim, "facet": "render", "block": "A1", "semanticContributorRefs": ["/root"]}],
+                        "contextExposure": {"forkMode": "none", "authorRationaleVisibleAtFirstPass": False},
+                        "taskInstruction": raw["instruction"], "targetManifestRef": target_ref}
+              packet["packetHash"] = digest(packet)
+              assignment = {"assignmentId": task_ref, "node": node, "block": "A1", "facet": "render", "claimRefs": [claim],
+                            "performerRef": agent, "role": "reviewer", "roleEpoch": 1, "inputHash": item["inputHash"], "sourceSHA": exact,
+                            "artifactHashes": target["artifactHashes"], "writeMode": "READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX",
+                            "allowedPaths": [], "dependsOnTasks": [], "budget": {"tokenBudget": None}, "independent": True,
+                            "targetManifestRef": target_ref}
+              reg = register_task(rt, work, assignment, packet, harness)
+              first = rt.store.put({"assignmentHash": reg["assignmentHash"], "packetHash": packet["packetHash"],
+                                    "text": raw["sourceFirst"], "agentRef": agent})
+              decision = {"assignmentHash": reg["assignmentHash"], "packetHash": packet["packetHash"], "performerRef": agent,
+                          "kind": "review", "claimRef": claim, "facet": "render", "reviewKind": "learner-visible-review",
+                          "targetHash": target["artifactHashes"]["before"], "verdict": passed["verdict"], "findings": passed["findings"],
+                          "authorSeparation": True, "sourceFirst": True, "firstPass": True, "firstPassArtifactRef": first,
+                          "evidenceRefs": native, "rationale": passed["rationale"]}
+              original = capture_harness(rt, work, {"agentRef": agent, "taskRef": task_ref, "channel": "subagent-final",
+                        "rawResult": passed, "structuredOutputHash": digest(decision), "attestationMethod": "transcribed-tool-result"})
+              marked = record_output(rt, work, reg["registrationRef"], {**decision, "harnessOutputRef": original["artifactRef"]})
+              complete = capture_harness(rt, work, {"agentRef": agent, "taskRef": task_ref,
+                    "toolName": "collaboration.list_agents", "observedStatus": "COMPLETED",
+                    "rawResult": raw["completion"], "work": work, "batchIssue": issue,
+                    "attestationMethod": "transcribed-tool-result"})
+              reconcile_task(rt, work, reg["registrationRef"], "COMPLETED", [complete["artifactRef"]])
+              lease = rt.claim(work, node, "a1-implemented-verification-collector")
+              request = ai_request(rt, work, node)
+              result = {"verdict": "PASS", "evidence_refs": native, "capability_receipts": list(item["receipts"].values()),
+                        "symptom_resolution": {"finding": issue, "sourceSHA": exact, "rationale": passed["rationale"]},
+                        "regression_review": {"evidence": native, "checkedRelease": exact},
+                        "protected_scope_review": {"paths": state["plan"]["scope"]["preserve"], "verifiedRelease": exact},
+                        "unknowns": passed.get("limits", []),
+                        "aiReview": {"requestHash": request["requestHash"], "inputHash": item["inputHash"],
+                                     "reviewer": "/root", "evidence": [marked["outputRef"]]},
+                        "teamCollection": {"submissionActor": "M", "registrationRefs": [reg["registrationRef"]],
+                                           "outputRefs": [marked["outputRef"]]}}
+              ref = rt.submit(work, node, lease["claim_token"], result)
+              after = rt.next(work)
+              assert after["status"] == "READY" and after["task"]["node"]["stage_kind"] == "G2_AUDIT"
+              reviewed.append({"issue": issue, "work": work, "result": ref, "next": after["task"]["node"]["id"]})
           events = rt.store.events()
-          assert len(targets) == 6 and events[:len(before)] == before
-          assert not any(e["kind"] in ("issue_resolved", "work_closed", "external_intent", "user", "result") for e in events[len(before):])
-          output = temp / "a1-six-semantic-targets"
+          assert len(reviewed) == 6 and events[:len(before)] == before
+          assert not any(e["kind"] in ("issue_resolved", "work_closed", "external_intent", "user") for e in events[len(before):])
+          output = temp / "a1-six-semantic-review"
           for kind in ("events", "artifacts"):
               (output / kind).mkdir(parents=True, exist_ok=True)
               for item in (store / kind).glob("*.json"):
                   if (kind == "events" and int(item.name.split("-", 1)[0]) > len(before)
                      or kind == "artifacts" and item.name not in previous_artifacts):
                       copyfile(item, output / kind / item.name)
-          (output / "semantic-targets.json").write_text(json.dumps({"parent": verification["parent"], "source": approved_source,
-              "previousEvents": len(before), "previousHead": verification["head"], "events": len(events), "head": rt.store.head,
-              "targets": targets, "resolved": 0}, indent=2) + chr(10), encoding="utf-8")
+          (output / "semantic-review.json").write_text(json.dumps({"parent": bundle["parent"], "source": exact,
+              "previousEvents": len(before), "previousHead": bundle["head"], "events": len(events), "head": rt.store.head,
+              "reviewed": reviewed, "resolved": 0}, indent=2) + chr(10), encoding="utf-8")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: geometry-a1-six-finding-semantic-targets-delta
-          path: ${{ runner.temp }}/a1-six-semantic-targets/
+          name: geometry-a1-six-finding-semantic-review-delta
+          path: ${{ runner.temp }}/a1-six-semantic-review/
           if-no-files-found: error

@@ -404,11 +404,11 @@ jobs:
           assert approved['quote'] and approved['quote'].splitlines()==[approved['quote']]
           preview=Path('a1-full-counting-preview')
           assert (preview/'source-sha.txt').read_text().strip()==proposal['candidate']
-          assert (temp/'final-common/source-sha.txt').read_text().strip()==proposal['candidate']
-          common_log=re.sub(r'\x1b\[[0-9;]*[A-Za-z]','',(temp/'final-common/shared-vitest.log').read_text())
+          assert (temp/'full-common/source-sha.txt').read_text().strip()==proposal['candidate']
+          common_log=re.sub(r'\x1b\[[0-9;]*[A-Za-z]','',(temp/'full-common/shared-vitest.log').read_text())
           assert '946 passed (946)' in common_log
-          assert (temp/'final-progress/corrected-source-sha.txt').read_text().strip()==proposal['candidate']
-          assert (temp/'final-progress/browser.log').read_text().startswith('PASS:')
+          assert (temp/'full-progress/corrected-source-sha.txt').read_text().strip()==proposal['candidate']
+          assert (temp/'full-progress/browser.log').read_text().startswith('PASS:')
           
           def git_at(repo,*args):
               return check_output(['git','-C',repo,*args],text=True).strip()

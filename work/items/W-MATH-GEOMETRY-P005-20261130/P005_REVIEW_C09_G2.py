@@ -1,6 +1,5 @@
 """Rebind the approved display candidate and record independently reviewed results."""
 import argparse
-from copy import deepcopy
 import hashlib
 import json
 import os
@@ -13,9 +12,9 @@ WORK = "W-MATH-GEOMETRY-P005-20261130"
 UNIT = "acute-trig-14-21"
 BLOCK = "A4-A5"
 ITEM = Path("work/items") / WORK
-PRIOR_HEAD = "06c3526b2031177b5b8e776ce174296f8c239fe170d40eb0cd378aecbc27a1d0"
-SOURCE = "574102e9f72d2378977a0a6aceb6187be39365bc"
-PARENT = "fa75ee93e32e4a2e7e7512aa96f87b4f49edc593"
+PRIOR_HEAD = "24438dafd589b10c54a11ff23c26bc5479443a2725a231049212ce73b9164d78"
+SOURCE = "64fd263009cc4fbe25b328937ad8ae51f96fc00b"
+PARENT = "6a50a4a207fc0852b6de01ece035aebdd7a68147"
 PACKET = "2665619747a8b7e4a65f52a04744536299c536ec530b5fdec365d8317a1cd399"
 ROUTE = "#/learning/textbook/math-geometry-acute-trig-14-21"
 WIDTHS = [320, 390, 430, 1440]
@@ -62,6 +61,11 @@ def register_review(rt, node, claim, role, evidence, target_ref, target_hash, re
     findings = [{"findingId": row["id"], "claimRef": claim, "facet": "render",
                  "reason": row["statement"], "evidenceRefs": evidence, "resolution": "OPEN"}
                 for row in report.get("findings", [])]
+    for row in report.get("resolvedFindings", []):
+        proof = rt.store.put({"targetHash": target_hash, "reason": row["statement"], "evidenceRefs": evidence})
+        findings.append({"findingId": row["id"], "claimRef": claim, "facet": "render",
+            "reason": row["statement"], "evidenceRefs": evidence, "resolution": "VERIFIED_FIXED",
+            "resolvesOutputRef": row["previousOutputRef"], "resolutionEvidenceRef": proof})
     decision = {"assignmentHash": reg["assignmentHash"], "packetHash": packet["packetHash"],
         "performerRef": actor, "kind": "review", "claimRef": claim, "facet": "render",
         "reviewKind": "learner-visible-review", "targetHash": target_hash, "verdict": report["verdict"],
@@ -75,27 +79,6 @@ def register_review(rt, node, claim, role, evidence, target_ref, target_hash, re
         "observedStatus": "COMPLETED", "rawResult": {"agent_name": actor, "agent_status": "completed"}})["artifactRef"]
     reconcile_task(rt, WORK, reg["registrationRef"], "COMPLETED", [completed])
     return reg["registrationRef"], saved["outputRef"]
-
-
-def pin_route(rt):
-    from definitions import instantiate
-    from store import digest
-
-    state = rt.state(WORK)
-    plan = deepcopy(state["plan"])
-    assert len(plan["release_units"]) == 1 and plan["release_units"][0]["id"] == UNIT
-    plan["release_units"][0]["review_route"] = ROUTE
-    plan["proposal"]["hash"] = digest({"previous": plan["proposal"]["hash"], "reviewRoute": ROUTE, "releaseUnit": UNIT})
-    approved = rt.approval(state)
-    assert approved is not None
-    nodes = instantiate(state["plan"])
-    hashes = {node: rt.input_hash(state, nodes[node]) for node in state["results"]}
-    rt.revise(WORK, plan)
-    updated = rt.state(WORK)
-    nodes = instantiate(updated["plan"])
-    assert updated["results"] == state["results"] and rt.approval(updated) == approved
-    assert all(rt.input_hash(updated, nodes[node]) == value for node, value in hashes.items())
-    assert updated["candidate_manifest"] == state["candidate_manifest"]
 
 
 def correction_links(rt, report, file_ref, evidence):
@@ -149,13 +132,12 @@ def main():
 
     rt = Runtime(args.store, root)
     original = rt.store.events()
-    assert len(original) == 544 and rt.store.head == PRIOR_HEAD
+    assert len(original) == 586 and rt.store.head == PRIOR_HEAD
     assert rt.state(WORK)["results"]["C09_SEMANTIC@A4-A5"]["verdict"] == "FAIL"
-    pin_route(rt)
     state = rt.state(WORK)
     approval = report["approval"]
     rt.user(WORK, "continue", approval["answer"], state["plan"]["proposal"]["hash"], approval["ref"],
-            release_unit=UNIT, event_id="P005-REVIEW-FOCUS-RECHECK-20261130")
+            release_unit=UNIT, event_id="P005-REVIEW-FINAL-CANDIDATE-20261130")
     rt.bind_candidate(WORK, SOURCE, release_units=[UNIT])
 
     source_url = f"https://github.com/rrikunagasige-dot/kyotsu-step-web/blob/{os.environ['GITHUB_SHA']}/{file_ref.as_posix()}"

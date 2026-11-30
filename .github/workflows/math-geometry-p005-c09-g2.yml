@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 574102e9f72d2378977a0a6aceb6187be39365bc
+          ref: 64fd263009cc4fbe25b328937ad8ae51f96fc00b
           path: candidate-app
           fetch-depth: 0
           persist-credentials: false
@@ -39,14 +39,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46404828611
-          name: p005-c09-g2-46404828611
+          run-id: 46407616149
+          name: p005-c09-g2-46407616149
           path: ${{ runner.temp }}/p005-formal
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46405549843
-          name: p005-matched-capture
+          run-id: 46409173271
+          name: p005-final-candidate-capture
           path: ${{ runner.temp }}/p005-browser
       - name: Record the exact learner review
         shell: bash
@@ -54,13 +54,13 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          start=268e5d710990baa02ff0fc29ec175acc280f43e9
+          start=1938af02e91fb43782bdaa8dc29fa7479d80f06d
           git merge-base --is-ancestor "$start" HEAD
           item=work/items/W-MATH-GEOMETRY-P005-20261130
           diff -u <(printf '%s\n' .github/workflows/math-geometry-p005-c09-g2.yml "$item/P005_REVIEW_C09_G2.py" "$item/P005_C09_G2_REPORT.json" | sort) <(git diff --name-only "$start" HEAD | sort)
           old="$RUNNER_TEMP/p005-formal"
           (cd "$old" && sha256sum --check p005-c09-g2.sha256)
-          printf '%s  %s\n' 4629a9e1930395946b979f02ab05f48193e28cd9faefa4bd79a9f2fbaa149761 "$old/p005-c09-g2.tar.gz" | sha256sum --check
+          printf '%s  %s\n' 2d65180ac66d7537ebfcac83ab3fc0a5804d87dcfe499f6a55131e005b006442 "$old/p005-c09-g2.tar.gz" | sha256sum --check
           out="$(mktemp -d "$RUNNER_TEMP/p005-c09-g2.XXXXXX")"
           tar --no-same-owner --no-same-permissions -xzf "$old/p005-c09-g2.tar.gz" -C "$out"
           pnpm install --frozen-lockfile --ignore-scripts

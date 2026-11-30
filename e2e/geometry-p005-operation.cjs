@@ -20,7 +20,7 @@ const inputs = {
   '21B': ['sqrt(-2)', '－√８／３', '√8/3'],
   '21C': ['√', '-√8', '√8'],
   '21D': ['√', '1/3', '√(8/9)'],
-  '21E': ['1/2√2', '1/8', browserGrading ? '(sqrt(3+2sqrt(2))-1)/4' : '1/(2√2)'],
+  '21E': ['1/2√2', '(1+1)/8', browserGrading ? '(sqrt(3+2sqrt(2))-1)/4' : '1/(2√2)'],
 }
 
 function button(lesson, name) {
@@ -163,6 +163,14 @@ async function testFreeInput(page, lesson, id, checkComposition, assertNoRuntime
   await expect(feedback).toContainText('式の書き方を確かめよう', { timeout: 30_000 })
   await expect(input).toHaveValue(malformed)
   await assertAttempt(page, id, 0, false)
+
+  if (id === '21E') {
+    await input.fill('1/(2-2)')
+    await submit.click()
+    await expect(feedback).toContainText('式の書き方を確かめよう')
+    await assertAttempt(page, id, 0, false)
+    assertNoRuntime()
+  }
 
   if (checkComposition) {
     await input.fill(equivalent)

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="241" viewBox="0 0 360 241" font-family="system-ui, sans-serif">
+<rect width="360" height="241" fill="#f8fbfa" rx="12"/>
+<text x="153" y="26" text-anchor="middle" fill="#213743" font-size="18">おやつ</text>
+<text x="295" y="26" text-anchor="middle" fill="#213743" font-size="18">飲み物</text>
+<text x="52" y="140" text-anchor="middle" fill="#213743" font-size="19">開始</text>
+<path d="M79 134L104 65" fill="none" stroke="#8398a1" stroke-width="2.5"/>
+<rect x="106" y="51" width="93" height="28" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="152" y="72" text-anchor="middle" fill="#213743" font-size="18">クッキー</text>
+<path d="M199 65L263 50" fill="none" stroke="#8398a1" stroke-width="2.5"/>
+<rect x="265" y="37" width="62" height="26" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="296" y="57" text-anchor="middle" fill="#213743" font-size="18">水</text>
+<path d="M199 65L263 80" fill="none" stroke="#8398a1" stroke-width="2.5"/>
+<rect x="265" y="67" width="62" height="26" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="296" y="87" text-anchor="middle" fill="#213743" font-size="18">お茶</text>
+<path d="M79 134L104 133" fill="none" stroke="#8398a1" stroke-width="2.5"/>
+<rect x="106" y="119" width="93" height="28" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="152" y="140" text-anchor="middle" fill="#213743" font-size="18">せんべい</text>
+<path d="M79 134L104 201" fill="none" stroke="#8398a1" stroke-width="2.5"/>
+<rect x="106" y="187" width="93" height="28" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="152" y="208" text-anchor="middle" fill="#213743" font-size="18">ゼリー</text></svg>

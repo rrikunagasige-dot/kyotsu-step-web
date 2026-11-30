@@ -8,7 +8,7 @@ import type { TextbookUnit } from '../domain/textbookSchema'
 import { textbookRepository } from '../repositories/textbookRepository'
 import { physicsTextbookParts } from '../data/textbook/chapterCatalog'
 import { chapter1LearningChunks, chapter1Localized } from '../data/textbook/ch01/chapter1Architecture'
-import { mathTextbookTopicHasAllUnits } from '../data/textbook/math'
+import { mathCountingBasicOrder, mathTextbookTopicHasAllUnits } from '../data/textbook/math'
 import { mathTextbookEntryTopics as mathTextbookTopics } from '../data/textbook/math/mathCatalog'
 import { acuteTrigA1ChapterId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
@@ -101,7 +101,7 @@ export function LearningSetupPage() {
     Promise.all([
       textbookRepository.listLearningSetup(),
       textbookRepository.getById('math-quadratic-qf01'),
-      textbookRepository.getById('math-counting-c01'),
+      ...mathCountingBasicOrder.map((unitId) => textbookRepository.getById(unitId)),
     ]).then(([units, ...additionalUnits]) => {
       setTextbookUnits([...units, ...additionalUnits.filter(
         (unit): unit is TextbookUnit => Boolean(unit && !units.some(existing => existing.unitId === unit.unitId)),

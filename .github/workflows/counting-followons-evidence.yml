@@ -1,0 +1,125 @@
+name: C03 through C05 browser evidence
+
+on:
+  push:
+    branches: ['work/counting-c03-c05-ci-evidence-20261130']
+    paths: ['.github/workflows/counting-followons-evidence.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/work/counting-c03-c05-ci-evidence-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      E2E_USE_PREVIEW: '1'
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: counting-followons-isolated-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify the checked-out application tree
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/counting-followons-index"
+          git read-tree HEAD
+          git update-index --force-remove -- .github/workflows/c01-browser-evidence.yml .github/workflows/counting-followons-evidence.yml
+          test "$(git write-tree)" = '423e13849e3cef614428c7f3872f4512cad478d8'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck && pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Capture the approved learner walkthrough
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          source = Path("e2e/math-counting-followons.spec.ts").read_text(encoding="utf-8")
+          def after(anchor, insertion):
+              global source
+              assert source.count(anchor) == 1, anchor
+              source = source.replace(anchor, anchor + "\n" + insertion, 1)
+
+          after("import { readFileSync } from 'node:fs'", "import { mkdirSync } from 'node:fs'")
+          after("    await page.setViewportSize({ width, height: 900 })", """    const capture = async (name: string) => {
+                mkdirSync('e2e-evidence', { recursive: true })
+                await page.screenshot({ path: 'e2e-evidence/' + width + '-' + name + '.png', animations: 'disabled', scale: 'css' })
+              }""")
+          after("    await expect(chapter).toBeVisible()", """    await chapter.scrollIntoViewIfNeeded()
+              await capture('setup')""")
+          after("        await expect(panel.locator('.reading-choice-option')).toHaveCount(3)", """        await panel.scrollIntoViewIfNeeded()
+                  await capture(item.id + '-choices')""")
+          after("          await expect(page.getByTestId('textbook-hint-' + item.id)).toBeVisible()", """          if (wrong === item.choices!.find(choice => choice !== item.answer)) {
+                    await page.getByTestId('textbook-hint-' + item.id).scrollIntoViewIfNeeded()
+                    await capture(item.id + '-retry')
+                  }""")
+          after("        for (const id of newlyVisible) await expect(page.getByTestId('textbook-figure-' + id)).toBeVisible()", """        const resolved = newlyVisible.length
+                    ? page.getByTestId('textbook-figure-' + newlyVisible[0])
+                    : page.getByTestId('resolved-' + item.id)
+                  await resolved.scrollIntoViewIfNeeded()
+                  await capture(item.id + '-solved')""")
+          after("      await expect(page.getByTestId('textbook-unit-complete')).toBeVisible()", """      await page.getByTestId('textbook-unit-complete').scrollIntoViewIfNeeded()
+                await capture(unit.unitId + '-complete')""")
+          after("    const before = (await progress(page)).records", """    await chapter.scrollIntoViewIfNeeded()
+              await capture('setup-complete')""")
+          Path("e2e/counting-followons-ci.generated.spec.ts").write_text(source, encoding="utf-8")
+          PY
+          pnpm exec playwright test e2e/counting-followons-ci.generated.spec.ts --reporter=list --workers=2 --retries=0
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          folder = Path("e2e-evidence")
+          widths = [320, 390, 430, 1440]
+          states = ["choices", "retry", "solved"]
+          counts = {"c03": 8, "c04": 5, "c05": 6}
+          expected = {
+              f"{width}-{unit}-{question:02d}-{state}.png"
+              for width in widths for unit, count in counts.items()
+              for question in range(1, count + 1) for state in states
+          } | {
+              f"{width}-math-counting-{unit}-complete.png" for width in widths for unit in counts
+          } | {f"{width}-{state}.png" for width in widths for state in ["setup", "setup-complete"]}
+          found = {path.name: path for path in folder.glob("*.png")}
+          assert set(found) == expected, (expected - set(found), set(found) - expected)
+          files = {}
+          for name, path in sorted(found.items()):
+              data = path.read_bytes()
+              assert data.startswith(b"\x89PNG\r\n\x1a\n"), name
+              files[name] = hashlib.sha256(data).hexdigest()
+          manifest = {
+              "sourceSHA": os.environ["GITHUB_SHA"],
+              "applicationTree": "423e13849e3cef614428c7f3872f4512cad478d8",
+              "runId": os.environ["GITHUB_RUN_ID"],
+              "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "widths": widths,
+              "files": files,
+          }
+          (folder / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: counting-followons-browser-evidence
+          path: e2e-evidence/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: counting-followons-browser-manifest
+          path: e2e-evidence/manifest.json
+          if-no-files-found: error
+          retention-days: 7

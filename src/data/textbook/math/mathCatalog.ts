@@ -132,7 +132,32 @@ export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
     unitIds: ['math-counting-c01'],
     learnerHeadings: [],
   },
+  {
+    id: 'counting-tree-enumeration',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '樹形図と列挙', zh: '树状图与列举' },
+    flow: { ja: '枝を止める位置を決める → さいころの目を順に列挙する', zh: '确定分支终点 → 按顺序列举骰子点数' },
+    practiceLinks: [], unitIds: ['math-counting-c03'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-addition-principle',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '和の法則', zh: '加法原理' },
+    flow: { ja: '重ならない場合に分ける → それぞれの数を足す', zh: '划分互不重叠的情况 → 相加' },
+    practiceLinks: [], unitIds: ['math-counting-c04'], learnerHeadings: [],
+  },
+  {
+    id: 'counting-multiplication-principle',
+    chapterId: 'math-a-ch01-counting',
+    label: { ja: '積の法則', zh: '乘法原理' },
+    flow: { ja: '各枝の次の候補を調べる → 約数の個数を数える', zh: '检查各分支的下一步选项 → 数约数' },
+    practiceLinks: [], unitIds: ['math-counting-c05'], learnerHeadings: [],
+  },
 ] as const
+
+export const mathCountingBasicOrder: readonly string[] = [
+  'math-counting-c01', 'math-counting-c03', 'math-counting-c04', 'math-counting-c05',
+]
 
 // The chapter-1 units are deliberately learner-visible as review previews.
 export const mathNumbersReviewUnitIds = mathTextbookTopics
@@ -167,6 +192,8 @@ export function mathTextbookTopicHasAllUnits(topicId: string, availableUnitIds: 
 }
 
 export function mathTextbookNextUnitId(unitId: string) {
+  const countingIndex = mathCountingBasicOrder.indexOf(unitId)
+  if (countingIndex >= 0) return mathCountingBasicOrder[countingIndex + 1]
   const topic = mathTextbookTopicForUnit(unitId)
   if (!topic) return undefined
   const index = topic.unitIds.indexOf(unitId)

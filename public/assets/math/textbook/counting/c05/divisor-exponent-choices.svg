@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="103" viewBox="0 0 330 103" font-family="system-ui, sans-serif">
+<rect width="330" height="103" fill="#f8fbfa" rx="12"/>
+<text x="92.5" y="39" text-anchor="middle" fill="#506470" font-size="18">2の指数</text>
+<text x="237.5" y="39" text-anchor="middle" fill="#506470" font-size="18">3の指数</text>
+<rect x="20" y="53" width="145" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="92.5" y="78.0" text-anchor="middle" fill="#213743" font-size="21">0・1・2・3</text>
+<rect x="165" y="53" width="145" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="237.5" y="78.0" text-anchor="middle" fill="#213743" font-size="21">0・1・2</text></svg>

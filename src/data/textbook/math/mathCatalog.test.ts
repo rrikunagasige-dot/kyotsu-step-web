@@ -33,6 +33,9 @@ describe('math textbook catalog', () => {
       'read-propositions',
       'prove-propositions',
       'counting-set-cardinality',
+      'counting-tree-enumeration',
+      'counting-addition-principle',
+      'counting-multiplication-principle',
     ])
     expect(mathTextbookTopicForUnit('math-sets')?.unitIds).toEqual(['math-sets'])
     expect(mathTextbookTopicForUnit('math-propositions-reading')?.unitIds).toEqual(['math-propositions-reading', 'math-quantifiers-all-exists'])
@@ -154,6 +157,9 @@ describe('math textbook catalog', () => {
       'math-functions-conditions',
       'math-quadratic-qf01',
       'math-counting-c01',
+      'math-counting-c03',
+      'math-counting-c04',
+      'math-counting-c05',
     ])
   })
 
@@ -215,7 +221,14 @@ it('gives C01 its own Math A chapter entry and counts its twelve decisions', asy
   const unit = await textbookRepository.getById('math-counting-c01')
   expect(unit?.chapter?.chapterId).toBe('math-a-ch01-counting')
   const topics = mathTextbookEntryTopics.filter(topic => topic.chapterId === unit?.chapter?.chapterId)
-  expect(topics.map(topic => topic.unitIds)).toEqual([['math-counting-c01']])
+  expect(topics.map(topic => topic.unitIds)).toEqual([
+    ['math-counting-c01'], ['math-counting-c03'], ['math-counting-c04'], ['math-counting-c05'],
+  ])
+  for (const [i, topic] of topics.entries()) {
+    const id = topic.unitIds[0]
+    expect(await textbookRepository.getById(id)).toBeDefined()
+    expect(mathTextbookNextUnitId(id)).toBe(topics[i + 1]?.unitIds[0])
+  }
   expect(mathTextbookTopicHasAllUnits('counting-set-cardinality', ['math-counting-c01'])).toBe(true)
   expect(mathTextbookTopicHasAllUnits('counting-set-cardinality', [])).toBe(false)
   expect(textbookUnitProgress(unit!, undefined)).toMatchObject({ completed: 0, total: 12 })

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="211" viewBox="0 0 392 211" font-family="system-ui, sans-serif">
+<rect width="392" height="211" fill="#f8fbfa" rx="12"/>
+<text x="64.0" y="39" text-anchor="middle" fill="#506470" font-size="18">2の指数</text>
+<text x="152.0" y="39" text-anchor="middle" fill="#506470" font-size="18">3の指数0</text>
+<text x="240.0" y="39" text-anchor="middle" fill="#506470" font-size="18">3の指数1</text>
+<text x="328.0" y="39" text-anchor="middle" fill="#506470" font-size="18">3の指数2</text>
+<rect x="20" y="53" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="64.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">0</text>
+<rect x="108" y="53" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="152.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">1</text>
+<rect x="196" y="53" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="240.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">3</text>
+<rect x="284" y="53" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="328.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">9</text>
+<rect x="20" y="89" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="64.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">1</text>
+<rect x="108" y="89" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="152.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">2</text>
+<rect x="196" y="89" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="240.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">6</text>
+<rect x="284" y="89" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="328.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">18</text>
+<rect x="20" y="125" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="64.0" y="150.0" text-anchor="middle" fill="#213743" font-size="21">2</text>
+<rect x="108" y="125" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="152.0" y="150.0" text-anchor="middle" fill="#213743" font-size="21">4</text>
+<rect x="196" y="125" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="240.0" y="150.0" text-anchor="middle" fill="#213743" font-size="21">12</text>
+<rect x="284" y="125" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="328.0" y="150.0" text-anchor="middle" fill="#213743" font-size="21">36</text>
+<rect x="20" y="161" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="64.0" y="186.0" text-anchor="middle" fill="#213743" font-size="21">3</text>
+<rect x="108" y="161" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="152.0" y="186.0" text-anchor="middle" fill="#213743" font-size="21">8</text>
+<rect x="196" y="161" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="240.0" y="186.0" text-anchor="middle" fill="#213743" font-size="21">24</text>
+<rect x="284" y="161" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="328.0" y="186.0" text-anchor="middle" fill="#213743" font-size="21">72</text></svg>

@@ -1,0 +1,64 @@
+name: Register geometry sections 2 and 3 guide source reviews
+on:
+  push:
+    branches: [work/geometry-section2-3-source-20261130]
+    paths:
+      - .github/workflows/math-geometry-section23-source.yml
+      - work/items/W-MATH-GEOMETRY-SECTION23-20261130/REGISTER_SOURCE.py
+      - work/items/W-MATH-GEOMETRY-SECTION23-20261130/SOURCE_COVERAGE.json
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: math-geometry-section23-source
+  cancel-in-progress: false
+jobs:
+  register:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      BASE: 6a50a4a207fc0852b6de01ece035aebdd7a68147
+      PRIOR_ARCHIVE: 8aa0454ddba684b02085627437a984e7efe5c3ac41e4ac10c77f4b89475a3796
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46412401485
+          name: p005-c09-g2-46412401485
+          path: ${{ runner.temp }}/prior
+      - name: Verify the guide coverage and append C01 results
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          folder=work/items/W-MATH-GEOMETRY-SECTION23-20261130
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-section23-source.yml "$folder/REGISTER_SOURCE.py" "$folder/SOURCE_COVERAGE.json" | sort) <(git diff --name-only "$BASE" HEAD | sort)
+          archive="$RUNNER_TEMP/prior/p005-c09-g2.tar.gz"
+          printf '%s  %s\n' "$PRIOR_ARCHIVE" "$archive" | sha256sum --check
+          out="$(mktemp -d "$RUNNER_TEMP/geometry-section23.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$out"
+          pnpm install --frozen-lockfile --ignore-scripts
+          python3 -B "$folder/REGISTER_SOURCE.py" --root . --store "$out/store" --commit "$GITHUB_SHA" --out "$out/source-review.json"
+          tar -C "$out" -czf "$RUNNER_TEMP/geometry-section23-source.tar.gz" store source-review.json
+          (cd "$RUNNER_TEMP" && sha256sum geometry-section23-source.tar.gz > geometry-section23-source.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-section23-source-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/geometry-section23-source.tar.gz
+            ${{ runner.temp }}/geometry-section23-source.sha256
+          if-no-files-found: error

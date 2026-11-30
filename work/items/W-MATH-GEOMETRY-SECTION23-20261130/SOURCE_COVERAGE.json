@@ -1,0 +1,491 @@
+{
+  "status": "guide-source-review",
+  "guideSha256": "4faa8ba266ea36ee8ea37c2e4ba835bbec7c4053279ed89f1d08758c86708499",
+  "textbookDirectlyVerified": false,
+  "sourceLimitations": {
+    "B": "教科書115〜123ページの本文・元の条件・原図は未照合。例題5はガイド142ページの参照と鈍角側の結果を確認。 例題5〜8の元設問・条件・原図・解法は紙面照合待ち。",
+    "C": "教科書124〜132ページの本文・定理の元の証明・原図は未照合。 例題9・10は元設問・条件・原図・解法を含めて紙面照合待ち。"
+  },
+  "sections": {
+    "B": {
+      "questions": 49,
+      "files": {
+        "B1_B3_FORMAL_SOURCE_PREPARATION.md": "5c027d4138bafb1c89fd433b23aa7f710c475c96f47b5ba7f4b761c15278de4e",
+        "B1_DRAFT_SEMICIRCLE.md": "29a97c316c2b57137aa607d9abe04c51de85e28ac63c26f7ee151953aca5977e",
+        "b1SemicircleStudyData.json": "d69cbcd2a626f93455baeafe6687990f40e62704012bf38a7dd8aeacda99eb4b",
+        "B2_DRAFT_EQUATIONS.md": "95c30688312e91d50e005a0e283bca88c04b378a49e3d0fb7f610def31b5a03e",
+        "b2SemicircleStudyData.json": "e936a4c675789aba31c61a5700fdb3adce2d891d6cc3963a2a36fc85ee29ec65",
+        "B3_DRAFT_SECTION_REVIEW.md": "21a3702df6753b5028fdd991468aa4ba0853c1be9ea5742d12eafd5d1c8ff019",
+        "b3SemicircleStudyData.json": "6d506e734474c96d7ae8be098b05c484592a34626514e22967a96390dbf0c6ba"
+      },
+      "screens": {
+        "22": {
+          "ids": [
+            "B1-S01A",
+            "B1-S01B"
+          ],
+          "textbookPages": "115〜116",
+          "guidePrintedPages": "140",
+          "guidePdfPages": "142",
+          "topic": "定義を導く直角三角形",
+          "unnumberedGuideMaterial": "140頁。上半円の始線と終辺、距離r、座標による三角比の定義。"
+        },
+        "23": {
+          "ids": [
+            "B1-S02A",
+            "B1-S02B"
+          ],
+          "textbookPages": "115〜116",
+          "guidePrintedPages": "140",
+          "guidePdfPages": "142",
+          "topic": "鈍角側の座標と定義"
+        },
+        "24": {
+          "ids": [
+            "B1-S03A",
+            "B1-S03B"
+          ],
+          "textbookPages": "116",
+          "guidePrintedPages": "140",
+          "guidePdfPages": "142",
+          "topic": "問10(1)・135°"
+        },
+        "25": {
+          "ids": [
+            "B1-S04A",
+            "B1-S04B"
+          ],
+          "textbookPages": "116",
+          "guidePrintedPages": "140",
+          "guidePdfPages": "142",
+          "topic": "問10(2)・150°"
+        },
+        "26": {
+          "ids": [
+            "B1-S05A",
+            "B1-S05B",
+            "B1-S05C"
+          ],
+          "textbookPages": "116〜118",
+          "guidePrintedPages": "141",
+          "guidePdfPages": "143",
+          "topic": "90°と特殊角の表",
+          "unnumberedGuideMaterial": "141頁。90°の正接の未定義と、九つの角の値を並べた表。"
+        },
+        "27": {
+          "ids": [
+            "B1-S06A",
+            "B1-S06B",
+            "B1-S06C"
+          ],
+          "textbookPages": "116〜118",
+          "guidePrintedPages": "141",
+          "guidePdfPages": "143",
+          "topic": "上半円と三角比の値",
+          "adaptation": "140頁の定義と141頁の値の表を根拠に、正弦・余弦・正接の一般の値域を導く制作補問。"
+        },
+        "28": {
+          "ids": [
+            "B1-S07A",
+            "B1-S07B"
+          ],
+          "textbookPages": "117〜118",
+          "guidePrintedPages": "141",
+          "guidePdfPages": "143",
+          "topic": "補角の関係・特殊角の表",
+          "unnumberedGuideMaterial": "141頁。対称な点と補角の三式。"
+        },
+        "29": {
+          "ids": [
+            "B1-S08A",
+            "B1-S08B",
+            "B1-S08C",
+            "B1-S08D"
+          ],
+          "textbookPages": "118",
+          "guidePrintedPages": "141",
+          "guidePdfPages": "143",
+          "topic": "問11(1)〜(4)"
+        },
+        "30": {
+          "ids": [
+            "B2-S01A",
+            "B2-S01B",
+            "B2-S01C"
+          ],
+          "textbookPages": "119〜120",
+          "guidePrintedPages": "142〜143",
+          "guidePdfPages": "144〜145",
+          "topic": "三角比の相互関係",
+          "unnumberedGuideMaterial": "142頁。平方和、正接の商、余弦の平方の逆数の三相互関係。"
+        },
+        "31": {
+          "ids": [
+            "B2-S02A",
+            "B2-S02B",
+            "B2-S02C"
+          ],
+          "textbookPages": "120",
+          "guidePrintedPages": "142〜143",
+          "guidePdfPages": "144〜145",
+          "topic": "問12",
+          "unnumberedGuideMaterial": "142頁。例題5の参照と鈍角側の結果。元の問題は直接未照合。"
+        },
+        "32": {
+          "ids": [
+            "B2-S03A",
+            "B2-S03B"
+          ],
+          "textbookPages": "120",
+          "guidePrintedPages": "142〜143",
+          "guidePdfPages": "144〜145",
+          "topic": "問13"
+        },
+        "33": {
+          "ids": [
+            "B2-S04A",
+            "B2-S04B"
+          ],
+          "textbookPages": "121",
+          "guidePrintedPages": "143〜144",
+          "guidePdfPages": "145〜146",
+          "topic": "問14(1)・(3)",
+          "unnumberedGuideMaterial": "143頁。単位円上の座標を三角比と読む方法。"
+        },
+        "34": {
+          "ids": [
+            "B2-S05A",
+            "B2-S05B",
+            "B2-S05C"
+          ],
+          "textbookPages": "121",
+          "guidePrintedPages": "143〜144",
+          "guidePdfPages": "145〜146",
+          "topic": "問14(2)・(4)"
+        },
+        "35": {
+          "ids": [
+            "B2-S06A",
+            "B2-S06B",
+            "B2-S06C"
+          ],
+          "textbookPages": "122",
+          "guidePrintedPages": "144〜145",
+          "guidePdfPages": "146〜147",
+          "topic": "問15(2)→(1)",
+          "unnumberedGuideMaterial": "144〜145頁。傾きを持つ補助直線と終辺の向き。"
+        },
+        "36": {
+          "ids": [
+            "B2-S07A",
+            "B2-S07B"
+          ],
+          "textbookPages": "123",
+          "guidePrintedPages": "145",
+          "guidePdfPages": "147",
+          "topic": "問16(2)→(1)"
+        },
+        "37": {
+          "ids": [
+            "B3-S01A",
+            "B3-S01B"
+          ],
+          "textbookPages": "123",
+          "guidePrintedPages": "146",
+          "guidePdfPages": "148",
+          "topic": "節末1"
+        },
+        "38": {
+          "ids": [
+            "B3-S02A",
+            "B3-S02B"
+          ],
+          "textbookPages": "123",
+          "guidePrintedPages": "146",
+          "guidePdfPages": "148",
+          "topic": "節末2"
+        },
+        "39": {
+          "ids": [
+            "B3-S03A",
+            "B3-S03B"
+          ],
+          "textbookPages": "123",
+          "guidePrintedPages": "146〜147",
+          "guidePdfPages": "148〜149",
+          "topic": "節末3"
+        },
+        "40": {
+          "ids": [
+            "B3-S04A",
+            "B3-S04B",
+            "B3-S04C"
+          ],
+          "textbookPages": "123",
+          "guidePrintedPages": "147〜148",
+          "guidePdfPages": "149〜150",
+          "topic": "節末4",
+          "unnumberedGuideMaterial": "147〜148頁。二乗前の式の符号を確認する理由。"
+        },
+        "41": {
+          "ids": [
+            "B3-S05A",
+            "B3-S05B"
+          ],
+          "textbookPages": "123",
+          "guidePrintedPages": "148",
+          "guidePdfPages": "150",
+          "topic": "節末5",
+          "adaptation": "ガイドの直線の例を、二直線が作る小さい角を選ぶ一般的な説明へ広げた。"
+        }
+      }
+    },
+    "C": {
+      "questions": 63,
+      "files": {
+        "C1_C3_FORMAL_SOURCE_PREPARATION.md": "b5217f400ce42d83779a351caff3e2d1eae9740a7f38dc0f0c671cc5f5bc6afe",
+        "C1_DRAFT_SINE_RULE.md": "b4e3362a302759883818b2cad4fc014992648ff86c871632964adc8e7e604d08",
+        "trigLawStudyData.json": "e186693fde0e36035eaf62ce1d3263a15959c055215b843f928bcb447acf7c5c",
+        "C2_DRAFT_COSINE_RULE.md": "bc6f573816c4e5aaec094342b2aef80bbfebdb967b8c5a02918f812b07bd09d0",
+        "C3_DRAFT_REVIEW_PROBLEMS.md": "e3d2cf23dc9dc9dea0d282e59e04f28cd1de302281bb0c96daeab92b34dc756f"
+      },
+      "screens": {
+        "42": {
+          "ids": [
+            "C1-S01A",
+            "C1-S01B"
+          ],
+          "textbookPages": "124",
+          "guidePrintedPages": "149",
+          "guidePdfPages": "151",
+          "topic": "問17",
+          "unnumberedGuideMaterial": "149頁。問17の中心角との対応と、正弦定理の式への接続。"
+        },
+        "43": {
+          "ids": [
+            "C1-S02A",
+            "C1-S02B",
+            "C1-S02C",
+            "C1-S02D",
+            "C1-S02E"
+          ],
+          "textbookPages": "124〜126",
+          "guidePrintedPages": "149〜150",
+          "guidePdfPages": "151〜152",
+          "topic": "正弦定理。ガイドの問18で適用",
+          "unnumberedGuideMaterial": "150頁。外接円の定義と辺・対角の対応、正弦定理を用いる問題。",
+          "adaptation": "補助直径による証明、弦との位置関係、弧と補助三角形の図は制作した導出と作図。"
+        },
+        "44": {
+          "ids": [
+            "C1-S03A",
+            "C1-S03B",
+            "C1-S03C"
+          ],
+          "textbookPages": "126",
+          "guidePrintedPages": "149〜150",
+          "guidePdfPages": "151〜152",
+          "topic": "問18(1)・(2)"
+        },
+        "45": {
+          "ids": [
+            "C1-S04A",
+            "C1-S04B",
+            "C1-S04C",
+            "C1-S04D",
+            "C1-S04E",
+            "C1-S04F"
+          ],
+          "textbookPages": "126",
+          "guidePrintedPages": "150〜151",
+          "guidePdfPages": "152〜153",
+          "topic": "問19(1)・(2)"
+        },
+        "46": {
+          "ids": [
+            "C2-S01A",
+            "C2-S01B",
+            "C2-S01C",
+            "C2-S01D"
+          ],
+          "textbookPages": "127〜128",
+          "guidePrintedPages": "151〜152",
+          "guidePdfPages": "153〜154",
+          "topic": "余弦定理。ガイドの問20・21で適用",
+          "unnumberedGuideMaterial": "151〜152頁。余弦定理の巡回三式と余弦を求める変形式。",
+          "adaptation": "座標による証明と垂足の五配置の図は制作した導出と作図。"
+        },
+        "47": {
+          "ids": [
+            "C2-S02A",
+            "C2-S02B"
+          ],
+          "textbookPages": "128",
+          "guidePrintedPages": "151",
+          "guidePdfPages": "153",
+          "topic": "問20"
+        },
+        "48": {
+          "ids": [
+            "C2-S03A",
+            "C2-S03B",
+            "C2-S03C",
+            "C2-S03D"
+          ],
+          "textbookPages": "128",
+          "guidePrintedPages": "151〜152",
+          "guidePdfPages": "153〜154",
+          "topic": "問21(1)・(2)"
+        },
+        "49": {
+          "ids": [
+            "C2-S04A",
+            "C2-S04B",
+            "C2-S04C",
+            "C2-S04D"
+          ],
+          "textbookPages": "129",
+          "guidePrintedPages": "152〜153",
+          "guidePdfPages": "154〜155",
+          "topic": "問22(1)・(2)・問23",
+          "unnumberedGuideMaterial": "152〜153頁。余弦の符号と角の種類、最長辺と最大角の対応。",
+          "adaptation": "一般の三角形で二等辺と外角から最大角を説明する補足図と証明は制作した説明。"
+        },
+        "50": {
+          "ids": [
+            "C2-S05A",
+            "C2-S05B",
+            "C2-S05C",
+            "C2-S05D",
+            "C2-S05E",
+            "C2-S05F",
+            "C2-S05G",
+            "C2-S05H"
+          ],
+          "textbookPages": "130",
+          "guidePrintedPages": "154〜155",
+          "guidePdfPages": "156〜157",
+          "topic": "問24(1)・(2)",
+          "unnumberedGuideMaterial": "155頁。与件から定理を選ぶ考え方。二辺から第三辺を求める使い方ではその間の角を条件とする。"
+        },
+        "51": {
+          "ids": [
+            "C3-S01A",
+            "C3-S01B",
+            "C3-S01C"
+          ],
+          "textbookPages": "131",
+          "guidePrintedPages": "155",
+          "guidePdfPages": "157",
+          "topic": "参考問1"
+        },
+        "52": {
+          "ids": [
+            "C3-S02A",
+            "C3-S02B"
+          ],
+          "textbookPages": "131",
+          "guidePrintedPages": "156",
+          "guidePdfPages": "158",
+          "topic": "参考問2"
+        },
+        "53": {
+          "ids": [
+            "C3-S03A",
+            "C3-S03B"
+          ],
+          "textbookPages": "132",
+          "guidePrintedPages": "157",
+          "guidePdfPages": "159",
+          "topic": "節末1 前半"
+        },
+        "54": {
+          "ids": [
+            "C3-S04A",
+            "C3-S04B",
+            "C3-S04C",
+            "C3-S04D"
+          ],
+          "textbookPages": "132",
+          "guidePrintedPages": "157",
+          "guidePdfPages": "159",
+          "topic": "節末1 後半"
+        },
+        "55": {
+          "ids": [
+            "C3-S05A",
+            "C3-S05B",
+            "C3-S05C"
+          ],
+          "textbookPages": "132",
+          "guidePrintedPages": "158",
+          "guidePdfPages": "160",
+          "topic": "節末2"
+        },
+        "56": {
+          "ids": [
+            "C3-S06A",
+            "C3-S06B",
+            "C3-S06C",
+            "C3-S06D"
+          ],
+          "textbookPages": "132",
+          "guidePrintedPages": "158",
+          "guidePdfPages": "160",
+          "topic": "節末3"
+        },
+        "57": {
+          "ids": [
+            "C3-S07A",
+            "C3-S07B",
+            "C3-S07C",
+            "C3-S07D"
+          ],
+          "textbookPages": "132",
+          "guidePrintedPages": "159",
+          "guidePdfPages": "161",
+          "topic": "節末4",
+          "unnumberedGuideMaterial": "159頁。二次方程式の解の公式の補足。試作の問いでは根と正の解の選択を扱う。"
+        },
+        "58": {
+          "ids": [
+            "C3-S08A",
+            "C3-S08B",
+            "C3-S08C"
+          ],
+          "textbookPages": "132",
+          "guidePrintedPages": "159〜160",
+          "guidePdfPages": "161〜162",
+          "topic": "節末5",
+          "adaptation": "最大角の補足証明と節末3〜5の使い分けの表は制作した説明。"
+        }
+      }
+    }
+  },
+  "promptDifferences": [],
+  "chapterThroughResult": "dcd0e9e37e3d752148f94522628ccf705422b9d9d64319ca0132a83bae9e7b71",
+  "build": {
+    "manifestSha256": "1828078bd0c7eafbe0a244948d6076949c31b283eb87ece15e30a7abfe9ea752",
+    "matchedFiles": 257
+  },
+  "approvals": {
+    "source": {
+      "answer": "3ファイルの掲載とC01の正式審査を承認する",
+      "ref": "request_user_input_async/call_74d05537747b45388662e6095d8f9514/question/0"
+    },
+    "parallel": {
+      "answer": "既存の修正とC01の並行進行を台帳に記録する",
+      "ref": "request_user_input_async/call_e679c6c9c6d64f37b12fc95b1277060f/question/0"
+    }
+  },
+  "reviewReports": [
+    {
+      "reviewer": "/root/section23_c01_source",
+      "summary": "指定ガイドの印刷140〜160ページの本文と主要図表を照合。番号付き問題の対応を確認し、ガイドの公式・条件・図表と制作時の導出、証明図、最大角の補足証明を区別した。"
+    },
+    {
+      "reviewer": "/root/section23_c01_inventory",
+      "summary": "章の対応表、6台本、アプリの設問IDと順序、画面境界と原本未照合を照合。問10〜24、両節末各5題、第3節参考1〜2の欠落なし。"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-name: Audit the geometry screens 9 through 13 for release readiness
+name: Register the geometry screen 9 wording correction and confirm source review
 on:
   push:
     branches: [work/geometry-a2-combined-ledger-20261130]
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      CANDIDATE: fcc5d0bf2c37386ba25d8bfa6bdcd082e293755e
+      CANDIDATE: b32509c0a37c78d7b0f27c0341fa783840a859a7
       PYTHONUTF8: '1'
       RECORDS: work/items/W-MATH-GEOMETRY-A2-COMBINED-REVIEW-20261130
     steps:
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Confirm learner-visible meaning and audit the current public baseline
+      - name: Restore the prior ledger and recheck source, learning order, cases and solutions
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,33 +45,21 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$CANDIDATE"
-          test "$(git -C runner rev-parse HEAD^)" = 71448eda3db9ceae27f741890bbb3a4a4f00e053
+          test "$(git -C runner rev-parse HEAD^)" = aad2aed774116b7657edbec679d9377a853f983d
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-combined-ledger.yml "$RECORDS/A2_REVIEW_PLAN.json" "$RECORDS/A2_REGISTER.py" | sort) <(git -C runner diff --name-only HEAD^ HEAD | sort)
-          test "$(git -C source rev-parse 'HEAD^{tree}')" = c4033aab3e3f51fc9af2936c2a14aedc6fe8afbf
+          test "$(git -C source rev-parse 'HEAD^{tree}')" = 5eadefb8ba6bfc7e2e1cc048f960ed7fcd596e28
           (cd source && pnpm install --frozen-lockfile --ignore-scripts)
           workspace="$(mktemp -d "$RUNNER_TEMP/a2-ledger.XXXXXX")"
           mkdir -p "$workspace/delta"
-          for artifact in 15321489661 15346622985 15346709490 15350110897 15352033216 15352093725 15352798883 15353302299 15353059011; do
+          for artifact in 15321489661 15346622985 15346709490 15350110897 15352093725 15352798883 15353302299 15353059011 15354520186 15354477942; do
             curl --fail --silent --show-error --location --retry 2 --max-time 40 \
               -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
               "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" -o "$workspace/$artifact.zip"
           done
-          folder=math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
-          design_commit=8155d33cf93eb595036b241f0fd9e6199e66e1fc
-          mkdir -p "$workspace/design"
-          for name in P-004_A2_A3_COPY.md P003_DISPLAY_SPEC.md P004_REVIEW_PACKET.json; do
-            curl --fail --silent --show-error --location --retry 2 --max-time 40 \
-              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$design_commit/$folder/$name" -o "$workspace/design/$name"
-          done
-          curl --fail --silent --show-error --location --retry 2 --max-time 40 -H "Cache-Control: no-cache" \
-            "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json?geometry-audit=$GITHUB_RUN_ID" -o "$workspace/public.json"
-          curl --fail --silent --show-error --location --retry 2 --max-time 40 \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/compare/6c89d5f155c032541eb8ff0b7c4a1d8fb062d613...$CANDIDATE" -o "$workspace/comparison.json"
           python3 -B "runner/$RECORDS/A2_REGISTER.py" --root source --store "$workspace/store" \
             --plan "runner/$RECORDS/A2_REVIEW_PLAN.json" --previous "$workspace/15321489661.zip" \
-            --evidence "$workspace/15352033216.zip" --registered "$workspace/15346622985.zip" --accepted "$workspace/15346709490.zip" --display "$workspace/15350110897.zip" \
-            --screen12 "$workspace/15352093725.zip" --design "$workspace/design" --bound "$workspace/15352798883.zip" --design-verdict "$workspace/15353302299.zip" --implemented "$workspace/15353059011.zip" --public "$workspace/public.json" --comparison "$workspace/comparison.json" --out "$workspace/delta/registration.json" --delta "$workspace/delta"
+            --newer "$workspace" --evidence "$workspace/15354477942.zip" --registered "$workspace/15346622985.zip" --accepted "$workspace/15346709490.zip" --display "$workspace/15350110897.zip" \
+            --out "$workspace/delta/registration.json" --delta "$workspace/delta"
           tar -C "$workspace/delta" -czf "$RUNNER_TEMP/a2-combined-ledger-delta.tar.gz" .
           (cd "$RUNNER_TEMP" && sha256sum a2-combined-ledger-delta.tar.gz > a2-combined-ledger-delta.sha256)
       - uses: actions/upload-artifact@v4

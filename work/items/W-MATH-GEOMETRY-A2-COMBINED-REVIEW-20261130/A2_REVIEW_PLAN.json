@@ -290,6 +290,84 @@
       "facetKeys": {
         "design": "ir",
         "render": "display"
+      },
+      "submission": {
+        "ledger": {
+          "head": "4d5e84f087d552e3a099acf448a98499fc3a922efa6df7c16a6ff574eeeafd6b",
+          "run": 46367699428,
+          "artifact": 15352798883,
+          "events": 516,
+          "archiveSha256": "b8bf99625f211f8516cd302c850ec9f3b897fc807f9767ba474dbb18bc9df392"
+        },
+        "approval": {
+          "answer": "\u6240\u898b\u306e\u63b2\u8f09\u3068C05\u306e\u6b63\u5f0f\u767b\u9332\u3092\u627f\u8a8d\u3059\u308b",
+          "reference": "request_user_input_async/call_d1a8b0b51b52401881c238bcc6dc8752/question/0"
+        },
+        "reports": {
+          "design": {
+            "agentRef": "/root/a2_fcc5_design_formal",
+            "taskRef": "a2_fcc5_design_formal",
+            "packetSha256": "fdeb5f3fb219f3fa3eab7ee4abad346d890037e2049dae2215614049e1cd4f00",
+            "inputHash": "13cef5d7c7b467e4330618f4a71e9b966a0f1edd3272cb5e1274d7495c3b5554",
+            "targetManifestRef": "751e8e1be2d4e9cbec5b99d7cd0336ec436e0f08b47700a5957f7e25ded60fef",
+            "verdict": "PASS",
+            "findings": [],
+            "sourceFirstRefs": [
+              "Guide print pp. 132\u2013135",
+              "P-004 pp. represented in source coverage; lines 5\u201358",
+              "P003_SOURCE_COVERAGE.json",
+              "Approved candidate grading and display source"
+            ],
+            "sourceFirstRaw": {
+              "recordType": "collector-summary",
+              "text": "Before author rationale, compared the guide pp. 133\u2013135, approved P-004 and all 13 decisions, checked page 132 belongs to A1, and independently recomputed the special ratios, table values and both distances."
+            },
+            "rationale": "The six indexed guide blocks cover all 13 decisions. A is 14 degrees by alternate angles; tan(14\u00b0)=15/x. At B, the interior angle is 76 degrees and tan(76\u00b0)=x/15. Both give approximately 60.161714 m (60.2 m rounded). Guide p. 135 places B in the main solution and A in a note; the approved learner order presents A first and B after the equation answer. Compared the fixed packet and same-commit screenshot archive. Textbook-page correspondence is based on the guide; no independent browser test in this role.",
+            "resultRaw": {
+              "recordType": "collector-summary",
+              "text": "The six indexed guide blocks cover all 13 decisions. A is 14 degrees by alternate angles; tan(14\u00b0)=15/x. At B, the interior angle is 76 degrees and tan(76\u00b0)=x/15. Both give approximately 60.161714 m (60.2 m rounded). Guide p. 135 places B in the main solution and A in a note; the approved learner order presents A first and B after the equation answer. Compared the fixed packet and same-commit screenshot archive. Textbook-page correspondence is based on the guide; no independent browser test in this role."
+            },
+            "taskInstruction": "Independently verify the design facet of fcc5d0bf using the approved sources and frozen evidence; examine the source before the author rationale.",
+            "assignmentToolResult": {
+              "task_name": "/root/a2_fcc5_design_formal"
+            },
+            "completionObservation": {
+              "agent_name": "/root/a2_fcc5_design_formal",
+              "agent_status": "completed"
+            }
+          },
+          "render": {
+            "agentRef": "/root/a2_fcc5_render_formal",
+            "taskRef": "a2_fcc5_render_formal",
+            "packetSha256": "fdeb5f3fb219f3fa3eab7ee4abad346d890037e2049dae2215614049e1cd4f00",
+            "inputHash": "13cef5d7c7b467e4330618f4a71e9b966a0f1edd3272cb5e1274d7495c3b5554",
+            "targetManifestRef": "73631c14cd15f07766e935c80ab2aeecdfc9da2175b4911aec4d3708b428f22c",
+            "verdict": "PASS",
+            "findings": [],
+            "sourceFirstRefs": [
+              "P-004_A2_A3_COPY.md",
+              "P003_DISPLAY_SPEC.md",
+              "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46365303602/artifacts/15352033216"
+            ],
+            "sourceFirstRaw": {
+              "recordType": "collector-summary",
+              "text": "Compared the approved script and display supplement with the GitHub screen-12 image independently; the 390px capture shows the B angle arc, both emphasized sides and the solution near 60.2 m."
+            },
+            "rationale": "Chromium 151 at 390px confirmed staged disclosure, A after the angle answer, distance and the alternate only after the equation, and B's 76-degree arc and both sides in the alternate. The accessible image name and the prose identify CA as opposite and BC as adjacent; keyboard toggle and reload behaved according to the design. Screen 9, 11 and 13 disclosure and stage progression were also checked. At 320, 430 and 1440px, no horizontal clipping in the target stages and all 13 answers were completed. All 246 files matched the official manifest. Accessibility was checked using the browser tree; production and actual assistive audio were outside the independent check.",
+            "resultRaw": {
+              "recordType": "collector-summary",
+              "text": "Chromium 151 at 390px confirmed staged disclosure, A after the angle answer, distance and the alternate only after the equation, and B's 76-degree arc and both sides in the alternate. The accessible image name and the prose identify CA as opposite and BC as adjacent; keyboard toggle and reload behaved according to the design. Screen 9, 11 and 13 disclosure and stage progression were also checked. At 320, 430 and 1440px, no horizontal clipping in the target stages and all 13 answers were completed. All 246 files matched the official manifest. Accessibility was checked using the browser tree; production and actual assistive audio were outside the independent check."
+            },
+            "taskInstruction": "Independently verify the render facet of fcc5d0bf using the approved sources and frozen evidence; examine the source before the author rationale.",
+            "assignmentToolResult": {
+              "task_name": "/root/a2_fcc5_render_formal"
+            },
+            "completionObservation": {
+              "agent_name": "/root/a2_fcc5_render_formal",
+              "agent_status": "completed"
+            }
+          }
+        }
       }
     }
   }

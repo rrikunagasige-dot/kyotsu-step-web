@@ -1,0 +1,3157 @@
+{
+  "schemaVersion": "geometry-p005-review-draft/1",
+  "proposalSha256": "c90cc39ecb6d2407e13169b101aa1de8c3884f088a096c7a7b398407020f290b",
+  "irHash": "8bb2680a859401378fcf65524d3fb04a7bf56dfd2911db50039a73fa21d06561",
+  "uiRequirements": {
+    "tower": [
+      "20Aの正答後は式と近似値。表は閉じたまま。",
+      "20Bを開くと三行の表を表示。",
+      "20Bの正答後にのみ差と85°を強調。"
+    ],
+    "towerFigure": "角Aの弧はAを中心としてABとACの間に置き、鉛直なBCを横切らない半径にする。幅320pxでも弧とCの直角を区別できるよう必要なら角A周辺を拡大する。"
+  },
+  "warnings": [],
+  "ir": {
+    "schemaVersion": "production-ir/1",
+    "unitId": "math-geometry-acute-trig-14-21",
+    "subject": "math",
+    "mode": "textbook",
+    "sourceHash": "4faa8ba266ea36ee8ea37c2e4ba835bbec7c4053279ed89f1d08758c86708499",
+    "sourceBlocks": [
+      {
+        "id": "guide-screens-14-15",
+        "kind": "reference-group"
+      },
+      {
+        "id": "guide-screens-16-16",
+        "kind": "reference-group"
+      },
+      {
+        "id": "guide-screens-17-17",
+        "kind": "reference-group"
+      },
+      {
+        "id": "guide-screens-18-21",
+        "kind": "reference-group"
+      }
+    ],
+    "coverage": [
+      {
+        "sourceId": "guide-screens-14-15",
+        "nodeIds": [
+          "14A",
+          "15A",
+          "15B"
+        ],
+        "disposition": "taught",
+        "reason": "三角比の相互関係"
+      },
+      {
+        "sourceId": "guide-screens-16-16",
+        "nodeIds": [
+          "16A",
+          "16B",
+          "16C",
+          "16D"
+        ],
+        "disposition": "taught",
+        "reason": "問7・8"
+      },
+      {
+        "sourceId": "guide-screens-17-17",
+        "nodeIds": [
+          "17A",
+          "17B",
+          "17C",
+          "17D"
+        ],
+        "disposition": "taught",
+        "reason": "問9と余角"
+      },
+      {
+        "sourceId": "guide-screens-18-21",
+        "nodeIds": [
+          "18A",
+          "18B",
+          "19A",
+          "19B",
+          "19C",
+          "19D",
+          "20A",
+          "20B",
+          "21A",
+          "21B",
+          "21C",
+          "21D",
+          "21E"
+        ],
+        "disposition": "taught",
+        "reason": "節末1〜4"
+      }
+    ],
+    "initialFacts": [
+      "given-trig-ratios",
+      "fraction-division",
+      "pythagorean",
+      "angle-sum",
+      "acute-positivity",
+      "square-notation",
+      "reference-table"
+    ],
+    "nodes": [
+      {
+        "id": "14A",
+        "problemId": "screen-14",
+        "sourceRefs": [
+          "guide-screens-14-15"
+        ],
+        "requires": [
+          "given-trig-ratios",
+          "fraction-division"
+        ],
+        "produces": [
+          "fact-14A"
+        ],
+        "role": "substep",
+        "goal": "正弦を余弦で割る",
+        "purpose": "正弦を余弦で割る",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "given-trig-ratios",
+            "fraction-division"
+          ],
+          "nextUseIds": [
+            "15B",
+            "16B",
+            "16D",
+            "21C"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "14A-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "14A-prompt-math-0",
+                "latex": "\\sin A\\div\\cos A=(a/c)\\div(b/c)",
+                "mathRole": "expression",
+                "semanticRef": "14A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "14A-prompt-text-1",
+                "text": " を整理すると？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "14A-slot",
+                "interactionId": "14A-answer",
+                "semanticRef": "fact-14A"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "14A-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "14A-explanation-math-0",
+                "latex": "(a/c)\\times(c/b)=a/b=\\tan A",
+                "mathRole": "expression",
+                "semanticRef": "14A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "14A-explanation-text-1",
+                "text": "。辺 "
+              },
+              {
+                "kind": "math",
+                "id": "14A-explanation-math-2",
+                "latex": "b,c",
+                "mathRole": "expression",
+                "semanticRef": "14A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "14A-explanation-text-3",
+                "text": " の長さは正なので、この割り算ができます。したがって "
+              },
+              {
+                "kind": "math",
+                "id": "14A-explanation-math-4",
+                "latex": "\\tan A=\\sin A/\\cos A",
+                "mathRole": "expression",
+                "semanticRef": "14A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "14A-explanation-text-5",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "14A-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "正弦を余弦で割る",
+          "prerequisiteIds": [
+            "given-trig-ratios",
+            "fraction-division"
+          ],
+          "expected": {
+            "value": "\\(\\ a/b\\)",
+            "form": "text",
+            "semanticType": "fact-14A"
+          },
+          "choices": [
+            {
+              "id": "14A-answer-0",
+              "content": "\\(b/a\\)",
+              "feedback": "逆数にするのは割る数 \\(b/c\\) です。先にある \\(a/c\\) はそのまま使おう。",
+              "misconception": "逆数にするのは割る数 \\(b/c\\) です。先にある \\(a/c\\) はそのまま使おう。"
+            },
+            {
+              "id": "14A-answer-1",
+              "content": "\\(\\ a/b\\)",
+              "feedback": "\\((a/c)\\times(c/b)=a/b=\\tan A\\)。辺 \\(b,c\\) の長さは正なので、この割り算ができます。したがって \\(\\tan A=\\sin A/\\cos A\\) です。"
+            },
+            {
+              "id": "14A-answer-2",
+              "content": "\\(\\ ab/c^2\\)",
+              "feedback": "分数で割るときは、割る数の分子と分母を入れ替えてから掛けよう。",
+              "misconception": "分数で割るときは、割る数の分子と分母を入れ替えてから掛けよう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "14A-prompt",
+            "slotId": "14A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "15A",
+        "problemId": "screen-15",
+        "sourceRefs": [
+          "guide-screens-14-15"
+        ],
+        "requires": [
+          "pythagorean",
+          "given-trig-ratios"
+        ],
+        "produces": [
+          "fact-15A"
+        ],
+        "role": "substep",
+        "goal": "三平方の定理から二つの式を導く",
+        "purpose": "三平方の定理から二つの式を導く",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "pythagorean",
+            "given-trig-ratios"
+          ],
+          "nextUseIds": [
+            "15B",
+            "16A",
+            "21B"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "15A-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "15A-prompt-math-0",
+                "latex": "a^2+b^2=c^2",
+                "mathRole": "expression",
+                "semanticRef": "15A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "15A-prompt-text-1",
+                "text": " の左辺に "
+              },
+              {
+                "kind": "math",
+                "id": "15A-prompt-math-2",
+                "latex": "(a/c)^2",
+                "mathRole": "expression",
+                "semanticRef": "15A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "15A-prompt-text-3",
+                "text": " と "
+              },
+              {
+                "kind": "math",
+                "id": "15A-prompt-math-4",
+                "latex": "(b/c)^2",
+                "mathRole": "expression",
+                "semanticRef": "15A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "15A-prompt-text-5",
+                "text": " が現れるようにします。両辺の各項を［　］で割ります。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "15A-slot",
+                "interactionId": "15A-answer",
+                "semanticRef": "fact-15A"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "15A-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "15A-explanation-math-0",
+                "latex": "(a/c)^2+(b/c)^2=1",
+                "mathRole": "expression",
+                "semanticRef": "15A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "15A-explanation-text-1",
+                "text": " の二つの比を正弦と余弦に置き換えると、"
+              },
+              {
+                "kind": "math",
+                "id": "15A-explanation-math-2",
+                "latex": "\\sin^2 A+\\cos^2 A=1",
+                "mathRole": "expression",
+                "semanticRef": "15A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "15A-explanation-text-3",
+                "text": " です。"
+              },
+              {
+                "kind": "math",
+                "latex": "\\sin^2 A",
+                "mathRole": "expression",
+                "semanticRef": "fact-15A",
+                "id": "15A-square-note-1"
+              },
+              {
+                "kind": "text",
+                "text": " は ",
+                "id": "15A-square-note-2"
+              },
+              {
+                "kind": "math",
+                "latex": "\\sin A",
+                "mathRole": "expression",
+                "semanticRef": "fact-15A",
+                "id": "15A-square-note-3"
+              },
+              {
+                "kind": "text",
+                "text": " の値を二乗したものです。",
+                "id": "15A-square-note-4"
+              },
+              {
+                "kind": "math",
+                "latex": "\\cos^2 A",
+                "mathRole": "expression",
+                "semanticRef": "fact-15A",
+                "id": "15A-square-note-5"
+              },
+              {
+                "kind": "text",
+                "text": " も同じです。",
+                "id": "15A-square-note-6"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "15A-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "三平方の定理から二つの式を導く",
+          "prerequisiteIds": [
+            "pythagorean",
+            "given-trig-ratios"
+          ],
+          "expected": {
+            "value": "\\(\\ c^2\\)",
+            "form": "text",
+            "semanticType": "fact-15A"
+          },
+          "choices": [
+            {
+              "id": "15A-answer-0",
+              "content": "\\(c\\)",
+              "feedback": "\\((a/c)^2\\) を分子・分母それぞれの二乗で書いてみよう。",
+              "misconception": "\\((a/c)^2\\) を分子・分母それぞれの二乗で書いてみよう。"
+            },
+            {
+              "id": "15A-answer-1",
+              "content": "\\(\\ c^2\\)",
+              "feedback": "\\((a/c)^2+(b/c)^2=1\\) の二つの比を正弦と余弦に置き換えると、\\(\\sin^2 A+\\cos^2 A=1\\) です。\\(\\sin^2 A\\) は \\(\\sin A\\) の値を二乗したものです。\\(\\cos^2 A\\) も同じです。"
+            },
+            {
+              "id": "15A-answer-2",
+              "content": "\\(\\ b^2\\)",
+              "feedback": "正弦と余弦ではどちらも斜辺を分母に使います。その斜辺の記号を見よう。",
+              "misconception": "正弦と余弦ではどちらも斜辺を分母に使います。その斜辺の記号を見よう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "15A-prompt",
+            "slotId": "15A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "15B",
+        "problemId": "screen-15",
+        "sourceRefs": [
+          "guide-screens-14-15"
+        ],
+        "requires": [
+          "fact-14A",
+          "fact-15A",
+          "acute-positivity",
+          "square-notation"
+        ],
+        "produces": [
+          "fact-15B"
+        ],
+        "role": "substep",
+        "goal": "三平方の定理から二つの式を導く",
+        "purpose": "三平方の定理から二つの式を導く",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-14A",
+            "fact-15A",
+            "acute-positivity",
+            "square-notation"
+          ],
+          "nextUseIds": [
+            "16C"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "15B-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "15B-prompt-text-0",
+                "text": "今度は "
+              },
+              {
+                "kind": "math",
+                "id": "15B-prompt-math-1",
+                "latex": "\\sin^2 A+\\cos^2 A=1",
+                "mathRole": "expression",
+                "semanticRef": "15B-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "15B-prompt-text-2",
+                "text": " の左辺を "
+              },
+              {
+                "kind": "math",
+                "id": "15B-prompt-math-3",
+                "latex": "\\tan^2 A+1",
+                "mathRole": "expression",
+                "semanticRef": "15B-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "15B-prompt-text-4",
+                "text": " にします。両辺の各項を［　］で割ります。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "15B-slot",
+                "interactionId": "15B-answer",
+                "semanticRef": "fact-15B"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "15B-explanation",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "15B-explanation-text-0",
+                "text": "Aは鋭角なので "
+              },
+              {
+                "kind": "math",
+                "id": "15B-explanation-math-1",
+                "latex": "\\cos A>0",
+                "mathRole": "expression",
+                "semanticRef": "15B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "15B-explanation-text-2",
+                "text": "。両辺の各項を "
+              },
+              {
+                "kind": "math",
+                "id": "15B-explanation-math-3",
+                "latex": "\\cos^2 A",
+                "mathRole": "expression",
+                "semanticRef": "15B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "15B-explanation-text-4",
+                "text": " で割ると "
+              },
+              {
+                "kind": "math",
+                "id": "15B-explanation-math-5",
+                "latex": "(\\sin A/\\cos A)^2+1=1/\\cos^2 A",
+                "mathRole": "expression",
+                "semanticRef": "15B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "15B-explanation-text-6",
+                "text": " です。最初の比を正接で書くと "
+              },
+              {
+                "kind": "math",
+                "id": "15B-explanation-math-7",
+                "latex": "1+\\tan^2 A=1/\\cos^2 A",
+                "mathRole": "expression",
+                "semanticRef": "15B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "15B-explanation-text-8",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "15B-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "三平方の定理から二つの式を導く",
+          "prerequisiteIds": [
+            "fact-14A",
+            "fact-15A",
+            "acute-positivity",
+            "square-notation"
+          ],
+          "expected": {
+            "value": "\\(\\ \\cos^2 A\\)",
+            "form": "text",
+            "semanticType": "fact-15B"
+          },
+          "choices": [
+            {
+              "id": "15B-answer-0",
+              "content": "\\(\\sin^2 A\\)",
+              "feedback": "左辺で1にしたいのは余弦の二乗の項です。",
+              "misconception": "左辺で1にしたいのは余弦の二乗の項です。"
+            },
+            {
+              "id": "15B-answer-1",
+              "content": "\\(\\ \\cos A\\)",
+              "feedback": "\\(\\tan^2 A=(\\sin A/\\cos A)^2\\) の分母は何の二乗かな。",
+              "misconception": "\\(\\tan^2 A=(\\sin A/\\cos A)^2\\) の分母は何の二乗かな。"
+            },
+            {
+              "id": "15B-answer-2",
+              "content": "\\(\\ \\cos^2 A\\)",
+              "feedback": "Aは鋭角なので \\(\\cos A>0\\)。両辺の各項を \\(\\cos^2 A\\) で割ると \\((\\sin A/\\cos A)^2+1=1/\\cos^2 A\\) です。最初の比を正接で書くと \\(1+\\tan^2 A=1/\\cos^2 A\\) です。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "15B-prompt",
+            "slotId": "15B-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "16A",
+        "problemId": "screen-16",
+        "sourceRefs": [
+          "guide-screens-16-16"
+        ],
+        "requires": [
+          "fact-15A",
+          "acute-positivity"
+        ],
+        "produces": [
+          "fact-16A"
+        ],
+        "role": "substep",
+        "goal": "一つの値から残りを求める",
+        "purpose": "一つの値から残りを求める",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-15A",
+            "acute-positivity"
+          ],
+          "nextUseIds": [
+            "16B"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "16A-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "16A-prompt-text-0",
+                "text": "Aは鋭角で "
+              },
+              {
+                "kind": "math",
+                "id": "16A-prompt-math-1",
+                "latex": "\\cos A=2/3",
+                "mathRole": "expression",
+                "semanticRef": "16A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "16A-prompt-text-2",
+                "text": " です。"
+              },
+              {
+                "kind": "math",
+                "id": "16A-prompt-math-3",
+                "latex": "\\sin^2 A=1-4/9=5/9",
+                "mathRole": "expression",
+                "semanticRef": "16A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "16A-prompt-text-4",
+                "text": " のとき、"
+              },
+              {
+                "kind": "math",
+                "id": "16A-prompt-math-5",
+                "latex": "\\sin A",
+                "mathRole": "expression",
+                "semanticRef": "16A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "16A-prompt-text-6",
+                "text": " は？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "16A-slot",
+                "interactionId": "16A-answer",
+                "semanticRef": "fact-16A"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "16A-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "16A-explanation-math-0",
+                "latex": "\\sin A",
+                "mathRole": "expression",
+                "semanticRef": "16A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "16A-explanation-text-1",
+                "text": " は正なので "
+              },
+              {
+                "kind": "math",
+                "id": "16A-explanation-math-2",
+                "latex": "\\sqrt5/3",
+                "mathRole": "expression",
+                "semanticRef": "16A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "16A-explanation-text-3",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "16A-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "一つの値から残りを求める",
+          "prerequisiteIds": [
+            "fact-15A",
+            "acute-positivity"
+          ],
+          "expected": {
+            "value": "\\(\\ \\sqrt5/3\\)",
+            "form": "text",
+            "semanticType": "fact-16A"
+          },
+          "choices": [
+            {
+              "id": "16A-answer-0",
+              "content": "\\(-\\sqrt5/3\\)",
+              "feedback": "鋭角の正弦に使う対辺と斜辺は、どちらも正の長さです。",
+              "misconception": "鋭角の正弦に使う対辺と斜辺は、どちらも正の長さです。"
+            },
+            {
+              "id": "16A-answer-1",
+              "content": "\\(\\ \\sqrt5/3\\)",
+              "feedback": "\\(\\sin A\\) は正なので \\(\\sqrt5/3\\) です。"
+            },
+            {
+              "id": "16A-answer-2",
+              "content": "\\(\\ \\pm\\sqrt5/3\\)",
+              "feedback": "二乗が同じになる候補を出せています。Aが鋭角という条件で絞ろう。",
+              "misconception": "二乗が同じになる候補を出せています。Aが鋭角という条件で絞ろう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "16A-prompt",
+            "slotId": "16A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "16B",
+        "problemId": "screen-16",
+        "sourceRefs": [
+          "guide-screens-16-16"
+        ],
+        "requires": [
+          "fact-14A",
+          "fact-16A"
+        ],
+        "produces": [
+          "fact-16B"
+        ],
+        "role": "substep",
+        "goal": "一つの値から残りを求める",
+        "purpose": "一つの値から残りを求める",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-14A",
+            "fact-16A"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "16B-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "16B-prompt-text-0",
+                "text": "このAの "
+              },
+              {
+                "kind": "math",
+                "id": "16B-prompt-math-1",
+                "latex": "\\tan A",
+                "mathRole": "expression",
+                "semanticRef": "16B-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "16B-prompt-text-2",
+                "text": " は？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "16B-slot",
+                "interactionId": "16B-answer",
+                "semanticRef": "fact-16B"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "16B-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "16B-explanation-math-0",
+                "latex": "\\tan A=(\\sqrt5/3)/(2/3)=\\sqrt5/2",
+                "mathRole": "expression",
+                "semanticRef": "16B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "16B-explanation-text-1",
+                "text": "。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "16B-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "一つの値から残りを求める",
+          "prerequisiteIds": [
+            "fact-14A",
+            "fact-16A"
+          ],
+          "expected": {
+            "value": "\\(\\sqrt5/2\\)",
+            "form": "text",
+            "semanticType": "fact-16B"
+          },
+          "choices": [
+            {
+              "id": "16B-answer-0",
+              "content": "\\(\\sqrt5/2\\)",
+              "feedback": "\\(\\tan A=(\\sqrt5/3)/(2/3)=\\sqrt5/2\\)。"
+            },
+            {
+              "id": "16B-answer-1",
+              "content": "\\(\\ 2/\\sqrt5\\)",
+              "feedback": "正接は正弦を余弦で割ります。式の分子に入るのはどちらかな。",
+              "misconception": "正接は正弦を余弦で割ります。式の分子に入るのはどちらかな。"
+            },
+            {
+              "id": "16B-answer-2",
+              "content": "\\(\\ 2\\sqrt5/9\\)",
+              "feedback": "二つの値は掛けるのか、割るのかを最初の関係式で確かめよう。",
+              "misconception": "二つの値は掛けるのか、割るのかを最初の関係式で確かめよう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "16B-prompt",
+            "slotId": "16B-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "16C",
+        "problemId": "screen-16",
+        "sourceRefs": [
+          "guide-screens-16-16"
+        ],
+        "requires": [
+          "fact-15B",
+          "acute-positivity"
+        ],
+        "produces": [
+          "fact-16C"
+        ],
+        "role": "substep",
+        "goal": "一つの値から残りを求める",
+        "purpose": "一つの値から残りを求める",
+        "operation": {
+          "kind": "calculate",
+          "targets": [
+            "fact-15B",
+            "acute-positivity"
+          ],
+          "nextUseIds": [
+            "16D"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "16C-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "16C-prompt-text-0",
+                "text": "ここから別の角を考えます。Aは鋭角で "
+              },
+              {
+                "kind": "math",
+                "id": "16C-prompt-math-1",
+                "latex": "\\tan A=4/3",
+                "mathRole": "expression",
+                "semanticRef": "16C-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "16C-prompt-text-2",
+                "text": " です。"
+              },
+              {
+                "kind": "math",
+                "id": "16C-prompt-math-3",
+                "latex": "\\cos A",
+                "mathRole": "expression",
+                "semanticRef": "16C-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "16C-prompt-text-4",
+                "text": " を分数で入力しよう。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "16C-slot",
+                "interactionId": "16C-answer",
+                "semanticRef": "fact-16C"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "16C-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "16C-explanation-math-0",
+                "latex": "1/\\cos^2 A=1+16/9=25/9",
+                "mathRole": "expression",
+                "semanticRef": "16C-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "16C-explanation-text-1",
+                "text": "。"
+              },
+              {
+                "kind": "math",
+                "id": "16C-explanation-math-2",
+                "latex": "\\cos^2 A=9/25",
+                "mathRole": "expression",
+                "semanticRef": "16C-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "16C-explanation-text-3",
+                "text": " なので、鋭角の条件から "
+              },
+              {
+                "kind": "math",
+                "id": "16C-explanation-math-4",
+                "latex": "\\cos A=3/5",
+                "mathRole": "expression",
+                "semanticRef": "16C-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "16C-explanation-text-5",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "16C-answer",
+          "targetPath": "produces.0",
+          "learningAction": "calculation",
+          "whyHere": "一つの値から残りを求める",
+          "prerequisiteIds": [
+            "fact-15B",
+            "acute-positivity"
+          ],
+          "expected": {
+            "value": "3/5",
+            "form": "formula",
+            "semanticType": "fact-16C"
+          },
+          "input": {
+            "format": "fraction",
+            "example": "3/7"
+          },
+          "choices": [],
+          "hints": [
+            "鋭角では余弦が正です。平方根を取るときの符号を確かめよう。",
+            "\\(1+\\tan^2 A=1/\\cos^2 A\\) の右辺にある逆数に注意しよう。"
+          ],
+          "answerInsertion": {
+            "blockId": "16C-prompt",
+            "slotId": "16C-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "16D",
+        "problemId": "screen-16",
+        "sourceRefs": [
+          "guide-screens-16-16"
+        ],
+        "requires": [
+          "fact-14A",
+          "fact-16C"
+        ],
+        "produces": [
+          "fact-16D"
+        ],
+        "role": "substep",
+        "goal": "一つの値から残りを求める",
+        "purpose": "一つの値から残りを求める",
+        "operation": {
+          "kind": "calculate",
+          "targets": [
+            "fact-14A",
+            "fact-16C"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "16D-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "16D-prompt-text-0",
+                "text": "同じAの "
+              },
+              {
+                "kind": "math",
+                "id": "16D-prompt-math-1",
+                "latex": "\\sin A",
+                "mathRole": "expression",
+                "semanticRef": "16D-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "16D-prompt-text-2",
+                "text": " を分数で入力しよう。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "16D-slot",
+                "interactionId": "16D-answer",
+                "semanticRef": "fact-16D"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "16D-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "16D-explanation-math-0",
+                "latex": "\\sin A=\\tan A\\cos A=(4/3)(3/5)=4/5",
+                "mathRole": "expression",
+                "semanticRef": "16D-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "16D-explanation-text-1",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "16D-answer",
+          "targetPath": "produces.0",
+          "learningAction": "calculation",
+          "whyHere": "一つの値から残りを求める",
+          "prerequisiteIds": [
+            "fact-14A",
+            "fact-16C"
+          ],
+          "expected": {
+            "value": "4/5",
+            "form": "formula",
+            "semanticType": "fact-16D"
+          },
+          "input": {
+            "format": "fraction",
+            "example": "3/7"
+          },
+          "choices": [],
+          "hints": [
+            "\\(\\tan A=\\sin A/\\cos A\\) の両辺に何を掛けると、右辺に \\(\\sin A\\) が残るかな。"
+          ],
+          "answerInsertion": {
+            "blockId": "16D-prompt",
+            "slotId": "16D-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "17A",
+        "problemId": "screen-17",
+        "sourceRefs": [
+          "guide-screens-17-17"
+        ],
+        "requires": [
+          "given-trig-ratios",
+          "angle-sum"
+        ],
+        "produces": [
+          "fact-17A"
+        ],
+        "role": "substep",
+        "goal": "基準角をもう一方に替える",
+        "purpose": "基準角をもう一方に替える",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "given-trig-ratios",
+            "angle-sum"
+          ],
+          "nextUseIds": [
+            "17B",
+            "17C",
+            "17D",
+            "19C",
+            "19D",
+            "21A",
+            "21D"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "17A-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "17A-prompt-text-0",
+                "text": "Aの対辺BCは、Bの角を基準にするとどの辺？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "17A-slot",
+                "interactionId": "17A-answer",
+                "semanticRef": "fact-17A"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "17A-explanation",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "17A-explanation-text-0",
+                "text": "BCはBの角の底辺です。ABはどちらから見ても斜辺で、BCとACの役割が入れ替わります。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "17A-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "基準角をもう一方に替える",
+          "prerequisiteIds": [
+            "given-trig-ratios",
+            "angle-sum"
+          ],
+          "expected": {
+            "value": "底辺",
+            "form": "text",
+            "semanticType": "fact-17A"
+          },
+          "choices": [
+            {
+              "id": "17A-answer-0",
+              "content": "斜辺",
+              "feedback": "直角の位置を確認しよう。基準角を替えても直角はCです。",
+              "misconception": "直角の位置を確認しよう。基準角を替えても直角はCです。"
+            },
+            {
+              "id": "17A-answer-1",
+              "content": "底辺",
+              "feedback": "BCはBの角の底辺です。ABはどちらから見ても斜辺で、BCとACの役割が入れ替わります。"
+            },
+            {
+              "id": "17A-answer-2",
+              "content": "対辺",
+              "feedback": "辺BCが新しい基準角の頂点Bに接しているかを見よう。",
+              "misconception": "辺BCが新しい基準角の頂点Bに接しているかを見よう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "17A-prompt",
+            "slotId": "17A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "17B",
+        "problemId": "screen-17",
+        "sourceRefs": [
+          "guide-screens-17-17"
+        ],
+        "requires": [
+          "fact-17A"
+        ],
+        "produces": [
+          "fact-17B"
+        ],
+        "role": "substep",
+        "goal": "基準角をもう一方に替える",
+        "purpose": "基準角をもう一方に替える",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-17A"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "17B-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "17B-prompt-math-0",
+                "latex": "\\sin75^\\circ",
+                "mathRole": "expression",
+                "semanticRef": "17B-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "17B-prompt-text-1",
+                "text": " はどれ？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "17B-slot",
+                "interactionId": "17B-answer",
+                "semanticRef": "fact-17B"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "17B-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "17B-explanation-math-0",
+                "latex": "75^\\circ=90^\\circ-15^\\circ",
+                "mathRole": "expression",
+                "semanticRef": "17B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "17B-explanation-text-1",
+                "text": " なので、"
+              },
+              {
+                "kind": "math",
+                "id": "17B-explanation-math-2",
+                "latex": "\\sin75^\\circ=\\cos15^\\circ",
+                "mathRole": "expression",
+                "semanticRef": "17B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "17B-explanation-text-3",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "17B-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "基準角をもう一方に替える",
+          "prerequisiteIds": [
+            "fact-17A"
+          ],
+          "expected": {
+            "value": "\\(\\ \\cos15^\\circ\\)",
+            "form": "text",
+            "semanticType": "fact-17B"
+          },
+          "choices": [
+            {
+              "id": "17B-answer-0",
+              "content": "\\(\\sin15^\\circ\\)",
+              "feedback": "余角に替えたとき、正弦はどの比になるかな。",
+              "misconception": "余角に替えたとき、正弦はどの比になるかな。"
+            },
+            {
+              "id": "17B-answer-1",
+              "content": "\\(\\ \\cos15^\\circ\\)",
+              "feedback": "\\(75^\\circ=90^\\circ-15^\\circ\\) なので、\\(\\sin75^\\circ=\\cos15^\\circ\\) です。"
+            },
+            {
+              "id": "17B-answer-2",
+              "content": "\\(\\ \\cos25^\\circ\\)",
+              "feedback": "75°に足すと90°になる角を求めよう。",
+              "misconception": "75°に足すと90°になる角を求めよう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "17B-prompt",
+            "slotId": "17B-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "17C",
+        "problemId": "screen-17",
+        "sourceRefs": [
+          "guide-screens-17-17"
+        ],
+        "requires": [
+          "fact-17A"
+        ],
+        "produces": [
+          "fact-17C"
+        ],
+        "role": "substep",
+        "goal": "基準角をもう一方に替える",
+        "purpose": "基準角をもう一方に替える",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-17A"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "17C-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "17C-prompt-math-0",
+                "latex": "\\cos86^\\circ",
+                "mathRole": "expression",
+                "semanticRef": "17C-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "17C-prompt-text-1",
+                "text": " はどれ？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "17C-slot",
+                "interactionId": "17C-answer",
+                "semanticRef": "fact-17C"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "17C-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "17C-explanation-math-0",
+                "latex": "86^\\circ=90^\\circ-4^\\circ",
+                "mathRole": "expression",
+                "semanticRef": "17C-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "17C-explanation-text-1",
+                "text": " なので、"
+              },
+              {
+                "kind": "math",
+                "id": "17C-explanation-math-2",
+                "latex": "\\cos86^\\circ=\\sin4^\\circ",
+                "mathRole": "expression",
+                "semanticRef": "17C-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "17C-explanation-text-3",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "17C-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "基準角をもう一方に替える",
+          "prerequisiteIds": [
+            "fact-17A"
+          ],
+          "expected": {
+            "value": "\\(\\ \\sin4^\\circ\\)",
+            "form": "text",
+            "semanticType": "fact-17C"
+          },
+          "choices": [
+            {
+              "id": "17C-answer-0",
+              "content": "\\(\\cos4^\\circ\\)",
+              "feedback": "余角に替えると斜辺は同じで、分子の辺の役割が入れ替わります。",
+              "misconception": "余角に替えると斜辺は同じで、分子の辺の役割が入れ替わります。"
+            },
+            {
+              "id": "17C-answer-1",
+              "content": "\\(\\ \\sin14^\\circ\\)",
+              "feedback": "86°と足して90°になる角を確認しよう。",
+              "misconception": "86°と足して90°になる角を確認しよう。"
+            },
+            {
+              "id": "17C-answer-2",
+              "content": "\\(\\ \\sin4^\\circ\\)",
+              "feedback": "\\(86^\\circ=90^\\circ-4^\\circ\\) なので、\\(\\cos86^\\circ=\\sin4^\\circ\\) です。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "17C-prompt",
+            "slotId": "17C-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "17D",
+        "problemId": "screen-17",
+        "sourceRefs": [
+          "guide-screens-17-17"
+        ],
+        "requires": [
+          "fact-17A"
+        ],
+        "produces": [
+          "fact-17D"
+        ],
+        "role": "substep",
+        "goal": "基準角をもう一方に替える",
+        "purpose": "基準角をもう一方に替える",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-17A"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "17D-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "17D-prompt-math-0",
+                "latex": "\\tan52^\\circ",
+                "mathRole": "expression",
+                "semanticRef": "17D-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "17D-prompt-text-1",
+                "text": " はどれ？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "17D-slot",
+                "interactionId": "17D-answer",
+                "semanticRef": "fact-17D"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "17D-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "17D-explanation-math-0",
+                "latex": "52^\\circ=90^\\circ-38^\\circ",
+                "mathRole": "expression",
+                "semanticRef": "17D-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "17D-explanation-text-1",
+                "text": " なので、"
+              },
+              {
+                "kind": "math",
+                "id": "17D-explanation-math-2",
+                "latex": "\\tan52^\\circ=1/\\tan38^\\circ",
+                "mathRole": "expression",
+                "semanticRef": "17D-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "17D-explanation-text-3",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "17D-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "基準角をもう一方に替える",
+          "prerequisiteIds": [
+            "fact-17A"
+          ],
+          "expected": {
+            "value": "\\(1/\\tan38^\\circ\\)",
+            "form": "text",
+            "semanticType": "fact-17D"
+          },
+          "choices": [
+            {
+              "id": "17D-answer-0",
+              "content": "\\(1/\\tan38^\\circ\\)",
+              "feedback": "\\(52^\\circ=90^\\circ-38^\\circ\\) なので、\\(\\tan52^\\circ=1/\\tan38^\\circ\\) です。"
+            },
+            {
+              "id": "17D-answer-1",
+              "content": "\\(\\ \\tan38^\\circ\\)",
+              "feedback": "余角の正接では、元の分子と分母が入れ替わります。",
+              "misconception": "余角の正接では、元の分子と分母が入れ替わります。"
+            },
+            {
+              "id": "17D-answer-2",
+              "content": "\\(\\ 1/\\tan28^\\circ\\)",
+              "feedback": "二つの角を足すと90°になるか確認しよう。",
+              "misconception": "二つの角を足すと90°になるか確認しよう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "17D-prompt",
+            "slotId": "17D-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "18A",
+        "problemId": "screen-18",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "given-trig-ratios"
+        ],
+        "produces": [
+          "fact-18A"
+        ],
+        "role": "substep",
+        "goal": "二か所から見た同じ高さ",
+        "purpose": "二か所から見た同じ高さ",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "given-trig-ratios"
+          ],
+          "nextUseIds": [
+            "18B"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "18A-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "18A-prompt-text-0",
+                "text": "水平距離 "
+              },
+              {
+                "kind": "math",
+                "id": "18A-prompt-math-1",
+                "latex": "(AC,DC)",
+                "mathRole": "expression",
+                "semanticRef": "18A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "18A-prompt-text-2",
+                "text": " を "
+              },
+              {
+                "kind": "math",
+                "id": "18A-prompt-math-3",
+                "latex": "x",
+                "mathRole": "expression",
+                "semanticRef": "18A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "18A-prompt-text-4",
+                "text": " で表した組はどれ？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "18A-slot",
+                "interactionId": "18A-answer",
+                "semanticRef": "fact-18A"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "18A-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "18A-explanation-math-0",
+                "latex": "x/AC=1/5",
+                "mathRole": "expression",
+                "semanticRef": "18A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "18A-explanation-text-1",
+                "text": " から "
+              },
+              {
+                "kind": "math",
+                "id": "18A-explanation-math-2",
+                "latex": "AC=5x",
+                "mathRole": "expression",
+                "semanticRef": "18A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "18A-explanation-text-3",
+                "text": "、"
+              },
+              {
+                "kind": "math",
+                "id": "18A-explanation-math-4",
+                "latex": "x/DC=2/3",
+                "mathRole": "expression",
+                "semanticRef": "18A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "18A-explanation-text-5",
+                "text": " から "
+              },
+              {
+                "kind": "math",
+                "id": "18A-explanation-math-6",
+                "latex": "DC=3x/2",
+                "mathRole": "expression",
+                "semanticRef": "18A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "18A-explanation-text-7",
+                "text": "。A、D、Cの順なので "
+              },
+              {
+                "kind": "math",
+                "id": "18A-explanation-math-8",
+                "latex": "AD=AC-DC",
+                "mathRole": "expression",
+                "semanticRef": "18A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "18A-explanation-text-9",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "18A-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "二か所から見た同じ高さ",
+          "prerequisiteIds": [
+            "given-trig-ratios"
+          ],
+          "expected": {
+            "value": "\\(\\ (5x,3x/2)\\)",
+            "form": "text",
+            "semanticType": "fact-18A"
+          },
+          "choices": [
+            {
+              "id": "18A-answer-0",
+              "content": "\\((x/5,2x/3)\\)",
+              "feedback": "Aの正接は \\(x/AC\\) です。そこから \\(AC\\) を取り出そう。",
+              "misconception": "Aの正接は \\(x/AC\\) です。そこから \\(AC\\) を取り出そう。"
+            },
+            {
+              "id": "18A-answer-1",
+              "content": "\\(\\ (5x,3x/2)\\)",
+              "feedback": "\\(x/AC=1/5\\) から \\(AC=5x\\)、\\(x/DC=2/3\\) から \\(DC=3x/2\\)。A、D、Cの順なので \\(AD=AC-DC\\) です。"
+            },
+            {
+              "id": "18A-answer-2",
+              "content": "\\(\\ (5x,2x/3)\\)",
+              "feedback": "\\(\\tan\\angle BDC=x/DC=2/3\\) です。\\(DC\\) を取り出すとき掛ける数を見直そう。",
+              "misconception": "\\(\\tan\\angle BDC=x/DC=2/3\\) です。\\(DC\\) を取り出すとき掛ける数を見直そう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "18A-prompt",
+            "slotId": "18A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "18B",
+        "problemId": "screen-18",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "fact-18A",
+          "fraction-division"
+        ],
+        "produces": [
+          "fact-18B"
+        ],
+        "role": "substep",
+        "goal": "二か所から見た同じ高さ",
+        "purpose": "二か所から見た同じ高さ",
+        "operation": {
+          "kind": "calculate",
+          "targets": [
+            "fact-18A",
+            "fraction-division"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "18B-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "18B-prompt-math-0",
+                "latex": "5x-3x/2=6",
+                "mathRole": "expression",
+                "semanticRef": "18B-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "18B-prompt-text-1",
+                "text": " を解いて、BCを分数で入力しよう。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "18B-slot",
+                "interactionId": "18B-answer",
+                "semanticRef": "fact-18B"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "18B-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "18B-explanation-math-0",
+                "latex": "(7/2)x=6",
+                "mathRole": "expression",
+                "semanticRef": "18B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "18B-explanation-text-1",
+                "text": " なので "
+              },
+              {
+                "kind": "math",
+                "id": "18B-explanation-math-2",
+                "latex": "BC=x=12/7",
+                "mathRole": "expression",
+                "semanticRef": "18B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "18B-explanation-text-3",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "18B-answer",
+          "targetPath": "produces.0",
+          "learningAction": "calculation",
+          "whyHere": "二か所から見た同じ高さ",
+          "prerequisiteIds": [
+            "fact-18A",
+            "fraction-division"
+          ],
+          "expected": {
+            "value": "12/7",
+            "form": "formula",
+            "semanticType": "fact-18B"
+          },
+          "input": {
+            "format": "fraction",
+            "example": "3/7"
+          },
+          "choices": [],
+          "hints": [
+            "まず \\(5x\\) を分母2で書き、左辺を一つの項にまとめよう。"
+          ],
+          "answerInsertion": {
+            "blockId": "18B-prompt",
+            "slotId": "18B-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "19A",
+        "problemId": "screen-19",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "angle-sum"
+        ],
+        "produces": [
+          "fact-19A"
+        ],
+        "role": "substep",
+        "goal": "垂線でできる別の三角形",
+        "purpose": "垂線でできる別の三角形",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "angle-sum"
+          ],
+          "nextUseIds": [
+            "19C",
+            "19D"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "19A-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "19A-prompt-text-0",
+                "text": "任意の鋭角Aで、角CBDは？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "19A-slot",
+                "interactionId": "19A-answer",
+                "semanticRef": "fact-19A"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "19A-explanation",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "19A-explanation-text-0",
+                "text": "DはAB上なので角CBDと角CBAは同じです。AとBの角の和は90°なので、角CBDは "
+              },
+              {
+                "kind": "math",
+                "id": "19A-explanation-math-1",
+                "latex": "90^\\circ-A",
+                "mathRole": "expression",
+                "semanticRef": "19A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "19A-explanation-text-2",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "19A-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "垂線でできる別の三角形",
+          "prerequisiteIds": [
+            "angle-sum"
+          ],
+          "expected": {
+            "value": "\\(\\ 90^\\circ-A\\)",
+            "form": "text",
+            "semanticType": "fact-19A"
+          },
+          "choices": [
+            {
+              "id": "19A-answer-0",
+              "content": "\\(A\\)",
+              "feedback": "大きい三角形の二つの鋭角は、いつでも同じ大きさかな。",
+              "misconception": "大きい三角形の二つの鋭角は、いつでも同じ大きさかな。"
+            },
+            {
+              "id": "19A-answer-1",
+              "content": "\\(\\ 90^\\circ-A\\)",
+              "feedback": "DはAB上なので角CBDと角CBAは同じです。AとBの角の和は90°なので、角CBDは \\(90^\\circ-A\\) です。"
+            },
+            {
+              "id": "19A-answer-2",
+              "content": "\\(\\ 90^\\circ+A\\)",
+              "feedback": "Bは直角三角形の鋭角。90°より大きくなれるかな。",
+              "misconception": "Bは直角三角形の鋭角。90°より大きくなれるかな。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "19A-prompt",
+            "slotId": "19A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "19B",
+        "problemId": "screen-19",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "given-trig-ratios"
+        ],
+        "produces": [
+          "fact-19B"
+        ],
+        "role": "substep",
+        "goal": "垂線でできる別の三角形",
+        "purpose": "垂線でできる別の三角形",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "given-trig-ratios"
+          ],
+          "nextUseIds": [
+            "19C",
+            "19D"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "19B-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "19B-prompt-text-0",
+                "text": "任意の鋭角Aで、BCは？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "19B-slot",
+                "interactionId": "19B-answer",
+                "semanticRef": "fact-19B"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "19B-explanation",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "19B-explanation-text-0",
+                "text": "大きい三角形で "
+              },
+              {
+                "kind": "math",
+                "id": "19B-explanation-math-1",
+                "latex": "\\sin A=BC/c",
+                "mathRole": "expression",
+                "semanticRef": "19B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "19B-explanation-text-2",
+                "text": "。よって "
+              },
+              {
+                "kind": "math",
+                "id": "19B-explanation-math-3",
+                "latex": "BC=c\\sin A",
+                "mathRole": "expression",
+                "semanticRef": "19B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "19B-explanation-text-4",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "19B-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "垂線でできる別の三角形",
+          "prerequisiteIds": [
+            "given-trig-ratios"
+          ],
+          "expected": {
+            "value": "\\(\\ c\\sin A\\)",
+            "form": "text",
+            "semanticType": "fact-19B"
+          },
+          "choices": [
+            {
+              "id": "19B-answer-0",
+              "content": "\\(c\\cos A\\)",
+              "feedback": "大きい三角形で、求める辺BCはAに接しているかな。",
+              "misconception": "大きい三角形で、求める辺BCはAに接しているかな。"
+            },
+            {
+              "id": "19B-answer-1",
+              "content": "\\(\\ c\\sin A\\)",
+              "feedback": "大きい三角形で \\(\\sin A=BC/c\\)。よって \\(BC=c\\sin A\\) です。"
+            },
+            {
+              "id": "19B-answer-2",
+              "content": "\\(\\ c\\tan A\\)",
+              "feedback": "長さ \\(c\\) の辺は直角の向かいです。この辺を分母にしてBCを表せる比は？",
+              "misconception": "長さ \\(c\\) の辺は直角の向かいです。この辺を分母にしてBCを表せる比は？"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "19B-prompt",
+            "slotId": "19B-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "19C",
+        "problemId": "screen-19",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "fact-17A",
+          "fact-19A",
+          "fact-19B"
+        ],
+        "produces": [
+          "fact-19C"
+        ],
+        "role": "substep",
+        "goal": "垂線でできる別の三角形",
+        "purpose": "垂線でできる別の三角形",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-17A",
+            "fact-19A",
+            "fact-19B"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "19C-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "19C-prompt-text-0",
+                "text": "任意の鋭角Aで、CDは？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "19C-slot",
+                "interactionId": "19C-answer",
+                "semanticRef": "fact-19C"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "19C-explanation",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "19C-explanation-text-0",
+                "text": "CDはBの角の対辺です。"
+              },
+              {
+                "kind": "math",
+                "id": "19C-explanation-math-1",
+                "latex": "CD=BC\\sin(90^\\circ-A)=c\\sin A\\cos A",
+                "mathRole": "expression",
+                "semanticRef": "19C-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "19C-explanation-text-2",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "19C-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "垂線でできる別の三角形",
+          "prerequisiteIds": [
+            "fact-17A",
+            "fact-19A",
+            "fact-19B"
+          ],
+          "expected": {
+            "value": "\\(c\\sin A\\cos A\\)",
+            "form": "text",
+            "semanticType": "fact-19C"
+          },
+          "choices": [
+            {
+              "id": "19C-answer-0",
+              "content": "\\(c\\sin A\\cos A\\)",
+              "feedback": "CDはBの角の対辺です。\\(CD=BC\\sin(90^\\circ-A)=c\\sin A\\cos A\\) です。"
+            },
+            {
+              "id": "19C-answer-1",
+              "content": "\\(\\ c\\sin^2 A\\)",
+              "feedback": "小さい三角形BCDでBの角を基準にします。CDはBの向かいと隣のどちらかな。",
+              "misconception": "小さい三角形BCDでBの角を基準にします。CDはBの向かいと隣のどちらかな。"
+            },
+            {
+              "id": "19C-answer-2",
+              "content": "\\(\\ c\\cos A\\)",
+              "feedback": "小さい三角形の斜辺にはABとBCのどちらを使うかな。",
+              "misconception": "小さい三角形の斜辺にはABとBCのどちらを使うかな。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "19C-prompt",
+            "slotId": "19C-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "19D",
+        "problemId": "screen-19",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "fact-17A",
+          "fact-19A",
+          "fact-19B",
+          "square-notation"
+        ],
+        "produces": [
+          "fact-19D"
+        ],
+        "role": "substep",
+        "goal": "垂線でできる別の三角形",
+        "purpose": "垂線でできる別の三角形",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-17A",
+            "fact-19A",
+            "fact-19B",
+            "square-notation"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "19D-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "19D-prompt-text-0",
+                "text": "任意の鋭角Aで、BDは？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "19D-slot",
+                "interactionId": "19D-answer",
+                "semanticRef": "fact-19D"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "19D-explanation",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "19D-explanation-text-0",
+                "text": "BDはBの角の底辺です。"
+              },
+              {
+                "kind": "math",
+                "id": "19D-explanation-math-1",
+                "latex": "BD=BC\\cos(90^\\circ-A)=c\\sin^2 A",
+                "mathRole": "expression",
+                "semanticRef": "19D-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "19D-explanation-text-2",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "19D-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "垂線でできる別の三角形",
+          "prerequisiteIds": [
+            "fact-17A",
+            "fact-19A",
+            "fact-19B",
+            "square-notation"
+          ],
+          "expected": {
+            "value": "\\(\\ c\\sin^2 A\\)",
+            "form": "text",
+            "semanticType": "fact-19D"
+          },
+          "choices": [
+            {
+              "id": "19D-answer-0",
+              "content": "\\(c\\sin A\\cos A\\)",
+              "feedback": "BDは小さい三角形で、Bの角に接しています。",
+              "misconception": "BDは小さい三角形で、Bの角に接しています。"
+            },
+            {
+              "id": "19D-answer-1",
+              "content": "\\(\\ c\\cos^2 A\\)",
+              "feedback": "\\(\\cos(90^\\circ-A)\\) をAの三角比に直したとき、余弦と正弦のどちらかな。",
+              "misconception": "\\(\\cos(90^\\circ-A)\\) をAの三角比に直したとき、余弦と正弦のどちらかな。"
+            },
+            {
+              "id": "19D-answer-2",
+              "content": "\\(\\ c\\sin^2 A\\)",
+              "feedback": "BDはBの角の底辺です。\\(BD=BC\\cos(90^\\circ-A)=c\\sin^2 A\\) です。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "19D-prompt",
+            "slotId": "19D-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "20A",
+        "problemId": "screen-20",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "given-trig-ratios"
+        ],
+        "produces": [
+          "fact-20A"
+        ],
+        "role": "substep",
+        "goal": "傾いた塔から角を読む",
+        "purpose": "傾いた塔から角を読む",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "given-trig-ratios"
+          ],
+          "nextUseIds": [
+            "20B"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "20A-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "20A-prompt-text-0",
+                "text": "どの比を三角比表で探す？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "20A-slot",
+                "interactionId": "20A-answer",
+                "semanticRef": "fact-20A"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "20A-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "20A-explanation-math-0",
+                "latex": "\\sin A=58.2/58.4\\approx0.9966",
+                "mathRole": "expression",
+                "semanticRef": "20A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "20A-explanation-text-1",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "20A-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "傾いた塔から角を読む",
+          "prerequisiteIds": [
+            "given-trig-ratios"
+          ],
+          "expected": {
+            "value": "\\(\\sin A=58.2/58.4\\)",
+            "form": "text",
+            "semanticType": "fact-20A"
+          },
+          "choices": [
+            {
+              "id": "20A-answer-0",
+              "content": "\\(\\sin A=58.2/58.4\\)",
+              "feedback": "\\(\\sin A=58.2/58.4\\approx0.9966\\) です。"
+            },
+            {
+              "id": "20A-answer-1",
+              "content": "\\(\\ \\cos A=58.2/58.4\\)",
+              "feedback": "58.2 mを示す辺が地面に沿う辺か、地面からの高さかを図で確かめよう。",
+              "misconception": "58.2 mを示す辺が地面に沿う辺か、地面からの高さかを図で確かめよう。"
+            },
+            {
+              "id": "20A-answer-2",
+              "content": "\\(\\ \\tan A=58.2/58.4\\)",
+              "feedback": "58.4 mの辺は直角の向かいです。この辺を分母にし、Aの対辺を分子にする比を探そう。",
+              "misconception": "58.4 mの辺は直角の向かいです。この辺を分母にし、Aの対辺を分子にする比を探そう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "20A-prompt",
+            "slotId": "20A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "20B",
+        "problemId": "screen-20",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "fact-20A",
+          "reference-table"
+        ],
+        "produces": [
+          "fact-20B"
+        ],
+        "role": "substep",
+        "goal": "傾いた塔から角を読む",
+        "purpose": "傾いた塔から角を読む",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-20A",
+            "reference-table"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "20B-prompt",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "20B-prompt-text-0",
+                "text": "表の正弦の値が0.9966に最も近い角は？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "20B-slot",
+                "interactionId": "20B-answer",
+                "semanticRef": "fact-20B"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "20B-explanation",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "20B-explanation-text-0",
+                "text": "0.9966との差は84°で0.0021、85°で0.0004、86°で0.0010。もっとも差が小さいので、表から求めた角は約85°です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "20B-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "傾いた塔から角を読む",
+          "prerequisiteIds": [
+            "fact-20A",
+            "reference-table"
+          ],
+          "expected": {
+            "value": "85°",
+            "form": "text",
+            "semanticType": "fact-20B"
+          },
+          "choices": [
+            {
+              "id": "20B-answer-0",
+              "content": "84°",
+              "feedback": "0.9966と各行の値との差を比べよう。",
+              "misconception": "0.9966と各行の値との差を比べよう。"
+            },
+            {
+              "id": "20B-answer-1",
+              "content": "85°",
+              "feedback": "0.9966との差は84°で0.0021、85°で0.0004、86°で0.0010。もっとも差が小さいので、表から求めた角は約85°です。"
+            },
+            {
+              "id": "20B-answer-2",
+              "content": "86°",
+              "feedback": "表の値が0.9966より大きいときも、差は正の大きさで比べよう。",
+              "misconception": "表の値が0.9966より大きいときも、差は正の大きさで比べよう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "20B-prompt",
+            "slotId": "20B-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "21A",
+        "problemId": "screen-21",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "fact-17A"
+        ],
+        "produces": [
+          "fact-21A"
+        ],
+        "role": "substep",
+        "goal": "式だけで余角までつなぐ",
+        "purpose": "式だけで余角までつなぐ",
+        "operation": {
+          "kind": "identify",
+          "targets": [
+            "fact-17A"
+          ],
+          "nextUseIds": [
+            "21E"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "21A-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "21A-prompt-math-0",
+                "latex": "\\tan(90^\\circ-A)",
+                "mathRole": "expression",
+                "semanticRef": "21A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "21A-prompt-text-1",
+                "text": " を "
+              },
+              {
+                "kind": "math",
+                "id": "21A-prompt-math-2",
+                "latex": "\\tan A",
+                "mathRole": "expression",
+                "semanticRef": "21A-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "21A-prompt-text-3",
+                "text": " で表すと？"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "21A-slot",
+                "interactionId": "21A-answer",
+                "semanticRef": "fact-21A"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "21A-explanation",
+            "parts": [
+              {
+                "kind": "text",
+                "id": "21A-explanation-text-0",
+                "text": "分子と分母が入れ替わるので "
+              },
+              {
+                "kind": "math",
+                "id": "21A-explanation-math-1",
+                "latex": "\\tan(90^\\circ-A)=1/\\tan A",
+                "mathRole": "expression",
+                "semanticRef": "21A-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "21A-explanation-text-2",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "21A-answer",
+          "targetPath": "produces.0",
+          "learningAction": "selection",
+          "whyHere": "式だけで余角までつなぐ",
+          "prerequisiteIds": [
+            "fact-17A"
+          ],
+          "expected": {
+            "value": "\\(\\ 1/\\tan A\\)",
+            "form": "text",
+            "semanticType": "fact-21A"
+          },
+          "choices": [
+            {
+              "id": "21A-answer-0",
+              "content": "\\(\\tan A\\)",
+              "feedback": "基準を替えると、二つの直角辺のどちらが分子になるかな。",
+              "misconception": "基準を替えると、二つの直角辺のどちらが分子になるかな。"
+            },
+            {
+              "id": "21A-answer-1",
+              "content": "\\(\\ 1/\\tan A\\)",
+              "feedback": "分子と分母が入れ替わるので \\(\\tan(90^\\circ-A)=1/\\tan A\\) です。"
+            },
+            {
+              "id": "21A-answer-2",
+              "content": "\\(\\ 1-\\tan A\\)",
+              "feedback": "角度は90°から引きます。正接の値のほうは、二辺の比を逆にして考えよう。",
+              "misconception": "角度は90°から引きます。正接の値のほうは、二辺の比を逆にして考えよう。"
+            }
+          ],
+          "hints": [],
+          "answerInsertion": {
+            "blockId": "21A-prompt",
+            "slotId": "21A-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "21B",
+        "problemId": "screen-21",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "fact-15A",
+          "acute-positivity"
+        ],
+        "produces": [
+          "fact-21B"
+        ],
+        "role": "substep",
+        "goal": "式だけで余角までつなぐ",
+        "purpose": "式だけで余角までつなぐ",
+        "operation": {
+          "kind": "calculate",
+          "targets": [
+            "fact-15A",
+            "acute-positivity"
+          ],
+          "nextUseIds": [
+            "21C",
+            "21D"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "21B-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "21B-prompt-math-0",
+                "latex": "\\sin A",
+                "mathRole": "expression",
+                "semanticRef": "21B-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "21B-prompt-text-1",
+                "text": " を根号を使って入力しよう。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "21B-slot",
+                "interactionId": "21B-answer",
+                "semanticRef": "fact-21B"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "21B-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "21B-explanation-math-0",
+                "latex": "\\sin^2 A=8/9",
+                "mathRole": "expression",
+                "semanticRef": "21B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "21B-explanation-text-1",
+                "text": "。Aは鋭角なので "
+              },
+              {
+                "kind": "math",
+                "id": "21B-explanation-math-2",
+                "latex": "\\sin A=2\\sqrt2/3",
+                "mathRole": "expression",
+                "semanticRef": "21B-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "21B-explanation-text-3",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "21B-answer",
+          "targetPath": "produces.0",
+          "learningAction": "calculation",
+          "whyHere": "式だけで余角までつなぐ",
+          "prerequisiteIds": [
+            "fact-15A",
+            "acute-positivity"
+          ],
+          "expected": {
+            "value": "2√2/3",
+            "form": "formula",
+            "semanticType": "fact-21B"
+          },
+          "input": {
+            "format": "radical",
+            "example": "√3/2"
+          },
+          "choices": [],
+          "hints": [
+            "Aは鋭角なので、対辺と斜辺の比は正です。",
+            "\\(\\sin^2 A+\\cos^2 A=1\\) に \\(1/3\\) を代入し、二乗を外すところまで進めよう。"
+          ],
+          "answerInsertion": {
+            "blockId": "21B-prompt",
+            "slotId": "21B-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "21C",
+        "problemId": "screen-21",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "fact-14A",
+          "fact-21B"
+        ],
+        "produces": [
+          "fact-21C"
+        ],
+        "role": "substep",
+        "goal": "式だけで余角までつなぐ",
+        "purpose": "式だけで余角までつなぐ",
+        "operation": {
+          "kind": "calculate",
+          "targets": [
+            "fact-14A",
+            "fact-21B"
+          ],
+          "nextUseIds": [
+            "21E"
+          ]
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "21C-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "21C-prompt-math-0",
+                "latex": "\\tan A",
+                "mathRole": "expression",
+                "semanticRef": "21C-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "21C-prompt-text-1",
+                "text": " を根号を使って入力しよう。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "21C-slot",
+                "interactionId": "21C-answer",
+                "semanticRef": "fact-21C"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "21C-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "21C-explanation-math-0",
+                "latex": "\\tan A=(2\\sqrt2/3)/(1/3)=2\\sqrt2",
+                "mathRole": "expression",
+                "semanticRef": "21C-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "21C-explanation-text-1",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "21C-answer",
+          "targetPath": "produces.0",
+          "learningAction": "calculation",
+          "whyHere": "式だけで余角までつなぐ",
+          "prerequisiteIds": [
+            "fact-14A",
+            "fact-21B"
+          ],
+          "expected": {
+            "value": "2√2",
+            "form": "formula",
+            "semanticType": "fact-21C"
+          },
+          "input": {
+            "format": "radical",
+            "example": "√3/2"
+          },
+          "choices": [],
+          "hints": [
+            "求めた正弦を \\(1/3\\) で割ります。分数で割るときの掛け算を確かめよう。"
+          ],
+          "answerInsertion": {
+            "blockId": "21C-prompt",
+            "slotId": "21C-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "21D",
+        "problemId": "screen-21",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "fact-17A",
+          "fact-21B"
+        ],
+        "produces": [
+          "fact-21D"
+        ],
+        "role": "substep",
+        "goal": "式だけで余角までつなぐ",
+        "purpose": "式だけで余角までつなぐ",
+        "operation": {
+          "kind": "calculate",
+          "targets": [
+            "fact-17A",
+            "fact-21B"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "21D-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "21D-prompt-math-0",
+                "latex": "\\cos(90^\\circ-A)",
+                "mathRole": "expression",
+                "semanticRef": "21D-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "21D-prompt-text-1",
+                "text": " を根号を使って入力しよう。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "21D-slot",
+                "interactionId": "21D-answer",
+                "semanticRef": "fact-21D"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "21D-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "21D-explanation-math-0",
+                "latex": "\\cos(90^\\circ-A)=\\sin A=2\\sqrt2/3",
+                "mathRole": "expression",
+                "semanticRef": "21D-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "21D-explanation-text-1",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "21D-answer",
+          "targetPath": "produces.0",
+          "learningAction": "calculation",
+          "whyHere": "式だけで余角までつなぐ",
+          "prerequisiteIds": [
+            "fact-17A",
+            "fact-21B"
+          ],
+          "expected": {
+            "value": "2√2/3",
+            "form": "formula",
+            "semanticType": "fact-21D"
+          },
+          "input": {
+            "format": "radical",
+            "example": "√3/2"
+          },
+          "choices": [],
+          "hints": [
+            "基準角を替えると、元のAから見たどの辺が分子に来るかな。"
+          ],
+          "answerInsertion": {
+            "blockId": "21D-prompt",
+            "slotId": "21D-slot"
+          }
+        },
+        "contextNeed": []
+      },
+      {
+        "id": "21E",
+        "problemId": "screen-21",
+        "sourceRefs": [
+          "guide-screens-18-21"
+        ],
+        "requires": [
+          "fact-21A",
+          "fact-21C"
+        ],
+        "produces": [
+          "fact-21E"
+        ],
+        "role": "substep",
+        "goal": "式だけで余角までつなぐ",
+        "purpose": "式だけで余角までつなぐ",
+        "operation": {
+          "kind": "calculate",
+          "targets": [
+            "fact-21A",
+            "fact-21C"
+          ],
+          "nextUseIds": []
+        },
+        "before": [
+          {
+            "kind": "paragraph",
+            "id": "21E-prompt",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "21E-prompt-math-0",
+                "latex": "\\tan(90^\\circ-A)",
+                "mathRole": "expression",
+                "semanticRef": "21E-prompt"
+              },
+              {
+                "kind": "text",
+                "id": "21E-prompt-text-1",
+                "text": " を根号を使って入力しよう。"
+              },
+              {
+                "kind": "answerSlot",
+                "id": "21E-slot",
+                "interactionId": "21E-answer",
+                "semanticRef": "fact-21E"
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "kind": "paragraph",
+            "id": "21E-explanation",
+            "parts": [
+              {
+                "kind": "math",
+                "id": "21E-explanation-math-0",
+                "latex": "\\tan(90^\\circ-A)=1/(2\\sqrt2)=\\sqrt2/4",
+                "mathRole": "expression",
+                "semanticRef": "21E-explanation"
+              },
+              {
+                "kind": "text",
+                "id": "21E-explanation-text-1",
+                "text": " です。"
+              }
+            ]
+          }
+        ],
+        "interaction": {
+          "id": "21E-answer",
+          "targetPath": "produces.0",
+          "learningAction": "calculation",
+          "whyHere": "式だけで余角までつなぐ",
+          "prerequisiteIds": [
+            "fact-21A",
+            "fact-21C"
+          ],
+          "expected": {
+            "value": "√2/4",
+            "form": "formula",
+            "semanticType": "fact-21E"
+          },
+          "input": {
+            "format": "radical",
+            "example": "√3/2"
+          },
+          "choices": [],
+          "hints": [
+            "\\(\\tan A\\) の逆数を考えよう。分母の根号は約分や有理化をしても値が同じです。"
+          ],
+          "answerInsertion": {
+            "blockId": "21E-prompt",
+            "slotId": "21E-slot"
+          }
+        },
+        "contextNeed": []
+      }
+    ]
+  },
+  "baseProposalSha256": "2a812a5ea666e5272b0ed8669abd7286984e6087ed153098ddb4dd03060fef04",
+  "figures": [
+    {
+      "id": "p005-common-ratios",
+      "purpose": "辺名から比を追う",
+      "howToRead": "Cが直角。AからCがb、CからBがa、ABがc。",
+      "sourceRef": "guide-screens-14-15",
+      "visibleWhen": "14A・15A・15Bの回答前"
+    },
+    {
+      "id": "p005-alternate-ratios",
+      "purpose": "問7の別解を図で確認する",
+      "howToRead": "ACが2、斜辺ABが3、BCが平方根5の直角三角形。",
+      "sourceRef": "guide-screens-16-16",
+      "visibleWhen": "16Bの正答後、別解を押したとき"
+    },
+    {
+      "id": "p005-complement",
+      "purpose": "基準角で辺の役割が変わることを確認する",
+      "howToRead": "AとBの角を順に示し、Cは直角。辺の役割と余角の公式は正答後。",
+      "sourceRef": "guide-screens-17-17",
+      "visibleWhen": "17Aの回答前から。役割の対応表は正答後"
+    },
+    {
+      "id": "p005-two-viewpoints",
+      "purpose": "二つの角に対して同じ高さを使う",
+      "howToRead": "A・D・Cの順で、BはCの真上。角BACの正接が1/5、角BDCの正接が2/3、ADは6。",
+      "sourceRef": "guide-screens-18-21",
+      "visibleWhen": "18Aから。二つの水平距離の式は18A正答後、高さの値は18B正答後"
+    },
+    {
+      "id": "p005-altitude",
+      "purpose": "二つの直角と、大小の三角形でのBCを区別する",
+      "howToRead": "A・D・Bの順で、CとDが直角。ABはc。小三角形BCDは19Cから強調する。",
+      "sourceRef": "guide-screens-18-21",
+      "visibleWhen": "19Aから。辺の式は各問いの正答後"
+    },
+    {
+      "id": "p005-tower",
+      "purpose": "塔に沿った長さと、高さ、角Aの位置を対応づける",
+      "howToRead": "塔に沿うABは58.4メートル、高さBCは58.2メートル。角AはABとACの間。",
+      "sourceRef": "guide-screens-18-21",
+      "visibleWhen": "20Aから。角の度数は20Bの正答後"
+    },
+    {
+      "id": "p005-tower-table",
+      "purpose": "角ごとの正弦の差を比べる",
+      "howToRead": "角と正弦の順に、84度、85度、86度の三行を読む。",
+      "sourceRef": "guide-screens-18-21",
+      "visibleWhen": "20Bに入ったとき。差と85度の強調は20Bの正答後"
+    },
+    {
+      "id": "p005-optional-triangle",
+      "purpose": "必要なときに余角の基準を図で確かめる",
+      "howToRead": "AとBの角がある直角三角形。辺の長さと角の度数は固定しない。",
+      "sourceRef": "guide-screens-18-21",
+      "visibleWhen": "画面21で補助図を開いたとき"
+    }
+  ],
+  "table": {
+    "questionId": "20B",
+    "title": "84°から86°の正弦",
+    "columns": [
+      "角",
+      "正弦"
+    ],
+    "rows": [
+      [
+        "84°",
+        "0.9945"
+      ],
+      [
+        "85°",
+        "0.9962"
+      ],
+      [
+        "86°",
+        "0.9976"
+      ]
+    ],
+    "showAt": "20B-entry",
+    "showDifferencesAndEmphasisAt": "20B-correct"
+  }
+}

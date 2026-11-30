@@ -54,8 +54,9 @@ jobs:
           import sys
           record = json.loads(Path(sys.argv[1]).read_bytes())["releaseIntegration"]
           ids = [*(item["id"] for item in record["historyArchives"]), record["capture"]["artifact"]]
-          if record.get("resumption"):
-              ids.append(record["resumption"]["artifact"])
+          for phase in ("resumption", "designReadiness"):
+              if phase in record:
+                  ids.append(record[phase]["artifact"])
           for artifact in ids:
               if type(artifact) is not int or artifact <= 0:
                   raise ValueError("invalid artifact id")
@@ -66,6 +67,7 @@ jobs:
               -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
               "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o "$workspace/archives/$id.zip"
           done < "$workspace/ids.txt"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30             'https://raw.githubusercontent.com/rrikunagasige-dot/kyotsu-step-web/5e647d7435e64eacbca75e06040f8af58f44e997/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json'             -o "$workspace/archives/a1-design.json"
           (cd source && pnpm install --frozen-lockfile --ignore-scripts)
           python3 -B "runner/$RECORDS/A1_REGISTER.py" --root source --archives "$workspace/archives" \
             --store "$workspace/store" --plan "runner/$RECORDS/A1_REAUDIT_PLAN.json" \

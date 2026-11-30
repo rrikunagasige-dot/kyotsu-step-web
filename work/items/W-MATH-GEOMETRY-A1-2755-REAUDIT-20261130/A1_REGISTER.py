@@ -208,6 +208,58 @@ def review_sources(rt, plan, previous, args, prior_files):
                  "priorHead": state["head"], "head": rt.store.head, "stages": passed, "next": rt.next(work)})
 
 
+
+def prepare_design(rt, plan, args, prior_files):
+    from capabilities import run_capability
+    from team_transport import bind_target
+
+    work = plan["work_id"]
+    node = rt.next(work)["task"]["node"]
+    assert node["id"] == "C05_DESIGN@A1"
+    record = plan["releaseIntegration"]["designReadiness"]
+    relative = "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json"
+    src = "https://github.com/rrikunagasige-dot/kyotsu-step-web/blob/5e647d7435e64eacbca75e06040f8af58f44e997/" + relative
+    path = args.archives / "a1-design.json"
+    assert sha(path.read_bytes()) == record["packetSha256"]
+    packet = read(path)
+    write_identical(args.root / relative, path.read_bytes())
+    packet_ref = rt.evidence(work, "file", {"path": relative, "sha256": record["packetSha256"]},
+                             source_ref=src, verification_level="local_execution")
+    state = rt.state(work)
+    index_path, = node["source_refs"]
+    index = read(args.root / index_path)
+    ir = packet["ir"]
+    assert packet["references"]["irHash"] == plan["proposal"]["contentDesignHash"]
+    inputs = {
+        "teaching.plan": packet["teaching"], "step.plan": packet["teaching"],
+        "blank.plan": {"nodes": ir["nodes"]}, "prose.compose": ir, "text.verify": ir,
+        "figure.verify": {"figures": packet["figures"]}, "ir.verify": ir,
+        "source.audit": {"coverage": index["coverage"], "sourceBlocks": index["blocks"], "candidate": ir},
+        "novice.audit": {"ir": ir},
+    }
+    assert list(inputs) == node["capability_requests"]
+    receipts = {}
+    for capability, value in inputs.items():
+        reference = run_capability(rt, work, node, capability, value)
+        receipt = rt.store.get(reference)
+        assert receipt["status"] == ("NEEDS_AI_REVIEW" if capability == "source.audit" else "PASS")
+        receipts[capability] = reference
+    proof = [packet_ref] + sorted(key for key, evidence in state["evidence"].items()
+                                 if evidence["kind"] in ("ci", "capture", "screenshot"))
+    identity = {"ir": packet["references"]["irHash"], "packet": record["packetSha256"]}
+    targets = {
+        "design": bind_target(rt, work, node["id"], "design",
+                              [receipts["ir.verify"], receipts["source.audit"]], proof, identity),
+        "render": bind_target(rt, work, node["id"], "render",
+                              [receipts["figure.verify"], receipts["novice.audit"]], proof, identity),
+    }
+    finish_delta(args, prior_files, {
+        "work": work, "candidate": plan["source_sha"], "priorHead": record["head"], "head": rt.store.head,
+        "node": node["id"], "inputHash": rt.task(work, node["id"])["input_hash"], "nativeEvidence": proof,
+        "capabilityReceipts": receipts, "targets": targets, "next": rt.next(work),
+    })
+
+
 def main():
     cli = argparse.ArgumentParser()
     for key in ("root", "archives", "store", "plan", "out", "delta"):
@@ -226,8 +278,12 @@ def main():
     resume = integration.get("resumption")
     if resume:
         replay_registration(args.archives / f"{resume['artifact']}.zip", resume, args.store)
+    ready = integration.get("designReadiness")
+    if ready:
+        replay_registration(args.archives / f"{ready['artifact']}.zip", ready, args.store)
     runtime = Runtime(args.store, root)
-    assert runtime.store.head == (resume["head"] if resume else integration["historicalHead"])
+    expected_head = ready["head"] if ready else resume["head"] if resume else integration["historicalHead"]
+    assert runtime.store.head == expected_head
     work = plan["work_id"]
     old_work = plan["parent_work"]
     previous = runtime.state(old_work)
@@ -252,7 +308,10 @@ def main():
     if resume:
         for name, image in images.items():
             write_identical(root / "a1-current-capture" / name, image)
-        review_sources(runtime, plan, previous, args, prior_files)
+        if ready:
+            prepare_design(runtime, plan, args, prior_files)
+        else:
+            review_sources(runtime, plan, previous, args, prior_files)
         return
     runtime.open(plan)
 

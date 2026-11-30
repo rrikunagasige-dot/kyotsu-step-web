@@ -338,6 +338,12 @@
       "head": "cdfc2569ee4ba62067458ac7da714454e03603c126d7c039bd9ba1bd02fe6965",
       "answer": "8件の照合とA1の正式審査を並行して進める",
       "reference": "request_user_input_async/call_ea30041782f54ba59bd5d61e524e5754/question/0"
+    },
+    "designReadiness": {
+      "artifact": 15341807382,
+      "archiveSha256": "1f644b4e4ce7e9b99590ec4f17e08660f5f19f748a20f66a08eebd78d677fdcd",
+      "head": "3da217f92b45fcd33eda150ede55e6b3b84e2581ed7617ba38e0deaa47735166",
+      "packetSha256": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3"
     }
   }
 }

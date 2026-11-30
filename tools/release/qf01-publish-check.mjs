@@ -408,7 +408,7 @@ export function deriveCheckpointPins(options){
  const c=options.contract;return {schemaVersion:'qf01-checkpoint-publisher-pins/1',contractSHA256:nativeDigest(c),checkpointAuthoritySHA256:nativeDigest(c.checkpointAuthority),currentAuthoritySHA256:nativeDigest(c.currentNativeAuthority)};
 }
 
-export const CHECKPOINT_PINS=Object.freeze({"schemaVersion":"qf01-checkpoint-publisher-pins/1","contractSHA256":"0cbe8928126195aadc8bd725ed0fbf6f2821e7952e434908d46f9cef051dea82","checkpointAuthoritySHA256":"c2793f0a10d11eca589c1060cf3246dadf7c25e747564b5d20196162e29dc761","currentAuthoritySHA256":"98e9ecfdd08f914fd32be80ab21529a95972a1ead4634b13e49c0486ef8fd15b"});
+export const CHECKPOINT_PINS=Object.freeze({"schemaVersion":"qf01-checkpoint-publisher-pins/1","contractSHA256":"3c3be5a168cd524a71c66ce7a59ab7d415a5687ae25ee8b3e01eb2a71d11aeac","checkpointAuthoritySHA256":"7b4b0229f6ae31a16ad41d74189b7edf32685b038c07bda89c83707bbccb5f22","currentAuthoritySHA256":"245bbb026bc65b3e2c5f650f4d8b90b1b22ae98166592dd9b31a6c2681a462a3"});
 export const CHECKPOINT_VARIANT='qf01-checkpoint-recovery/1';
 export const CHECKPOINT_SOURCE='abe5ff1385cb141bb2d01e34f6512eb50e9ca9da';
 // A is immutable bootstrap history. Current B is supplied only by frozen actual pins.

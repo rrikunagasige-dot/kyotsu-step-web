@@ -1057,7 +1057,11 @@ function cpValidateWorkflowContext({env,input,binding,observedHead,observedWorkf
 }
 function cpProductionWorkflowContext(){
  const productionSource=contract?.authorityVariant?(assert.equal(contract.sourceSHA,contract.checkpointAuthority.core.sourceSHA),contract.sourceSHA):'438e479bac1a9875525e460fc4593af732a9a95c';
- if(!process.env.CHECKPOINT_CORE_SHA)return{profile:productionSource==='650415d8a7f5dd28ac2aca3417bab5b09615b56a'?'production-650':productionSource===cpProduction391Fixed.sourceSHA?'production-391':'production',productionSource,testedSource:productionSource};
+ if(!process.env.CHECKPOINT_CORE_SHA){
+  const profileBySource=new Map([[cpProduction650Fixed.sourceSHA,'production-650'],
+   [cpProduction391Fixed.sourceSHA,'production-391'],[cpProductionD07Fixed.sourceSHA,'production-d07']]);
+  return{profile:profileBySource.get(productionSource)??'production',productionSource,testedSource:productionSource};
+ }
  assert.ok(process.env.CHECKPOINT_DIAGNOSTICS&&process.env.GITHUB_WORKSPACE,'CHECKPOINT_ACTUAL_CI_CONTEXT_REQUIRED');
  const boundedJSON=file=>{const raw=fs.readFileSync(file);assert.ok(raw.length<=1024*1024);return JSON.parse(raw);};
  const root=path.join(process.env.GITHUB_WORKSPACE,'core'),input=boundedJSON(path.join(process.env.CHECKPOINT_DIAGNOSTICS,'INPUT_BINDING.json')),binding=boundedJSON(path.join(process.env.CHECKPOINT_DIAGNOSTICS,'TEST_HARNESS_BINDING.json'));
@@ -1067,10 +1071,19 @@ function cpProductionWorkflowContext(){
 }
 const cpProduction650Fixed={"sourceSHA":"650415d8a7f5dd28ac2aca3417bab5b09615b56a","count":319,"targetRuntimeSHA256":"4eeb8106c713ce9626249d4915535bd6f6354379fc282d5a0b6a8b84ab60c7b5","codeLiteralSHA256":"69e00f80bd89eab3868f769fa71f615560a0f3e562bf2153d8a3c666e020b9fc","checkpointJobSHA256":"3980c4476e6247b2da287dd8bdfa78111face7a41ee985139d94b002d2e1bd4b","normalWorkflowSHA256":"0d8fc4bd45dc48db13a92cdca9c41605193e2d7ad38a7952f2ca6dfc5289b1a4","header":"4d0e5f3b00139f75b7f07c62f4b0aeac005bf7c8008a83c65168a4686ab4d3fa","jobs":{"draft_design_preview":"3c46aae77240e62529982547b18f2907ef11110de4e982fe6ee0f85b0061427b","build":"392b635748e14ec5d7528eafb3440be70669eba0bbf3d70751e43043a326fd2f","qa":"dddb5030255247c4c92b705bc922d46573871549f03f77176c2df882d6fe285c","attest":"14b69e011a03877349009e8df622a6398af42a6d0a7f704c0e7976435d3baf1f","publish":"023b6851079902b9aa245556298e97c285bb5c3e67cc14d5bd573693a0cd516b","hosted":"db8e73b202b62eee2207499e5be490bf95751baf1a66ba0bb1bbc426fbf2137a"}};
 const cpProduction391Fixed={"sourceSHA":"3918123a43ea6c413f30a5a83cf641a554bf7a00","count":321,"targetRuntimeSHA256":"4eeb8106c713ce9626249d4915535bd6f6354379fc282d5a0b6a8b84ab60c7b5","codeLiteralSHA256":"bd854c3792f8228ef08199037ac561e6544681ce3522333b0973554057a9160e","checkpointJobSHA256":"45202d9d5ea432e274e67e9421294b2f37d511a73d01535accef4e4c13868e83","normalWorkflowSHA256":"fd0753322b79cd3feb24c2a7329c35023736830c2bcd67530e252889418b75be","header":"4d0e5f3b00139f75b7f07c62f4b0aeac005bf7c8008a83c65168a4686ab4d3fa","jobs":{"draft_design_preview":"3c46aae77240e62529982547b18f2907ef11110de4e982fe6ee0f85b0061427b","build":"320e191f26a0d135f8c83e0c4b546571e6b37d99719da3b76e9ac7562b2739e8","qa":"c1316e5f4bb7f01aa0d0c730135fb6da106e25c7dd859327f4e84111294a8a92","attest":"edb2dfb5ffb1dc4ef08a185477e73b1ceb93a50c31e98657d7e1cbe375d63d81","publish":"6589016d0b806bea245e2f37fb88060c3c1faaf4d8d4f68a44289440d72b5bf4","hosted":"6a14a40222eb99c168f4dd6a7e89a6a0a773485db43edc1223d1f774b40735d2"}};
+// D07 changes only the five approved source bindings in each production job.
+const cpProductionD07Fixed={
+ sourceSHA:'3b4434ae6c51f0f9da21b8847a255938b764333f',
+ count:324,
+ targetRuntimeSHA256:'4eeb8106c713ce9626249d4915535bd6f6354379fc282d5a0b6a8b84ab60c7b5',
+ checkpointJobSHA256:'4ff6748a0261b5c41dcb8b446bb2c05c824ce07379fbe26b7036d99ce1621bd1',
+ codeLiteralSHA256:'a8ff130f682bf01d2a49b08ef5b27cb732f379f4faad6d8656085bc3c8df52ea',
+};
 function cpAssertProduction650Linux(text,fixed=cpProduction650Fixed){const {jobs}=cpProductionWorkflowSections(text),job=jobs.checkpoint_linux;assert.equal(createHash('sha256').update(job).digest('hex'),fixed.checkpointJobSHA256,'PRODUCTION650_INDEPENDENT_LINUX_JOB');for(const [key,value]of [['CHECKPOINT_CORE_SHA',fixed.sourceSHA],['CHECKPOINT_CURRENT_TEST_COUNT',String(fixed.count)],['CHECKPOINT_TARGET_TEST_RUNTIME_SHA256',fixed.targetRuntimeSHA256]]){const rows=[...job.matchAll(new RegExp('^      '+key+': ([^\\r\\n]+)\\r?$','gm'))];assert.equal(rows.length,1);assert.equal(rows[0][1],value);}const rows=[...job.matchAll(/expected_code=json.loads\(r'''([^']+)'''\)/g)];assert.equal(rows.length,1);assert.equal(createHash('sha256').update(rows[0][1]).digest('hex'),fixed.codeLiteralSHA256,'PRODUCTION650_INDEPENDENT_CODE_PINSET');return true;}
 function cpAssertProductionWorkflowSource(text,expected=cpProductionWorkflowContext()){
  if(expected.profile==='production-650')cpAssertProduction650Linux(text);
  if(expected.profile==='production-391')cpAssertProduction650Linux(text,cpProduction391Fixed);
+ if(expected.profile==='production-d07')cpAssertProduction650Linux(text,cpProductionD07Fixed);
  const {jobs}=cpProductionWorkflowSections(text),pins=[...jobs.checkpoint_linux.matchAll(/^      CHECKPOINT_CORE_SHA: ([a-f0-9]{40})\r?$/gm)];assert.equal(pins.length,1);assert.equal(pins[0][1],expected.testedSource,'CHECKPOINT_TESTED_CORE_SOURCE');
  if(expected.profile==='checkpoint-code'){
   for(const [key,value]of [['CHECKPOINT_CURRENT_TEST_COUNT',String(expected.count)],['CHECKPOINT_TARGET_TEST_RUNTIME_SHA256',expected.runtimeHash],['CHECKPOINT_TEST_HARNESS_SHA','c0be347fdc2bcf8f749aff1518c4620955ee93d3']]){const rows=[...jobs.checkpoint_linux.matchAll(new RegExp('^      '+key+': ([^\\r\\n]+)\\r?$','gm'))];assert.equal(rows.length,1);assert.equal(rows[0][1],value);}
@@ -1081,9 +1094,13 @@ function cpAssertProductionWorkflowSource(text,expected=cpProductionWorkflowCont
  for(const name of ['build','qa','attest','publish','hosted']){const job=jobs[name];assert.ok(job,'CHECKPOINT_REQUIRED_PRODUCTION_JOB '+name);for(const key of ['SOURCE_SHA','CANDIDATE_SHA','VITE_PREVIEW_COMMIT']){const rows=[...job.matchAll(new RegExp('^      '+key+': ([a-f0-9]{40})\\r?$','gm'))];assert.equal(rows.length,1,'CHECKPOINT_ONE_SOURCE_ENV '+name+' '+key);assert.equal(rows[0][1],expected.productionSource,'CHECKPOINT_SOURCE_ENV '+name+' '+key);}const steps=cpProductionCheckoutSteps(job);for(const role of ['material','current-core']){const rows=steps.filter(x=>x.path===role);assert.equal(rows.length,1,'CHECKPOINT_ONE_CHECKOUT '+name+' '+role);assert.equal(rows[0].ref,expected.productionSource,'CHECKPOINT_CHECKOUT_SOURCE '+name+' '+role);}}return expected.testedSource;
 }
 function cpAssertPreservedWorkflow(text,expected=cpProductionWorkflowContext()){
- const {header,jobs}=cpProductionWorkflowSections(text),digest=s=>createHash('sha256').update(s).digest('hex'),frozen=cpWorkflowProfiles[expected.profile];assert.ok(frozen);assert.equal(digest(header),frozen.header);
+ const d07=expected.profile==='production-d07';
+ const {header,jobs}=cpProductionWorkflowSections(text),digest=s=>createHash('sha256').update(s).digest('hex'),frozen=cpWorkflowProfiles[d07?'production-391':expected.profile];assert.ok(frozen);assert.equal(digest(header),frozen.header);
  assert.deepEqual(Object.keys(jobs).sort(),['checkpoint_linux',...Object.keys(frozen.jobs)].sort());
- for(const [name,wanted]of Object.entries(frozen.jobs))assert.equal(digest(jobs[name]),wanted,'CHECKPOINT_PRESERVED_NONCHECKPOINT_JOB '+name);
+ for(const [name,wanted]of Object.entries(frozen.jobs)){
+  const comparable=d07?jobs[name].replaceAll(cpProductionD07Fixed.sourceSHA,cpProduction391Fixed.sourceSHA):jobs[name];
+  assert.equal(digest(comparable),wanted,'CHECKPOINT_PRESERVED_NONCHECKPOINT_JOB '+name);
+ }
  // The changed checkpoint_linux section is checked against current independent
  // inputs above. It is not required to retain a historical whole-job hash.
  cpAssertProductionWorkflowSource(text,expected);

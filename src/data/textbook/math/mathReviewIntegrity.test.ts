@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest'
+import { getTextbookChoices } from '../../../domain/textbook'
 import { mathTextbookUnits } from './index'
+import { acuteTrigA1UnitId, acuteTrigScreens } from './geometry/acuteTrigA1Lesson'
 import n09Compiled from './numbers/n09ConstructionCompiled.json'
 import n10Compiled from './numbers/n10ConstructionCompiled.json'
 const nestedFor = (id: string) => id === n09Compiled.unitId ? n09Compiled : id === n10Compiled.unitId ? n10Compiled : undefined
+
+const countingFollowonCases = [
+  { unitId: 'math-counting-c03', firstItemId: 'c03-01', openingFigureId: 'c03-match-opening', itemCount: 8 },
+  { unitId: 'math-counting-c04', firstItemId: 'c04-01', openingFigureId: 'c04-dice-grid-empty', itemCount: 5 },
+  { unitId: 'math-counting-c05', firstItemId: 'c05-01', openingFigureId: 'c05-snack-first-branch', itemCount: 6 },
+] as const
+const countingFollowonIds = new Set<string>(countingFollowonCases.map(({ unitId }) => unitId))
 
 function normalize(value: string) {
   return value
@@ -48,6 +57,8 @@ describe('math textbook review integrity', () => {
   it('uses one answer per decision, including explicitly shared operation slots', () => {
     for (const unit of mathTextbookUnits) {
       if (unit.constructionLessonVersion) for (const node of nestedFor(unit.unitId)!.nodeDesign) for (const part of node.parts) expect(node.rows.reduce((n, row) => n + row.template.split('{' + part.key + '}').length - 1, 0), part.id).toBe(1)
+      const usesAcuteTrigScreenFlow = unit.unitId === acuteTrigA1UnitId && unit.revision === 1
+      if (usesAcuteTrigScreenFlow) expect(unit.sections).toHaveLength(1)
       for (const section of unit.sections) {
         const counts = new Map<string, number>()
 
@@ -57,6 +68,19 @@ describe('math textbook review integrity', () => {
             if (part.type !== 'choice') continue
             counts.set(part.itemId, (counts.get(part.itemId) ?? 0) + 1)
           }
+        }
+
+        if (usesAcuteTrigScreenFlow) {
+          const expectedIds = ['a1-01', 'a1-02', 'a1-03', 'a1-04', 'a1-05', 'a1-06', 'a1-07', 'a1-08']
+          expect(counts.size, 'A1 decisions belong to the dedicated screen flow').toBe(0)
+          expect(acuteTrigScreens.map((screen) => screen.id)).toEqual(expectedIds)
+          expect(section.items.map((item) => item.id)).toEqual(expectedIds)
+          for (const [index, item] of section.items.entries()) {
+            const screen = acuteTrigScreens[index]
+            expect(item.answer, item.id).toBe(screen.answer)
+            expect(item.choices, item.id).toEqual(screen.choices.map((choice) => choice.value))
+          }
+          continue
         }
 
         for (const item of section.items) {
@@ -126,8 +150,43 @@ describe('math textbook review integrity', () => {
     }
   })
 
-  it('keeps support fading from strong toward medium/light in every review unit', () => {
-    for (const unit of mathTextbookUnits.filter((candidate) => candidate.status === 'review')) {
+  it.each(countingFollowonCases)('keeps the guided opening and three choices for $unitId',
+    ({ unitId, firstItemId, openingFigureId, itemCount }) => {
+      const unit = mathTextbookUnits.find((candidate) => candidate.unitId === unitId)!
+      expect(unit.status).toBe('review')
+      expect(unit.sections).toHaveLength(1)
+      const [section] = unit.sections
+      expect(section.items).toHaveLength(itemCount)
+      expect(section.items[0].id).toBe(firstItemId)
+
+      const headingIndex = section.readingFlow.findIndex((block) =>
+        block.type === 'heading' && block.id === `${firstItemId}-heading`)
+      const introIndex = section.readingFlow.findIndex((block) =>
+        block.type === 'paragraph' && block.id === `${firstItemId}-intro`)
+      const figureIndex = section.readingFlow.findIndex((block) =>
+        block.type === 'figure' && block.figureId === openingFigureId)
+      const firstPromptIndex = section.readingFlow.findIndex((block) =>
+        'parts' in block && block.parts.some((part) => part.type === 'choice' && part.itemId === firstItemId))
+      expect(headingIndex).toBeGreaterThanOrEqual(0)
+      expect(introIndex).toBeGreaterThan(headingIndex)
+      expect(figureIndex).toBeGreaterThan(introIndex)
+      expect(firstPromptIndex).toBeGreaterThan(figureIndex)
+      expect(section.figures.find((figure) => figure.id === openingFigureId)?.alt.trim()).toBeTruthy()
+
+      for (const item of section.items) {
+        expect(item.scaffoldLevel, item.id).toBe('medium')
+        expect(item.choices, item.id).toHaveLength(3)
+        const visibleChoices = getTextbookChoices(unit, item).map(normalize).sort()
+        expect(visibleChoices, item.id).toEqual(item.choices!.map(normalize).sort())
+        expect(visibleChoices.filter((choice) => choice === normalize(item.answer)), item.id).toHaveLength(1)
+        expect(item.hints, item.id).toHaveLength(1)
+        expect(item.hints[0].trim(), item.id).toBeTruthy()
+      }
+    })
+
+  it('keeps support fading from strong toward medium/light in the remaining review units', () => {
+    for (const unit of mathTextbookUnits.filter((candidate) =>
+      candidate.status === 'review' && !countingFollowonIds.has(candidate.unitId))) {
       const items = unit.constructionLessonVersion ? nestedFor(unit.unitId)!.nodeDesign.filter(n => n.parts.length) : unit.sections.flatMap((section) => section.items)
       expect(items[0]?.scaffoldLevel, `${unit.unitId}: first item should be strongly scaffolded`).toBe('strong')
       expect(

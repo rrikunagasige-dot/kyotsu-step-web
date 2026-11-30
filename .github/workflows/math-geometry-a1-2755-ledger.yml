@@ -45,6 +45,7 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$CANDIDATE"
+          git -C runner fetch --no-tags --depth=1 origin "$CANDIDATE"
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a1-2755-ledger.yml "$RECORDS/A1_REAUDIT_PLAN.json" "$RECORDS/A1_REGISTER.py" | sort) <(git -C runner diff --name-only "$CANDIDATE" HEAD | sort)
           workspace="$(mktemp -d "$RUNNER_TEMP/a1-ledger.XXXXXX")"
           mkdir -p "$workspace/archives" "$workspace/delta"

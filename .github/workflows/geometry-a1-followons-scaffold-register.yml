@@ -1,0 +1,354 @@
+name: Register the independently reproduced C03–C05 check mismatch
+on:
+  push:
+    branches: ['work/math-geometry-a1-shared-findings-20261130']
+    paths: ['.github/workflows/geometry-a1-followons-scaffold-register.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CANDIDATE: 0712ba337a54ab15a61b599867e1c23602d32260
+      REVISION: a29de071907f84fff7d6ac912e646c7823bc0e31
+      PROPOSAL: d32063d8515100b4141b78fc725dbcfc73c71681a415c43d8473163987c2cdb2
+      MATERIALS: 5e647d7435e64eacbca75e06040f8af58f44e997
+      INTEGRATED: ba12484dfdd115518cd3f49ec8a1e8b6ac9881e9
+      REPAIRED: 106d5d37ba87767f58fb18a2947899d9dd167922
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REPAIRED }}
+          path: source
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.MATERIALS }}
+          path: materials
+          sparse-checkout: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-release-final-review-46286840440
+          run-id: 46286840440
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-formal-registration-delta
+          run-id: 46287581388
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/registration
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-source-recheck-delta
+          run-id: 46288172963
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recheck
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-targets-delta
+          run-id: 46288578806
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/targets
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-result-delta
+          run-id: 46289412870
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/design-result
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-exact-evidence-46286744785
+          run-id: 46286744785
+          github-token: ${{ github.token }}
+          path: source/a1-corrected-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-served-version-progress
+          run-id: 46288708454
+          github-token: ${{ github.token }}
+          path: source/a1-compatibility
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-implementation-verification-delta
+          run-id: 46289623205
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          path: revision
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-semantic-failure-delta
+          run-id: 46290650947
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/failure
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-evidence-46291636907
+          run-id: 46291636907
+          github-token: ${{ github.token }}
+          path: source/a1-figure-revision-preview
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-revision-registration-delta
+          run-id: 46291118098
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/revision-register
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-revision-design-failure-delta
+          run-id: 46291682073
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/revision-failure
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-registration-delta
+          run-id: 46292054200
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spacing-register
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-design-bind-delta
+          run-id: 46292574403
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spacing-bound
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-progress
+          run-id: 46291684213
+          github-token: ${{ github.token }}
+          path: source/a1-spacing-compatibility
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-bound-verification-delta
+          run-id: 46293157957
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spacing-verified
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-semantic-and-audit-target-delta
+          run-id: 46293601930
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spacing-semantic
+      - uses: actions/checkout@v4
+        with:
+          ref: 2880369fc1c4f0f818310b74e15abb10c1c4f1a1
+          path: currently-served
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-audit-finding-delta
+          run-id: 46294293651
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/audit-failure
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REPAIRED }}
+          path: test-repair
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-shared-test-finding-delta
+          run-id: 46335049304
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/shared-findings
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-shared-tests-verified
+          run-id: 46334949872
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/repair-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-current-public-progress
+          run-id: 46332851382
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/integrated-progress
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-exact-release-preflight-delta
+          run-id: 46336305523
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/exact-preflight
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-exact-candidate-registration-delta
+          run-id: 46336398345
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/exact-registration
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-exact-106d-pre-release-browser
+          run-id: 46336106664
+          github-token: ${{ github.token }}
+          path: source/a1-exact-106d-preview
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-exact-106d-pre-release-progress
+          run-id: 46336106664
+          github-token: ${{ github.token }}
+          path: source/a1-exact-106d-progress
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-exact-candidate-verification-delta
+          run-id: 46337785482
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/exact-verification
+      - uses: actions/checkout@v4
+        with:
+          ref: 27557afb8272c133dfb0f80a43eafcbe7a907a38
+          path: live-followons
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3b096042f7c8f0b4fb7c42c5bb5d012c6bff81b9
+          path: new-candidate
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Wait for the baseline finding receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE_FINDING_RUN: '46339024464'
+        run: |
+          set -euo pipefail
+          url="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$BASELINE_FINDING_RUN"
+          for try in $(seq 1 24); do
+            response=$(curl --fail --silent --show-error --retry 2 --max-time 10 -H "Authorization: Bearer $GH_TOKEN" "$url")
+            if [[ $(jq -r .status <<<"$response") == completed ]]; then
+              [[ $(jq -r .conclusion <<<"$response") == success ]]
+              exit
+            fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-followons-baseline-block-delta
+          run-id: 46339024464
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/followons-block
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-followons-common-history-27557afb8272c133dfb0f80a43eafcbe7a907a38
+          run-id: 46338903591
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/shared-live
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-followons-common-history-3b096042f7c8f0b4fb7c42c5bb5d012c6bff81b9
+          run-id: 46338903591
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/shared-candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: 7ec7e5d799d783aa5b5c28c1c8cf767c76d4e59c
+          path: fixed-check
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Register the measured common test inconsistency
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REPAIRED"
+          test "$(git -C ../materials rev-parse HEAD)" = "$MATERIALS"
+          prior="$RUNNER_TEMP/prior/geometry-a1-release-final-review.tar.gz"
+          test "$(sha256sum "$prior" | cut -d ' ' -f1)" = "82e230679de8d446a33f1e3ebea746ee46f84e87cb5f2d3b84ff5d73a51db303"
+          mkdir -p "$RUNNER_TEMP/current"
+          tar -xzf "$prior" -C "$RUNNER_TEMP/current"
+          records="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          mkdir -p "$records"
+          for file in PROPOSAL.md A1_SOURCE_COVERAGE.json P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_ARGUMENT.json A1_KNOWLEDGE.json; do
+            cp "../materials/$records/$file" "$records/$file"
+          done
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'PY'
+          from hashlib import sha256
+          import json, os, re
+          from pathlib import Path
+          from shutil import copyfile
+          from subprocess import check_output
+          from runtime import Runtime
+          
+          temp=Path(os.environ['RUNNER_TEMP'])
+          store=temp/'current/store'
+          def read(p): return json.loads(Path(p).read_bytes())
+          def git(repo, *args): return check_output(['git','-C',repo,*args],text=True).strip()
+          for delta in ('registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure',
+                        'spacing-register','spacing-bound','spacing-verified','spacing-semantic','audit-failure','shared-findings',
+                        'exact-preflight','exact-registration','exact-verification','followons-block'):
+              for folder in ('events','artifacts'):
+                  for p in (temp/delta/folder).glob('*.json'):
+                      assert not (store/folder/p.name).exists()
+                      copyfile(p,store/folder/p.name)
+          rt=Runtime(store,Path.cwd())
+          previous=read(temp/'followons-block/blocked.json')
+          assert rt.store.head==previous['head']
+          original=rt.store.events()
+          old_artifacts={p.name for p in (store/'artifacts').glob('*.json')}
+          work=previous['work']
+          s=rt.state(work)
+          assert not rt.integrity(s) and not s['external']
+          assert previous['candidate']==s['candidate_sha']
+          old_ids=['A1-SHARED-PUBLISHED-CHAPTER-ORDER','A1-SHARED-DEDICATED-DECISION-COVERAGE']
+          assert {*old_ids,previous['issue']} <= set(s['issues'])
+          baseline=previous['currentPublic']; candidate=previous['followonsCandidate']
+          fixed=git('../fixed-check','rev-parse','HEAD')
+          assert fixed=='7ec7e5d799d783aa5b5c28c1c8cf767c76d4e59c' and git('../fixed-check','rev-parse','HEAD^')==candidate
+          test='src/data/textbook/math/mathReviewIntegrity.test.ts'
+          assert git('../fixed-check','diff','--name-only','HEAD^','HEAD').splitlines()==[test]
+          def verified_log(label,source):
+              base=temp/label
+              assert (base/'source-sha.txt').read_text().strip()==source
+              log=(base/'shared-vitest.log').read_text()
+              return re.sub(r'\x1b\[[0-9;]*[A-Za-z]','',log)
+          published_log=verified_log('shared-live',baseline)
+          candidate_log=verified_log('shared-candidate',candidate)
+          failure="math-counting-c03: first item should be strongly scaffolded: expected 'medium' to be 'strong'"
+          assert failure in published_log and failure in candidate_log
+          assert '3 failed | 925 passed (928)' in published_log
+          assert '1 failed | 927 passed (928)' in candidate_log
+          for i,n in ((3,8),(4,5),(5,6)):
+              path=Path(f'src/data/textbook/math/counting/c0{i}Lesson.ts')
+              text=(Path('../live-followons')/path).read_text()
+              assert len(re.findall(r'"scaffoldLevel": "medium"',text))==n
+          record=Path('a1-c03-c05-shared-check-finding.json')
+          record.write_text(json.dumps(dict(work=work,baseline=baseline,observedCandidate=candidate,
+              repairCandidate=fixed,reproductionRun=46338903591,cause=failure,baselinePassed=925,candidatePassed=927,
+              originalTwoChecksCandidate='PASS',repairPath=test,approvedScope='single common test file',
+              publishedLessonChange=False,deploymentAuthorized=False),indent=2)+'\n')
+          ref=rt.evidence(work,'file',dict(path=record.as_posix(),sha256=sha256(record.read_bytes()).hexdigest()),
+              source_ref='github-actions:'+os.environ['GITHUB_RUN_ID']+':shared-review-test-reproduction',
+              verification_level='local_execution')
+          issue=rt.issue(work,dict(id='A1-SHARED-COUNTING-GUIDED-CHOICES',block='A1',version=candidate,
+              root_cause='The previous generic first-item scaffold rule rejects the approved C03–C05 three-choice reading flow.',
+              description='Confirm guides, choices and hints in the shared test while preserving the published reading flows.',
+              evidence_refs=[ref]))
+          assert issue=='A1-SHARED-COUNTING-GUIDED-CHOICES'
+          assert not rt.state(work)['external']
+          out=temp/'followons-scaffold-register'
+          for folder in ('events','artifacts'): (out/folder).mkdir(parents=True)
+          copyfile(record,out/record.name)
+          for e in rt.store.events()[len(original):]:
+              f=f"{e['seq']:08d}-{e['id']}.json"
+              copyfile(store/'events'/f,out/'events'/f)
+          for path in (store/'artifacts').glob('*.json'):
+              if path.name not in old_artifacts: copyfile(path,out/'artifacts'/path.name)
+          (out/'scaffold.json').write_text(json.dumps(dict(work=work,priorHead=original[-1]['hash'],head=rt.store.head,
+              baseline=baseline,observedCandidate=candidate,reviewCandidate=fixed,issues=[*old_ids,issue],
+              previousBaselineIssue=previous['issue'],deploymentAuthorized=False),indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-followons-scaffold-register-delta
+          path: ${{ runner.temp }}/followons-scaffold-register/
+          if-no-files-found: error

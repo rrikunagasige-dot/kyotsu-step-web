@@ -1,10 +1,11 @@
-name: Register the approved P-005 review materials
+name: Recheck P-005 against the approved guide
 on:
   push:
     branches: [work/geometry-p005-design-review-20261130]
     paths:
       - .github/workflows/math-geometry-p005-source-review.yml
       - work/items/W-MATH-GEOMETRY-P005-20261130/P005_REGISTER.py
+      - work/items/W-MATH-GEOMETRY-P005-20261130/P005_GUIDE_RECHECK.json
 permissions:
   contents: read
   actions: read
@@ -12,17 +13,17 @@ concurrency:
   group: math-geometry-p005-source-review
   cancel-in-progress: false
 jobs:
-  register-source:
+  recheck-source:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
-      P005_RECORDS: 64550fb9090ad8013ecd70586090bc0d4383ccd7
-      P004_ARCHIVE_HASH: 4471dbde49eb60096dad64a55345c68766cb257d86f1dab1a9eea06a388ce549
+      PRIOR_TIP: 5367c5860357d017413b4359764dc40462a1ad5c
+      PRIOR_ARCHIVE_HASH: d24d6cecf9a666b6217987db319de0c31670ed3070e80fa76829624ddd059999
       PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 5
+          fetch-depth: 2
           persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
@@ -34,30 +35,30 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46290464800
-          name: math-geometry-p004-review-46290464800
-          path: ${{ runner.temp }}/p004
-      - name: Validate and register the approved source
+          run-id: 46335201394
+          name: math-geometry-p005-source-46335201394
+          path: ${{ runner.temp }}/prior
+      - name: Verify evidence and append the source result
         shell: bash
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git merge-base --is-ancestor "$P005_RECORDS" HEAD
+          test "$(git rev-parse HEAD^)" = "$PRIOR_TIP"
           folder=work/items/W-MATH-GEOMETRY-P005-20261130
-          diff -u <(printf '%s\n' .github/workflows/math-geometry-p005-source-review.yml "$folder/P005_REGISTER.py" "$folder/P005_SOURCE_PREFLIGHT.py" | sort) <(git diff --name-only "$P005_RECORDS" HEAD | sort)
-          archive="$RUNNER_TEMP/p004/math-geometry-p004-review.tar.gz"
-          printf '%s  %s\n' "$P004_ARCHIVE_HASH" "$archive" | sha256sum --check
-          out="$(mktemp -d "$RUNNER_TEMP/math-geometry-p005.XXXXXX")"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-p005-source-review.yml "$folder/P005_REGISTER.py" "$folder/P005_GUIDE_RECHECK.json" | sort) <(git diff --name-only HEAD^ HEAD | sort)
+          archive="$RUNNER_TEMP/prior/math-geometry-p005-source.tar.gz"
+          printf '%s  %s\n' "$PRIOR_ARCHIVE_HASH" "$archive" | sha256sum --check
+          out="$(mktemp -d "$RUNNER_TEMP/math-geometry-p005-recheck.XXXXXX")"
           tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$out"
           pnpm install --frozen-lockfile --ignore-scripts
-          python3 -B "$folder/P005_REGISTER.py" --root . --store "$out/store" --preflight "$folder/P005_SOURCE_PREFLIGHT.py" --out "$out/p005-source.json"
-          tar -C "$out" -czf "$RUNNER_TEMP/math-geometry-p005-source.tar.gz" store p005-source.json
-          (cd "$RUNNER_TEMP" && sha256sum math-geometry-p005-source.tar.gz > math-geometry-p005-source.sha256)
+          python3 -B "$folder/P005_REGISTER.py" --root . --store "$out/store" --commit "$GITHUB_SHA" --out "$out/p005-source-recheck.json"
+          tar -C "$out" -czf "$RUNNER_TEMP/math-geometry-p005-source-recheck.tar.gz" store p005-source-recheck.json
+          (cd "$RUNNER_TEMP" && sha256sum math-geometry-p005-source-recheck.tar.gz > math-geometry-p005-source-recheck.sha256)
       - uses: actions/upload-artifact@v4
         with:
-          name: math-geometry-p005-source-${{ github.run_id }}
+          name: math-geometry-p005-source-recheck-${{ github.run_id }}
           path: |
-            ${{ runner.temp }}/math-geometry-p005-source.tar.gz
-            ${{ runner.temp }}/math-geometry-p005-source.sha256
+            ${{ runner.temp }}/math-geometry-p005-source-recheck.tar.gz
+            ${{ runner.temp }}/math-geometry-p005-source-recheck.sha256
           if-no-files-found: error

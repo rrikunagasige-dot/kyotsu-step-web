@@ -2,7 +2,7 @@ name: Register the reviewed A1 candidate and exact evidence
 on:
   push:
     branches: [work/geometry-a1-2755-ledger-20261130]
-    paths: [.github/workflows/math-geometry-a1-2755-ledger.yml]
+    paths: [.github/workflows/math-geometry-a1-2755-ledger.yml, work/items/W-MATH-GEOMETRY-A1-2755-REAUDIT-20261130/A1_REGISTER.py]
 permissions:
   contents: read
   actions: read
@@ -28,6 +28,14 @@ jobs:
           ref: ${{ env.CANDIDATE }}
           persist-credentials: false
           path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Restore the prior ledger and register the exact reviewed source
         shell: bash
         env:
@@ -45,7 +53,10 @@ jobs:
           from pathlib import Path
           import sys
           record = json.loads(Path(sys.argv[1]).read_bytes())["releaseIntegration"]
-          for artifact in [*(item["id"] for item in record["historyArchives"]), record["capture"]["artifact"]]:
+          ids = [*(item["id"] for item in record["historyArchives"]), record["capture"]["artifact"]]
+          if record.get("resumption"):
+              ids.append(record["resumption"]["artifact"])
+          for artifact in ids:
               if type(artifact) is not int or artifact <= 0:
                   raise ValueError("invalid artifact id")
               print(artifact)
@@ -55,6 +66,7 @@ jobs:
               -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
               "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o "$workspace/archives/$id.zip"
           done < "$workspace/ids.txt"
+          (cd source && pnpm install --frozen-lockfile --ignore-scripts)
           python3 -B "runner/$RECORDS/A1_REGISTER.py" --root source --archives "$workspace/archives" \
             --store "$workspace/store" --plan "runner/$RECORDS/A1_REAUDIT_PLAN.json" \
             --out "$workspace/delta/registration.json" --delta "$workspace/delta"

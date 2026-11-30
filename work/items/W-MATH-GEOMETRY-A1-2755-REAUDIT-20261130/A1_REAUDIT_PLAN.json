@@ -331,6 +331,13 @@
     "registrationApproval": {
       "answer": "3ファイルの掲載と関連Workへの正式登録を承認する",
       "reference": "request_user_input_async/call_80b81964f854433c8df47f2968b483a7/question/0"
+    },
+    "resumption": {
+      "artifact": 15342200401,
+      "archiveSha256": "71540daa6cf9d39cd6dab547a58348b6d94a0d001ab082f3eff4c26a00cc21a1",
+      "head": "cdfc2569ee4ba62067458ac7da714454e03603c126d7c039bd9ba1bd02fe6965",
+      "answer": "8件の照合とA1の正式審査を並行して進める",
+      "reference": "request_user_input_async/call_ea30041782f54ba59bd5d61e524e5754/question/0"
     }
   }
 }

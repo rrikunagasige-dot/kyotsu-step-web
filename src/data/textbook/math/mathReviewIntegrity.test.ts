@@ -6,12 +6,29 @@ import n09Compiled from './numbers/n09ConstructionCompiled.json'
 import n10Compiled from './numbers/n10ConstructionCompiled.json'
 const nestedFor = (id: string) => id === n09Compiled.unitId ? n09Compiled : id === n10Compiled.unitId ? n10Compiled : undefined
 
-const countingFollowonCases = [
-  { unitId: 'math-counting-c03', firstItemId: 'c03-01', openingFigureId: 'c03-match-opening', itemCount: 8 },
-  { unitId: 'math-counting-c04', firstItemId: 'c04-01', openingFigureId: 'c04-dice-grid-empty', itemCount: 5 },
-  { unitId: 'math-counting-c05', firstItemId: 'c05-01', openingFigureId: 'c05-snack-first-branch', itemCount: 6 },
+const guidedCountingCases = [
+  ['c02', 4, 'c02-three-sets-thirty', 'c02-heading', 'c02-intro'],
+  ['c03', 8, 'c03-match-opening', 'c03-01-heading', 'c03-01-intro'],
+  ['c04', 5, 'c04-dice-grid-empty', 'c04-01-heading', 'c04-01-intro'],
+  ['c05', 6, 'c05-snack-first-branch', 'c05-01-heading', 'c05-01-intro'],
+  ['c06', 8, 'c06-sets-givens', 'c06-01-heading', 'c06-01-intro'],
+  ['c06-e2', 2, 'c06-e2-ext-sets-givens', 'c06-e2-heading', 'c06-e2-intro'],
+  ['c06-e3', 3, 'c06-e3-ext-multiples-interval', 'c06-e3-heading', 'c06-e3-intro'],
+  ['c06-e4', 2, 'c06-e4-ext-coins-inventory', 'c06-e4-heading', 'c06-e4-intro'],
+  ['c07', 5, 'c07-cards-two-slots', 'c07-01-heading', 'c07-01-intro'],
+  ['c08', 3, 'c08-circle-rotations', 'c08-01-heading', 'c08-01-intro'],
+  ['c09', 3, 'c09-repeat-word-slots', 'c09-01-heading', 'c09-01-intro'],
+  ['c10', 4, 'c10-representative-orders', 'c10-01-heading', 'c10-01-intro'],
+  ['c11', 4, 'c11-class-rosters', 'c11-01-heading', 'c11-01-intro'],
+  ['c12', 5, 'c12-letter-number-slots', 'c12-01-heading', 'c12-01-intro'],
+  ['c13', 4, 'c13-fruit-separator-unlabelled', 'c13-01-heading', 'c13-01-intro'],
+  ['c14', 7, 'c14-alternate-line-empty', 'c14-01-heading', null],
+  ['c14-e2', 2, 'c14-e2-ext-subset-four-elements', 'c14-e2-heading', 'c14-e2-intro'],
+  ['c14-e6', 2, 'c14-e6-ext-beads-joined-red', 'c14-e6-heading', 'c14-e6-intro'],
 ] as const
-const countingFollowonIds = new Set<string>(countingFollowonCases.map(({ unitId }) => unitId))
+const guidedCountingUnitIds = new Set<string>(
+  guidedCountingCases.map(([code]) => `math-counting-${code}`),
+)
 
 function normalize(value: string) {
   return value
@@ -150,8 +167,10 @@ describe('math textbook review integrity', () => {
     }
   })
 
-  it.each(countingFollowonCases)('keeps the guided opening and three choices for $unitId',
-    ({ unitId, firstItemId, openingFigureId, itemCount }) => {
+  it.each(guidedCountingCases)('keeps the guided opening and three choices for math-counting-%s',
+    (code, itemCount, openingFigureId, headingId, introductionId) => {
+      const unitId = `math-counting-${code}`
+      const firstItemId = `${code}-01`
       const unit = mathTextbookUnits.find((candidate) => candidate.unitId === unitId)!
       expect(unit.status).toBe('review')
       expect(unit.sections).toHaveLength(1)
@@ -159,18 +178,17 @@ describe('math textbook review integrity', () => {
       expect(section.items).toHaveLength(itemCount)
       expect(section.items[0].id).toBe(firstItemId)
 
-      const headingIndex = section.readingFlow.findIndex((block) =>
-        block.type === 'heading' && block.id === `${firstItemId}-heading`)
-      const introIndex = section.readingFlow.findIndex((block) =>
-        block.type === 'paragraph' && block.id === `${firstItemId}-intro`)
-      const figureIndex = section.readingFlow.findIndex((block) =>
-        block.type === 'figure' && block.figureId === openingFigureId)
-      const firstPromptIndex = section.readingFlow.findIndex((block) =>
-        'parts' in block && block.parts.some((part) => part.type === 'choice' && part.itemId === firstItemId))
-      expect(headingIndex).toBeGreaterThanOrEqual(0)
-      expect(introIndex).toBeGreaterThan(headingIndex)
-      expect(figureIndex).toBeGreaterThan(introIndex)
-      expect(firstPromptIndex).toBeGreaterThan(figureIndex)
+      const opening = [
+        { type: 'heading', id: headingId },
+        ...(introductionId ? [{ type: 'paragraph', id: introductionId }] : []),
+        { type: 'figure', figureId: openingFigureId },
+        {
+          type: 'paragraph',
+          id: `${firstItemId}-prompt`,
+          parts: expect.arrayContaining([expect.objectContaining({ type: 'choice', itemId: firstItemId })]),
+        },
+      ]
+      expect(section.readingFlow.slice(0, opening.length)).toMatchObject(opening)
       expect(section.figures.find((figure) => figure.id === openingFigureId)?.alt.trim()).toBeTruthy()
 
       for (const item of section.items) {
@@ -186,7 +204,7 @@ describe('math textbook review integrity', () => {
 
   it('keeps support fading from strong toward medium/light in the remaining review units', () => {
     for (const unit of mathTextbookUnits.filter((candidate) =>
-      candidate.status === 'review' && !countingFollowonIds.has(candidate.unitId))) {
+      candidate.status === 'review' && !guidedCountingUnitIds.has(candidate.unitId))) {
       const items = unit.constructionLessonVersion ? nestedFor(unit.unitId)!.nodeDesign.filter(n => n.parts.length) : unit.sections.flatMap((section) => section.items)
       expect(items[0]?.scaffoldLevel, `${unit.unitId}: first item should be strongly scaffolded`).toBe('strong')
       expect(

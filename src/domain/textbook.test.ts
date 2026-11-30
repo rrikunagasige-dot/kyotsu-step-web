@@ -55,7 +55,10 @@ describe('textbook learning state', () => {
       chapterTitle: '図形と計量',
     })
     expect(chapters[2].units.map((candidate) => [candidate.unitId, candidate.chapter?.unitCode]))
-      .toEqual([['math-geometry-acute-trig-a1', '4A1']])
+      .toEqual([
+        ['math-geometry-acute-trig-a1', '4A1'],
+        ['math-geometry-acute-trig-9-13', '4A2-A3'],
+      ])
   })
 
   it('normalizes spacing, unicode minus and vector marks for formula entry', () => {

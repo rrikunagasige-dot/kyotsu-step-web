@@ -1,0 +1,346 @@
+{
+  "edition": "数Ⅰ711",
+  "guidePrintedPages": [
+    151,
+    152,
+    153,
+    154,
+    155
+  ],
+  "textbookPagesDirectlyChecked": false,
+  "draftSha256": "bc6f573816c4e5aaec094342b2aef80bbfebdb967b8c5a02918f812b07bd09d0",
+  "figures": {
+    "C2_BH_DIFFERENCE_320.png": "6d9204f26bfe90092f009f945776823ba9e5d540346926f604f2b37c576b73e5",
+    "C2_FOOT_COINCIDENCE_320.png": "7e49774e15f949b01596967940fa5316e36d731567ab9e83b260cb9fea748481"
+  },
+  "questionCount": 22,
+  "blocks": [
+    {
+      "id": "guide-screen-46",
+      "kind": "reference-group",
+      "screen": 46,
+      "guidePages": [
+        151,
+        152
+      ],
+      "textbookPages": [
+        127,
+        128
+      ],
+      "basis": "余弦定理の式と、座標からの学習用の導出"
+    },
+    {
+      "id": "guide-screen-47",
+      "kind": "reference-group",
+      "screen": 47,
+      "guidePages": [
+        151
+      ],
+      "textbookPages": [
+        128
+      ],
+      "basis": "問20　二辺と挟角"
+    },
+    {
+      "id": "guide-screen-48",
+      "kind": "reference-group",
+      "screen": 48,
+      "guidePages": [
+        151,
+        152
+      ],
+      "textbookPages": [
+        128
+      ],
+      "basis": "問21　三辺と内角"
+    },
+    {
+      "id": "guide-screen-49",
+      "kind": "reference-group",
+      "screen": 49,
+      "guidePages": [
+        152,
+        153
+      ],
+      "textbookPages": [
+        129
+      ],
+      "basis": "問22・23　指定角と最大角"
+    },
+    {
+      "id": "guide-screen-50",
+      "kind": "reference-group",
+      "screen": 50,
+      "guidePages": [
+        154,
+        155
+      ],
+      "textbookPages": [
+        130
+      ],
+      "basis": "問24　残りの辺と内角"
+    }
+  ],
+  "coverage": [
+    {
+      "sourceId": "guide-screen-46",
+      "nodeIds": [
+        "C2-S01A",
+        "C2-S01B",
+        "C2-S01C",
+        "C2-S01D"
+      ],
+      "disposition": "taught",
+      "reason": "余弦定理の式と、座標からの学習用の導出"
+    },
+    {
+      "sourceId": "guide-screen-47",
+      "nodeIds": [
+        "C2-S02A",
+        "C2-S02B"
+      ],
+      "disposition": "taught",
+      "reason": "問20　二辺と挟角"
+    },
+    {
+      "sourceId": "guide-screen-48",
+      "nodeIds": [
+        "C2-S03A",
+        "C2-S03B",
+        "C2-S03C",
+        "C2-S03D"
+      ],
+      "disposition": "taught",
+      "reason": "問21　三辺と内角"
+    },
+    {
+      "sourceId": "guide-screen-49",
+      "nodeIds": [
+        "C2-S04A",
+        "C2-S04B",
+        "C2-S04C",
+        "C2-S04D"
+      ],
+      "disposition": "taught",
+      "reason": "問22・23　指定角と最大角"
+    },
+    {
+      "sourceId": "guide-screen-50",
+      "nodeIds": [
+        "C2-S05A",
+        "C2-S05B",
+        "C2-S05C",
+        "C2-S05D",
+        "C2-S05E",
+        "C2-S05F",
+        "C2-S05G",
+        "C2-S05H"
+      ],
+      "disposition": "taught",
+      "reason": "問24　残りの辺と内角"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "C2-S01A",
+      "sourceRefs": [
+        "guide-screen-46"
+      ]
+    },
+    {
+      "id": "C2-S01B",
+      "sourceRefs": [
+        "guide-screen-46"
+      ]
+    },
+    {
+      "id": "C2-S01C",
+      "sourceRefs": [
+        "guide-screen-46"
+      ]
+    },
+    {
+      "id": "C2-S01D",
+      "sourceRefs": [
+        "guide-screen-46"
+      ]
+    },
+    {
+      "id": "C2-S02A",
+      "sourceRefs": [
+        "guide-screen-47"
+      ]
+    },
+    {
+      "id": "C2-S02B",
+      "sourceRefs": [
+        "guide-screen-47"
+      ]
+    },
+    {
+      "id": "C2-S03A",
+      "sourceRefs": [
+        "guide-screen-48"
+      ]
+    },
+    {
+      "id": "C2-S03B",
+      "sourceRefs": [
+        "guide-screen-48"
+      ]
+    },
+    {
+      "id": "C2-S03C",
+      "sourceRefs": [
+        "guide-screen-48"
+      ]
+    },
+    {
+      "id": "C2-S03D",
+      "sourceRefs": [
+        "guide-screen-48"
+      ]
+    },
+    {
+      "id": "C2-S04A",
+      "sourceRefs": [
+        "guide-screen-49"
+      ]
+    },
+    {
+      "id": "C2-S04B",
+      "sourceRefs": [
+        "guide-screen-49"
+      ]
+    },
+    {
+      "id": "C2-S04C",
+      "sourceRefs": [
+        "guide-screen-49"
+      ]
+    },
+    {
+      "id": "C2-S04D",
+      "sourceRefs": [
+        "guide-screen-49"
+      ]
+    },
+    {
+      "id": "C2-S05A",
+      "sourceRefs": [
+        "guide-screen-50"
+      ]
+    },
+    {
+      "id": "C2-S05B",
+      "sourceRefs": [
+        "guide-screen-50"
+      ]
+    },
+    {
+      "id": "C2-S05C",
+      "sourceRefs": [
+        "guide-screen-50"
+      ]
+    },
+    {
+      "id": "C2-S05D",
+      "sourceRefs": [
+        "guide-screen-50"
+      ]
+    },
+    {
+      "id": "C2-S05E",
+      "sourceRefs": [
+        "guide-screen-50"
+      ]
+    },
+    {
+      "id": "C2-S05F",
+      "sourceRefs": [
+        "guide-screen-50"
+      ]
+    },
+    {
+      "id": "C2-S05G",
+      "sourceRefs": [
+        "guide-screen-50"
+      ]
+    },
+    {
+      "id": "C2-S05H",
+      "sourceRefs": [
+        "guide-screen-50"
+      ]
+    }
+  ],
+  "operation": [
+    {
+      "width": 320,
+      "questionsVerified": 22,
+      "incorrectOptionsVerified": 44,
+      "restartsVerified": [
+        "c2-S01B",
+        "c2-S05G",
+        "c2-S05H"
+      ]
+    },
+    {
+      "width": 390,
+      "questionsVerified": 22,
+      "incorrectOptionsVerified": 44,
+      "restartsVerified": [
+        "c2-S01B",
+        "c2-S05G",
+        "c2-S05H"
+      ]
+    },
+    {
+      "width": 430,
+      "questionsVerified": 22,
+      "incorrectOptionsVerified": 44,
+      "restartsVerified": [
+        "c2-S01B",
+        "c2-S05G",
+        "c2-S05H"
+      ]
+    },
+    {
+      "width": 1440,
+      "questionsVerified": 22,
+      "incorrectOptionsVerified": 44,
+      "restartsVerified": [
+        "c2-S01B",
+        "c2-S05G",
+        "c2-S05H"
+      ]
+    }
+  ],
+  "coordinates": {
+    "acute": [
+      1.8,
+      2.4,
+      5
+    ],
+    "right": [
+      0,
+      3,
+      5
+    ],
+    "obtuse": [
+      -1.8,
+      2.4,
+      5
+    ],
+    "footAfterB": [
+      3,
+      4,
+      2
+    ],
+    "footAtB": [
+      3,
+      4,
+      3
+    ]
+  }
+}

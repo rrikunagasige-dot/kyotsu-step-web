@@ -1,0 +1,131 @@
+.geometry-study {
+  max-inline-size: 46rem;
+  margin-inline: auto;
+}
+
+.geometry-study-chapter {
+  margin-block-end: 0.25rem;
+  color: var(--muted-text, #536173);
+}
+
+.geometry-study-stage,
+.geometry-study-feedback {
+  display: grid;
+  gap: 0.9rem;
+  min-inline-size: 0;
+  line-height: 1.7;
+}
+
+.geometry-study-stage :is(h2, h3, h4, p) {
+  margin: 0;
+}
+
+.geometry-study-stage :is(h2, h3):focus {
+  outline: none;
+}
+
+.geometry-study-feedback {
+  justify-items: start;
+}
+
+.geometry-study-drawing {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+}
+
+.geometry-study-drawing svg {
+  display: block;
+  inline-size: min(100%, 24rem);
+}
+
+.geometry-study-drawing :is(polyline, path, line) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.geometry-study-drawing text {
+  fill: currentColor;
+  text-anchor: middle;
+  font: 600 15px system-ui, sans-serif;
+}
+
+.geometry-study-drawing .geometry-study-arc {
+  stroke: #4a73b1;
+}
+
+.geometry-study-drawing .geometry-study-guide {
+  stroke: #65758a;
+  stroke-dasharray: 6 5;
+}
+
+.geometry-study-drawing .geometry-study-emphasis {
+  stroke: #23588e;
+  stroke-width: 4;
+}
+
+.geometry-study-table {
+  inline-size: 100%;
+  max-inline-size: 34rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.geometry-study-table caption {
+  margin-block-end: 0.4rem;
+  font-weight: 650;
+  text-align: start;
+}
+
+.geometry-study-table :is(th, td) {
+  padding: 0.4rem 0.2rem;
+  border-block-end: 1px solid #8091a5;
+  text-align: center;
+}
+
+.geometry-study-table [data-answer='true'] {
+  font-weight: 750;
+  color: #164e76;
+  background: #d9effa;
+}
+
+.geometry-study-stage fieldset {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0 0 0.65rem;
+  padding: 0;
+  border: 0;
+}
+
+.geometry-study-choice {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  gap: 0.65rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #8091a5;
+  border-radius: 0.6rem;
+}
+
+.geometry-study-choice:has(:checked) {
+  border-color: #386eac;
+  box-shadow: inset 0 0 0 1px #386eac;
+}
+
+.geometry-study-choice:focus-within {
+  outline: 2px solid #23588e;
+  outline-offset: 2px;
+}
+
+.geometry-study-status:empty {
+  margin-block-start: -0.9rem;
+}
+
+.geometry-study-reset {
+  justify-self: start;
+}

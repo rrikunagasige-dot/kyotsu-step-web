@@ -25,8 +25,9 @@ import { mathQuantifierUnit } from './proposition/quantifierLesson'
 import { mathFunctionConditionsUnit } from './function/functionConditionsLesson'
 import { mathPropositionProofUnit } from './proposition/propositionProofLesson'
 import { acuteTrigA1Unit } from './geometry/acuteTrigA1Lesson'
+import { acuteTrigA2A3Unit } from './geometry/acuteTrigA2A3Lesson'
 
-export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathNumbersNE01Unit, mathNumbersNE02Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathQuadraticQF01Unit, acuteTrigA1Unit, mathCountingC01Unit, mathCountingC03Unit, mathCountingC04Unit, mathCountingC05Unit]
+export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathNumbersNE01Unit, mathNumbersNE02Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathQuadraticQF01Unit, acuteTrigA1Unit, acuteTrigA2A3Unit, mathCountingC01Unit, mathCountingC03Unit, mathCountingC04Unit, mathCountingC05Unit]
 
 export { mathTextbookTopics, mathTextbookTopicForUnit, mathTextbookTopicHasAllUnits, mathTextbookNextUnitId } from './mathCatalog'
 export { mathCountingBasicOrder } from './mathCatalog'

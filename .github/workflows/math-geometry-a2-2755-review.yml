@@ -1,0 +1,52 @@
+name: Check geometry screens 9–13 against the current app
+on:
+  push:
+    branches: [work/geometry-a2-2755-review-20261130]
+    paths: [.github/workflows/math-geometry-a2-2755-review.yml]
+permissions:
+  contents: read
+jobs:
+  candidate-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BASE: 27557afb8272c133dfb0f80a43eafcbe7a907a38
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_PREVIEW_COMMIT: ${{ github.sha }}
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the exact candidate and its existing learner routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-2755-review.yml e2e/acute-trig-a2-a3.spec.ts src/components/textbook/AcuteTrigA2A3ReadingFlow.tsx src/components/textbook/acute-trig-a2-a3-reading.css src/data/textbook/math/geometry/acuteTrigA2A3Lesson.ts src/data/textbook/math/index.ts src/data/textbook/math/mathCatalog.test.ts src/data/textbook/math/mathCatalog.ts src/pages/TextbookUnitPage.tsx src/stores/useAppStore.ts | sort) <(git diff --name-only "$BASE" HEAD | sort)
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          pnpm exec playwright install --with-deps chromium
+          out="$RUNNER_TEMP/a2-review"
+          mkdir -p "$out"
+          git rev-parse HEAD > "$out/source-sha.txt"
+          printf '%s\n' "$BASE" > "$out/baseline-sha.txt"
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$out/dist-sha256.txt"
+          pnpm exec vitest run src/data/textbook/math/mathCatalog.test.ts | tee "$out/catalog.log"
+          pnpm exec playwright test e2e/acute-trig-a1.spec.ts e2e/acute-trig-a2-a3.spec.ts e2e/math-counting-c01.spec.ts e2e/math-counting-followons.spec.ts --project=mobile-chromium --project=desktop-chromium --workers=2 --retries=0 --reporter=list | tee "$out/browser.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a2-2755-review-evidence
+          path: ${{ runner.temp }}/a2-review/
+          if-no-files-found: error

@@ -1,0 +1,178 @@
+name: Publish the authorized Math A counting chapter
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/counting-chapter-main-deploy.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  CHAPTER_SOURCE: acef5f0bda202e13142c3881489467ad916e7735
+  CHAPTER_CI_PARENT: ad91043d140e3077c5d0680ae37d315dbd242da1
+  CHAPTER_PUBLIC_BASE: 27557afb8272c133dfb0f80a43eafcbe7a907a38
+  CHAPTER_PUBLISHER_BASE: 07fe93f2d70c32b7ad02fbb2f8a1e60eecee1722
+  CHAPTER_APP_TREE: 0eb589c148c123f1b874a402ef3baac858c0df50
+  CHAPTER_AUDIT: '7bda9e26162b4d7cfe68f46db9c5ed76078dfe566fa787490fea9342989b230b'
+  CHAPTER_AUTHORIZATION: '95abf87a2d56eb76bf1916509962af80b7c850e64111273fd8dc32124a65edb4'
+  CHAPTER_SITE: https://rrikunagasige-dot.github.io/kyotsu-step-web/
+  VITE_BASE_PATH: /kyotsu-step-web/
+  VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+  VITE_PREVIEW_COMMIT: acef5f0bda202e13142c3881489467ad916e7735
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      previous_manifest_sha: ${{ steps.baseline.outputs.previous_manifest_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          path: driver
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CHAPTER_SOURCE }}
+          fetch-depth: 2
+          path: app
+          persist-credentials: false
+      - name: Verify the exact driver, release source and current public app
+        id: baseline
+        working-directory: app
+        run: |
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git -C ../driver rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../driver rev-parse HEAD^)" = "$CHAPTER_PUBLISHER_BASE"
+          test "$(git -C ../driver diff --name-only HEAD^ HEAD)" = .github/workflows/counting-chapter-main-deploy.yml
+          test "$(git rev-parse HEAD)" = "$CHAPTER_SOURCE"
+          test "$(git rev-parse HEAD^)" = "$CHAPTER_CI_PARENT"
+          [[ "$CHAPTER_AUDIT" =~ ^[0-9a-f]{64}$ && "$CHAPTER_AUTHORIZATION" =~ ^[0-9a-f]{64}$ ]]
+          export GIT_INDEX_FILE="$RUNNER_TEMP/chapter-publisher-index"
+          git read-tree HEAD
+          git update-index --force-remove -- .github/workflows/c01-browser-evidence.yml .github/workflows/counting-followons-evidence.yml .github/workflows/counting-chapter-evidence.yml
+          test "$(git write-tree)" = "$CHAPTER_APP_TREE"
+          curl -fsS --max-time 25 "${CHAPTER_SITE}release.json?chapter-preflight=$GITHUB_RUN_ID" > "$RUNNER_TEMP/chapter-previous-release.json"
+          node - "$RUNNER_TEMP/chapter-previous-release.json" <<'NODE'
+          const crypto = require('node:crypto')
+          const p = require(process.argv[2])
+          const e = process.env
+          if (p.sourceSHA !== e.CHAPTER_PUBLIC_BASE || p.source_sha !== e.CHAPTER_PUBLIC_BASE ||
+              p.a1?.sourceSHA !== '1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68' || p.workflowSHA !== e.CHAPTER_PUBLISHER_BASE || p.c01?.sourceSHA !== '2880369fc1c4f0f818310b74e15abb10c1c4f1a1' || p.countingC03ToC05?.sourceSHA !== e.CHAPTER_PUBLIC_BASE ||
+              p.storageKey !== e.VITE_STORAGE_NAMESPACE) process.exit(1)
+          const request = {
+            applicationTree: e.CHAPTER_APP_TREE, baseline: e.CHAPTER_PUBLIC_BASE, candidate: e.CHAPTER_SOURCE,
+            materialAudit: e.CHAPTER_AUDIT, publisherParent: e.CHAPTER_PUBLISHER_BASE,
+            publisherWorkflow: '.github/workflows/counting-chapter-main-deploy.yml', releaseUnit: 'math-counting-chapter',
+            route: '#/learning/setup?mode=textbook&subject=math-1a', site: e.CHAPTER_SITE, storageKey: e.VITE_STORAGE_NAMESPACE,
+          }
+          const authorization = crypto.createHash('sha256').update(JSON.stringify(request, Object.keys(request).sort())).digest('hex')
+          if (authorization !== e.CHAPTER_AUTHORIZATION) process.exit(1)
+          NODE
+          digest=$(sha256sum "$RUNNER_TEMP/chapter-previous-release.json" | cut -d ' ' -f 1)
+          echo "previous_manifest_sha=$digest" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          package_json_file: app/package.json
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: app
+      - run: pnpm run typecheck && pnpm run build
+        working-directory: app
+      - run: pnpm exec vitest run src/data/textbook/math/counting/c01Lesson.test.ts src/data/textbook/math/mathCatalog.test.ts src/data/textbook/math/quadratic/qf01Lesson.test.tsx
+        working-directory: app
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: app
+      - name: Recheck both new and retained menu entries in the deployment build
+        working-directory: app
+        env:
+          E2E_USE_PREVIEW: '1'
+        run: pnpm exec playwright test e2e/math-counting-c01.spec.ts e2e/math-counting-followons.spec.ts e2e/math-counting-chapter.spec.ts e2e/acute-trig-a1.spec.ts --workers=2 --retries=0 --reporter=list
+      - name: Keep public progress and retained release metadata
+        working-directory: app
+        run: |
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/chapter-dist-sha256.txt"
+          node - "$RUNNER_TEMP/chapter-previous-release.json" "$RUNNER_TEMP/chapter-dist-sha256.txt" <<'NODE'
+          const fs = require('node:fs')
+          const crypto = require('node:crypto')
+          const prior = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
+          const distManifestSHA256 = crypto.createHash('sha256').update(fs.readFileSync(process.argv[3])).digest('hex')
+          const { CHAPTER_SOURCE, CHAPTER_PUBLIC_BASE, CHAPTER_APP_TREE, CHAPTER_AUDIT, CHAPTER_AUTHORIZATION, GITHUB_RUN_ID, GITHUB_SHA } = process.env
+          const release = {
+            ...prior, sourceSHA: CHAPTER_SOURCE, source_sha: CHAPTER_SOURCE, workflowSHA: GITHUB_SHA,
+            countingChapter: {
+              work: 'W-MATH-A-COUNTING-CHAPTER', releaseUnit: 'math-counting-chapter',
+              route: '#/learning/setup?mode=textbook&subject=math-1a', sourceSHA: CHAPTER_SOURCE,
+              lessons: 19, questions: 89, basicQuestions: 70, researchQuestions: 8, extensionQuestions: 11,
+              previousSourceSHA: CHAPTER_PUBLIC_BASE, applicationTree: CHAPTER_APP_TREE,
+              audit: CHAPTER_AUDIT, authorization: CHAPTER_AUTHORIZATION,
+              evidenceRun: 46339418984, run: Number(GITHUB_RUN_ID), distManifestSHA256,
+            },
+          }
+          fs.writeFileSync('dist/release.json', JSON.stringify(release, null, 2) + '\n')
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: counting-chapter-production-build-proof
+          path: |
+            ${{ runner.temp }}/chapter-dist-sha256.txt
+            ${{ runner.temp }}/chapter-previous-release.json
+            app/dist/release.json
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Recheck that no other release superseded the approved baseline
+        env:
+          PREVIOUS_MANIFEST_SHA: ${{ needs.build.outputs.previous_manifest_sha }}
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 25 "${CHAPTER_SITE}release.json?chapter-immediate=$GITHUB_RUN_ID" > "$RUNNER_TEMP/chapter-immediate-release.json"
+          printf '%s  %s\n' "$PREVIOUS_MANIFEST_SHA" "$RUNNER_TEMP/chapter-immediate-release.json" | sha256sum --check
+      - uses: actions/deploy-pages@v4
+        id: pages
+      - name: Verify the served release identity and preservation of A1
+        run: |
+          for attempt in $(seq 1 24); do
+            if curl -fsS --max-time 15 "${CHAPTER_SITE}release.json?chapter-hosted=$GITHUB_RUN_ID-$attempt" > "$RUNNER_TEMP/chapter-hosted-release.json" &&
+              node - "$RUNNER_TEMP/chapter-hosted-release.json" <<'NODE'
+          const p = require(process.argv[2])
+          const e = process.env
+          if (p.sourceSHA !== e.CHAPTER_SOURCE || p.source_sha !== e.CHAPTER_SOURCE ||
+              p.workflowSHA !== e.GITHUB_SHA || p.storageKey !== e.VITE_STORAGE_NAMESPACE ||
+              p.a1?.sourceSHA !== '1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68' || p.c01?.sourceSHA !== '2880369fc1c4f0f818310b74e15abb10c1c4f1a1' || p.countingC03ToC05?.sourceSHA !== e.CHAPTER_PUBLIC_BASE || p.countingChapter?.sourceSHA !== e.CHAPTER_SOURCE ||
+              p.countingChapter?.applicationTree !== e.CHAPTER_APP_TREE || p.countingChapter?.audit !== e.CHAPTER_AUDIT || p.countingChapter?.questions !== 89 || p.countingChapter?.lessons !== 19 ||
+              p.countingChapter?.authorization !== e.CHAPTER_AUTHORIZATION || p.countingChapter?.run !== Number(e.GITHUB_RUN_ID)) process.exit(1)
+          NODE
+            then exit 0; fi
+            sleep 5
+          done
+          exit 1

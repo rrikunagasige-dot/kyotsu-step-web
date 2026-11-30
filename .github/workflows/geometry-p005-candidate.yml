@@ -17,6 +17,8 @@ jobs:
       P005_EVIDENCE: .p005-evidence
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -34,7 +36,8 @@ jobs:
           pnpm run test > "$P005_EVIDENCE/unit.txt" 2>&1
           tests=$?
           printf 'typecheck=%s\nlint=%s\nunit=%s\n' "$types" "$lint" "$tests" | tee "$P005_EVIDENCE/common-results.txt"
-          tail -35 "$P005_EVIDENCE/unit.txt"
+          cat "$P005_EVIDENCE/lint.txt"
+          tail -65 "$P005_EVIDENCE/unit.txt"
       - name: Package pinned browser grading resources
         run: bash tools/geometry-p005/prepare-browser-grader.sh
       - run: pnpm run build
@@ -62,3 +65,22 @@ jobs:
           path: .p005-evidence/
           include-hidden-files: true
           if-no-files-found: error
+  published-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b32509c0a37c78d7b0f27c0341fa783840a859a7
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Record the same common checks at the published source
+        run: |
+          git rev-parse HEAD
+          pnpm run lint || true
+          pnpm run test || true

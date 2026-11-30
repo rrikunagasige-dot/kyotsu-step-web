@@ -1,0 +1,45 @@
+name: Compare the full-history common suite for the live and geometry candidate
+
+on:
+  push:
+    branches: ['work/math-geometry-a1-shared-findings-20261130']
+    paths: ['.github/workflows/geometry-a1-followons-shared-recheck.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  shared:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ['27557afb8272c133dfb0f80a43eafcbe7a907a38', '3b096042f7c8f0b4fb7c42c5bb5d012c6bff81b9']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.source }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run the same common suite on the live source and candidate
+        env:
+          EXAMINED_SOURCE: ${{ matrix.source }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/shared-evidence"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = "$EXAMINED_SOURCE"
+          git rev-parse HEAD > "$out/source-sha.txt"
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm exec vitest run --exclude src/data/physicsTaxonomy.test.ts --exclude src/domain/questionSchema.test.ts | tee "$out/shared-vitest.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-a1-followons-common-history-${{ matrix.source }}
+          path: ${{ runner.temp }}/shared-evidence/
+          if-no-files-found: error

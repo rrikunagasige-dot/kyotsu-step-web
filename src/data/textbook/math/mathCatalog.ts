@@ -1,4 +1,5 @@
 import { acuteTrigA1ChapterId, acuteTrigA1UnitId } from './geometry/acuteTrigA1Lesson'
+import { acuteTrigA4A5UnitId } from './geometry/acuteTrigA4A5Lesson'
 import { acuteTrigA2A3UnitId } from './geometry/acuteTrigA2A3Lesson'
 
 export type MathTextbookPracticeLink = {
@@ -42,6 +43,15 @@ export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
     flow: { ja: '特殊角 → 三角比表 → 測量', zh: '特殊角 → 三角比表 → 测量' },
     practiceLinks: [],
     unitIds: [acuteTrigA2A3UnitId],
+    learnerHeadings: [],
+  },
+  {
+    id: 'acute-trig-14-21',
+    chapterId: acuteTrigA1ChapterId,
+    label: { ja: '三角比の相互関係・余角', zh: '三角比的关系与余角' },
+    flow: { ja: '相互関係 → 余角 → 節末問題', zh: '三角比关系 → 余角 → 节末问题' },
+    practiceLinks: [],
+    unitIds: [acuteTrigA4A5UnitId],
     learnerHeadings: [],
   },
   {

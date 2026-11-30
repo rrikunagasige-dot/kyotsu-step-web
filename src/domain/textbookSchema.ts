@@ -31,6 +31,7 @@ export const TextbookItemSchema = z.object({
   acceptedAnswers: z.array(z.string().min(1)).default([]),
   answerType: TextbookAnswerTypeSchema.default('text'),
   choices: z.array(z.string().min(1)).min(2).optional(),
+  typedAnswer: z.enum(['fraction', 'radical']).optional(),
   purpose: TextbookQuestionPurposeSchema.optional(),
   scaffoldLevel: TextbookScaffoldLevelSchema.default('strong'),
   choiceCount: z.number().int().min(2).max(4).optional(),
@@ -213,7 +214,9 @@ export const TextbookUnitSchema = TextbookUnitBaseSchema.superRefine((unit, cont
       itemIds.add(item.id)
 
       if (unit.schemaVersion === '1.1' && unit.status === 'published') {
-        if (!item.choices?.length) {
+        if (item.typedAnswer) {
+          if (item.choices?.length) context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'items', itemIndex, 'choices'], message: '入力式の問いには choices を指定しません' })
+        } else if (!item.choices?.length) {
           context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'items', itemIndex, 'choices'], message: '公開済み schemaVersion 1.1 item には明示的な choices が必要です' })
         } else {
           const normalizedChoices = item.choices.map(normalizeChoiceValue)

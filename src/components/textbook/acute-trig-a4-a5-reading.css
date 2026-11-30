@@ -1,0 +1,5 @@
+.p005-input-label { display: block; font-weight: 600; }
+.p005-input { display: block; margin-block: 0.5rem; max-width: 100%; }
+.p005-nearest { font-weight: 700; background: #e2f3ed; }
+.geometry-study-figure .p005-triangle-emphasis { stroke: #16695c; stroke-width: 3; stroke-dasharray: 4 2; }
+.geometry-study-figure .p005-angle-emphasis { stroke: #16695c; stroke-width: 3; }

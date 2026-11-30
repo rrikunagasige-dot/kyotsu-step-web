@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { builtInQuestions, getBuiltInQuestion } from '../data/questions'
 import { builtInQuestionsZh } from '../data/questions.zh'
 import { acuteTrigA1UnitId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
+import { acuteTrigA4A5UnitId } from '../data/textbook/math/geometry/acuteTrigA4A5Lesson'
 import { acuteTrigA2A3UnitId } from '../data/textbook/math/geometry/acuteTrigA2A3Lesson'
 import type { LearningAttempt, LearningSession, SimulationAttempt, SimulationSession } from '../domain/attempts'
 import { activateLearningBlank, answerLearningBlank, createLearningSession, recordExplanationOpen, recordExplanationRead, revisitLearningBlank, toLearningAttempt } from '../domain/learning'
@@ -191,7 +192,7 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   resetProgress: () => {
     if (typeof localStorage !== 'undefined') {
       const scope = nestedStorageScope()
-      const geometryCursorPrefixes = [acuteTrigA1UnitId, acuteTrigA2A3UnitId]
+      const geometryCursorPrefixes = [acuteTrigA1UnitId, acuteTrigA2A3UnitId, acuteTrigA4A5UnitId]
         .map(unitId => `${scope}:textbook:${unitId}:r`)
       for (const key of Object.keys(localStorage)) {
         const isGeometryCursor = geometryCursorPrefixes.some(prefix =>

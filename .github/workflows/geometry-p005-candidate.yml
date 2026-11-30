@@ -1,0 +1,64 @@
+name: Geometry P005 candidate verification
+on:
+  push:
+    branches:
+      - work/geometry-p005-app-candidate-20261130
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-store
+      P005_BROWSER_GRADING: '1'
+      GEOMETRY_BASE_URL: http://127.0.0.1:4173
+      P005_EVIDENCE: .p005-evidence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: mkdir -p "$P005_EVIDENCE" && git rev-parse HEAD > "$P005_EVIDENCE/tested-sha.txt"
+      - name: Check application
+        run: |
+          set +e
+          pnpm run typecheck > "$P005_EVIDENCE/typecheck.txt" 2>&1
+          types=$?
+          pnpm run lint > "$P005_EVIDENCE/lint.txt" 2>&1
+          lint=$?
+          pnpm run test > "$P005_EVIDENCE/unit.txt" 2>&1
+          tests=$?
+          printf 'typecheck=%s\nlint=%s\nunit=%s\n' "$types" "$lint" "$tests" | tee "$P005_EVIDENCE/common-results.txt"
+          tail -35 "$P005_EVIDENCE/unit.txt"
+      - name: Package pinned browser grading resources
+        run: bash tools/geometry-p005/prepare-browser-grader.sh
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Check full lesson and saved progress at four widths
+        run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$P005_EVIDENCE/preview.txt" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --silent --fail "$GEOMETRY_BASE_URL/kyotsu-step-web/" >/dev/null; then break; fi
+            sleep 1
+          done
+          node e2e/geometry-p005-operation.cjs
+          P005_REQUEST_RACE_ONLY=1 node e2e/geometry-p005-operation.cjs
+      - name: Require common checks to pass
+        if: ${{ !cancelled() }}
+        run: |
+          [[ -f "$P005_EVIDENCE/common-results.txt" ]]
+          if grep -Eq '=[1-9][0-9]*$' "$P005_EVIDENCE/common-results.txt"; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-p005-verification
+          path: .p005-evidence/
+          include-hidden-files: true
+          if-no-files-found: error

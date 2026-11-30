@@ -260,6 +260,110 @@ def prepare_design(rt, plan, args, prior_files):
     })
 
 
+
+def ledger_result(path):
+    with zipfile.ZipFile(path) as package:
+        payload = package.read("a1-2755-ledger-delta.tar.gz")
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as source:
+        return json.load(source.extractfile("./registration.json"))
+
+
+def submit_design(rt, plan, previous, args, prior_files):
+    from production import ai_request
+    from store import digest
+    from team_transport import capture_harness, record_output, reconcile_task, register_task
+
+    work = plan["work_id"]
+    integration = plan["releaseIntegration"]
+    registration = integration["designRegistration"]
+    bundle = ledger_result(args.archives / f"{registration['artifact']}.zip")
+    node_id = "C05_DESIGN@A1"
+    state = rt.state(work)
+    task = rt.task(work, node_id)
+    source = plan["source_sha"]
+    assert bundle["candidate"] == task["candidate_sha"] == source
+    assert bundle["inputHash"] == task["input_hash"]
+    assert bundle["head"] == rt.store.head == registration["head"]
+    ref = integration["designReadiness"]["packetSha256"]
+    proof = bundle["nativeEvidence"]
+    path = args.archives / "a1-design.json"
+    assert sha(path.read_bytes()) == ref
+    dst = args.root / "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json"
+    write_identical(dst, path.read_bytes())
+    authorizations = registration["approval"]
+    rt.user(work, "continue", authorizations["answer"], plan["proposal"]["hash"], authorizations["reference"],
+            release_unit="acute-trig-a1", event_id="A1-2755-C05-REVIEW-PUBLIC-RECORD")
+
+    teams = []
+    for facet, claim, review_type, role in (
+        ("design", "teaching", "source-review", "A"),
+        ("render", "layout", "learner-visible-review", "B"),
+    ):
+        report = registration["reports"][facet]
+        assert report["verdict"] == "PASS" and report["candidate"] == source
+        actor = report["agent"]
+        task_ref = report["taskRef"]
+        target_ref = bundle["targets"][facet]["targetManifestRef"]
+        target = rt.store.get(target_ref)
+        assert target["sourceSHA"] == source and target["inputHash"] == task["input_hash"]
+        assert ref in target["artifactHashes"].values()
+        active = capture_harness(rt, work, {
+            "agentRef": actor, "taskRef": task_ref, "parentRef": "/root", "toolName": "collaboration.spawn_agent",
+            "attestationMethod": "transcribed-tool-result", "rawResult": {"task_name": actor},
+        })["artifactRef"]
+        packet = {
+            "baseNodeInputHash": task["input_hash"], "sourceRefs": [*task["node"]["source_refs"], *report["sources"]],
+            "sourceSHA": source, "nativeEvidenceRefs": proof,
+            "authorHistory": [{"claimRef": claim, "facet": facet, "block": "A1", "semanticContributorRefs": ["/root"]}],
+            "contextExposure": {"forkMode": "none", "authorRationaleVisibleAtFirstPass": False},
+            "taskInstruction": report["instruction"], "targetManifestRef": target_ref,
+        }
+        packet["packetHash"] = digest(packet)
+        assignment = {"assignmentId": task_ref, "node": node_id, "block": "A1", "facet": facet,
+                      "claimRefs": [claim], "performerRef": actor, "role": "reviewer", "roleEpoch": 1,
+                      "inputHash": task["input_hash"], "sourceSHA": source, "artifactHashes": target["artifactHashes"],
+                      "writeMode": "READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX", "allowedPaths": [], "dependsOnTasks": [],
+                      "budget": {"tokenBudget": None}, "independent": True, "targetManifestRef": target_ref}
+        registered = register_task(rt, work, assignment, packet, {"agentRef": actor, "taskRef": task_ref,
+                     "parentRef": "/root", "logicalRole": role, "attestationMethod": "transcribed-tool-result",
+                     "toolResultRef": active})
+        reg_ref = registered["registrationRef"]
+        first = rt.store.put({"assignmentHash": registered["assignmentHash"], "packetHash": packet["packetHash"],
+                              "agentRef": actor, "recordType": "collector-summary", "text": report["firstPass"]})
+        decision = {"assignmentHash": registered["assignmentHash"], "packetHash": packet["packetHash"],
+                    "performerRef": actor, "kind": "review", "claimRef": claim, "facet": facet,
+                    "reviewKind": review_type, "targetHash": ref, "verdict": "PASS", "findings": [],
+                    "authorSeparation": True, "sourceFirst": True, "firstPass": True,
+                    "firstPassArtifactRef": first, "evidenceRefs": proof,
+                    "rationale": report["summary"] + " " + report["limits"]}
+        report_ref = capture_harness(rt, work, {"agentRef": actor, "taskRef": task_ref, "channel": "subagent-message",
+                     "rawResult": {"recordType": "collector-summary", "text": report["summary"], "limits": report["limits"]},
+                     "structuredOutputHash": digest(decision), "attestationMethod": "transcribed-tool-result"})["artifactRef"]
+        completed = record_output(rt, work, reg_ref, {**decision, "harnessOutputRef": report_ref})
+        close_ref = capture_harness(rt, work, {"agentRef": actor, "taskRef": task_ref,
+                    "toolName": "collaboration.list_agents", "observedStatus": "COMPLETED",
+                    "rawResult": {"agent_name": actor, "agent_status": "completed"},
+                    "attestationMethod": "transcribed-tool-result"})["artifactRef"]
+        reconcile_task(rt, work, reg_ref, "COMPLETED", [close_ref])
+        teams.append((reg_ref, completed["outputRef"]))
+
+    old = rt.store.get(previous["results"][node_id]["artifact"])
+    cases = rt.store.get(state["results"]["C03_PATTERN@A1"]["artifact"])
+    claim = rt.claim(work, node_id, "geometry-a1-design-collector")
+    request = ai_request(rt, work, node_id)
+    rt.submit(work, node_id, claim["claim_token"], {
+        **old, "evidence_refs": proof, "capability_receipts": list(bundle["capabilityReceipts"].values()),
+        "protected_scope": plan["scope"]["preserve"], "case_dispositions": cases["case_dispositions"],
+        "teamCollection": {"submissionActor": "M", "registrationRefs": [v[0] for v in teams],
+                           "outputRefs": [v[1] for v in teams]},
+        "aiReview": {"requestHash": request["requestHash"], "inputHash": request["task"]["input_hash"],
+                     "reviewer": "/root", "evidence": [v[1] for v in teams]},
+    })
+    assert rt.state(work)["results"][node_id]["verdict"] == "PASS"
+    finish_delta(args, prior_files, {"work": work, "candidate": source, "priorHead": registration["head"],
+                 "head": rt.store.head, "stages": {node_id: "PASS"}, "next": rt.next(work)})
+
+
 def main():
     cli = argparse.ArgumentParser()
     for key in ("root", "archives", "store", "plan", "out", "delta"):
@@ -281,8 +385,12 @@ def main():
     ready = integration.get("designReadiness")
     if ready:
         replay_registration(args.archives / f"{ready['artifact']}.zip", ready, args.store)
+    registration = integration.get("designRegistration")
+    if registration:
+        replay_registration(args.archives / f"{registration['artifact']}.zip", registration, args.store)
     runtime = Runtime(args.store, root)
-    expected_head = ready["head"] if ready else resume["head"] if resume else integration["historicalHead"]
+    boundary = registration or ready or resume
+    expected_head = boundary["head"] if boundary else integration["historicalHead"]
     assert runtime.store.head == expected_head
     work = plan["work_id"]
     old_work = plan["parent_work"]
@@ -308,7 +416,9 @@ def main():
     if resume:
         for name, image in images.items():
             write_identical(root / "a1-current-capture" / name, image)
-        if ready:
+        if registration:
+            submit_design(runtime, plan, previous, args, prior_files)
+        elif ready:
             prepare_design(runtime, plan, args, prior_files)
         else:
             review_sources(runtime, plan, previous, args, prior_files)

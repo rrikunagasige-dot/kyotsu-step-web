@@ -55,7 +55,7 @@ jobs:
           import sys
           record = json.loads(Path(sys.argv[1]).read_bytes())["releaseIntegration"]
           ids = [*(item["id"] for item in record["historyArchives"]), record["capture"]["artifact"]]
-          for phase in ("resumption", "designReadiness"):
+          for phase in ("resumption", "designReadiness", "designRegistration"):
               if phase in record:
                   ids.append(record[phase]["artifact"])
           for artifact in ids:

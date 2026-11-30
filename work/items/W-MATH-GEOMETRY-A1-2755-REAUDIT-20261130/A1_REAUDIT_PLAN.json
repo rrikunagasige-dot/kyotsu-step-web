@@ -344,6 +344,47 @@
       "archiveSha256": "1f644b4e4ce7e9b99590ec4f17e08660f5f19f748a20f66a08eebd78d677fdcd",
       "head": "3da217f92b45fcd33eda150ede55e6b3b84e2581ed7617ba38e0deaa47735166",
       "packetSha256": "b086c5519267c4c75784a40974d8236362a81f8261054f5b47c8d13f768607f3"
+    },
+    "designRegistration": {
+      "artifact": 15341479583,
+      "archiveSha256": "b7f2adc7f0fc56907aa8f999671545d37bb425bcef23a8202ddf51fdce082c64",
+      "head": "1c588e6ddacd3e4fac7a087b20887c11143784770d3fbd47e14d78ea4bc60ab4",
+      "reports": {
+        "design": {
+          "agent": "/root/a1_2755_c05_math",
+          "taskRef": "A1-2755-C05-MATH-INDEPENDENT",
+          "candidate": "b0b237f1250fa07b60af75536341f16c3d28aab0",
+          "verdict": "PASS",
+          "instruction": "Read-only first-pass math and source review of exact candidate b0b237f1. Check frozen source references, 8 decisions and answers, prerequisites and guide alignment.",
+          "sources": [
+            "https://github.com/rrikunagasige-dot/kyotsu-step-web/blob/5e647d7435e64eacbca75e06040f8af58f44e997/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_SOURCE_COVERAGE.json",
+            "https://github.com/rrikunagasige-dot/kyotsu-step-web/blob/5e647d7435e64eacbca75e06040f8af58f44e997/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json",
+            "https://github.com/rrikunagasige-dot/kyotsu-step-web/blob/b0b237f1250fa07b60af75536341f16c3d28aab0/src/data/textbook/math/geometry/acuteTrigA1Lesson.ts"
+          ],
+          "firstPass": "固定ガイドの印刷132～133ページ（PDF134～135ページ）を目視し、教科書106～107ページ、相似と三角比、問1(1)～(3)の対応を確認。教材データのGit blob d7c35a6e566650fdacec291f8ac43ac2b00acde4 を照合。",
+          "summary": "正答8件を再導出し、選択肢24件・ヒント16件・解説9段落・図説明16件が固定設計と一致。高さから相似、倍率、比の不変性、三角比の定義、向きが変わる例まで、前提を先に示す順序を確認。",
+          "limits": "教科書本体のページ番号はガイドの交差参照に基づく。リモート解決は主担当が別途照合。"
+        },
+        "render": {
+          "agent": "/root/a1_2755_c05_layout",
+          "taskRef": "A1-2755-C05-DISPLAY-INDEPENDENT",
+          "candidate": "b0b237f1250fa07b60af75536341f16c3d28aab0",
+          "verdict": "PASS",
+          "instruction": "Read-only first-pass review of fixed P002 visible specification, exact candidate image ZIP and renderer. Independently check display, figures, choices, focus and limitations.",
+          "sources": [
+            "https://github.com/rrikunagasige-dot/kyotsu-step-web/blob/5e647d7435e64eacbca75e06040f8af58f44e997/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json",
+            "https://github.com/rrikunagasige-dot/kyotsu-step-web/blob/b0b237f1250fa07b60af75536341f16c3d28aab0/src/components/textbook/AcuteTrigA1ReadingFlow.tsx",
+            "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46339095849/artifacts/15341214396"
+          ],
+          "firstPass": "固定P002と全8画面の構造を照合。候補の320px画像2枚を目視し、AB＝5 mとAD＝10 mを斜線から離して読めること、BC＝3 mと直角が分かることを確認。",
+          "summary": "各画面の本文・選択肢・ヒント・正答・解説・図の説明が一致。画面3では正答後にDEの6 mと倍率の解説を表示。正答後は解説、次へ進むと見出しにフォーカス。途中再開時の状態と4画面幅は既存の同版検査成功を確認。",
+          "limits": "直接目視は画面3の回答前後2枚。その他はコードと同版Chromiumの検査記録。実際の読み上げ音声は未確認。"
+        }
+      },
+      "approval": {
+        "answer": "2名の所見と正式設計審査の登録を承認する",
+        "reference": "request_user_input_async/call_1a24cc40eb014e2db7fcbcc5a8605f24/question/0"
+      }
     }
   }
 }

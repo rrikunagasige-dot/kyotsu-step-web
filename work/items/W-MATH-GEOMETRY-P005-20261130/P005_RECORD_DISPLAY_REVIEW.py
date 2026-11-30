@@ -34,11 +34,13 @@ def main():
         "novice.audit": {"ir": ir},
     })
     req = stage["aiRequest"]
+    prior_cases = rt.store.get(rt.state(WORK)["results"][PATTERN]["artifact"])["case_dispositions"]
     result = {
         "verdict": "FAIL", "sourceSHA": CANDIDATE, "evidence_refs": [native, review_ref],
         "capability_receipts": stage["receipts"],
         "reasoning_review": ["承認済み24問の解法・採点と一致。"],
         "prose_figure_review": review["findings"], "choice_review": ["承認済み選択肢順と自力入力7問に一致。"],
+        "case_dispositions": prior_cases,
         "unknowns": [], "teamCollection": {"submissionActor": "M", "outputRefs": [], "registrationRefs": []},
         "aiReview": {"requestHash": req["requestHash"], "inputHash": req["task"]["input_hash"],
                      "reviewer": review["reviewer"], "evidence": [review_ref]},

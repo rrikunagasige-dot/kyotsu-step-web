@@ -37,15 +37,21 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
   const rightX = cx - 10
   const phi = Math.atan2(base-by,bx-ax)
   const angleRadius = tower ? (cx - ax) * 0.75 : 22
-  const angle = `M ${ax + angleRadius} ${base} A ${angleRadius} ${angleRadius} 0 0 0 ${ax + angleRadius * Math.cos(phi)} ${base - angleRadius * Math.sin(phi)}`
-  const drawAngleA = !altitude
+  const altitudeQuestion = altitude ? ['19A', '19B', '19C', '19D'].indexOf(id) : -1
+  const establishedAltitudeFacts = altitudeQuestion + Number(solved)
+  const altitudeAngle = '角CBDは90度からAを引いた角。'
+  const altitudeLengths = ['BCはcかけるsin A。', 'CDはcかけるsin Aかけるcos A。', 'BDはcかけるsin Aの二乗。']
+  const altitudeKnown = (establishedAltitudeFacts > 0 ? altitudeAngle : '') + altitudeLengths.slice(0, Math.max(0, establishedAltitudeFacts - 1)).join('')
+  const figureAngle = altitude ? Math.atan2(base - cy, cx - ax) : phi
+  const altitudeBAngle = Math.atan2(base - cy, bx - dx)
+  const angle = `M ${ax + angleRadius} ${base} A ${angleRadius} ${angleRadius} 0 0 0 ${ax + angleRadius * Math.cos(figureAngle)} ${base - angleRadius * Math.sin(figureAngle)}`
   const showDistances = measure && (id==='18B' || solved)
   const description = measure
     ? "A、D、Cはこの順に水平。BはCの真上、Cが直角。ADは6。角BACの正接は1/5、角BDCの正接は2/3。" + (id === '18B' || solved ? "ACは5x、DCは3x/2。" : "") + (id === '18B' && solved ? "高さBCは12/7。" : "高さBCをxとします。")
-    : altitude ? "A、D、Bの順に一直線。角ACBと角CDAは直角。斜辺ABはc。" + (id==='19C' || id==='19D' ? "小さい三角形BCDではDが直角で、BCは斜辺です。" : "")
+    : altitude ? "A、D、Bの順に一直線。角ACBと角CDAは直角。斜辺ABはc。Aの角がA。" + (altitudeQuestion >= 2 ? "小さい三角形BCDではDが直角で、BCはDの向かいです。" : "") + altitudeKnown
     : tower ? "塔に沿うABは58.4メートル。鉛直なBCは58.2メートル、Cが直角。" + (id === '20B' && solved ? "角Aは約85度。" : "求めるのは角A。")
     : screen === 16 ? "Aから見てACが底辺2、BCが対辺ルート5、ABが斜辺3です。"
-    : screen === 21 ? "Cが直角です。辺の長さや角の大きさは表していません。"
+    : screen === 21 ? "AとBに角弧、Cが直角。ABはAとB、BCはBとC、ACはAとCを結びます。辺の長さや角の大きさは表していません。"
     : screen === 17 ? "AとBに角弧、Cが直角。ABはAとB、BCはBとC、ACはAとCを結びます。" + (solved || id !== '17A' ? "Aから見てACが底辺、BCが対辺。Bから見ると逆になります。ABは斜辺です。" : "")
     : "AからCへ水平な辺b、CからBへ垂直な辺a、AとBを結ぶ辺c。Cが直角。"
   return <>
@@ -54,7 +60,11 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
       <path d={'M '+ax+' '+base+' L '+cx+' '+cy+' L '+bx+' '+by+' Z'} />
       {!altitude && !tower && <path d={'M '+rightX+' '+base+' v -10 h 10'}/>}
       {tower && <path d={`M ${cx} ${base} h 9 v -9 h -9`}/>}
-      {drawAngleA && <path d={angle} className={id === '20B' && solved ? 'p005-angle-emphasis' : undefined}/>}
+      <path d={angle} className={id === '20B' && solved ? 'p005-angle-emphasis' : undefined}/>
+      {id === '14A' && solved && <>
+        <path d={`M ${cx} ${base} V ${by}`} className="p005-side-a"/>
+        <path d={`M ${ax} ${base} H ${cx}`} className="p005-side-b"/>
+      </>}
       {(screen===17 || screen===21) && <path d={'M '+(bx-19*Math.cos(phi))+' '+(by+19*Math.sin(phi))+' A 19 19 0 0 0 '+bx+' '+(by+19)}/>}
       {measure && <>
         <path d={'M '+dx+' '+base+' L '+bx+' '+by} strokeDasharray="5 4" />
@@ -69,7 +79,14 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
       </>}
       {altitude && <>
         <path d={'M '+cx+' '+cy+' L '+dx+' '+base} strokeDasharray="5 4"/>
-        {(id==='19C' || id==='19D') && <path className="p005-triangle-emphasis" d={'M '+dx+' '+base+' V '+cy+' L '+bx+' '+by+' Z'}/>}
+        {(altitudeQuestion >= 2) && <path className="p005-triangle-emphasis" d={'M '+dx+' '+base+' V '+cy+' L '+bx+' '+by+' Z'}/>}
+        {establishedAltitudeFacts >= 1 && <>
+          <path d={`M ${bx - 22} ${base} A 22 22 0 0 1 ${bx - 22 * Math.cos(altitudeBAngle)} ${base - 22 * Math.sin(altitudeBAngle)}`}/>
+          <text x={246} y={112}>90°−A</text>
+        </>}
+        {establishedAltitudeFacts >= 2 && <text x={223} y={73}>BC = c sin A</text>}
+        {establishedAltitudeFacts >= 3 && <text x={57} y={90}>CD = c sin A cos A</text>}
+        {establishedAltitudeFacts >= 4 && <text x={192} y={169}>BD = c sin² A</text>}
         <path d={'M '+(dx-9)+' '+base+' v -9 h 9'}/>
         <path d={'M '+(cx-8)+' '+(cy+6)+' l 6 8 l 8 -6'}/>
         <text x={dx} y={150}>D</text><text x={130} y={158}>c</text>
@@ -77,7 +94,9 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
       <text x={ax-15} y={base+16}>A</text><text x={bx+5} y={by-5}>B</text><text x={cx+6} y={cy+16}>C</text>
       {screen <= 16 && <><text x={128} y={154}>{alternate ? '2' : 'b'}</text><text x={cx+16} y={88}>{alternate ? '√5' : 'a'}</text><text x={113} y={69}>{alternate ? '3' : 'c'}</text></>}
       {measure && <text x={cx+12} y={87}>{id==='18B' && solved ? '12/7' : 'x'}</text>}
-      {tower && <><text x={14} y={66}>58.4 m</text><text x={116} y={84}>58.2 m</text>{id==='20B' && solved && <text x={30} y={125}>約85°</text>}</>}
+      {tower && <>
+        <path d="M 75 72 H 98 M 102 91 H 115" className="p005-figure-leader"/>
+        <text x={14} y={66}>58.4 m</text><text x={116} y={84}>58.2 m</text>{id==='20B' && solved && <text x={30} y={125}>約85°</text>}</>}
     </svg>
     </div>
     {screen === 17 && (id !== '17A' || solved) && <table className="geometry-study-table">
@@ -105,6 +124,7 @@ const priorFacts: Record<string,string> = {
   '16D': '\\(\\tan A=4/3,\\ \\cos A=3/5\\)',
   '19C': '\\(BC=c\\sin A\\)',
   '19D': '\\(BC=c\\sin A,\\ CD=c\\sin A\\cos A\\)',
+  '21B': '\\(\\tan(90^\\circ-A)=1/\\tan A\\)',
   '21C': '\\(\\sin A=2\\sqrt2/3\\)',
   '21D': '\\(\\sin A=2\\sqrt2/3,\\ \\tan A=2\\sqrt2\\)',
   '21E': '\\(\\tan A=2\\sqrt2,\\ \\tan(90^\\circ-A)=1/\\tan A\\)',
@@ -235,6 +255,13 @@ export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUni
           </>}
       </div>}
     </section>
+    {index > 0 && <details className="geometry-study-stage">
+      <summary>これまでの解説</summary>
+      <ol>{acuteTrigA4A5Decisions.slice(0, index).map((previous, previousIndex) =>
+        isTextbookItemResolved(items[previousIndex], progress?.answers[items[previousIndex].id]) &&
+          <li key={previous.id}><p>{previous.title}</p><p><MathText text={previous.explanation} /></p></li>
+      )}</ol>
+    </details>}
     <button type="button" className="text-button" onClick={reset}>この教材をやり直す</button>
   </div>
 }

@@ -178,6 +178,10 @@ async function walkthrough(browser, width) {
       await expect(explanation).toHaveCount(0)
       await assertAttempt(page, id, 0, false)
       await assertWidth(page, lesson)
+      if (id === '19A') await expect(figure).not.toHaveAccessibleName(/角CBDは/)
+      if (id === '19B') await expect(figure).not.toHaveAccessibleName(/BCはcかける/)
+      if (id === '19C') await expect(figure).not.toHaveAccessibleName(/CDはcかける/)
+      if (id === '19D') await expect(figure).not.toHaveAccessibleName(/BDはcかける/)
       if (id === '16B') await expect(button(lesson, '別解')).toHaveCount(0)
       if (id === '18B') await expect(figure).not.toHaveAccessibleName(/12\/7/)
       if (id === '17A') {
@@ -263,6 +267,11 @@ async function walkthrough(browser, width) {
         await mkdir(process.env.P005_EVIDENCE, { recursive: true })
         await page.screenshot({ path: path.join(process.env.P005_EVIDENCE, `${width}-${id}.png`), fullPage: true })
       }
+      if (id === '14A') await expect(figure.locator('.p005-side-a, .p005-side-b')).toHaveCount(2)
+      if (id === '19A') await expect(figure).toHaveAccessibleName(/角CBDは90度/)
+      if (id === '19B') await expect(figure).toHaveAccessibleName(/BCはcかけるsin A/)
+      if (id === '19C') await expect(figure).toHaveAccessibleName(/CDはcかけるsin Aかけるcos A/)
+      if (id === '19D') await expect(figure).toHaveAccessibleName(/BDはcかけるsin Aの二乗/)
       observed.push(id)
       if (index + 1 < decisions.length) {
         await next.click()

@@ -3,3 +3,6 @@
 .p005-nearest { font-weight: 700; background: #e2f3ed; }
 .geometry-study-figure .p005-triangle-emphasis { stroke: #16695c; stroke-width: 3; stroke-dasharray: 4 2; }
 .geometry-study-figure .p005-angle-emphasis { stroke: #16695c; stroke-width: 3; }
+.geometry-study-drawing .p005-side-a { stroke: #16695c; stroke-width: 4; }
+.geometry-study-drawing .p005-side-b { stroke: #16695c; stroke-width: 4; stroke-dasharray: 6 3; }
+.geometry-study-drawing .p005-figure-leader { stroke-width: 1; }

@@ -3,6 +3,7 @@ import { getTextbookChoices } from '../../../domain/textbook'
 import { mathTextbookUnits } from './index'
 import { acuteTrigA1UnitId, acuteTrigScreens } from './geometry/acuteTrigA1Lesson'
 import { acuteTrigA2A3UnitId, acuteTrigDecisions } from './geometry/acuteTrigA2A3Lesson'
+import { acuteTrigA4A5Decisions, acuteTrigA4A5UnitId } from './geometry/acuteTrigA4A5Lesson'
 import n09Compiled from './numbers/n09ConstructionCompiled.json'
 import n10Compiled from './numbers/n10ConstructionCompiled.json'
 const nestedFor = (id: string) => id === n09Compiled.unitId ? n09Compiled : id === n10Compiled.unitId ? n10Compiled : undefined
@@ -18,6 +19,18 @@ const acuteTrigScreenFlows = [
     decisions: acuteTrigDecisions,
     expectedIds: ['a2-09a', 'a2-09b', 'a2-10a', 'a2-10b', 'a2-10c', 'a2-10d', 'a2-10e', 'a2-10f',
       'a3-11a', 'a3-12a', 'a3-12b', 'a3-13a', 'a3-13b'],
+  },
+  {
+    unitId: acuteTrigA4A5UnitId,
+    decisions: acuteTrigA4A5Decisions.map(({ id, answer, choices }) => ({
+      id: 'a4a5-' + id.toLowerCase(),
+      answer,
+      choices: choices?.map(value => ({ value })),
+    })),
+    expectedIds: ['a4a5-14a', 'a4a5-15a', 'a4a5-15b', 'a4a5-16a', 'a4a5-16b', 'a4a5-16c', 'a4a5-16d',
+      'a4a5-17a', 'a4a5-17b', 'a4a5-17c', 'a4a5-17d', 'a4a5-18a', 'a4a5-18b',
+      'a4a5-19a', 'a4a5-19b', 'a4a5-19c', 'a4a5-19d', 'a4a5-20a', 'a4a5-20b',
+      'a4a5-21a', 'a4a5-21b', 'a4a5-21c', 'a4a5-21d', 'a4a5-21e'],
   },
 ]
 
@@ -87,6 +100,11 @@ describe('math textbook review integrity', () => {
   })
 
   it('uses one answer per decision, including explicitly shared operation slots', () => {
+    const writtenItems = mathTextbookUnits.find(unit => unit.unitId === acuteTrigA4A5UnitId)?.sections[0].items.filter(item => item.typedAnswer)
+    expect(writtenItems?.map(item => [item.id, item.typedAnswer])).toEqual([
+      ['a4a5-16c', 'fraction'], ['a4a5-16d', 'fraction'], ['a4a5-18b', 'fraction'],
+      ['a4a5-21b', 'radical'], ['a4a5-21c', 'radical'], ['a4a5-21d', 'radical'], ['a4a5-21e', 'radical'],
+    ])
     for (const unit of mathTextbookUnits) {
       if (unit.constructionLessonVersion) for (const node of nestedFor(unit.unitId)!.nodeDesign) for (const part of node.parts) expect(node.rows.reduce((n, row) => n + row.template.split('{' + part.key + '}').length - 1, 0), part.id).toBe(1)
       const dedicatedFlow = acuteTrigScreenFlows.find(flow => unit.revision === 1 && flow.unitId === unit.unitId)
@@ -110,7 +128,7 @@ describe('math textbook review integrity', () => {
           for (const [index, item] of section.items.entries()) {
             const screen = decisions[index]
             expect(item.answer, item.id).toBe(screen.answer)
-            expect(item.choices, item.id).toEqual(screen.choices.map((choice) => choice.value))
+            expect(item.choices, item.id).toEqual(screen.choices?.map((choice) => choice.value))
           }
           continue
         }

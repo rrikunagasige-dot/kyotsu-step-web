@@ -26,6 +26,7 @@ describe('math textbook catalog', () => {
     expect(mathTextbookTopics.map((topic) => topic.id)).toEqual([
       'acute-trig-a1',
       'acute-trig-9-13',
+      'acute-trig-14-21',
       'quadratic-functions-foundation',
       'numbers-polynomials',
       'numbers-real',
@@ -146,8 +147,9 @@ describe('math textbook catalog', () => {
   it('keeps the approved set and acute trig lessons published while unaccepted pilots remain review-only', () => {
     expect(
       mathTextbookUnits.filter((unit) => unit.status === 'published').map((unit) => unit.unitId),
-    ).toEqual(['math-sets', 'math-geometry-acute-trig-a1', 'math-geometry-acute-trig-9-13'])
+    ).toEqual(['math-sets', 'math-geometry-acute-trig-a1', 'math-geometry-acute-trig-9-13', 'math-geometry-acute-trig-14-21'])
     expect(mathTextbookTopicForUnit('math-geometry-acute-trig-9-13')?.id).toBe('acute-trig-9-13')
+    expect(mathTextbookTopicForUnit('math-geometry-acute-trig-14-21')?.id).toBe('acute-trig-14-21')
 
     expect(
       mathTextbookUnits.filter((unit) => unit.status === 'review').map((unit) => unit.unitId),

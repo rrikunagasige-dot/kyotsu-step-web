@@ -58,6 +58,7 @@ describe('textbook learning state', () => {
       .toEqual([
         ['math-geometry-acute-trig-a1', '4A1'],
         ['math-geometry-acute-trig-9-13', '4A2-A3'],
+        ['math-geometry-acute-trig-14-21', '4A4-A5'],
       ])
   })
 

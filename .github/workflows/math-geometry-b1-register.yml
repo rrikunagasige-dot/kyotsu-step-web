@@ -1,0 +1,138 @@
+name: Register the B1 geometry Work and guide coverage
+on:
+  push:
+    branches: [work/geometry-b1-ledger-20261130]
+    paths: [.github/workflows/math-geometry-b1-register.yml, work/items/W-MATH-GEOMETRY-B1-20261130/B1_REGISTER_SOURCE.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  register:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b0c2321165284bc08022d8e788bd88884d182105
+          fetch-depth: 0
+          persist-credentials: false
+          path: exact-app
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46335201394
+          name: math-geometry-p005-source-46335201394
+          path: ${{ runner.temp }}/p005-inputs/prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46387372815
+          name: p005-screen20-evidence-46387372815
+          path: ${{ runner.temp }}/p005-inputs/screen20
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46388943951
+          name: p005-guide-source-46388943951
+          path: ${{ runner.temp }}/p005-inputs/guide
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46389610645
+          name: p005-concept-review-46389610645
+          path: ${{ runner.temp }}/p005-inputs/concept
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46390584302
+          name: p005-pattern-solution-46390584302
+          path: ${{ runner.temp }}/p005-inputs/pattern
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46393057635
+          name: p005-design-targets-46393057635
+          path: ${{ runner.temp }}/p005-inputs/targets
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46394705291
+          name: p005-design-revision-46394705291
+          path: ${{ runner.temp }}/p005-inputs/revised
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46395089085
+          name: p005-design-collection-46395089085
+          path: ${{ runner.temp }}/p005-inputs/design
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46396367053
+          name: p005-approval-46396367053
+          path: ${{ runner.temp }}/p005-inputs/approval
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46401245970
+          name: p005-build-registration-46401245970
+          path: ${{ runner.temp }}/p005-inputs/old-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46402076050
+          name: p005-display-review-46402076050
+          path: ${{ runner.temp }}/p005-inputs/old-review
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46407055365
+          name: p005-candidate-recheck-46407055365
+          path: ${{ runner.temp }}/p005-inputs/recheck
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46407992238
+          name: p005-release-audit-46407992238
+          path: ${{ runner.temp }}/p005-inputs/audit
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46409161375
+          name: p005-authorization-46409161375
+          path: ${{ runner.temp }}/p005-publication-authorization
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46409161375
+          name: p005-hosted-evidence-46409161375
+          path: ${{ runner.temp }}/p005-hosted
+      - name: Record the separate B1 Work and source coverage
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          inputs="$RUNNER_TEMP/p005-inputs"
+          (cd "$inputs/prior" && sha256sum --check math-geometry-p005-source.sha256)
+          scratch="$(mktemp -d "$RUNNER_TEMP/b1-source.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$inputs/prior/math-geometry-p005-source.tar.gz" -C "$scratch"
+          pnpm install --frozen-lockfile --ignore-scripts
+          python3 -B "work/items/W-MATH-GEOMETRY-B1-20261130/B1_REGISTER_SOURCE.py" --store "$scratch/store" --inputs "$inputs" \
+            --authorization "$RUNNER_TEMP/p005-publication-authorization" --hosted "$RUNNER_TEMP/p005-hosted/p005-hosting" \
+            --app exact-app --out "$RUNNER_TEMP/b1-registration"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b1-registration-${{ github.run_id }}
+          path: ${{ runner.temp }}/b1-registration
+          if-no-files-found: error

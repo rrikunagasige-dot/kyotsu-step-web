@@ -212,7 +212,7 @@ async function testChoices(page, lesson, decision, width) {
   await assertAttempt(page, id, 3, true)
   await expect(explanation(lesson)).toBeVisible()
   await expect(explanation(lesson)).toBeFocused()
-  await assertDisplayText(lesson.locator('.geometry-study-feedback > p').first(), decision.explanation)
+  await assertDisplayText(lesson.locator('.geometry-study-feedback > div > p').first(), decision.explanation)
   await assertEndpointFigure(lesson, id, true)
   await assertTables(lesson, id, true)
   await assertWidth(lesson)

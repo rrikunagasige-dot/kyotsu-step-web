@@ -9,6 +9,8 @@ import { n10Presentation } from '../data/textbook/math/numbers/n10Lesson'
 import { GuidedMathReadingFlow } from '../components/textbook/GuidedMathReadingFlow'
 import { AcuteTrigA1ReadingFlow } from '../components/textbook/AcuteTrigA1ReadingFlow'
 import { acuteTrigA1UnitId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
+import { AcuteTrigA2A3ReadingFlow } from '../components/textbook/AcuteTrigA2A3ReadingFlow'
+import { acuteTrigA2A3UnitId } from '../data/textbook/math/geometry/acuteTrigA2A3Lesson'
 import { n09Presentation } from '../data/textbook/math/numbers/n09Lesson'
 import { N08SolutionReadingFlow } from '../components/textbook/N08SolutionReadingFlow'
 import { N08ArchivePage } from './N08ArchivePage'
@@ -874,6 +876,7 @@ function ActiveTextbookUnitPage() {
   if (!unit) return <ErrorState title={text('教材が見つかりません', '找不到教材')} body={text('この教材は削除されたか、まだ公開されていません。', '该教材可能已被删除或尚未发布。')} action={<Link className="raised-link" to="/learning/setup">{text('学習設定へ戻る', '返回学习设置')}</Link>} />
 
   if (unit.unitId === acuteTrigA1UnitId && unit.revision === 1) return <AcuteTrigA1ReadingFlow unit={unit} progress={progress} />
+  if (unit.unitId === acuteTrigA2A3UnitId && unit.revision === 1) return <AcuteTrigA2A3ReadingFlow unit={unit} progress={progress} />
 
   const summary = textbookUnitProgress(unit, progress)
   const continuousLesson = unit.sections.length === 1 && unit.sections[0]?.id === 'lesson'

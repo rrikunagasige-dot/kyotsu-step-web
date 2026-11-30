@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { builtInQuestions, getBuiltInQuestion } from '../data/questions'
 import { builtInQuestionsZh } from '../data/questions.zh'
 import { acuteTrigA1UnitId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
+import { acuteTrigA2A3UnitId } from '../data/textbook/math/geometry/acuteTrigA2A3Lesson'
 import type { LearningAttempt, LearningSession, SimulationAttempt, SimulationSession } from '../domain/attempts'
 import { activateLearningBlank, answerLearningBlank, createLearningSession, recordExplanationOpen, recordExplanationRead, revisitLearningBlank, toLearningAttempt } from '../domain/learning'
 import type { LearningVariant, Question } from '../domain/questionSchema'
@@ -190,9 +191,11 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   resetProgress: () => {
     if (typeof localStorage !== 'undefined') {
       const a1CursorPrefix = `${nestedStorageScope()}:textbook:${acuteTrigA1UnitId}:r`
+      const a2A3CursorPrefix = `${nestedStorageScope()}:textbook:${acuteTrigA2A3UnitId}:r`
       for (const key of Object.keys(localStorage)) {
         const isA1Cursor = key.startsWith(a1CursorPrefix) && /^\d+:screen$/.test(key.slice(a1CursorPrefix.length))
-        if (isA1Cursor || key.startsWith(nestedStoragePrefix()) || isLegacyNestedStorageKey(key)) localStorage.removeItem(key)
+        const isA2A3Cursor = key.startsWith(a2A3CursorPrefix) && /^\d+:screen$/.test(key.slice(a2A3CursorPrefix.length))
+        if (isA1Cursor || isA2A3Cursor || key.startsWith(nestedStoragePrefix()) || isLegacyNestedStorageKey(key)) localStorage.removeItem(key)
       }
     }
     set({ learningSessions: {}, learningAttempts: [], simulationSessions: {}, simulationAttempts: [], textbookProgress: {} })

@@ -33,7 +33,8 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 2c313cf3080f5b1288b4b8a79eb8862c4c941858
+          test "$(git rev-parse HEAD^)" = 2619e632859564492cde1620a760f5f03844a304
+          git fetch --no-tags --depth=1 origin "$BASE"
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-on-6c89-review.yml e2e/acute-trig-a2-a3.spec.ts src/components/textbook/AcuteTrigA2A3ReadingFlow.tsx src/components/textbook/acute-trig-a2-a3-reading.css src/data/textbook/math/geometry/acuteTrigA2A3Lesson.ts src/data/textbook/math/index.ts src/data/textbook/math/mathCatalog.test.ts src/data/textbook/math/mathCatalog.ts src/data/textbook/math/mathReviewIntegrity.test.ts src/domain/textbook.test.ts src/pages/TextbookUnitPage.tsx src/stores/useAppStore.ts | sort) <(git diff --name-only "$BASE" HEAD | sort)
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm run build

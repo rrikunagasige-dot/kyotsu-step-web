@@ -403,7 +403,7 @@ jobs:
                         "symptom_resolution": {"finding": issue, "sourceSHA": exact, "rationale": passed["rationale"]},
                         "regression_review": {"evidence": native, "checkedRelease": exact},
                         "protected_scope_review": {"paths": state["plan"]["scope"]["preserve"], "verifiedRelease": exact},
-                        "unknowns": passed.get("limits", []),
+                        "unknowns": [], "review_limits": passed.get("limits", []),
                         "aiReview": {"requestHash": request["requestHash"], "inputHash": item["inputHash"],
                                      "reviewer": "/root", "evidence": [marked["outputRef"]]},
                         "teamCollection": {"submissionActor": "M", "registrationRefs": [reg["registrationRef"]],

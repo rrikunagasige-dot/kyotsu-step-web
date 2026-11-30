@@ -1,0 +1,109 @@
+{
+  "proposalSha256": "2a812a5ea666e5272b0ed8669abd7286984e6087ed153098ddb4dd03060fef04",
+  "learningGoal": "三角比の相互関係を導き、与件に合わせて式・基準角・三角比表を選び、求める量と図を対応させる。",
+  "organizationReason": "辺の定義から関係式を作り、その式を一つの値から他の値を出す問題に使う。余角で辺の役割を切り替えてから、高さ、垂線でできる小三角形、表の逆引き、最後の混合問題に適用する。画面20は近似値を確定して次の問いを開いたときに表を読む。",
+  "origins": {
+    "given-trig-ratios": "受入済み画面1〜8の対辺・底辺・斜辺と三角比の定義",
+    "fraction-division": "既習の分数の割り算と一次方程式",
+    "pythagorean": "15Aの導入で使う三平方の定理",
+    "angle-sum": "17A・19Aで使う三角形の内角和と直角",
+    "acute-positivity": "直角三角形で三辺の長さが正であること",
+    "square-notation": "指定ガイド136ページ。15Aの正答後に現れる記号の説明は設計確認点",
+    "reference-table": "受入済み画面9〜13の三角比表の読み取り"
+  },
+  "depends": {
+    "14A": [
+      "given-trig-ratios",
+      "fraction-division"
+    ],
+    "15A": [
+      "pythagorean",
+      "given-trig-ratios"
+    ],
+    "15B": [
+      "14A",
+      "15A",
+      "acute-positivity",
+      "square-notation"
+    ],
+    "16A": [
+      "15A",
+      "acute-positivity"
+    ],
+    "16B": [
+      "14A",
+      "16A"
+    ],
+    "16C": [
+      "15B",
+      "acute-positivity"
+    ],
+    "16D": [
+      "14A",
+      "16C"
+    ],
+    "17A": [
+      "given-trig-ratios",
+      "angle-sum"
+    ],
+    "17B": [
+      "17A"
+    ],
+    "17C": [
+      "17A"
+    ],
+    "17D": [
+      "17A"
+    ],
+    "18A": [
+      "given-trig-ratios"
+    ],
+    "18B": [
+      "18A",
+      "fraction-division"
+    ],
+    "19A": [
+      "angle-sum"
+    ],
+    "19B": [
+      "given-trig-ratios"
+    ],
+    "19C": [
+      "17A",
+      "19A",
+      "19B"
+    ],
+    "19D": [
+      "17A",
+      "19A",
+      "19B",
+      "square-notation"
+    ],
+    "20A": [
+      "given-trig-ratios"
+    ],
+    "20B": [
+      "20A",
+      "reference-table"
+    ],
+    "21A": [
+      "17A"
+    ],
+    "21B": [
+      "15A",
+      "acute-positivity"
+    ],
+    "21C": [
+      "14A",
+      "21B"
+    ],
+    "21D": [
+      "17A",
+      "21B"
+    ],
+    "21E": [
+      "21A",
+      "21C"
+    ]
+  }
+}

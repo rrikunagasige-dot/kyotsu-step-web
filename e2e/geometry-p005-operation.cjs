@@ -99,6 +99,44 @@ async function assertWidth(page, lesson) {
   assert.ok(scrollWidth <= width + 2 && width <= viewport + 1, `horizontal overflow: ${scrollWidth}/${width}/${viewport}`)
 }
 
+async function assertDiagramLabels(figure) {
+  const problems = await figure.evaluate(svg => {
+    const view = svg.viewBox.baseVal
+    const labels = Array.from(svg.querySelectorAll('[data-p005-diagram-label]'), label => ({
+      text: label.textContent,
+      box: label.getBBox(),
+    }))
+    const edges = Array.from(svg.querySelectorAll('[data-p005-diagram-edge]'))
+    const margin = 1.5
+    const overlaps = (a, b) =>
+      a.x < b.x + b.width && a.x + a.width > b.x &&
+      a.y < b.y + b.height && a.y + a.height > b.y
+    const results = []
+    for (const [index, label] of labels.entries()) {
+      const box = label.box
+      if (box.x < view.x + margin || box.y < view.y + margin ||
+          box.x + box.width > view.x + view.width - margin ||
+          box.y + box.height > view.y + view.height - margin) {
+        results.push(label.text + ' is clipped')
+      }
+      if (labels.slice(index + 1).some(other => overlaps(box, other.box))) {
+        results.push(label.text + ' overlaps another label')
+      }
+      if (edges.some(edge => {
+        const length = edge.getTotalLength()
+        for (let distance = 0; distance <= length; distance += 0.75) {
+          const p = edge.getPointAtLength(distance)
+          if (p.x > box.x - margin && p.x < box.x + box.width + margin &&
+              p.y > box.y - margin && p.y < box.y + box.height + margin) return true
+        }
+        return false
+      })) results.push(label.text + ' touches a diagram edge')
+    }
+    return results
+  })
+  assert.deepEqual(problems, [])
+}
+
 async function testFreeInput(page, lesson, id, checkComposition, assertNoRuntime) {
   const input = lesson.getByTestId('p005-input')
   const submit = button(lesson, '回答する')
@@ -178,6 +216,7 @@ async function walkthrough(browser, width) {
       await expect(explanation).toHaveCount(0)
       await assertAttempt(page, id, 0, false)
       await assertWidth(page, lesson)
+      if (/^(18|19|20)/.test(id)) await assertDiagramLabels(figure)
       if (id === '19A') await expect(figure).not.toHaveAccessibleName(/角CBDは/)
       if (id === '19B') await expect(figure).not.toHaveAccessibleName(/BCはcかける/)
       if (id === '19C') await expect(figure).not.toHaveAccessibleName(/CDはcかける/)
@@ -263,7 +302,8 @@ async function walkthrough(browser, width) {
         await expect(figure.locator('.p005-angle-emphasis')).toHaveCount(1)
         await expect(figure).toHaveAccessibleName(/約85/)
       }
-      if (process.env.P005_EVIDENCE && ['14A', '17A', '19A', '20A', '20B', '21D'].includes(id)) {
+      if (/^(18|19|20)/.test(id)) await assertDiagramLabels(figure)
+      if (process.env.P005_EVIDENCE && ['14A', '17A', '18A', '18B', '19A', '19B', '19C', '19D', '20A', '20B', '21D'].includes(id)) {
         await mkdir(process.env.P005_EVIDENCE, { recursive: true })
         await page.screenshot({ path: path.join(process.env.P005_EVIDENCE, `${width}-${id}.png`), fullPage: true })
       }

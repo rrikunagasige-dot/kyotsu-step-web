@@ -56,10 +56,10 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
     : "AからCへ水平な辺b、CからBへ垂直な辺a、AとBを結ぶ辺c。Cが直角。"
   return <>
     <div className="geometry-study-drawing">
-    <svg viewBox={measure ? '0 0 320 220' : '0 0 320 172'} className="geometry-study-figure" role="img" aria-label={description} data-testid="p005-figure">
-      <path d={'M '+ax+' '+base+' L '+cx+' '+cy+' L '+bx+' '+by+' Z'} />
+    <svg viewBox={measure ? '0 0 320 220' : altitude ? '0 0 320 196' : '0 0 320 172'} className="geometry-study-figure" role="img" aria-label={description} data-testid="p005-figure">
+      <path data-p005-diagram-edge d={'M '+ax+' '+base+' L '+cx+' '+cy+' L '+bx+' '+by+' Z'} />
       {!altitude && !tower && <path d={'M '+rightX+' '+base+' v -10 h 10'}/>}
-      {tower && <path d={`M ${cx} ${base} h 9 v -9 h -9`}/>}
+      {tower && <path data-p005-diagram-edge d={`M ${cx} ${base} h 9 v -9 h -9`}/>}
       <path d={angle} className={id === '20B' && solved ? 'p005-angle-emphasis' : undefined}/>
       {id === '14A' && solved && <>
         <path d={`M ${cx} ${base} V ${by}`} className="p005-side-a"/>
@@ -82,21 +82,24 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
         {(altitudeQuestion >= 2) && <path className="p005-triangle-emphasis" d={'M '+dx+' '+base+' V '+cy+' L '+bx+' '+by+' Z'}/>}
         {establishedAltitudeFacts >= 1 && <>
           <path d={`M ${bx - 22} ${base} A 22 22 0 0 1 ${bx - 22 * Math.cos(altitudeBAngle)} ${base - 22 * Math.sin(altitudeBAngle)}`}/>
-          <text x={246} y={112}>90°−A</text>
+          <text data-p005-diagram-label x={279} y={99}>90°−A</text>
         </>}
-        {establishedAltitudeFacts >= 2 && <text x={223} y={73}>BC = c sin A</text>}
-        {establishedAltitudeFacts >= 3 && <text x={57} y={90}>CD = c sin A cos A</text>}
-        {establishedAltitudeFacts >= 4 && <text x={192} y={169}>BD = c sin² A</text>}
+        {establishedAltitudeFacts >= 2 && <text data-p005-diagram-label x={261} y={56}>BC = c sin A</text>}
+        {establishedAltitudeFacts >= 3 && <text data-p005-diagram-label x={84} y={181}>CD = c sin A cos A</text>}
+        {establishedAltitudeFacts >= 4 && <text data-p005-diagram-label x={237} y={181}>BD = c sin² A</text>}
         <path d={'M '+(dx-9)+' '+base+' v -9 h 9'}/>
-        <path d={'M '+(cx-8)+' '+(cy+6)+' l 6 8 l 8 -6'}/>
+        <path data-p005-diagram-edge d={'M '+(cx-8)+' '+(cy+6)+' l 6 8 l 8 -6'}/>
         <text x={dx} y={150}>D</text><text x={130} y={158}>c</text>
       </>}
-      <text x={ax-15} y={base+16}>A</text><text x={bx+5} y={by-5}>B</text><text x={cx+6} y={cy+16}>C</text>
+      <text x={ax-15} y={base+16}>A</text><text data-p005-diagram-label={measure || undefined} x={bx+5} y={by-(measure ? 9 : 5)}>B</text><text data-p005-diagram-label={altitude || undefined} x={altitude ? cx : cx+6} y={altitude ? cy-8 : cy+16}>C</text>
       {screen <= 16 && <><text x={128} y={154}>{alternate ? '2' : 'b'}</text><text x={cx+16} y={88}>{alternate ? '√5' : 'a'}</text><text x={113} y={69}>{alternate ? '3' : 'c'}</text></>}
-      {measure && <text x={cx+12} y={87}>{id==='18B' && solved ? '12/7' : 'x'}</text>}
+      {measure && <>
+        <path d={`M ${cx} 108 H ${cx+16}`} className="p005-figure-leader"/>
+        <text data-p005-diagram-label x={cx+40} y={107}>{id==='18B' && solved ? '12/7' : 'x'}</text>
+      </>}
       {tower && <>
-        <path d="M 75 72 H 98 M 102 91 H 115" className="p005-figure-leader"/>
-        <text x={14} y={66}>58.4 m</text><text x={116} y={84}>58.2 m</text>{id==='20B' && solved && <text x={30} y={125}>約85°</text>}</>}
+        <path d="M 85 72 H 98 M 102 91 H 123" className="p005-figure-leader"/>
+        <text data-p005-diagram-label x={52} y={66}>58.4 m</text><text data-p005-diagram-label x={158} y={84}>58.2 m</text>{id==='20B' && solved && <text x={30} y={125}>約85°</text>}</>}
     </svg>
     </div>
     {screen === 17 && (id !== '17A' || solved) && <table className="geometry-study-table">

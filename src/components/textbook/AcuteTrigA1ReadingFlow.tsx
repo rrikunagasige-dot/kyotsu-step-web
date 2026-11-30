@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { InlineMath } from 'react-katex'
 import { Link } from 'react-router-dom'
 import { acuteTrigScreens } from '../../data/textbook/math/geometry/acuteTrigA1Lesson'
@@ -55,7 +55,7 @@ function Figure({ stage, resolved, alt }: { stage: number; resolved: boolean; al
   const labels: Label[] = example
     ? [...exampleNames[stage - 5], ...exampleLengths[stage - 5]]
     : [['A', 33, 207], ['B', 145, 101], ['C', 148, 209], ['D', 254, 24], ['E', 254, 209]]
-  if (stage === 2 || stage === 3) labels.push(['5 m', 88, 138], ['3 m', 172, 158], ['10 m', 192, 62])
+  if (stage === 2 || stage === 3) labels.push(['AB＝5 m', 86, 119], ['3 m', 172, 158], ['AD＝10 m', 182, 45])
   if (stage === 3 || (stage === 2 && resolved)) labels.push(['6 m', 277, 118])
   if (stage === 4) labels.push(['斜辺 AB', 83, 141], ['対辺 BC', 183, 145], ['底辺 AC', 93, 224])
   const shape = example ? [A, B, C, A] : [B, C, A, D, E, A]
@@ -76,6 +76,7 @@ function Figure({ stage, resolved, alt }: { stage: number; resolved: boolean; al
 }
 
 const ratioLabels = ['sin', 'cos', 'tan']
+const ratioNames = ['正弦', '余弦', '正接']
 
 function latexRatio(value: string) {
   const latex = (part: string) => part.replace('√5', '\\sqrt{5}')
@@ -83,10 +84,19 @@ function latexRatio(value: string) {
   return denominator ? `\\frac{${latex(numerator)}}{${latex(denominator)}}` : latex(numerator)
 }
 
-function ChoiceText({ value }: { value: string }) {
+function ratioChoiceAccessibleName(value: string) {
+  if (!value.startsWith('(')) return undefined
+  return value.slice(1, -1).split(',').map((ratio, index) => {
+    const [numerator, denominator] = ratio.split('/').map(term => term.replace('√', 'ルート'))
+    const spokenValue = denominator ? `${denominator}分の${numerator}` : numerator
+    return `Aの${ratioNames[index]} ${spokenValue}`
+  }).join('、')
+}
+
+function ChoiceText({ value, visualOnly = false }: { value: string; visualOnly?: boolean }) {
   if (!value.startsWith('(')) return <>{value}</>
   const ratios = value.slice(1, -1).split(',')
-  return <span className="a1-ratios">
+  return <span className="a1-ratios" aria-hidden={visualOnly || undefined}>
     {ratios.map((ratio, index) => <span className="a1-ratios__pair" key={ratioLabels[index]}>
       <InlineMath math={`\\${ratioLabels[index]} A = ${latexRatio(ratio)}`} />
     </span>)}
@@ -97,6 +107,8 @@ export function AcuteTrigA1ReadingFlow({ unit, progress }: { unit: TextbookUnit;
   const answer = useAppStore(state => state.answerTextbook)
   const reset = useAppStore(state => state.resetTextbookUnit)
   const heading = useRef<HTMLHeadingElement>(null)
+  const explanation = useRef<HTMLDivElement>(null)
+  const focusExplanation = useRef(false)
   const key = `${nestedStorageScope()}:textbook:${unit.unitId}:r${unit.revision}:screen`
   const [cursor, setCursor] = useState<number | null>(() => {
     const saved = localStorage.getItem(key)
@@ -113,12 +125,19 @@ export function AcuteTrigA1ReadingFlow({ unit, progress }: { unit: TextbookUnit;
   const item = items[index]
   const solved = isTextbookItemResolved(item, progress?.answers[item.id])
 
+  useLayoutEffect(() => {
+    if (!solved || !focusExplanation.current) return
+    focusExplanation.current = false
+    explanation.current?.focus()
+  }, [solved])
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (selection === null || solved) return
     const choice = screen.choices[selection]
     localStorage.setItem(key, String(index))
     setCursor(index)
+    focusExplanation.current = choice.value === item.answer
     answer(unit, item.id, choice.value)
     setHint(choice.hint)
   }
@@ -137,7 +156,7 @@ export function AcuteTrigA1ReadingFlow({ unit, progress }: { unit: TextbookUnit;
     move(0)
   }
 
-  return <div className="page-stack a1-lesson" data-testid="acute-trig-a1">
+  return <div className="page-stack a1-lesson" data-testid="acute-trig-a1" lang="ja">
     <header>
       <p className="a1-chapter">第4章　図形と計量</p>
       <h1>{unit.title}</h1>
@@ -148,8 +167,11 @@ export function AcuteTrigA1ReadingFlow({ unit, progress }: { unit: TextbookUnit;
         {screen.lead}<span className="a1-blank">{solved ? <ChoiceText value={screen.answer} /> : '［　］'}</span>{screen.tail}
       </p>
       <Figure stage={index} resolved={solved} alt={solved ? screen.figureAfter : screen.figureBefore} />
-      {solved ? <div className="a1-feedback" data-testid="a1-explanation">
-        <p role="status">正解です。</p>
+      <span role="status" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>
+        {solved ? '正解です。' : hint}
+      </span>
+      {solved ? <div className="a1-feedback" data-testid="a1-explanation" ref={explanation} tabIndex={-1} role="group" aria-label="解説">
+        <p aria-hidden="true">正解です。</p>
         {screen.explanation.map((sentence, i) => <p key={i}>{sentence}</p>)}
         {index < items.length - 1
           ? <button type="button" className="raised-link" onClick={() => move(index + 1)}>次へ</button>
@@ -158,15 +180,15 @@ export function AcuteTrigA1ReadingFlow({ unit, progress }: { unit: TextbookUnit;
         <fieldset aria-describedby="a1-prompt">
           <legend>答えを選ぶ</legend>
           {screen.choices.map((choice, i) => <label className="a1-choice" key={choice.value}>
-            <input type="radio" name="a1-choice" checked={selection === i} onChange={() => {
+            <input type="radio" name="a1-choice" aria-label={ratioChoiceAccessibleName(choice.value)} checked={selection === i} onChange={() => {
               select(i)
               setHint(null)
             }} />
-            <ChoiceText value={choice.value} />
+            <ChoiceText value={choice.value} visualOnly />
           </label>)}
         </fieldset>
         <button className="raised-link" type="submit" disabled={selection === null}>回答する</button>
-        <div className="a1-hint" role="status">{hint && <p>{hint}</p>}</div>
+        <div className="a1-hint" aria-hidden="true">{hint && <p>{hint}</p>}</div>
       </form>}
     </section>
     <button type="button" className="text-button a1-reset" onClick={restart}>この単元を最初からやり直す</button>

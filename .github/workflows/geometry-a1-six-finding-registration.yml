@@ -371,7 +371,15 @@ jobs:
               bundle, = state["plan"]["approval_bundles"]
               ref = rt.user(work, "approve_proposal", quote, item["proposal"], "conversation:approval:a1-six-existing-release",
                             bundle_ids=[bundle["id"]], event_id="a1-r05-" + item["proposal"][:20])
-              approval = rt.accept(work, "R05_APPROVAL@A1", ref, evidence_refs=[item["result"]])
+              review_result = rt.store.get(item["result"])
+              assert digest(review_result) == item["result"] and review_result["verdict"] == "PASS"
+              assert review_result["proposal_hash"] == item["proposal"]
+              proof = rt.evidence(work, "check", {"status": "PASS", "source_sha": target_source,
+                   "checks": ["R04 same-version proposal result", "scope", "design", "render"],
+                   "proposal": item["proposal"], "result": item["result"]},
+                   source_ref="https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46370799876/artifacts/15353814173",
+                   eid="check-a1-r05-" + item["proposal"][:20])
+              approval = rt.accept(work, "R05_APPROVAL@A1", ref, evidence_refs=[proof])
               following = rt.next(work)
               assert following["task"]["node"]["id"] == "R06_PATCH@A1" and following["status"] == "READY"
               accepted.append({"issue": item["issue"], "work": work, "proposal": item["proposal"], "result": approval,

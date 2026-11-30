@@ -91,7 +91,7 @@ def main():
     request = result["aiRequest"]
     packet = json.loads((root / index_path).read_bytes())
     rt.submit(WORK, result["node"], result["claimToken"], {
-        "verdict": "PASS", "evidence_refs": refs, "capability_receipts": result["receipts"],
+        "verdict": "UNVERIFIED", "evidence_refs": refs, "capability_receipts": result["receipts"],
         "aiReview": {"requestHash": request["requestHash"], "inputHash": request["task"]["input_hash"],
                      "reviewer": "/root", "evidence": refs},
         "source_inventory": coverage["blocks"],
@@ -102,7 +102,8 @@ def main():
         "unknowns": ["教科書本体111〜114ページの紙面は直接照合待ち。"],
     })
     args.out.write_text(json.dumps({"work": WORK, "head": rt.store.head, "commit": RECORDS,
-                                   "sourceStage": result["node"], "next": rt.next(WORK)},
+                                   "sourceStage": result["node"], "sourceVerdict": "UNVERIFIED",
+                                   "guideCoverage": "PASS", "next": rt.next(WORK)},
                                   ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

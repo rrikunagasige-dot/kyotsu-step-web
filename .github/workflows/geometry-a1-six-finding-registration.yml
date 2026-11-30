@@ -1,4 +1,4 @@
-name: Freeze the six A1 correction review targets
+name: Record the independent A1 correction proposal reviews
 on:
   push:
     branches: [work/geometry-a1-6c89-close-register-20261130]
@@ -231,15 +231,13 @@ jobs:
           run-id: 46368634860
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/impact-ledger
-      - uses: pnpm/action-setup@v4
+      - uses: actions/download-artifact@v4
         with:
-          version: 11.9.0
-          run_install: false
-          package_json_file: source/package.json
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Bind the original authored design and same-release screen evidence
+          name: geometry-a1-six-finding-proposal-targets-delta
+          run-id: 46369505205
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/proposal-targets
+      - name: Bind the independent reviewer outputs to the six frozen proposals
         working-directory: source
         run: |
           set -euo pipefail
@@ -269,7 +267,6 @@ jobs:
           for file in PROPOSAL.md A1_SOURCE_COVERAGE.json P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_ARGUMENT.json A1_KNOWLEDGE.json; do
             cp "../materials/$records/$file" "$records/$file"
           done
-          pnpm install --frozen-lockfile --ignore-scripts
           PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'PY'
           import os
           from pathlib import Path
@@ -278,7 +275,7 @@ jobs:
               'registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure',
               'spacing-register','spacing-bound','spacing-verified','spacing-semantic','audit-failure','shared-findings',
               'exact-preflight','exact-registration','exact-verification','followons-block','followons-scaffold',
-              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger',
+              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets',
           )
           
           temp=Path(os.environ['RUNNER_TEMP'])
@@ -301,132 +298,123 @@ jobs:
           from runtime import Runtime
           from capabilities import run_stage
 
-          from copy import deepcopy
-          from definitions import instantiate
+          REPORTS = json.loads("{\"design\":{\"agent\":\"/root/a1_r04_design\",\"task\":\"/root/a1_r04_design\",\"spawn\":{\"agent_name\":\"/root/a1_r04_design\",\"status\":\"spawned\",\"forkMode\":\"none\"},\"completion\":{\"agent_name\":\"/root/a1_r04_design\",\"status\":\"completed\"},\"sourceRefs\":[\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md\",\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P-002_A1_COPY.md\",\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json\",\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_SOURCE_COVERAGE.json\",\"source/src/data/textbook/math/geometry/acuteTrigA1Lesson.ts\"],\"instruction\":\"Read the original approved teaching and source material first, then independently assess six frozen proposals for exact evidence, source alignment and preservation. Read only.\",\"sourceFirst\":\"SOURCE_FIRST（targets未読）: source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/{PROPOSAL.md,A1_SOURCE_COVERAGE.json,P-002_A1_COPY.md,A1_DESIGN_PACKET_P002.json} と source/src/data/textbook/math/geometry/acuteTrigA1Lesson.ts を先に確認。ガイドp.132–133／教科書p.106–107を元に、高さ→相似→倍率→比不変→三角比の定義→問1(1)～(3)、第8画面終了。正答位置2/2/3/1/2/3/1/2、誤答ヒント・正答後明示遷移・画面4空欄ルール。P-002は画面5回答前、画面8選択肢3ヒント・まとめの承認済み文言。資料内のIR hashは14deb7…、パケット全体のファイルSHAはb086c5…。source/ はGit checkoutでなく、凍結commitとの突合は別添証拠を追う。\",\"entries\":{\"A1-SHARED-PUBLISHED-CHAPTER-ORDER\":{\"target\":\"5249b71406eb51b5def5f84afa432a5dd46a831748a12030115494830b377023\",\"input\":\"b3a03d68fda91180bd093718a8464031e0946d52803d66ed0d3a67328ce2937c\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"共通テストが公開3章の順序と図形の4A1を検査。\",\"limits\":\"保存済み証拠の照合。ガイドは承認済み原典対応表を参照。現行配信は再確認していない。\"},\"A1-SHARED-DEDICATED-DECISION-COVERAGE\":{\"target\":\"c794fcfefdeb3cf072fea53cbc0ecce792794cfc4f6c45182bf7f731302dbfb3\",\"input\":\"975b075489c4206c9152f6dabd8b48d396fafe887066efd4cc0bea1c7142076b\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"専用表示の8問の順序、選択肢、正答が設計と一致し、ブラウザー検査7件が通過。\",\"limits\":\"保存済み証拠の照合。ガイドは承認済み原典対応表を参照。現行配信は再確認していない。\"},\"A1-G2-PUBLISHED-COUNTING-FOLLOWONS-BASE\":{\"target\":\"b51a006f0dcc030b05fafd7036e3afbf8a612c3574d8ba52c0976e9bebdda3da\",\"input\":\"abd31c91de03e5e4451d803d1fc506ab0ff945aeb1a5b9818c28357403484600\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"C03〜C05欠落の起点記録を照合。受入版でC01〜C05の入口と操作を4幅で確認し、対象の学習履歴を保持。\",\"limits\":\"保存済み証拠の照合。ガイドは承認済み原典対応表を参照。現行配信は再確認していない。\"},\"A1-SHARED-COUNTING-GUIDED-CHOICES\":{\"target\":\"cca6cbce038f55dcc93142e92f63ae679187a52df211b504ad8e4e30e7f7edb1\",\"input\":\"a4947ccb88c6e3089f83a6785729de27a6cdd9fe7b3bf17731dacb63a9f41d68\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"C03〜C05の導入、図、三択、正答の一意性、ヒントを共通テストで確認。\",\"limits\":\"保存済み証拠の照合。ガイドは承認済み原典対応表を参照。現行配信は再確認していない。\"},\"A1-G2-PUBLISHED-FULL-COUNTING-BASE\":{\"target\":\"0850e473b07792b73cc3e4735093a971b10e5249c114252cfe30a66573801551\",\"input\":\"271db247455485a0ba8d1337855f5e8464f32552a24caae9db268b92ff2b3fff\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"保護対象117パスは受入版の変更5パスと重複せず、両節と発展・補足58問をブラウザーで確認。\",\"limits\":\"保存済み証拠の照合。ガイドは承認済み原典対応表を参照。現行配信は再確認していない。\"},\"A1-SHARED-COUNTING-CHAPTER-GUIDED-CHOICES\":{\"target\":\"d75bf53c9c6ab31a01890976d404669ed59646066145fa3e62f37c846143ec9b\",\"input\":\"7ab9c9e1e5a2008fdcfc9f64000997788d85c0879638e64ec9ffe7b71d0fd56d\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"共通テストで導入、図、三択、正答、ヒントを検査し、同版のブラウザー記録で追加58問を確認。\",\"limits\":\"保存済み証拠の照合。ガイドは承認済み原典対応表を参照。現行配信は再確認していない。\"}}},\"render\":{\"agent\":\"/root/a1_r04_render\",\"task\":\"/root/a1_r04_render\",\"spawn\":{\"agent_name\":\"/root/a1_r04_render\",\"status\":\"spawned\",\"forkMode\":\"none\"},\"completion\":{\"agent_name\":\"/root/a1_r04_render\",\"status\":\"completed\"},\"sourceRefs\":[\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md\",\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P-002_A1_COPY.md\",\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json\",\"source/src/components/textbook/AcuteTrigA1ReadingFlow.tsx\"],\"instruction\":\"Read the original approved learning flow and images first, then independently assess six frozen proposals for rendered behavior and preservation. Read only.\",\"sourceFirst\":\"SOURCE_FIRST — opened original source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/{P-002_A1_COPY.md,PROPOSAL.md,A1_DESIGN_PACKET_P002.json}, then source/src/components/textbook/AcuteTrigA1ReadingFlow.tsx and viewed images-for-independent-review/{a1-03-before-320.png,a1-03-after-320.png,a1-04-before-320.png}, all three SHA-256 verified against capture-sha256.txt. Observed screen 3 blank/DE unlabeled before and 6 m inserted into text and DE only after, with explanation and explicit Next. Screen 4 starts blank with choices and inherited 6 m in the figure. Source branches on solved, retains explicit Next, uses revision-scoped stored cursor and returns to list after screen 8. Original P-002 specifically expects screen 4 wrong answer to leave blank and show the matching hint. I have not opened official-proposal-targets yet.\",\"entries\":{\"A1-SHARED-PUBLISHED-CHAPTER-ORDER\":{\"target\":\"bb0d604cd556ad4f496832f686442b4fa53e814d16ecd84ba876cd62baec618a\",\"input\":\"b3a03d68fda91180bd093718a8464031e0946d52803d66ed0d3a67328ce2937c\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"共通検査が章順と4A1を確認。ブラウザー試験で第4章の入口と終了後の一覧復帰を確認。\",\"limits\":\"3枚の320px画像を目視し、他の操作は保存済み試験結果で照合した。読み上げ音声は未検証。\"},\"A1-SHARED-DEDICATED-DECISION-COVERAGE\":{\"target\":\"1725921e83350b14bb4967aa3ef7d52725008a6a1f6f529a0f6e6e11bbd6e537\",\"input\":\"975b075489c4206c9152f6dabd8b48d396fafe887066efd4cc0bea1c7142076b\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"表示と採点の8問、順序、選択肢が一致。4幅で誤答16経路、正答8経路と再開を確認。画面3・4の画像が正答の解放順を裏付ける。\",\"limits\":\"3枚の320px画像を目視し、他の操作は保存済み試験結果で照合した。読み上げ音声は未検証。\"},\"A1-G2-PUBLISHED-COUNTING-FOLLOWONS-BASE\":{\"target\":\"ba894d80d19561c792d6f9b58c81238ac25643375534de3e7f5820a2c18c9ff1\",\"input\":\"abd31c91de03e5e4451d803d1fc506ab0ff945aeb1a5b9818c28357403484600\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"4幅でC03〜C05への遷移、図の解放、再読込、C06接続を確認。C05のリセット後も他の対象記録を保持。\",\"limits\":\"3枚の320px画像を目視し、他の操作は保存済み試験結果で照合した。読み上げ音声は未検証。\"},\"A1-SHARED-COUNTING-GUIDED-CHOICES\":{\"target\":\"50355119bfb61369b203649f05bafeb7e03d8665fe7de5b766c79427300d7dc2\",\"input\":\"a4947ccb88c6e3089f83a6785729de27a6cdd9fe7b3bf17731dacb63a9f41d68\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"C03〜C05の導入、図、三択、正答一つ、ヒントを共通検査し、誤答時のヒントと正答後の図表示をブラウザーで確認。\",\"limits\":\"3枚の320px画像を目視し、他の操作は保存済み試験結果で照合した。読み上げ音声は未検証。\"},\"A1-G2-PUBLISHED-FULL-COUNTING-BASE\":{\"target\":\"91b887830901f2210a6aea2a062b34a7695ce1dced8d7839745b3d7de23d922c\",\"input\":\"271db247455485a0ba8d1337855f5e8464f32552a24caae9db268b92ff2b3fff\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"117パスは差分5パスと重複しない。4幅で両節、19教材リンク、58問、完了表示、進捗とリセットの分離を確認。\",\"limits\":\"3枚の320px画像を目視し、他の操作は保存済み試験結果で照合した。読み上げ音声は未検証。\"},\"A1-SHARED-COUNTING-CHAPTER-GUIDED-CHOICES\":{\"target\":\"88869ae8b5f0a55a1b74519a4ad6ecb965e8f68ca9606601054d352994f6d457\",\"input\":\"7ab9c9e1e5a2008fdcfc9f64000997788d85c0879638e64ec9ffe7b71d0fd56d\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"共通テストで必要な導入、図と回答を確認。同版のブラウザー試験で誤答後の選び直し、正答と対応図の表示を確認。\",\"limits\":\"3枚の320px画像を目視し、他の操作は保存済み試験結果で照合した。読み上げ音声は未検証。\"}}}}")
           from capabilities import run_capability
+          from production import ai_request
           from store import digest
-          from team_transport import bind_target
+          from team_transport import capture_harness, register_task, record_output, reconcile_task
 
-          PARENT="W-MATH-GEOMETRY-A1-CORRECTED-REVIEW-20261130"
-          SOURCE="6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
-          IMPACT_HEAD="7c42791e52c35a6a097a26738a75436f7656e28a90e64e6adb8bd29b7884b4b9"
-          IR_HASH="14deb7a46617074dd80ac17ddd859836e628a204dc4eb51337beeff38b1f2321"
-          RELEASE_PROOF="https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46342613675/artifacts/15343266133"
-          material=Path("math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement")
-          packet_path=material/"A1_DESIGN_PACKET_P002.json"
-          packet=json.loads(packet_path.read_bytes())
-          ir=packet["ir"]
-          assert len(ir["nodes"])==8
+          source="6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
+          parent_id="W-MATH-GEOMETRY-A1-CORRECTED-REVIEW-20261130"
+          head="25a486c463a6fe11a7179f249c1150aaa2111f3372554450b93fa6da3c405f27"
+          frozen=json.loads((temp/"proposal-targets/targets.json").read_bytes())
+          assert frozen["head"]==head and frozen["events"]==1405 and frozen["source"]==source
+          assert frozen["parent"]==parent_id and len(frozen["targets"])==6
           rt=Runtime(store,Path.cwd())
           before=rt.store.events()
-          impact=json.loads((temp/"impact-ledger/impact.json").read_bytes())
-          registered=json.loads((temp/"registered-ledger/registration.json").read_bytes())
-          assert len(before)==impact["events"]==1303 and rt.store.head==impact["head"]==IMPACT_HEAD
-          assert impact["source"]==registered["source"]==SOURCE and impact["parent"]==PARENT
-          assert impact["resolved"]==0 and len(impact["impact"])==6
-          parent=rt.state(PARENT)
-          assert parent["candidate_sha"]==SOURCE and not rt.integrity(parent)
+          assert len(before)==1405 and rt.store.head==head
+          assert not rt.integrity(rt.state(parent_id))
           output=Path("a1-registration-evidence")
           output.mkdir(exist_ok=True)
-          for item in (temp/"registered-ledger/a1-registration-evidence").iterdir():
-              copyfile(item,output/item.name)
-          browser=temp/"proof-browser"
-          assert (browser/"source-sha.txt").read_text().strip()==SOURCE
-          capsums={line.split()[1]:line.split()[0] for line in (browser/"capture-sha256.txt").read_text().splitlines()}
-          image_paths=[]
-          for image in ("a1-03-before-320.png","a1-03-after-320.png","a1-04-before-320.png"):
-              src=browser/image
-              if image in capsums:
-                  assert sha(src)==capsums[image]
-              assert src.read_bytes().startswith(bytes.fromhex("89504e470d0a1a0a"))
-              dest=output/image
-              copyfile(src,dest)
-              image_paths.append(dest)
-          assert {"a1-03-before-320.png","a1-03-after-320.png"}<=capsums.keys()
-          registration={row["work"]:row for row in registered["opened"]}
-          original_artifacts={p.name for p in (store/"artifacts").glob("*.json")}
-          ready=[]
-          for item in impact["impact"]:
-              work,issue=item["work"],item["issue"]
-              state=rt.state(work)
-              base=registration[work]
-              assert base["issue"]==issue and not rt.integrity(state)
-              assert state["plan"]["parent_issue"]=={"work":PARENT,"id":issue}
-              proof=state["results"]["R03_IMPACT@A1"]
-              assert proof["artifact"]==item["result"] and proof["verdict"]=="PASS"
-              refs=base["evidence"]
-              for name,ref in refs.items():
-                  assert sha(output/name)==state["evidence"][ref]["data"]["sha256"]
-              approved_scope=state["plan"]["scope"]
-              assert not approved_scope["paths"]
-              draft={
-                  "issue":issue,"work":work,"publishedSource":SOURCE,"originalSource":base["origin"]["beforeSource"],
-                  "priorImpactResult":proof["artifact"],"designHash":IR_HASH,
-                  "changes":[],"deployment":"none",
-                  "purpose":"連続した修正前後の証拠を台帳で確認し、受入済みの修正を指摘に結び付ける。",
-                  "protected":"8問の順序・図・採点・保存、先行公開の教材と学習履歴。",
-                  "verification":"受入版の実行と指摘ごとの証拠を照合し、公開アプリの対象版を照合する。",
-              }
-              revised=deepcopy(state["plan"])
-              plan_hash=digest(draft)
-              revised["proposal"]={"id":"A1-ACCEPTED-REPAIR-RECONCILIATION-"+issue,"hash":plan_hash,
-                                   "contentDesignHash":IR_HASH}
-              revised["blocks"][0]["content_design_hash"]=IR_HASH
-              for bundle in revised["approval_bundles"]:
-                  bundle.update(proposal_hash=plan_hash,content_hash=IR_HASH)
-              rt.revise(work,revised)
-              status=rt.next(work)
-              node_id="R04_PROPOSAL@A1"
-              assert status["status"]=="READY" and status["task"]["node"]["id"]==node_id
-              state=rt.state(work)
-              assert state["results"]["R03_IMPACT@A1"]["artifact"]==proof["artifact"]
-              draft_path=output/(issue.lower()+"-proposal.json")
-              draft_path.write_text(json.dumps(draft,ensure_ascii=False,indent=2)+chr(10),encoding="utf-8")
-              draft_ref=rt.evidence(work,"file",{"path":draft_path.as_posix(),"sha256":sha(draft_path)},source_ref="review-draft:"+plan_hash)
-              packet_ref=rt.evidence(work,"file",{"path":packet_path.as_posix(),"sha256":sha(packet_path)},
-                  source_ref="github:5e647d7435e64eacbca75e06040f8af58f44e997:"+packet_path.as_posix())
-              image_refs=[rt.evidence(work,"file",{"path":p.as_posix(),"sha256":sha(p)},source_ref=RELEASE_PROOF) for p in image_paths]
-              node=instantiate(rt.state(work)["plan"])[node_id]
-              inputs={"prose.compose":ir,"text.verify":ir,"figure.verify":{"figures":packet["figures"]},"ir.verify":ir,
-                      "source.audit":{"coverage":ir["coverage"],"sourceBlocks":ir["sourceBlocks"],"candidate":ir},
-                      "novice.audit":{"ir":ir}}
-              assert node["team_requirements"] and set(inputs)==set(node["capability_requests"])
-              receipts={name:run_capability(rt,work,node,name,payload) for name,payload in inputs.items()}
-              outputs={name:rt.store.get(rt.store.get(ref)["output"]) for name,ref in receipts.items()}
-              assert outputs["ir.verify"]["irHash"]==IR_HASH and len(outputs["novice.audit"]["snapshots"])==8
-              assert all(result["status"] in ("PASS","NEEDS_AI_REVIEW") for result in outputs.values()), [(k,r["status"]) for k,r in outputs.items()]
-              native=[draft_ref,packet_ref,*refs.values()]
-              design=bind_target(rt,work,node_id,"design",[receipts["ir.verify"],receipts["source.audit"]],
-                  native,{"ir":IR_HASH,"proposalFile":sha(draft_path),"authoredPacket":sha(packet_path)})
-              render=bind_target(rt,work,node_id,"render",[receipts["figure.verify"],receipts["novice.audit"]],
-                  [*native,*image_refs],{"before":sha(image_paths[0]),"after":sha(image_paths[1]),"nextScreen":sha(image_paths[2])})
-              ready.append({"work":work,"issue":issue,"proposal":plan_hash,"draft":draft_path.as_posix(),
-                            "inputHash":rt.task(work,node_id)["input_hash"],"targets":{"design":design,"render":render},
-                            "receipts":receipts,"evidence":{"design":native,"render":[*native,*image_refs]}})
-
-          latest=rt.store.events()
-          delta=latest[len(before):]
-          assert latest[:len(before)]==before and len(ready)==6
-          assert sum(e["kind"]=="team_target_bound" for e in delta)==12
-          assert not any(e["kind"] in ("result","work_closed","issue_resolved","external_intent") for e in delta)
-          out=temp/"a1-six-proposal-targets"
+          for file in (temp/"proposal-targets/a1-registration-evidence").iterdir():
+              copyfile(file,output/file.name)
+          roles={"design":("A","teaching","source-review","authoredPacket"),
+                 "render":("B","layout","learner-visible-review","before")}
+          old_artifacts={f.name for f in (store/"artifacts").glob("*.json")}
+          reviewed=[]
+          for item in frozen["targets"]:
+              issue,work=item["issue"],item["work"]
+              node="R04_PROPOSAL@A1"
+              s=rt.state(work)
+              assert s["plan"]["parent_issue"]=={"work":parent_id,"id":issue}
+              assert not rt.integrity(s) and s["candidate_sha"]==source and not s["plan"]["scope"]["paths"]
+              task=rt.next(work)["task"]
+              assert task["node"]["id"]==node and task["input_hash"]==item["inputHash"] and task["source_sha"]==source
+              draft=json.loads(Path(item["draft"]).read_bytes())
+              assert digest(draft)==item["proposal"]==s["plan"]["proposal"]["hash"]
+              assert draft["changes"]==[] and draft["deployment"]=="none"
+              refs,outputs=[],[]
+              for facet,(role,claim,kind,hash_key) in roles.items():
+                  submitted=REPORTS[facet]
+                  report=submitted["entries"][issue]
+                  agent=submitted["agent"]
+                  task_ref=submitted["task"]
+                  target_ref=item["targets"][facet]["targetManifestRef"]
+                  target=rt.store.get(target_ref)
+                  assert report["target"]==target_ref and report["input"]==item["inputHash"]
+                  assert report["verdict"]=="PASS" and not report["findings"]
+                  native=item["evidence"][facet]
+                  assert native==target["evidenceRefs"]
+                  captured=capture_harness(rt,work,{"agentRef":agent,"taskRef":task_ref,"parentRef":"/root",
+                      "toolName":"collaboration.spawn_agent","attestationMethod":"transcribed-tool-result",
+                      "rawResult":submitted["spawn"],"work":work,"batchIssue":issue})
+                  harness={"agentRef":agent,"taskRef":task_ref,"parentRef":"/root","logicalRole":role,
+                      "attestationMethod":"transcribed-tool-result","toolResultRef":captured["artifactRef"]}
+                  packet={"baseNodeInputHash":item["inputHash"],"sourceRefs":[*task["node"]["source_refs"],*submitted["sourceRefs"]],
+                          "sourceSHA":source,"nativeEvidenceRefs":native,
+                          "authorHistory":[{"claimRef":claim,"facet":facet,"block":"A1","semanticContributorRefs":["/root"]}],
+                          "contextExposure":{"forkMode":"none","authorRationaleVisibleAtFirstPass":False},
+                          "taskInstruction":submitted["instruction"],"targetManifestRef":target_ref}
+                  packet["packetHash"]=digest(packet)
+                  assignment={"assignmentId":task_ref,"node":node,"block":"A1","facet":facet,"claimRefs":[claim],
+                      "performerRef":agent,"role":"reviewer","roleEpoch":1,"inputHash":item["inputHash"],"sourceSHA":source,
+                      "artifactHashes":target["artifactHashes"],"writeMode":"READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX",
+                      "allowedPaths":[],"dependsOnTasks":[],"budget":{"tokenBudget":None},"independent":True,
+                      "targetManifestRef":target_ref}
+                  reg=register_task(rt,work,assignment,packet,harness)
+                  first=rt.store.put({"assignmentHash":reg["assignmentHash"],"packetHash":packet["packetHash"],
+                       "text":submitted["sourceFirst"],"agentRef":agent})
+                  decision={"assignmentHash":reg["assignmentHash"],"packetHash":packet["packetHash"],"performerRef":agent,
+                      "kind":"review","claimRef":claim,"facet":facet,"reviewKind":kind,
+                      "targetHash":target["artifactHashes"][hash_key],"verdict":report["verdict"],
+                      "findings":report["findings"],"authorSeparation":True,"sourceFirst":True,"firstPass":True,
+                      "firstPassArtifactRef":first,"evidenceRefs":native,"rationale":report["rationale"]}
+                  raw_output=capture_harness(rt,work,{"agentRef":agent,"taskRef":task_ref,"channel":"subagent-final",
+                      "rawResult":report,"structuredOutputHash":digest(decision),"attestationMethod":"transcribed-tool-result"})
+                  marked=record_output(rt,work,reg["registrationRef"],{**decision,"harnessOutputRef":raw_output["artifactRef"]})
+                  completed=capture_harness(rt,work,{"agentRef":agent,"taskRef":task_ref,
+                      "toolName":"collaboration.list_agents","observedStatus":"COMPLETED",
+                      "rawResult":submitted["completion"],"work":work,"batchIssue":issue,
+                      "attestationMethod":"transcribed-tool-result"})
+                  reconcile_task(rt,work,reg["registrationRef"],"COMPLETED",[completed["artifactRef"]])
+                  refs.append(reg["registrationRef"]);outputs.append(marked["outputRef"])
+              claim=rt.claim(work,node,"a1-reconciliation-collector")
+              request=ai_request(rt,work,node)
+              result={"verdict":"PASS","evidence_refs":item["evidence"]["render"],
+                  "capability_receipts":list(item["receipts"].values()),
+                  "before_after":{"historicalFinding":issue,"before":draft["originalSource"],"accepted":source,
+                                  "change":"既存証拠を同版の解消審査に結び付ける。"},
+                  "protected_scope":s["plan"]["scope"]["preserve"],
+                  "patch_plan":{"files":[],"kind":"historical-evidence-reconciliation","deployment":"none",
+                                "compiledDesign":draft["designHash"]},
+                  "verification_plan":{"sourceSHA":source,"evidence_refs":item["evidence"]["render"],
+                                       "terminalCheck":"解消の前に各子Workの完了を証拠で確認する。"},
+                  "proposal_hash":item["proposal"],
+                  "aiReview":{"requestHash":request["requestHash"],"inputHash":item["inputHash"],
+                              "reviewer":"/root","evidence":outputs},
+                  "teamCollection":{"submissionActor":"M","registrationRefs":refs,"outputRefs":outputs}}
+              ref=rt.submit(work,node,claim["claim_token"],result)
+              after=rt.next(work)
+              assert after["status"]=="WAITING" and after["task"]["node"]["id"]=="R05_APPROVAL@A1"
+              reviewed.append({"issue":issue,"work":work,"proposal":item["proposal"],"result":ref,
+                               "next":"R05_APPROVAL@A1"})
+          events=rt.store.events()
+          assert events[:len(before)]==before and len(reviewed)==6
+          assert not any(e["kind"] in ("external_intent","issue_resolved","work_closed") for e in events[len(before):])
+          out=temp/"a1-six-proposal-review"
           for kind in ("events","artifacts"):
               (out/kind).mkdir(parents=True,exist_ok=True)
-              for item in (store/kind).glob("*.json"):
-                  if (kind=="artifacts" and item.name not in original_artifacts
-                      or kind=="events" and int(item.name.split("-",1)[0])>len(before)):
-                      copyfile(item,out/kind/item.name)
-          proofs=out/"a1-registration-evidence"
-          proofs.mkdir()
-          for item in output.iterdir():
-              copyfile(item,proofs/item.name)
-          (out/"targets.json").write_text(json.dumps({"parent":PARENT,"source":SOURCE,"designHash":IR_HASH,
-              "previousHead":IMPACT_HEAD,"head":rt.store.head,"previousEvents":len(before),"events":len(latest),
-              "targets":ready},indent=2)+chr(10),encoding="utf-8")
-          print("Six proposals and twelve independent review targets are ready.")
+              for p in (store/kind).glob("*.json"):
+                  if (kind=="events" and int(p.name.split("-",1)[0])>len(before)
+                      or kind=="artifacts" and p.name not in old_artifacts):
+                      copyfile(p,out/kind/p.name)
+          (out/"proposal-review.json").write_text(json.dumps({"parent":parent_id,"source":source,"reviewed":reviewed,
+              "previousEvents":len(before),"previousHead":head,"events":len(events),"head":rt.store.head,"resolved":0},
+              indent=2)+chr(10),encoding="utf-8")
+          print("Independent teaching and display proposal reviews recorded.")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: geometry-a1-six-finding-proposal-targets-delta
-          path: ${{ runner.temp }}/a1-six-proposal-targets/
+          name: geometry-a1-six-finding-proposal-review-delta
+          path: ${{ runner.temp }}/a1-six-proposal-review/
           if-no-files-found: error

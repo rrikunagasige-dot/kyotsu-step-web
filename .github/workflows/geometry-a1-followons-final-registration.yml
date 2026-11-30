@@ -316,7 +316,7 @@ jobs:
           from hashlib import sha256
           from copy import deepcopy
           from subprocess import check_output
-          import json
+          import json, re
           import os
           from pathlib import Path
           from shutil import copyfile
@@ -356,7 +356,8 @@ jobs:
           preview=Path('a1-followons-final-preview')
           assert (preview/'source-sha.txt').read_text().strip()==proposal['candidate']
           assert (temp/'final-common/source-sha.txt').read_text().strip()==proposal['candidate']
-          assert '931 passed (931)' in (temp/'final-common/shared-vitest.log').read_text()
+          common_log=re.sub(r'\x1b\[[0-9;]*[A-Za-z]','',(temp/'final-common/shared-vitest.log').read_text())
+          assert '931 passed (931)' in common_log
           assert (temp/'final-progress/corrected-source-sha.txt').read_text().strip()==proposal['candidate']
           assert (temp/'final-progress/browser.log').read_text().startswith('PASS:')
           

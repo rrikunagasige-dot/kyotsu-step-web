@@ -1,6 +1,6 @@
 {
   "schemaVersion": "geometry-p005-review-draft/1",
-  "proposalSha256": "c90cc39ecb6d2407e13169b101aa1de8c3884f088a096c7a7b398407020f290b",
+  "proposalSha256": "b0be407e52486134286fb8fa47df8f97673802d66753aa70ada5b34f6a273b06",
   "irHash": "8bb2680a859401378fcf65524d3fb04a7bf56dfd2911db50039a73fa21d06561",
   "uiRequirements": {
     "tower": [
@@ -8,7 +8,43 @@
       "20Bを開くと三行の表を表示。",
       "20Bの正答後にのみ差と85°を強調。"
     ],
-    "towerFigure": "角Aの弧はAを中心としてABとACの間に置き、鉛直なBCを横切らない半径にする。幅320pxでも弧とCの直角を区別できるよう必要なら角A周辺を拡大する。"
+    "towerFigure": "角Aの弧はAを中心としてABとACの間に置き、鉛直なBCを横切らない半径にする。幅320pxでも弧とCの直角を区別できるよう必要なら角A周辺を拡大する。",
+    "writtenResume": {
+      "restore": [
+        "現在の問い",
+        "確定済みの答えと解説"
+      ],
+      "clear": [
+        "未確定の数式入力",
+        "誤答ヒント"
+      ],
+      "doNotPrefill": [
+        "21Bで確定した正弦を21Dの入力欄へ自動入力しない"
+      ]
+    },
+    "complementTable": {
+      "showAt": "17A-correct",
+      "columns": [
+        "基準角",
+        "底辺",
+        "対辺",
+        "斜辺"
+      ],
+      "rows": [
+        [
+          "A",
+          "AC",
+          "BC",
+          "AB"
+        ],
+        [
+          "B",
+          "BC",
+          "AC",
+          "AB"
+        ]
+      ]
+    }
   },
   "warnings": [],
   "ir": {
@@ -3153,5 +3189,6 @@
     ],
     "showAt": "20B-entry",
     "showDifferencesAndEmphasisAt": "20B-correct"
-  }
+  },
+  "learnerCopyAuthority": "生徒向け本文の全文・画面共通の条件・補足解説は併記の制作案。IRは問い順・採点契約・表示前後の検査に用いる。両方を照合する。"
 }

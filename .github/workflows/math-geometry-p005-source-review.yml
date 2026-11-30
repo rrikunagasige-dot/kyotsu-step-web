@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 4
           persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
@@ -44,9 +44,9 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "$PRIOR_TIP"
+          git merge-base --is-ancestor "$PRIOR_TIP" HEAD
           folder=work/items/W-MATH-GEOMETRY-P005-20261130
-          diff -u <(printf '%s\n' .github/workflows/math-geometry-p005-source-review.yml "$folder/P005_REGISTER.py" "$folder/P005_GUIDE_RECHECK.json" | sort) <(git diff --name-only HEAD^ HEAD | sort)
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-p005-source-review.yml "$folder/P005_REGISTER.py" "$folder/P005_GUIDE_RECHECK.json" | sort) <(git diff --name-only "$PRIOR_TIP" HEAD | sort)
           archive="$RUNNER_TEMP/prior/math-geometry-p005-source.tar.gz"
           printf '%s  %s\n' "$PRIOR_ARCHIVE_HASH" "$archive" | sha256sum --check
           out="$(mktemp -d "$RUNNER_TEMP/math-geometry-p005-recheck.XXXXXX")"

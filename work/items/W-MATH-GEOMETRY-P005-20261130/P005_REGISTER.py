@@ -25,6 +25,7 @@ def main():
     sys.path[:0] = [str(root / "workflow"), str(root)]
     from capabilities import run_stage
     from contracts import manifest
+    from definitions import instantiate
     from runtime import Runtime
 
     preflight_path = root / FOLDER / "P005_SOURCE_PREFLIGHT.py"
@@ -54,7 +55,18 @@ def main():
     refs = [rt.evidence(WORK, "file", {"path": path, "sha256": digest},
                         source_ref=f"https://github.com/rrikunagasige-dot/kyotsu-step-web/blob/{arguments.commit}/{path}",
                         verification_level="local_execution") for path, digest in manifest(root, paths).items()]
-    rt.reopen(WORK, NODE, "指定ガイドの確認範囲を明示して24問の出典を再判定する。", refs)
+    for prerequisite in ("S00_RECOVER", "S01_ROUTE"):
+        next_stage = rt.next(WORK)
+        if next_stage.get("task", {}).get("node", {}).get("id") == prerequisite:
+            rt.execute(WORK, prerequisite)
+    state = rt.state(WORK)
+    status = rt.node_status(state, instantiate(state["plan"])[NODE])
+    if status == "BLOCKED":
+        rt.reopen(WORK, NODE, "指定ガイドの確認範囲を明示して24問の出典を再判定する。", refs)
+    else:
+        assert status == "INVALIDATED", status
+    next_stage = rt.next(WORK)
+    assert next_stage["status"] == "READY" and next_stage["task"]["node"]["id"] == NODE, next_stage
     stage = run_stage(rt, WORK, {"source.fixed": {}, "source.import": {}, "source.coverage": coverage})
     assert stage["node"] == NODE
     assert all(rt.store.get(receipt)["status"] in ("PASS", "NEEDS_AI_REVIEW") for receipt in stage["receipts"])

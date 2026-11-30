@@ -32,7 +32,11 @@ describe('textbook learning state', () => {
   it('groups published textbook units into ordered chapters', () => {
     const publishedUnits = builtInTextbookUnits.filter((candidate) => candidate.status === 'published')
     const chapters = groupTextbookUnitsByChapter(publishedUnits)
-    expect(chapters).toHaveLength(2)
+    expect(chapters.map((chapter) => chapter.chapterId)).toEqual([
+      'physics-ch01-motion',
+      'math-ch03-sets-propositions',
+      'math-ch04-geometry-measurement',
+    ])
     expect(chapters[0]).toMatchObject({
       chapterId: 'physics-ch01-motion',
       chapterNumber: '1',
@@ -45,6 +49,13 @@ describe('textbook learning state', () => {
       chapterTitle: '集合と命題',
     })
     expect(chapters[1].units.map((candidate) => candidate.unitId)).toEqual(['math-sets'])
+    expect(chapters[2]).toMatchObject({
+      chapterId: 'math-ch04-geometry-measurement',
+      chapterNumber: '4',
+      chapterTitle: '図形と計量',
+    })
+    expect(chapters[2].units.map((candidate) => [candidate.unitId, candidate.chapter?.unitCode]))
+      .toEqual([['math-geometry-acute-trig-a1', '4A1']])
   })
 
   it('normalizes spacing, unicode minus and vector marks for formula entry', () => {

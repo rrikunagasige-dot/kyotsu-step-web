@@ -1018,7 +1018,17 @@ function cpValidateWorkflowContext({env,input,binding,observedHead,observedWorkf
  assert.equal(new Set(binding.expectedCurrentTestIDs).size,count);assert.equal(binding.retained269TestIDs.length,269);
  assert.equal(new Set(binding.retained269TestIDs).size,269);
  assert.ok(binding.retained269TestIDs.every(id=>binding.expectedCurrentTestIDs.includes(id)));
- assert.deepEqual([...binding.retained269TestIDs,...binding.additional50TestIDs,...(binding.publisherScopeRegressionTestIDs??[])].sort(),[...binding.expectedCurrentTestIDs].sort());
+ const exampleMarkerFontTests=binding.exampleMarkerFontTestIDs??[];
+ if(observedHead==='3b4434ae6c51f0f9da21b8847a255938b764333f'){
+  assert.deepEqual([...exampleMarkerFontTests].sort(),[
+   'test_checkpoint_definition.ExampleMarkerFontTransitionTests.test_changed_receipt_source_or_product_cannot_be_replayed',
+   'test_checkpoint_definition.ExampleMarkerFontTransitionTests.test_font_change_requires_its_own_adoption',
+   'test_checkpoint_definition.ExampleMarkerFontTransitionTests.test_later_rebinding_preserves_adoption_and_product',
+  ]);
+ }
+ const groups=[...binding.retained269TestIDs,...binding.additional50TestIDs,
+  ...(binding.publisherScopeRegressionTestIDs??[]),...exampleMarkerFontTests];
+ assert.deepEqual(groups.sort(),[...binding.expectedCurrentTestIDs].sort());
  assert.equal(binding.targetTestRuntimeSHA256,env.CHECKPOINT_TARGET_TEST_RUNTIME_SHA256);
  assert.equal(binding.testHarnessSHA,'c0be347fdc2bcf8f749aff1518c4620955ee93d3');
  assert.equal(binding.testHarnessRuntimeSHA256,'2f9cc760f1430fae665b26fa0e0d36b077bab690f0201fb3ace67f0bfb92e92d');
@@ -1051,7 +1061,7 @@ function cpAssertProductionWorkflowSource(text,expected=cpProductionWorkflowCont
   for(const [key,value]of [['CHECKPOINT_CURRENT_TEST_COUNT',String(expected.count)],['CHECKPOINT_TARGET_TEST_RUNTIME_SHA256',expected.runtimeHash],['CHECKPOINT_TEST_HARNESS_SHA','c0be347fdc2bcf8f749aff1518c4620955ee93d3']]){const rows=[...jobs.checkpoint_linux.matchAll(new RegExp('^      '+key+': ([^\\r\\n]+)\\r?$','gm'))];assert.equal(rows.length,1);assert.equal(rows[0][1],value);}
   const rows=cpProductionCheckoutSteps(jobs.checkpoint_linux).filter(x=>x.path==='core');assert.equal(rows.length,1);assert.equal(rows[0].ref,'${{ env.CHECKPOINT_CORE_SHA }}');
   const code=[...jobs.checkpoint_linux.matchAll(/expected_code=json.loads\(r'''([^']+)'''\)/g)];assert.equal(code.length,1);const pinset=JSON.parse(code[0][1]);
-  for(const key of ['expectedCurrentTestCount','expectedCurrentTestIDs','retained269TestIDs','additional50TestIDs','publisherScopeRegressionTestIDs','expectedWorkflowFiles','expectedCoreImplementationFiles','expectedTestModuleFiles','expectedDefinitionHash','targetTestRuntimeSHA256'])assert.deepEqual(pinset[key],expected.binding[key],'CHECKPOINT_INDEPENDENT_CURRENT_PINSET '+key);
+  for(const key of ['expectedCurrentTestCount','expectedCurrentTestIDs','retained269TestIDs','additional50TestIDs','publisherScopeRegressionTestIDs','exampleMarkerFontTestIDs','expectedWorkflowFiles','expectedCoreImplementationFiles','expectedTestModuleFiles','expectedDefinitionHash','targetTestRuntimeSHA256'])assert.deepEqual(pinset[key],expected.binding[key],'CHECKPOINT_INDEPENDENT_CURRENT_PINSET '+key);
  }
  for(const name of ['build','qa','attest','publish','hosted']){const job=jobs[name];assert.ok(job,'CHECKPOINT_REQUIRED_PRODUCTION_JOB '+name);for(const key of ['SOURCE_SHA','CANDIDATE_SHA','VITE_PREVIEW_COMMIT']){const rows=[...job.matchAll(new RegExp('^      '+key+': ([a-f0-9]{40})\\r?$','gm'))];assert.equal(rows.length,1,'CHECKPOINT_ONE_SOURCE_ENV '+name+' '+key);assert.equal(rows[0][1],expected.productionSource,'CHECKPOINT_SOURCE_ENV '+name+' '+key);}const steps=cpProductionCheckoutSteps(job);for(const role of ['material','current-core']){const rows=steps.filter(x=>x.path===role);assert.equal(rows.length,1,'CHECKPOINT_ONE_CHECKOUT '+name+' '+role);assert.equal(rows[0].ref,expected.productionSource,'CHECKPOINT_CHECKOUT_SOURCE '+name+' '+role);}}return expected.testedSource;
 }

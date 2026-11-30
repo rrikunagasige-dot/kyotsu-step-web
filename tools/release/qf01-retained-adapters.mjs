@@ -210,6 +210,13 @@ export function checkpointRetainedProductLineage(context,git){
  for(const[key,pathsKey,kind]of [['nearbyRepair','nearbyChangedPaths','D03_ADOPTED_NEARBY_PRODUCT_OVERLAY'],['mathRenderingRepair','mathRenderingChangedPaths','D04_ADOPTED_PROSE_PRODUCT_OVERLAY'],['mixedInlineRepair','mixedInlineChangedPaths','D05_ADOPTED_MIXED_PRODUCT_OVERLAY']]){
   const record=context[key];if(!record)continue;const row={from:record.baselineSourceSHA,to:record.candidateAfterSHA,kind,changedPaths:git[pathsKey]};
   if(key==='mixedInlineRepair'&&context.inlineLayoutRepair){const layout=context.inlineLayoutRepair;checkpointChecker.validateInlineLayoutRepairRecord(layout,{mixed:record});row.kind='D05_D06_JOINT_ADOPTED_PRODUCT_OVERLAY';row.mixedInlineRepairSHA256=checkpointChecker.nativeDigest(record);row.inlineLayoutRepairSHA256=checkpointChecker.nativeDigest(layout);row.proposalSHA256s=[record.proposalSHA256,layout.proposalSHA256];}
+  if(key==='mixedInlineRepair'&&context.exampleMarkerFontRepair){
+   const font=context.exampleMarkerFontRepair;
+   checkpointChecker.validateProductRepairGitProof(git);
+   assert.deepEqual(git.exampleMarkerFontRepair,font,'D07_RETAINED_GIT_ADOPTION');
+   row.exampleMarkerFontRepairSHA256=checkpointChecker.nativeDigest(font);
+   row.proposalSHA256s.push(font.proposalSHA256);
+  }
   rows.push(row);
  }
  return rows;

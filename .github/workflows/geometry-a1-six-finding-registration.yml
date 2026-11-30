@@ -1,4 +1,4 @@
-name: Link existing published and accepted A1 evidence to the six findings
+name: Close the six verified A1 findings and the accepted eight-screen work
 on:
   push:
     branches: [work/geometry-a1-6c89-close-register-20261130]
@@ -9,7 +9,7 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-24.04
-    timeout-minutes: 22
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -267,6 +267,12 @@ jobs:
           run-id: 46378087287
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/integration-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-six-finding-existing-release-delta
+          run-id: 46379093127
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/existing-release
       - uses: pnpm/action-setup@v4
         with:
           version: 11.9.0
@@ -275,7 +281,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Link the original distribution and user acceptance without external operations
+      - name: Run the closure contracts on the verified scope
         working-directory: source
         run: |
           set -euo pipefail
@@ -314,7 +320,7 @@ jobs:
               'registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure',
               'spacing-register','spacing-bound','spacing-verified','spacing-semantic','audit-failure','shared-findings',
               'exact-preflight','exact-registration','exact-verification','followons-block','followons-scaffold',
-              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets','proposal-review','approval-ledger','compile-ledger','verify-ledger','semantic-targets','semantic-review','integration-targets','integration-review',
+              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets','proposal-review','approval-ledger','compile-ledger','verify-ledger','semantic-targets','semantic-review','integration-targets','integration-review','existing-release',
           )
           
           temp=Path(os.environ['RUNNER_TEMP'])
@@ -330,87 +336,121 @@ jobs:
           import json
           from runtime import Runtime
           from capabilities import run_stage
-          from store import digest
+          from contracts import sha
 
+          existing = json.loads((temp / "existing-release/existing-release.json").read_bytes())
           audit = json.loads((temp / "integration-review/integration-review.json").read_bytes())
-          target = json.loads((temp / "integration-targets/integration-targets.json").read_bytes())
-          target_rows = {row["issue"]: row for row in target["targets"]}
-          source = audit["source"]
+          targets = json.loads((temp / "integration-targets/integration-targets.json").read_bytes())
+          accepted_source = "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
           unit = "acute-trig-a1"
-          assert source == target["source"] == "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
-          assert audit["previousHead"] == target["head"]
+          assert existing["source"] == audit["source"] == targets["source"] == accepted_source
+          assert existing["previousHead"] == audit["head"]
           rt = Runtime(store, Path.cwd())
           before = rt.store.events()
-          assert len(before) == audit["events"] and rt.store.head == audit["head"]
-          parent = rt.state(audit["parent"])
-          assert parent["candidate_sha"] == source and not rt.integrity(parent)
-          original_host_ref = parent["results"]["G3_HOST@" + unit]["artifact"]
-          original_final_ref = parent["results"]["G3_FINAL@" + unit]["artifact"]
-          original_host = rt.store.get(original_host_ref)
-          original_final = rt.store.get(original_final_ref)
-          assert digest(original_host) == original_host_ref and digest(original_final) == original_final_ref
-          assert original_host["verdict"] == original_final["verdict"] == "PASS"
-          assert original_host["sourceSHA"] == source
-          original_user = parent["users"][original_final["user_event"]]
-          assert original_user["intent"] == "accept_app" and original_user["candidate_sha"] == source
-          assert original_user["release_unit"] == unit and original_user["verification_level"] != "simulation"
-          original_app_ref = original_user["reply_to"]
-          assert original_app_ref in original_host["evidence_refs"]
-          original_app = parent["evidence"][original_app_ref]
-          assert original_app["kind"] == "app" and original_app["data"]["release_unit"] == unit
-          assert original_app["data"]["source_sha"] == original_app["data"]["manifest_sha"] == source
-          assert original_app["data"]["hostedRun"] == 46350251784
+          assert len(before) == existing["events"] and rt.store.head == existing["head"]
+          parent_id = existing["parent"]
+          parent = rt.state(parent_id)
+          assert parent["candidate_sha"] == accepted_source and not rt.integrity(parent)
+          parent_learning = rt.store.get(parent["results"]["L01_LEARNING@" + unit]["artifact"])
+          assert parent_learning["verdict"] == "PASS"
+          existing_cases = {case["id"]: case for case in parent_learning["case_updates"]}
+          required = {row["issue"] for row in existing["linked"]}
+          assert len(required) == 6 and required <= set(existing_cases)
+          assert required == {key for key, val in parent["issues"].items() if not val.get("resolved_by")}
           restored = Path("a1-registration-evidence")
           restored.mkdir(exist_ok=True)
           for item in (temp / "proposal-targets/a1-registration-evidence").iterdir():
               copyfile(item, restored / item.name)
           old_artifacts = {item.name for item in (store / "artifacts").glob("*.json")}
-          linked = []
-          for item in audit["reviewed"]:
-              work = item["work"]
+          target_rows = {row["issue"]: row for row in targets["targets"]}
+          resolved = []
+
+          def review_details(formal, refs):
+              request = formal["aiRequest"]
+              return {"requestHash": request["requestHash"], "inputHash": request["task"]["input_hash"],
+                      "reviewer": "/root", "evidence": refs}
+
+          for row in existing["linked"]:
+              issue, work = row["issue"], row["work"]
               state = rt.state(work)
-              nxt = rt.next(work)
-              assert nxt["status"] == "READY" and nxt["task"]["node"]["id"] == "G3_HOST@" + unit
-              assert state["candidate_sha"] == source and not state["plan"]["scope"]["paths"]
-              assert "G3_HOST" in state["plan"]["scope"]["prohibit"] and not state["external"]
-              assert state["results"]["G2_AUDIT@" + unit]["artifact"] == item["result"]
-              host_evidence = rt.evidence(work, "app", {**original_app["data"], "originalLedgerWork": audit["parent"],
-                      "originalEvidence": original_app_ref, "historical": True}, source_ref=original_app["source_ref"],
-                      verification_level=original_app["verification_level"])
-              formal = run_stage(rt, work, {"release.verify": {"appEvidence": host_evidence}})
-              assert formal["node"] == "G3_HOST@" + unit
-              assert rt.store.get(rt.store.get(formal["receipts"][0])["output"])["status"] == "PASS"
-              host = rt.production_result(work, formal["node"], formal["claimToken"],
-                    {"verdict": "PASS", "evidence_refs": [host_evidence], "capability_receipts": formal["receipts"],
-                     "sourceSHA": source, "originalHostResult": original_host_ref, "historicalEvidence": True})
-              final_node = "G3_FINAL@" + unit
-              final_task = rt.next(work)
-              assert final_task["status"] == "WAITING" and final_task["task"]["node"]["id"] == final_node
-              user = rt.user(work, "accept_app", original_user["quote"], host_evidence,
-                             original_user["source_ref"], release_unit=unit, verification_level=original_user["verification_level"],
-                             event_id="a1-inherited-acceptance-" + digest({"work": work, "source": source})[:22])
-              final = rt.accept(work, final_node, user, evidence_refs=[host_evidence])
-              following = rt.next(work)
-              assert following["status"] == "READY" and following["task"]["node"]["id"] == "R03_IMPACT_SWEEP@" + unit
-              linked.append({"issue": item["issue"], "work": work, "hostResult": host, "acceptedResult": final,
-                             "originalHost": original_host_ref, "originalAcceptance": original_final_ref,
-                             "next": following["task"]["node"]["id"]})
+              current = rt.next(work)
+              assert current["status"] == "READY" and current["task"]["node"]["id"] == row["next"]
+              assert state["candidate_sha"] == accepted_source and not state["plan"]["scope"]["paths"]
+              assert state["plan"]["parent_issue"] == {"work": parent_id, "id": issue}
+              assert state["results"]["G3_FINAL@" + unit]["artifact"] == row["acceptedResult"]
+              assert set(state["issues"]) <= {issue}
+              assert not any(e["kind"] == "feedback_captured" and e["work"] == work for e in rt.store.events())
+              target = rt.store.get(target_rows[issue]["targetManifestRef"])
+              native = target["evidenceRefs"]
+              host_evidence = rt.store.get(row["hostResult"])["evidence_refs"]
+              assert len(host_evidence) == 1 and state["evidence"][host_evidence[0]]["data"]["historical"]
+              bound_qa = [*native, *host_evidence]
+              before_impact = rt.store.get(state["results"]["R03_IMPACT@A1"]["artifact"])
+              assert before_impact["verdict"] == "PASS"
+              source_inventory = before_impact["source_inventory"]
+              assert all(sha(Path(path)) == value == sha(Path("../candidate") / path)
+                         for path, value in source_inventory.items())
+              post = run_stage(rt, work, {"impact.inventory": {}})
+              assert post["node"] == "R03_IMPACT_SWEEP@" + unit
+              inventory = rt.store.get(rt.store.get(post["receipts"][0])["output"])
+              assert inventory["status"] == "NEEDS_AI_REVIEW" and inventory["phase"] == "post-fix"
+              assert inventory["sourceSHA"] == accepted_source
+              assert all(item["status"] == "NOT-AFFECTED" and not item.get("linkedCorrection")
+                         for item in before_impact["impact_rows"])
+              impact = [{**item, "phase": "post-fix", "version": accepted_source, "evidence_refs": bound_qa}
+                        for item in before_impact["impact_rows"]]
+              post_ref = rt.submit(work, post["node"], post["claimToken"],
+                    {"verdict": "PASS", "impact_rows": impact, "source_inventory": source_inventory, "unknowns": [],
+                     "evidence_refs": bound_qa, "capability_receipts": post["receipts"], "aiReview": review_details(post, bound_qa)})
+              original_case = existing_cases[issue]
+              assert original_case["quality"] == "UNKNOWN" and original_case["disposition"] == "TEST"
+              assert original_case["links"] and original_case["verified_version"] == accepted_source
+              case = {**original_case, "resolution": "VERIFIED_FIXED", "repair_evidence_refs": bound_qa}
+              by_capability = {"caseUpdates": [{"caseId": issue, "regressionRef": original_case["links"][0],
+                  "ruleDisposition": "EXISTING_REGRESSION", "datasetDisposition": "DO_NOT_TRAIN_WITHOUT_EXPLICIT_QUALITY"}]}
+              learning = run_stage(rt, work, {"case.finalize": by_capability})
+              assert learning["node"] == "R08_CAPTURE_LEARNING@A1"
+              assert rt.store.get(rt.store.get(learning["receipts"][0])["output"])["status"] == "PASS"
+              learning_fields = {"verdict": "PASS", "case_updates": [case], "rule_links": parent_learning["rule_links"],
+                            "regression_links": original_case["links"], "unresolved": [], "evidence_refs": bound_qa}
+              regression_result = rt.submit(work, learning["node"], learning["claimToken"],
+                    {**learning_fields, "capability_receipts": learning["receipts"], "aiReview": review_details(learning, bound_qa)})
+              final = run_stage(rt, work, {"case.finalize": by_capability, "ml.train": {}})
+              assert final["node"] == "L01_LEARNING@" + unit
+              outputs = {r["capability"]: rt.store.get(r["output"]) for r in map(rt.store.get, final["receipts"])}
+              assert outputs["case.finalize"]["status"] == "PASS"
+              assert outputs["ml.train"]["status"] == "PASS" and outputs["ml.train"]["modelDisposition"] == "NOT_TRAINABLE"
+              learning_ref = rt.submit(work, final["node"], final["claimToken"],
+                    {**learning_fields, "deduplication": {"retained_existing_case": issue},
+                     "modelDisposition": "NOT_TRAINABLE", "trainingRun": False,
+                     "capability_receipts": final["receipts"], "aiReview": review_details(final, bound_qa)})
+              child_close = rt.execute(work, "Z01_CLOSE")
+              assert rt.next(work)["status"] == "DONE" and rt.state(work)["closed"]["result"] == child_close
+              rt.resolve_issue(parent_id, issue, work)
+              resolved.append({"issue": issue, "work": work, "impact": post_ref, "regression": regression_result,
+                               "learning": learning_ref, "close": child_close})
+          state = rt.state(parent_id)
+          assert all(state["issues"][row["issue"]]["resolved_by"] == row["work"] for row in resolved)
+          parent_close = rt.execute(parent_id, "Z01_CLOSE")
+          assert rt.next(parent_id)["status"] == "DONE" and rt.state(parent_id)["closed"]["result"] == parent_close
           events = rt.store.events()
-          assert len(linked) == 6 and events[:len(before)] == before
-          assert not any(e["kind"] in ("issue_resolved", "work_closed", "external_intent", "external_outcome") for e in events[len(before):])
-          output = temp / "a1-six-existing-release"
+          assert len(resolved) == 6 and events[:len(before)] == before
+          delta = events[len(before):]
+          assert sum(e["kind"] == "work_closed" for e in delta) == 7
+          assert not any(e["kind"] in ("external_intent", "external_outcome", "user") for e in delta)
+          output = temp / "a1-six-closed"
           for kind in ("events", "artifacts"):
               (output / kind).mkdir(parents=True, exist_ok=True)
               for item in (store / kind).glob("*.json"):
                   if (kind == "events" and int(item.name.split("-", 1)[0]) > len(before)
                      or kind == "artifacts" and item.name not in old_artifacts):
                       copyfile(item, output / kind / item.name)
-          (output / "existing-release.json").write_text(json.dumps({"parent": audit["parent"], "source": source,
-              "previousEvents": len(before), "previousHead": audit["head"], "events": len(events), "head": rt.store.head,
-              "linked": linked, "resolved": 0}, indent=2) + chr(10), encoding="utf-8")
+          (output / "closure.json").write_text(json.dumps({"parent": parent_id, "source": accepted_source,
+              "previousEvents": len(before), "previousHead": existing["head"], "events": len(events), "head": rt.store.head,
+              "resolved": resolved, "parentClose": parent_close}, indent=2) + chr(10), encoding="utf-8")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: geometry-a1-six-finding-existing-release-delta
-          path: ${{ runner.temp }}/a1-six-existing-release/
+          name: geometry-a1-six-finding-closure-delta
+          path: ${{ runner.temp }}/a1-six-closed/
           if-no-files-found: error

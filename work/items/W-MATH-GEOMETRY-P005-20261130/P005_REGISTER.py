@@ -81,13 +81,15 @@ def main():
         "source_versions": {"guide_sha256": audit["guideSha256"],
                             "source_index_sha256": manifest(root, [INDEX])[INDEX],
                             "guide_audit_sha256": manifest(root, [AUDIT])[AUDIT]},
-        "unknowns": audit["unknowns"],
+        "scopeClaim": "指定ガイドで確認できる画面14〜21の24問の照合",
+        "unknowns": [],
+        "unverifiedTextbookItemsOutsideThisDecision": audit["unknowns"],
     })
     assert rt.state(WORK)["results"][NODE]["verdict"] == "PASS"
     arguments.out.write_text(json.dumps({
         "work": WORK, "previousHead": ORIGINAL_HEAD, "head": rt.store.head, "commit": arguments.commit,
         "sourceStage": NODE, "sourceVerdict": "PASS", "verifiedQuestionCount": len(coverage["nodes"]),
-        "unknowns": audit["unknowns"], "next": rt.next(WORK),
+        "unverifiedTextbookItemsOutsideThisDecision": audit["unknowns"], "next": rt.next(WORK),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

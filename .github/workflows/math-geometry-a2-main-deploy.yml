@@ -13,7 +13,7 @@ env:
   A2_CANDIDATE: b32509c0a37c78d7b0f27c0341fa783840a859a7
   A2_TREE: 5eadefb8ba6bfc7e2e1cc048f960ed7fcd596e28
   A2_PUBLIC_BASE: 6c89d5f155c032541eb8ff0b7c4a1d8fb062d613
-  A2_MAIN_BASE: 673ba3a459bd42c333a1337cee50e1b948d60d98
+  A2_MAIN_BASE: 788b0428f3fb2b4df2ca0519fabf1bd1db443d69
   A2_SUPPORT: 817075249e3bd53232f9496e4d01ffbb5307a76b
   A2_SUPPORT_ARTIFACT: '15356077640'
   A2_SUPPORT_DIGEST: 7a464f0e703242ae3d4ef17d976079f7d6c8592ce2e995d67c6cfdb33a5ba3fb
@@ -86,7 +86,7 @@ jobs:
           history=(
             --root source
             --store "$workspace/store"
-            --plan "runner/$RECORDS/A2_REVIEW_PLAN.json"
+            --plan "publisher/$A2_RECORDS/A2_REVIEW_PLAN.json"
             --previous "$workspace/15321489661.zip"
             --newer "$workspace"
             --evidence "$workspace/15354477942.zip"
@@ -197,7 +197,7 @@ jobs:
           history=(
             --root source
             --store "$workspace/store"
-            --plan "runner/$RECORDS/A2_REVIEW_PLAN.json"
+            --plan "publisher/$A2_RECORDS/A2_REVIEW_PLAN.json"
             --previous "$workspace/15321489661.zip"
             --newer "$workspace"
             --evidence "$workspace/15354477942.zip"

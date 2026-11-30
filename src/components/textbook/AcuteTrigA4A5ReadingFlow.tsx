@@ -22,7 +22,24 @@ function TowerTable({ solved }: { solved: boolean }) {
   </table>
 }
 
-function Diagram({ screen, id, solved, alternate }: { screen: number; id: string; solved: boolean; alternate: boolean }) {
+function ComplementaryRolesTable() {
+  return <table className="geometry-study-table">
+    <caption>基準角と辺の役割</caption>
+    <thead><tr><th scope="col">基準角</th><th scope="col">底辺</th><th scope="col">対辺</th><th scope="col">斜辺</th></tr></thead>
+    <tbody><tr><th scope="row">A</th><td>AC</td><td>BC</td><td>AB</td></tr>
+      <tr><th scope="row">B</th><td>BC</td><td>AC</td><td>AB</td></tr></tbody>
+  </table>
+}
+
+function ComplementaryRules() {
+  return <p data-testid="p005-complementary-rules"><MathText text={'\\(\\sin(90^\\circ-A)=\\cos A\\)、\\(\\cos(90^\\circ-A)=\\sin A\\)。鋭角なので \\(\\tan A>0\\) で、\\(\\tan(90^\\circ-A)=1/\\tan A\\) です。'} /></p>
+}
+
+const alternateExplanation = '\\(1+\\tan^2 A=9/4\\) から \\(\\tan A=\\sqrt5/2\\)。余弦を掛けると正弦です。'
+
+function Diagram({ screen, id, solved, alternate, history = false }: {
+  screen: number; id: string; solved: boolean; alternate: boolean; history?: boolean
+}) {
   if ((screen === 16 || screen === 21) && !alternate) return null
   const measure = screen === 18
   const altitude = screen === 19
@@ -56,7 +73,7 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
     : "AからCへ水平な辺b、CからBへ垂直な辺a、AとBを結ぶ辺c。Cが直角。"
   return <>
     <div className="geometry-study-drawing">
-    <svg viewBox={measure ? '0 0 320 260' : altitude ? '0 0 320 196' : '0 0 320 172'} className="geometry-study-figure" role="img" aria-label={description} data-testid="p005-figure">
+    <svg viewBox={measure ? '0 0 320 260' : altitude ? '0 0 320 196' : '0 0 320 172'} className="geometry-study-figure" role="img" aria-label={description} data-testid={history ? 'p005-history-figure' : 'p005-figure'}>
       <path data-p005-diagram-edge d={'M '+ax+' '+base+' L '+cx+' '+cy+' L '+bx+' '+by+' Z'} />
       {!altitude && !tower && <path d={'M '+rightX+' '+base+' v -10 h 10'}/>}
       {tower && <path data-p005-diagram-edge d={`M ${cx} ${base} h 9 v -9 h -9`}/>}
@@ -102,12 +119,7 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
         <text data-p005-diagram-label x={52} y={66}>58.4 m</text><text data-p005-diagram-label x={158} y={84}>58.2 m</text>{id==='20B' && solved && <text x={30} y={125}>約85°</text>}</>}
     </svg>
     </div>
-    {screen === 17 && (id !== '17A' || solved) && <table className="geometry-study-table">
-      <caption>基準角と辺の役割</caption>
-      <thead><tr><th scope="col">基準角</th><th scope="col">底辺</th><th scope="col">対辺</th><th scope="col">斜辺</th></tr></thead>
-      <tbody><tr><th scope="row">A</th><td>AC</td><td>BC</td><td>AB</td></tr>
-        <tr><th scope="row">B</th><td>BC</td><td>AC</td><td>AB</td></tr></tbody>
-    </table>}
+    {screen === 17 && (id !== '17A' || solved) && <ComplementaryRolesTable />}
     {showDistances && <p><MathText text={'\\(AC=5x,\\ DC=3x/2\\)'} /></p>}
   </>
 }
@@ -251,9 +263,9 @@ export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUni
       {solved && <div className="geometry-study-feedback">
         <h3 tabIndex={-1} ref={feedback}>正解です。</h3>
         <p><MathText text={decision.explanation}/></p>
-        {decision.id === '17A' && <p><MathText text={'\\(\\sin(90^\\circ-A)=\\cos A\\)、\\(\\cos(90^\\circ-A)=\\sin A\\)。鋭角なので \\(\\tan A>0\\) で、\\(\\tan(90^\\circ-A)=1/\\tan A\\) です。'} /></p>}
+        {decision.id === '17A' && <ComplementaryRules />}
         {decision.id==='16B' && <><button type="button" aria-expanded={alternate} onClick={()=>setAlternate(!alternate)}>別解</button>
-          {alternate && <p><MathText text={'\\(1+\\tan^2 A=9/4\\) から \\(\\tan A=\\sqrt5/2\\)。余弦を掛けると正弦です。'}/></p>}</>}
+          {alternate && <p><MathText text={alternateExplanation} /></p>}</>}
         {index<items.length-1 ? <button type="button" className="raised-link" onClick={()=>move(index+1)}>次へ</button>
           : <>
             <p>次は、90°より大きい角にも三角比を広げます。</p>
@@ -261,11 +273,20 @@ export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUni
           </>}
       </div>}
     </section>
-    {index > 0 && <details className="geometry-study-stage">
+    {index > 0 && <details className="geometry-study-stage" data-testid="p005-history">
       <summary>これまでの解説</summary>
       <ol>{acuteTrigA4A5Decisions.slice(0, index).map((previous, previousIndex) =>
         isTextbookItemResolved(items[previousIndex], progress?.answers[items[previousIndex].id]) &&
-          <li key={previous.id}><p>{previous.title}</p><p><MathText text={previous.explanation} /></p></li>
+          <li key={previous.id}>
+            <p>{previous.title}</p>
+            <p><MathText text={previous.explanation} /></p>
+            {previous.id === '17A' && <><ComplementaryRolesTable /><ComplementaryRules /></>}
+            {previous.id === '16B' && <details>
+              <summary>別解と補助図</summary>
+              <p><MathText text={alternateExplanation} /></p>
+              <Diagram screen={16} id="16B" solved alternate history />
+            </details>}
+          </li>
       )}</ol>
     </details>}
     <button type="button" className="text-button" onClick={reset}>この教材をやり直す</button>

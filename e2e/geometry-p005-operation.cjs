@@ -227,6 +227,19 @@ async function walkthrough(browser, width) {
       await expect(explanation).toHaveCount(0)
       await assertAttempt(page, id, 0, false)
       await assertWidth(page, lesson)
+      if (id === '16C' || id === '17B') {
+        const history = lesson.getByTestId('p005-history')
+        const summary = history.getByText('これまでの解説', { exact: true })
+        await summary.click()
+        if (id === '16C') {
+          await history.getByText('別解と補助図', { exact: true }).click()
+          await expect(history.getByTestId('p005-history-figure')).toHaveAccessibleName(/底辺2.+対辺ルート5/)
+        } else {
+          await expect(history.getByTestId('p005-complementary-rules')).toBeVisible()
+          await expect(history.getByRole('table', { name: '基準角と辺の役割' })).toBeVisible()
+        }
+        await summary.click()
+      }
       if (/^(18|19|20)/.test(id)) await assertDiagramLabels(figure)
       if (id === '19A') await expect(figure).not.toHaveAccessibleName(/角CBDは/)
       if (id === '19B') await expect(figure).not.toHaveAccessibleName(/BCはcかける/)

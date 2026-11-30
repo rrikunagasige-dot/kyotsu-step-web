@@ -222,6 +222,12 @@ jobs:
           c6f31e76841ddbed2cf9ebc4c10b190255ab2ab077923e87a5a82246367140ee src/data/textbook/math/mathCatalog.ts
           1620cb41f44db91fad840a6be46815253c7ede6e3fc92ffb48286d04dfd67d32 src/pages/LearningSetupPage.tsx
           AUDIT_SCOPE
+          # Use the accepted release bytes for every file in the child review scopes.
+          for path in src/domain/textbook.test.ts src/data/textbook/math/mathReviewIntegrity.test.ts e2e/acute-trig-a1.spec.ts e2e/math-counting-followons.spec.ts e2e/math-counting-chapter.spec.ts; do
+            mkdir -p "$(dirname "$path")"
+            cp "../candidate/$path" "$path"
+            cmp "../candidate/$path" "$path"
+          done
           prior="$RUNNER_TEMP/prior/geometry-a1-release-final-review.tar.gz"
           test "$(sha256sum "$prior" | cut -d ' ' -f1)" = 82e230679de8d446a33f1e3ebea746ee46f84e87cb5f2d3b84ff5d73a51db303
           mkdir -p "$RUNNER_TEMP/current"

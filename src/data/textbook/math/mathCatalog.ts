@@ -1,5 +1,6 @@
 import { acuteTrigA1ChapterId, acuteTrigA1UnitId } from './geometry/acuteTrigA1Lesson'
 import { acuteTrigA4A5UnitId } from './geometry/acuteTrigA4A5Lesson'
+import { b1SemicircleUnitId } from './geometry/b1SemicircleStudyLesson'
 import { acuteTrigA2A3UnitId } from './geometry/acuteTrigA2A3Lesson'
 
 export type MathTextbookPracticeLink = {
@@ -52,6 +53,15 @@ export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
     flow: { ja: '相互関係 → 余角 → 節末問題', zh: '三角比关系 → 余角 → 节末问题' },
     practiceLinks: [],
     unitIds: [acuteTrigA4A5UnitId],
+    learnerHeadings: [],
+  },
+  {
+    id: 'trig-extension-22-29',
+    chapterId: acuteTrigA1ChapterId,
+    label: { ja: '三角比の拡張・上半円と補角', zh: '三角比的扩展、上半圆与补角' },
+    flow: { ja: '上半円 → 三角比の値と範囲 → 補角', zh: '上半圆 → 三角比的值与范围 → 补角' },
+    practiceLinks: [],
+    unitIds: [b1SemicircleUnitId],
     learnerHeadings: [],
   },
   {

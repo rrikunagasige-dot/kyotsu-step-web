@@ -1,0 +1,82 @@
+name: Geometry B1 candidate verification
+on:
+  push:
+    branches:
+      - work/geometry-b1-candidate-20261130
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      GEOMETRY_BASE_URL: http://127.0.0.1:4173
+      B1_EVIDENCE: .b1-evidence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: mkdir -p "$B1_EVIDENCE" && git rev-parse HEAD > "$B1_EVIDENCE/tested-sha.txt"
+      - name: Check application
+        run: |
+          set +e
+          pnpm run typecheck > "$B1_EVIDENCE/typecheck.txt" 2>&1
+          types=$?
+          pnpm run lint > "$B1_EVIDENCE/lint.txt" 2>&1
+          lint=$?
+          pnpm run test > "$B1_EVIDENCE/unit.txt" 2>&1
+          tests=$?
+          printf 'typecheck=%s\nlint=%s\nunit=%s\n' "$types" "$lint" "$tests" | tee "$B1_EVIDENCE/common-results.txt"
+          cat "$B1_EVIDENCE/lint.txt"
+          tail -65 "$B1_EVIDENCE/unit.txt"
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Check all 20 questions, section transition and history at four widths
+        run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$B1_EVIDENCE/preview.txt" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --silent --fail "$GEOMETRY_BASE_URL/kyotsu-step-web/" >/dev/null; then break; fi
+            sleep 1
+          done
+          node e2e/geometry-b1-operation.cjs
+      - name: Require common checks to pass
+        if: ${{ !cancelled() }}
+        run: |
+          [[ -f "$B1_EVIDENCE/common-results.txt" ]]
+          if grep -Eq '=[1-9][0-9]*$' "$B1_EVIDENCE/common-results.txt"; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-b1-verification
+          path: .b1-evidence/
+          include-hidden-files: true
+          if-no-files-found: error
+  published-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6a50a4a207fc0852b6de01ece035aebdd7a68147
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Record the same common checks at the published source
+        run: |
+          git rev-parse HEAD
+          pnpm run lint || true
+          pnpm run test || true

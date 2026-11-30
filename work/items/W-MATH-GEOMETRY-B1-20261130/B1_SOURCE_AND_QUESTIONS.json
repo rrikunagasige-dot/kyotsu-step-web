@@ -1,0 +1,541 @@
+{
+  "textbookEdition": "数Ⅰ711",
+  "textbookPagesDirectlyChecked": false,
+  "guidePrintedPages": [
+    140,
+    141
+  ],
+  "draftSha256": "29a97c316c2b57137aa607d9abe04c51de85e28ac63c26f7ee151953aca5977e",
+  "coverage": [
+    {
+      "chapterScreen": 22,
+      "textbook": [
+        115,
+        116
+      ],
+      "guide": [
+        140
+      ],
+      "topic": "鋭角を座標の比で読む"
+    },
+    {
+      "chapterScreen": 23,
+      "textbook": [
+        115,
+        116
+      ],
+      "guide": [
+        140
+      ],
+      "topic": "鈍角側の符号と座標による定義"
+    },
+    {
+      "chapterScreen": 24,
+      "textbook": [
+        116
+      ],
+      "guide": [
+        140
+      ],
+      "topic": "問10(1)"
+    },
+    {
+      "chapterScreen": 25,
+      "textbook": [
+        116
+      ],
+      "guide": [
+        140
+      ],
+      "topic": "問10(2)"
+    },
+    {
+      "chapterScreen": 26,
+      "textbook": [
+        116,
+        117,
+        118
+      ],
+      "guide": [
+        141
+      ],
+      "topic": "90°と両端"
+    },
+    {
+      "chapterScreen": 27,
+      "textbook": [
+        116,
+        117,
+        118
+      ],
+      "guide": [
+        141
+      ],
+      "topic": "値の範囲。図と導出は学習用"
+    },
+    {
+      "chapterScreen": 28,
+      "textbook": [
+        117,
+        118
+      ],
+      "guide": [
+        141
+      ],
+      "topic": "補角と九つの角の復習"
+    },
+    {
+      "chapterScreen": 29,
+      "textbook": [
+        117,
+        118
+      ],
+      "guide": [
+        141
+      ],
+      "topic": "問11"
+    }
+  ],
+  "questions": [
+    {
+      "question": "S01A",
+      "chapterScreen": 22,
+      "prompt": "Pから横軸までの垂線PHの長さは？",
+      "options": [
+        "x",
+        "y",
+        "r"
+      ],
+      "correct": 2,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "\\(x\\) 座標は横にどれだけ進むかを表します。PHは横と縦のどちら向きかな。"
+        },
+        {
+          "position": 3,
+          "hint": "\\(r\\) はOとPの間の長さです。PHの両端を見よう。"
+        }
+      ],
+      "explanation": "Pは横軸より上なので \\(PH=y\\)。また、Pは縦軸より右にあるので \\(OH=x\\)。"
+    },
+    {
+      "question": "S01B",
+      "chapterScreen": 22,
+      "prompt": "\\(\\sin\\theta,\\cos\\theta,\\tan\\theta\\) を順に並べた組はどれ？",
+      "options": [
+        "(x/r,y/r,x/y)",
+        "(y/r,x/r,y/x)",
+        "(y/x,x/r,y/r)"
+      ],
+      "correct": 2,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "角 \\(\\theta\\) の向かいにある辺が分子になるのは正弦です。図でその辺を見よう。"
+        },
+        {
+          "position": 3,
+          "hint": "正弦の分母には斜辺、正接の分母には角に接する直角辺を使います。"
+        }
+      ],
+      "explanation": "対辺PH、底辺OH、斜辺OPの長さを入れると、\\(\\sin\\theta=y/r,\\ \\cos\\theta=x/r,\\ \\tan\\theta=y/x\\) です。"
+    },
+    {
+      "question": "S02A",
+      "chapterScreen": 23,
+      "prompt": "Pの横と縦の座標の符号は？",
+      "options": [
+        "\\(x>0,\\ y>0\\) の組",
+        "\\(x<0,\\ y>0\\) の組",
+        "\\(x<0,\\ y<0\\) の組"
+      ],
+      "correct": 2,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "原点からPまで横に向かうとき、原点の左右のどちらへ行きますか。"
+        },
+        {
+          "position": 3,
+          "hint": "Pが横軸より上にあるとき、縦の座標の符号はどうなるかな。"
+        }
+      ],
+      "explanation": "左なら \\(x<0\\)、上なら \\(y>0\\) です。"
+    },
+    {
+      "question": "S02B",
+      "chapterScreen": 23,
+      "prompt": "点Hは原点より左にあります。横の距離OHはどれ？",
+      "options": [
+        "x",
+        "|x|",
+        "|y|"
+      ],
+      "correct": 2,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "\\(x\\) は左向きを含む座標です。長さとして読むと正になります。"
+        },
+        {
+          "position": 3,
+          "hint": "横の距離に使うのはPの横と縦、どちらの座標かな。"
+        }
+      ],
+      "explanation": "\\(OH=|x|\\)。鈍角まで広げるときは、長さOHの代わりに、符号を含む横の座標 \\(x\\) を式に使います。\\(0^\\circ\\le\\theta\\le180^\\circ\\) で \\(\\sin\\theta=y/r,\\ \\cos\\theta=x/r\\)。\\(x\\ne0\\) のとき \\(\\tan\\theta=y/x\\) と定めます。鈍角では \\(x<0,\\ y>0\\) なので、余弦と正接は負になります。"
+    },
+    {
+      "question": "S03A",
+      "chapterScreen": 24,
+      "prompt": "Pの座標は？",
+      "options": [
+        "(1,1)",
+        "(-1,-1)",
+        "(-1,1)"
+      ],
+      "correct": 3,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "横の長さとPの横の座標を区別しよう。Pは縦軸のどちら側かな。"
+        },
+        {
+          "position": 2,
+          "hint": "Pの縦の座標は横軸の上にあるとき正になります。"
+        }
+      ],
+      "explanation": "斜辺が \\(\\sqrt2\\)、鋭角が45°なので、直角辺は両方とも1です。Pは左上なので \\((-1,1)\\) です。"
+    },
+    {
+      "question": "S03B",
+      "chapterScreen": 24,
+      "prompt": "正弦・余弦・正接はこの順でどれ？",
+      "options": [
+        "(1/\\sqrt2,-1/\\sqrt2,-1)",
+        "(1/\\sqrt2,-1/\\sqrt2,1)",
+        "(-1/\\sqrt2,1/\\sqrt2,-1)"
+      ],
+      "correct": 1,
+      "incorrectOptions": [
+        {
+          "position": 2,
+          "hint": "正接では、正の縦座標を負の横座標で割ります。"
+        },
+        {
+          "position": 3,
+          "hint": "正弦・余弦のどちらが横の座標を使うか、式に戻ってみよう。"
+        }
+      ],
+      "explanation": "\\(\\sin135^\\circ=1/\\sqrt2,\\ \\cos135^\\circ=-1/\\sqrt2,\\ \\tan135^\\circ=-1\\) です。"
+    },
+    {
+      "question": "S04A",
+      "chapterScreen": 25,
+      "prompt": "Pの座標は？",
+      "options": [
+        "(-\\sqrt3,1)",
+        "(-1,\\sqrt3)",
+        "(\\sqrt3,1)"
+      ],
+      "correct": 1,
+      "incorrectOptions": [
+        {
+          "position": 2,
+          "hint": "負の \\(x\\) 軸との30°に対して、向かい側にある辺の長さを考えよう。"
+        },
+        {
+          "position": 3,
+          "hint": "横の距離は求まりました。Pの位置から横の座標の符号を考えよう。"
+        }
+      ],
+      "explanation": "\\(\\sin30^\\circ=1/2\\) なので、高さは \\(2(1/2)=1\\) です。横の距離は \\(\\sqrt{2^2-1^2}=\\sqrt3\\)。Pは左上なので \\((-\\sqrt3,1)\\) です。"
+    },
+    {
+      "question": "S04B",
+      "chapterScreen": 25,
+      "prompt": "正弦・余弦・正接を順に並べた組はどれ？",
+      "options": [
+        "(1/2,-\\sqrt3/2,-\\sqrt3)",
+        "(1/2,\\sqrt3/2,-1/\\sqrt3)",
+        "(1/2,-\\sqrt3/2,-1/\\sqrt3)"
+      ],
+      "correct": 3,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "正接は縦を横で割ります。横の座標は分母に置こう。"
+        },
+        {
+          "position": 2,
+          "hint": "余弦は横の座標を半径で割ります。横の座標の符号を見よう。"
+        }
+      ],
+      "explanation": "\\(\\sin150^\\circ=1/2,\\ \\cos150^\\circ=-\\sqrt3/2,\\ \\tan150^\\circ=-1/\\sqrt3\\) です。"
+    },
+    {
+      "question": "S05A",
+      "chapterScreen": 26,
+      "prompt": "90°では \\(P=(0,r)\\) です。正接は？",
+      "options": [
+        "「0になる」",
+        "「1になる」",
+        "「分母が0なので定義されない」"
+      ],
+      "correct": 3,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "\\(y/x\\) のうち、0なのは分子と分母のどちらかな。"
+        },
+        {
+          "position": 2,
+          "hint": "\\(r/r\\) はどの比ですか。正接の分母を確認しよう。"
+        }
+      ],
+      "explanation": "正接の式に入れると \\(r/0\\) です。0で割れないので、90°の正接は定義されません。正弦は \\(r/r=1\\)、余弦は \\(0/r=0\\) です。"
+    },
+    {
+      "question": "S05B",
+      "chapterScreen": 26,
+      "prompt": "0°では \\(P=(r,0)\\) です。正弦・余弦・正接の順でどれ？",
+      "options": [
+        "(0,1,0)",
+        "(1,0,0)",
+        "(0,1,\\text{未定義})"
+      ],
+      "correct": 1,
+      "incorrectOptions": [
+        {
+          "position": 2,
+          "hint": "右端で0になるのは縦と横のどちらの座標かな。"
+        },
+        {
+          "position": 3,
+          "hint": "この点の正接の分母 \\(x\\) は0かな。"
+        }
+      ],
+      "explanation": "\\((0/r,r/r,0/r)=(0,1,0)\\) です。"
+    },
+    {
+      "question": "S05C",
+      "chapterScreen": 26,
+      "prompt": "180°では \\(P=(-r,0)\\) です。正弦・余弦・正接の順でどれ？",
+      "options": [
+        "(0,1,0)",
+        "(0,-1,0)",
+        "(0,-1,\\text{未定義})"
+      ],
+      "correct": 2,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "左端と右端は、横の座標の符号が反対です。"
+        },
+        {
+          "position": 3,
+          "hint": "正接の分母は \\(-r\\) です。0を \\(-r\\) で割るとどうなるかな。"
+        }
+      ],
+      "explanation": "\\((0/r,-r/r,0/(-r))=(0,-1,0)\\) です。"
+    },
+    {
+      "question": "S06A",
+      "chapterScreen": 27,
+      "prompt": "\\(\\sin\\theta\\) が取る値の範囲は？",
+      "options": [
+        "-1\\le\\sin\\theta\\le1",
+        "0\\le\\sin\\theta\\le1",
+        "0<\\sin\\theta<1"
+      ],
+      "correct": 2,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "Pは横軸より下に来ますか。"
+        },
+        {
+          "position": 3,
+          "hint": "左右の端点と上半円の一番高い点でも、正弦を求められます。"
+        }
+      ],
+      "explanation": "縦の座標は \\(0\\le y\\le r\\)。\\(r>0\\) なので、\\(r\\) で割ると \\(0\\le\\sin\\theta\\le1\\) です。0は両端で、1は一番高い点で取ります。その間のどの高さでも、横線を引くと上半円と交わるので、0と1の間の値もすべて取ります。"
+    },
+    {
+      "question": "S06B",
+      "chapterScreen": 27,
+      "prompt": "\\(\\cos\\theta\\) が取る値の範囲は？",
+      "options": [
+        "0\\le\\cos\\theta\\le1",
+        "-1<\\cos\\theta<1",
+        "-1\\le\\cos\\theta\\le1"
+      ],
+      "correct": 3,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "Pが左半分にあるとき、横の座標は正かな。"
+        },
+        {
+          "position": 2,
+          "hint": "左右の端でも余弦の分母は \\(r>0\\) です。端の値も使えるかな。"
+        }
+      ],
+      "explanation": "横の座標は \\(-r\\le x\\le r\\)。\\(r\\) で割ると \\(-1\\le\\cos\\theta\\le1\\) です。左右の端の間のどの位置でも、縦線を引くと上半円と交わるので、−1と1の間の値もすべて取ります。"
+    },
+    {
+      "question": "S06C",
+      "chapterScreen": 27,
+      "prompt": "90°を除き、\\(\\tan\\theta\\) が取る値の範囲は？",
+      "options": [
+        "「すべての実数」",
+        "「0以上の実数」",
+        "「−1から1まで」"
+      ],
+      "correct": 1,
+      "incorrectOptions": [
+        {
+          "position": 2,
+          "hint": "Pが左上にあるとき、傾き \\(y/x\\) は正かな。"
+        },
+        {
+          "position": 3,
+          "hint": "Pが真上に近いとき、\\(y\\) の大きさと \\(|x|\\) の大きさを比べよう。"
+        }
+      ],
+      "explanation": "正接はOPを通る直線の傾きです。ある実数 \\(m\\) を決めると、直線 \\(y=mx\\) は上半円と交わります。\\(m>0\\) なら右上、\\(m<0\\) なら左上、\\(m=0\\) なら左右の端です。どの有限の \\(m\\) も正接の値にできます。真上の点へ向かう直線は縦で、正接の値は定義されません。"
+    },
+    {
+      "question": "S07A",
+      "chapterScreen": 28,
+      "prompt": "\\(P=(x,y)\\) のとき、Qの座標は？",
+      "options": [
+        "(x,-y)",
+        "(-x,y)",
+        "(-x,-y)"
+      ],
+      "correct": 2,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "縦軸をはさんだ移動では、左右と上下のどちらが変わりますか。"
+        },
+        {
+          "position": 3,
+          "hint": "左右は反対です。PとQは横軸から同じ高さにあるかな。"
+        }
+      ],
+      "explanation": "\\(Q=(-x,y)\\)。半径と高さは同じなので \\(\\sin(180^\\circ-\\theta)=\\sin\\theta\\)。横の座標の符号が反対なので \\(\\cos(180^\\circ-\\theta)=-\\cos\\theta\\)。\\(x\\ne0\\) なら \\(\\tan(180^\\circ-\\theta)=-\\tan\\theta\\) です。0°と180°でも同じ関係を確かめられます。90°ではPとQが重なり、正弦と余弦の関係は成り立ち、正接は定義されません。"
+    },
+    {
+      "question": "S07B",
+      "chapterScreen": 28,
+      "prompt": "60°を手がかりにします。120°の正弦・余弦・正接はこの順でどれ？",
+      "options": [
+        "(\\sqrt3/2,1/2,\\sqrt3)",
+        "(\\sqrt3/2,-1/2,-\\sqrt3)",
+        "(-\\sqrt3/2,-1/2,\\sqrt3)"
+      ],
+      "correct": 2,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "左上の点は横の座標の符号が変わりました。その座標が入る式はどれかな。"
+        },
+        {
+          "position": 3,
+          "hint": "左右に移しても高さは同じです。高さを使う比から確かめよう。"
+        }
+      ],
+      "explanation": "\\(120^\\circ=180^\\circ-60^\\circ\\)。正弦は同じ \\(\\sqrt3/2\\)、余弦と正接は符号が反対で \\(-1/2,-\\sqrt3\\) です。"
+    },
+    {
+      "question": "S08A",
+      "chapterScreen": 29,
+      "prompt": "\\(\\sin155^\\circ\\) は？",
+      "options": [
+        "\\sin25^\\circ",
+        "-\\sin25^\\circ",
+        "\\sin35^\\circ"
+      ],
+      "correct": 1,
+      "incorrectOptions": [
+        {
+          "position": 2,
+          "hint": "左右の点を比べたとき、正弦に使う縦の座標は変わるかな。"
+        },
+        {
+          "position": 3,
+          "hint": "155°と足して180°になる角を求めよう。"
+        }
+      ],
+      "explanation": "\\(155^\\circ=180^\\circ-25^\\circ\\) なので、\\(\\sin155^\\circ=\\sin25^\\circ\\) です。"
+    },
+    {
+      "question": "S08B",
+      "chapterScreen": 29,
+      "prompt": "\\(\\cos144^\\circ\\) は？",
+      "options": [
+        "\\cos36^\\circ",
+        "-\\cos36^\\circ",
+        "-\\sin36^\\circ"
+      ],
+      "correct": 2,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "左右の点で、横の座標の符号を比べよう。"
+        },
+        {
+          "position": 3,
+          "hint": "対称な点へ移しても、余弦は横の座標を使います。"
+        }
+      ],
+      "explanation": "\\(144^\\circ=180^\\circ-36^\\circ\\) なので、\\(\\cos144^\\circ=-\\cos36^\\circ\\) です。"
+    },
+    {
+      "question": "S08C",
+      "chapterScreen": 29,
+      "prompt": "\\(\\tan172^\\circ\\) は？",
+      "options": [
+        "\\tan8^\\circ",
+        "-1/\\tan8^\\circ",
+        "-\\tan8^\\circ"
+      ],
+      "correct": 3,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "左右で \\(y\\) は同じです。分母の \\(x\\) が変わると値の符号は？"
+        },
+        {
+          "position": 2,
+          "hint": "180°から引く角では、二つの座標を交換するのか、横の符号が変わるのかを考えよう。"
+        }
+      ],
+      "explanation": "\\(172^\\circ=180^\\circ-8^\\circ\\) なので、\\(\\tan172^\\circ=-\\tan8^\\circ\\) です。"
+    },
+    {
+      "question": "S08D",
+      "chapterScreen": 29,
+      "prompt": "\\(\\sin105^\\circ\\) は？",
+      "options": [
+        "-\\sin75^\\circ",
+        "\\sin75^\\circ",
+        "\\sin85^\\circ"
+      ],
+      "correct": 2,
+      "incorrectOptions": [
+        {
+          "position": 1,
+          "hint": "Pが縦軸のどちら側にあっても、上半円では高さはどうなりますか。"
+        },
+        {
+          "position": 3,
+          "hint": "105°と足して180°になる角を求めよう。"
+        }
+      ],
+      "explanation": "\\(105^\\circ=180^\\circ-75^\\circ\\) なので、\\(\\sin105^\\circ=\\sin75^\\circ\\) です。"
+    }
+  ]
+}

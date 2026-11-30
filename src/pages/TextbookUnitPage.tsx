@@ -10,6 +10,8 @@ import { GuidedMathReadingFlow } from '../components/textbook/GuidedMathReadingF
 import { AcuteTrigA1ReadingFlow } from '../components/textbook/AcuteTrigA1ReadingFlow'
 import { acuteTrigA1UnitId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
 import { AcuteTrigA4A5ReadingFlow } from '../components/textbook/AcuteTrigA4A5ReadingFlow'
+import { B1SemicircleReadingFlow } from '../components/textbook/B1SemicircleReadingFlow'
+import { b1SemicircleUnitId } from '../data/textbook/math/geometry/b1SemicircleStudyLesson'
 import { acuteTrigA4A5UnitId } from '../data/textbook/math/geometry/acuteTrigA4A5Lesson'
 import { AcuteTrigA2A3ReadingFlow } from '../components/textbook/AcuteTrigA2A3ReadingFlow'
 import { acuteTrigA2A3UnitId } from '../data/textbook/math/geometry/acuteTrigA2A3Lesson'
@@ -880,6 +882,7 @@ function ActiveTextbookUnitPage() {
   if (unit.unitId === acuteTrigA1UnitId && unit.revision === 1) return <AcuteTrigA1ReadingFlow unit={unit} progress={progress} />
   if (unit.unitId === acuteTrigA2A3UnitId && unit.revision === 1) return <AcuteTrigA2A3ReadingFlow unit={unit} progress={progress} />
   if (unit.unitId === acuteTrigA4A5UnitId && unit.revision === 1) return <AcuteTrigA4A5ReadingFlow unit={unit} progress={progress} />
+  if (unit.unitId === b1SemicircleUnitId && unit.revision === 1) return <B1SemicircleReadingFlow unit={unit} progress={progress} />
 
   const summary = textbookUnitProgress(unit, progress)
   const continuousLesson = unit.sections.length === 1 && unit.sections[0]?.id === 'lesson'

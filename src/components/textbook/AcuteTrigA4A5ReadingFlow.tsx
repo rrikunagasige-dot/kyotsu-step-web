@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { GeometryStudyMathText as MathText } from './GeometryStudyMathText'
 import { isTextbookItemResolved, type TextbookUnitProgress } from '../../domain/textbook'
 import type { TextbookUnit } from '../../domain/textbookSchema'
+import { b1SemicircleUnitId } from '../../data/textbook/math/geometry/b1SemicircleStudyLesson'
 import { acuteTrigA4A5Decisions } from '../../data/textbook/math/geometry/acuteTrigA4A5Lesson'
 import { useAppStore } from '../../stores/useAppStore'
 import { nestedStorageScope } from '../../domain/nestedLesson'
@@ -269,6 +270,7 @@ export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUni
         {index<items.length-1 ? <button type="button" className="raised-link" onClick={()=>move(index+1)}>次へ</button>
           : <>
             <p>次は、90°より大きい角にも三角比を広げます。</p>
+            <Link className="raised-link" to={'/learning/textbook/' + b1SemicircleUnitId}>第2節「三角比の拡張」へ</Link>
             <Link className="text-button" to="/learning/setup?mode=textbook&subject=math-1a">教材一覧へ戻る</Link>
           </>}
       </div>}

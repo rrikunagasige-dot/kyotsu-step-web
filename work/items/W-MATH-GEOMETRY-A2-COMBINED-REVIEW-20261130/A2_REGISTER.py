@@ -153,11 +153,14 @@ def bind_design(rt, plan, args):
         receipts[capability] = ref
     output = rt.store.get(rt.store.get(receipts["ir.verify"])["output"])
     assert output["irHash"] == binding["irHash"]
-    hashes = {"ir": binding["irHash"], "packet": binding["records"]["P004_REVIEW_PACKET.json"],
+    hashes = {"packet": binding["records"]["P004_REVIEW_PACKET.json"],
               "candidateProof": sha((root / proof).read_bytes())}
     targets = {}
     for facet, names in (("design", ("ir.verify", "source.audit")), ("render", ("figure.verify", "novice.audit"))):
-        targets[facet] = bind_target(rt, work, node, facet, [receipts[name] for name in names], native, hashes)
+        key = binding["facetKeys"][facet]
+        checksum = binding["irHash"] if key == "ir" else binding["records"]["P003_DISPLAY_SPEC.md"]
+        targets[facet] = bind_target(rt, work, node, facet, [receipts[name] for name in names], native,
+                                     {**hashes, key: checksum})
     assert rt.state(work)["results"] == initial["results"]
     return {"work": work, "candidate": plan["source_sha"], "priorHead": binding["ledger"]["head"],
             "head": rt.store.head, "inputHash": task["input_hash"], "targets": targets,

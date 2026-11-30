@@ -286,7 +286,11 @@
         "P003_DISPLAY_SPEC.md": "adde465061fdc62928ef4f99747dde4069c03588d2fdbabdeb7046d0d41c0093",
         "P004_REVIEW_PACKET.json": "fdeb5f3fb219f3fa3eab7ee4abad346d890037e2049dae2215614049e1cd4f00"
       },
-      "irHash": "e01fbc7f23471d2d7bd263acaad58a45506229df4a265aad8a81578950b6363b"
+      "irHash": "e01fbc7f23471d2d7bd263acaad58a45506229df4a265aad8a81578950b6363b",
+      "facetKeys": {
+        "design": "ir",
+        "render": "display"
+      }
     }
   }
 }

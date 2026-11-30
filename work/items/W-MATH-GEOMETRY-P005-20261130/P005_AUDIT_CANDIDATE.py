@@ -172,10 +172,12 @@ def main():
     ):
         audit_rows.append(row(path, surface, "PASS"))
     for file in sorted(EXPECTED_TESTS):
-        finding = row(file, "公開版で同じ失敗を再現した既存の共通検査", "FAIL")
+        finding = row(file, "公開版で同じ失敗を再現した既存の共通検査", "OUT_OF_SCOPE")
+        finding.update(observedCheck="FAIL", pre_existing=True)
         finding["disposition"] = "別件として残し、図形の教材変更には含めない"
         audit_rows.append(finding)
-    finding = row("eslint.config.js", "静的検査の31件は公開版と同一", "FAIL")
+    finding = row("eslint.config.js", "静的検査の31件は公開版と同一", "OUT_OF_SCOPE")
+    finding.update(observedCheck="FAIL", pre_existing=True)
     finding["disposition"] = "既存の指摘として記録"
     audit_rows.append(finding)
     rt.submit(WORK, AUDIT_NODE, audit["claimToken"], {

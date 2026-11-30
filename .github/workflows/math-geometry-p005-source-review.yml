@@ -1,0 +1,62 @@
+name: Register the approved P-005 review materials
+on:
+  push:
+    branches: [work/geometry-p005-design-review-20261130]
+    paths:
+      - .github/workflows/math-geometry-p005-source-review.yml
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: math-geometry-p005-source-review
+  cancel-in-progress: false
+jobs:
+  register-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      P005_RECORDS: 64550fb9090ad8013ecd70586090bc0d4383ccd7
+      P004_ARCHIVE_HASH: 4471dbde49eb60096dad64a55345c68766cb257d86f1dab1a9eea06a388ce549
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46290464800
+          name: math-geometry-p004-review-46290464800
+          path: ${{ runner.temp }}/p004
+      - name: Validate and register the approved source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$P005_RECORDS" HEAD
+          folder=work/items/W-MATH-GEOMETRY-P005-20261130
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-p005-source-review.yml "$folder/P005_REGISTER.py" "$folder/P005_SOURCE_PREFLIGHT.py" | sort) <(git diff --name-only "$P005_RECORDS" HEAD | sort)
+          archive="$RUNNER_TEMP/p004/math-geometry-p004-review.tar.gz"
+          printf '%s  %s\n' "$P004_ARCHIVE_HASH" "$archive" | sha256sum --check
+          out="$(mktemp -d "$RUNNER_TEMP/math-geometry-p005.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$archive" -C "$out"
+          pnpm install --frozen-lockfile --ignore-scripts
+          python3 -B "$folder/P005_REGISTER.py" --root . --store "$out/store" --preflight "$folder/P005_SOURCE_PREFLIGHT.py" --out "$out/p005-source.json"
+          tar -C "$out" -czf "$RUNNER_TEMP/math-geometry-p005-source.tar.gz" store p005-source.json
+          (cd "$RUNNER_TEMP" && sha256sum math-geometry-p005-source.tar.gz > math-geometry-p005-source.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: math-geometry-p005-source-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/math-geometry-p005-source.tar.gz
+            ${{ runner.temp }}/math-geometry-p005-source.sha256
+          if-no-files-found: error

@@ -43,7 +43,24 @@ for (const distractor of [0, 1, 2]) {
         await expect(figure(transition.after)).toHaveCount(0)
       }
       if (question.id === 'da03-r005-fence-distance') {
-        await expect(page.getByTestId('da03-example-outlier-fences').locator('img[src$="/full-box.svg"]')).toBeVisible()
+        const example = page.getByTestId('da03-example-outlier-fences')
+        const heading = example.getByRole('heading', { name: '例題4　外れ値の境界を求める' })
+        await expect(heading).toBeVisible()
+        await expect(example.locator('img[src$="/full-box.svg"]')).toBeVisible()
+        await page.evaluate(() => document.fonts.ready.then(() => undefined))
+        const lastLineLength = await heading.evaluate(element => {
+          const text = element.firstChild!
+          const textRange = document.createRange()
+          const charactersPerLine = new Map<number, number>()
+          for (let offset = 0; offset < text.textContent!.length; offset++) {
+            textRange.setStart(text, offset)
+            textRange.setEnd(text, offset + 1)
+            const { top } = textRange.getBoundingClientRect()
+            charactersPerLine.set(top, (charactersPerLine.get(top) ?? 0) + 1)
+          }
+          return Array.from(charactersPerLine.values()).at(-1)
+        })
+        expect(lastLineLength).toBeGreaterThan(1)
         await expect(page.getByTestId('textbook-formula-da03-06-fence-inputs')).toHaveCount(0)
         await expect(figure('outlier-fences')).toHaveCount(0)
       }

@@ -2,7 +2,12 @@ name: R005 DA02 and DA03 review evidence
 on:
   push:
     branches: [work/w-math-da05-r005-ci-evidence]
-    paths: [.github/workflows/r005-da02-da03-review-evidence.yml]
+    paths:
+      - .github/workflows/r005-da02-da03-review-evidence.yml
+      - e2e/math-textbook-data-analysis-quartiles.spec.ts
+      - e2e/math-textbook-data-analysis-representatives.spec.ts
+      - src/data/textbook/math/data-analysis/da03Lesson.ts
+      - src/pages/TextbookUnitPage.tsx
 permissions:
   contents: read
 jobs:

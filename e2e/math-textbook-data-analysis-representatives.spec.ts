@@ -54,6 +54,9 @@ for (const distractor of [0, 1, 2]) {
       }
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices!.length)
+      if (question.id === 'da02-r005-first-frequency') {
+        await expect(panel.getByText('度数分布表で、階級値12.5分と同じ行の人数を読もう。', { exact: true })).toBeVisible()
+      }
       if (question.id === 'da02-07') {
         await expect(panel.locator('.reading-choice-options--math-wide')).toBeVisible()
         await expect(panel.locator('.katex')).toHaveCount(4)

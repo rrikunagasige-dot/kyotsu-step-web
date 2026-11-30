@@ -20,6 +20,9 @@ function interactionPrompt(item: TextbookItem, text: (ja: string, zh: string) =>
   if (item.id === 'da01-r004-b-first' || item.id === 'da01-r004-b-second') {
     return text('横軸の階級と縦軸の人数を対応させよう。', '将横轴的组距与纵轴的人数对应起来。')
   }
+  if (item.id === 'da02-r005-first-frequency') {
+    return text('度数分布表で、階級値12.5分と同じ行の人数を読もう。', '在频数分布表中，读取组中值为12.5分钟的那一行的人数。')
+  }
   switch (item.purpose) {
     case 'concept-formation': return text('図や本文から意味を考えよう。', '根据图和正文思考含义。')
     case 'representation-link': return text('図・言葉・式のつながりを考えよう。', '思考图、文字和公式之间的联系。')
@@ -351,7 +354,10 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
   }
 
   const renderBlock = (block: TextbookReadingBlock) => {
-    if (block.type === 'heading') return <h3 className="reading-subheading" key={block.id}>{block.text}</h3>
+    if (block.type === 'heading') {
+      const style = block.id === 'da03-example-outlier-fences-heading' ? { textWrap: 'balance' } : undefined
+      return <h3 className="reading-subheading" key={block.id} style={style}>{block.text}</h3>
+    }
     if (block.type === 'marker') {
       return (
         <div

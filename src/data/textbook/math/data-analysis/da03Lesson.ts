@@ -231,7 +231,7 @@ const rawDa03Unit = {
       },
       {
         id: 'da03-example-outlier-fences-heading', type: 'heading', exampleFrameId: 'da03-example-outlier-fences',
-        text: "例題4　箱の端から外れ値の境界を求める",
+        text: "例題4　外れ値の境界を求める",
       },
       {
         id: 'da03-example-outlier-fences-prompt', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', parts: [

@@ -20,6 +20,9 @@ const PAGE='src/pages/TextbookUnitPage.tsx';
 const NESTED='src/domain/textbookNestedContract.test.ts';
 const NESTED_OLD='602ce098699789ff44233677c008a855049f4d6af54ebcc80a6260103dd59e20';
 const NESTED_NEW='6607e24957033f655956c298bd4a8035e3107e5972b00a23b161b7349efc07a1';
+const W047_VALIDATOR='tools/textbook/transformation/validate.mjs';
+const W047_VALIDATOR_BEFORE='c0d5750dee3056441c5f973a1f4c7b3c6e84eb6f4d775e515ee0229fd5f06591';
+const W047_VALIDATOR_AFTER='80011e6774200ebd14fbff7ce9ac353674ada3a572689e43ae515290972ccb5b';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const sha=p=>hash(fs.readFileSync(p));
 const read=p=>JSON.parse(fs.readFileSync(p));
@@ -214,6 +217,12 @@ export function checkpointRetainedProductLineage(context,git){
  }
  return rows;
 }
+export function projectCheckpointW047ValidatorReference(value,currentServiceHash){
+  assert.equal(value.required?.[W047_VALIDATOR],W047_VALIDATOR_BEFORE,'W047_HISTORICAL_VALIDATOR_PIN');
+  assert.equal(currentServiceHash,W047_VALIDATOR_AFTER,'W047_CHECKPOINT_VALIDATOR_PIN');
+  return {...value,required:{...value.required,[W047_VALIDATOR]:currentServiceHash}};
+}
+
 function verifyCheckpointProjectedSource({sourceRoot,publisherRoot,baselineRoot,contract}){
  checkpointChecker.assertCheckpointContract(contract);sourceRoot=fs.realpathSync(sourceRoot);publisherRoot=fs.realpathSync(publisherRoot);baselineRoot=fs.realpathSync(baselineRoot);const current=contract.checkpointAuthority.core,actual=checkpointChecker.verifyCoreBinding({coreRoot:process.env.CORE_ROOT??sourceRoot,materialRoot:sourceRoot,contract});checkpointChecker.verifySource({sourceRoot,publisherRoot,baselineRoot,contract});
  const input=checkpointChecker.decodeBuildAuthority(contract).checkpointInput,original=JSON.parse(input.originContractRaw);assert.equal(hash(input.originContractRaw),'b5f49f53b3895a8169f817a91efd376b4e73b17526d5b08bcb77e2b7fa4aee30');const method=input.exportEnvelope.state.informed_review_method;assert.ok(method&&!method.revoked);assert.equal(method.authority.currentSourceSHA,contract.sourceSHA);assert.equal(method.authority.proposalSHA256,checkpointChecker.INFORMED_REVIEW_PROPOSAL_SHA256);
@@ -227,7 +236,11 @@ function verifyCheckpointProjectedSource({sourceRoot,publisherRoot,baselineRoot,
  const adoptedAppDelta=validateCheckpointRetainedAppTransition({current,context:repairContext,observedBefore,observedAfter});
  assert.deepEqual(git(sourceRoot,'diff','--name-only',checkpointChecker.CHECKPOINT_SOURCE,current.sourceSHA,'--',...roots).toString().trim().split('\n').filter(Boolean).sort(),adoptedAppDelta,'CHECKPOINT_RETAINED_ACTUAL_ADOPTED_PRODUCT_DIFF');for(const[p,h]of Object.entries(pins.sourceFiles))assert.equal(sha(path.join(sourceRoot,p)),h);for(const[name,h]of Object.entries(pins.qaFiles))assert.equal(sha(path.join(sourceRoot,QA,name)),h);
  const referenceLineage=[{from:SOURCE,to:REVISION3_SOURCE,kind:'REAL_APP_COMMIT',changedPaths:originalDelta.map(([,p])=>p).sort()},{from:REVISION3_SOURCE,to:checkpointChecker.CHECKPOINT_SOURCE,kind:'CROSS_BRANCH_PRODUCT_BYTE_PROOF',changedPaths:five},{from:checkpointChecker.CHECKPOINT_SOURCE,to:repairContext.nearbyRepair?.baselineSourceSHA??current.sourceSHA,kind:'D02_CORE_ONLY_PRODUCT_BYTES_UNCHANGED',changedCorePaths:current.git32Diff.reviewMethodCoreChangedPaths??[]}];
- referenceLineage.push(...checkpointRetainedProductLineage(repairContext,current.git32Diff)); return{projected,checkpointProjected,pins,sourceFiles:343,status:'VERIFIED_SOURCE_BYTES_ONLY',revision:3,authorityVariant:checkpointChecker.CHECKPOINT_VARIANT,originalContract:original,methodAuthorityRef:method.authorityRef,currentCoreProof:actual.proof,referenceLineage,isAncestryChain:false};
+ referenceLineage.push(...checkpointRetainedProductLineage(repairContext,current.git32Diff));
+ const w047ValidatorSHA256=current.serviceFiles[W047_VALIDATOR];
+ assert.equal(hash(git(sourceRoot,'show',SOURCE+':'+W047_VALIDATOR)),W047_VALIDATOR_BEFORE,'W047_REAL_HISTORICAL_VALIDATOR_BYTES');
+ assert.equal(sha(path.join(sourceRoot,W047_VALIDATOR)),w047ValidatorSHA256,'W047_CURRENT_VALIDATOR_SERVICE_BYTES');
+ return{projected,checkpointProjected,w047ValidatorSHA256,pins,sourceFiles:343,status:'VERIFIED_SOURCE_BYTES_ONLY',revision:3,authorityVariant:checkpointChecker.CHECKPOINT_VARIANT,originalContract:original,methodAuthorityRef:method.authorityRef,currentCoreProof:actual.proof,referenceLineage,isAncestryChain:false};
 }
 export function transportCheckpointMetadataValue(value,{before,after,retainedBefore,retainedAfter,sourceSHA},key){
  if(value===SOURCE&&key==='sourceSHA')return sourceSHA;if(!value||typeof value!=='object')return value;if(Array.isArray(value))return value.map(v=>transportCheckpointMetadataValue(v,{before,after,retainedBefore,retainedAfter,sourceSHA}));if(key==='retained319'||key==='protectedSourceHashes'){assert.deepEqual(value,retainedBefore,'CHECKPOINT_EXACT_OLD_GENERATED_RETAINED_MAP');return structuredClone(retainedAfter);}const out={};for(const[k,v]of Object.entries(value)){if(Object.hasOwn(before,k)&&typeof v==='string'&&v===before[k]){assert.ok(Object.hasOwn(after,k));assert.match(after[k],/^[a-f0-9]{64}$/);out[k]=after[k];}else out[k]=transportCheckpointMetadataValue(v,{before,after,retainedBefore,retainedAfter,sourceSHA},k);}return out;
@@ -235,7 +248,16 @@ export function transportCheckpointMetadataValue(value,{before,after,retainedBef
 export function transportCheckpointScriptReferences(text,{references,fileName},records=[]){for(const[b,a]of references){assert.ok(typeof b==='string'&&typeof a==='string'&&b.length===a.length&&[40,64].includes(b.length)&&/^[a-f0-9]+$/.test(b)&&/^[a-f0-9]+$/.test(a),'CHECKPOINT_ONLY_SHA_REFERENCE_SUBSTITUTIONS');const count=text.split(b).length-1;if(!count)continue;const old=text;text=text.split(b).join(a);records.push({label:'CHECKPOINT-pinned-source-reference-'+fileName,before:b,after:a,count,beforeSHA256:hash(old),afterSHA256:hash(text),assertionCodeChanged:false});}if(path.basename(fileName)==='B_verify_browser.mjs')text=replaceExact(text,'assert.equal(report.retainedHashes.length,324);','assert.equal(report.retainedHashes.length,335);','CHECKPOINT-existing-R3-full343-inventory335',records);return text;}
 function transportCheckpointGeneratedMetadata(attempt,verified,records){
  const before={...verified.projected.productHashes,...verified.projected.retained319},after={...verified.checkpointProjected.productHashes,...verified.checkpointProjected.retained319},sourceSHA=verified.checkpointProjected.sourceSHA,retainedBefore=verified.projected.retained319,retainedAfter=verified.checkpointProjected.retained319,files=[];function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isSymbolicLink())continue;if(e.isDirectory())walk(p);else if(e.isFile()&&['.json','.mjs'].includes(path.extname(p))&&!['PREPARED.json','PROVENANCE.json'].includes(e.name))files.push(p);}}walk(attempt);const original=new Map(files.map(p=>[p,fs.readFileSync(p,'utf8')])),changes=new Map();
- for(const p of files.filter(p=>p.endsWith('.json'))){const old=original.get(p),next=JSON.stringify(transportCheckpointMetadataValue(JSON.parse(old),{before,after,retainedBefore,retainedAfter,sourceSHA}),null,2)+'\n';fs.writeFileSync(p,next);if(old!==next)records.push({label:'CHECKPOINT-qualified-reference-metadata-'+path.relative(attempt,p),beforeSHA256:hash(old),afterSHA256:hash(next),assertionCodeChanged:false});changes.set(hash(old),hash(next));}
+ for(const p of files.filter(p=>p.endsWith('.json'))){const old=original.get(p);
+  const relative=path.relative(attempt,p);
+  let value=transportCheckpointMetadataValue(JSON.parse(old),{before,after,retainedBefore,retainedAfter,sourceSHA});
+  if(relative===path.join('tools','w047-release-contract.json')){
+   value=projectCheckpointW047ValidatorReference(value,verified.w047ValidatorSHA256);
+  }
+  const next=JSON.stringify(value,null,2)+'\n';
+  fs.writeFileSync(p,next);
+  if(old!==next)records.push({label:'CHECKPOINT-qualified-reference-metadata-'+relative,beforeSHA256:hash(old),afterSHA256:hash(next),assertionCodeChanged:false});
+  changes.set(hash(old),hash(next));}
  for(const p of files.filter(p=>p.endsWith('.json'))){let text=fs.readFileSync(p,'utf8'),old=text;for(const[b,a]of changes)if(b!==a&&text.includes(b))text=text.split(b).join(a);if(text!==old){fs.writeFileSync(p,text);records.push({label:'CHECKPOINT-dependent-generated-contract-hash-'+path.relative(attempt,p),beforeSHA256:hash(old),afterSHA256:hash(text),assertionCodeChanged:false});changes.set(hash(original.get(p)),hash(text));}}
  const references=new Map([[SOURCE,sourceSHA]]);for(const[p,h]of Object.entries(before))if(h!==after[p]){assert.ok(!references.has(h)||references.get(h)===after[p],'CHECKPOINT_AMBIGUOUS_GENERATED_HASH_REFERENCE');references.set(h,after[p]);}for(const[b,a]of changes)if(b!==a){assert.ok(!references.has(b)||references.get(b)===a);references.set(b,a);}
  for(const p of files.filter(p=>p.endsWith('.mjs'))){const text=transportCheckpointScriptReferences(original.get(p),{references,fileName:path.relative(attempt,p)},records);fs.writeFileSync(p,text);assert.ok(!text.includes(SOURCE),'CHECKPOINT_NO_OLD_CURRENT_SOURCE_LITERAL');}

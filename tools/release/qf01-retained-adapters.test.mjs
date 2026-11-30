@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {projectRetainedRepairMetadata,overlayCurrentRepairs,CURRENT_SOURCE_LAYERS,CURRENT_SOURCE_LAYERS_SHA256,overlayFontSource,FONT_OVERLAY,overlayTestSource,TEST_OVERLAY,prepareRetainedAdapters,runRetained,projectRetainedRepairMetadataHistorical,projectContract,overlayCurrentSource,overlayRepairSource,REPAIR_OVERLAY,replaceExact,SOURCE,BASELINE,REVISION3_SOURCE,projectRevision3RetainedSource} from './qf01-retained-adapters.mjs';
-import {mapRetainedSourceToCurrent,projectCheckpointRetainedSource,verifyProjectedSource,validateCheckpointPreparedBinding,transportCheckpointMetadataValue,transportCheckpointScriptReferences} from './qf01-retained-adapters.mjs';
+import {mapRetainedSourceToCurrent,projectCheckpointRetainedSource,verifyProjectedSource,validateCheckpointPreparedBinding,transportCheckpointMetadataValue,transportCheckpointScriptReferences,projectCheckpointW047ValidatorReference} from './qf01-retained-adapters.mjs';
 
 test('checkpoint retained and checker import safely from both module entry points',()=>{
  const retained=new URL('./qf01-retained-adapters.mjs',import.meta.url).href,checker=new URL('./qf01-publish-check.mjs',import.meta.url).href;for(const order of [[retained,checker],[checker,retained]]){const program='await import('+JSON.stringify(order[0])+');await import('+JSON.stringify(order[1])+');process.stdout.write("IMPORT_OK");';assert.equal(execFileSync(process.execPath,['--input-type=module','-e',program],{encoding:'utf8'}),'IMPORT_OK');}
@@ -20,6 +20,19 @@ test('checkpoint TEST_FIXTURE projection preserves complete332 lineage and exact
 });
 test('checkpoint TEST_FIXTURE JSON transport changes qualified references and preserves historical and unknown metadata',()=>{
  const a='a'.repeat(64),b='b'.repeat(64),before={'src/old.ts':a},after={'src/old.ts':b},spec={before,after,retainedBefore:before,retainedAfter:after,sourceSHA:'c'.repeat(40)},input={sourceSHA:SOURCE,originalSourceSHA:SOURCE,nested:{sourceSHA:SOURCE},retained319:before,hashes:{'src/old.ts':a},unknownRef:a,unknown:{preserved:7}},saved=structuredClone(input),next=transportCheckpointMetadataValue(input,spec);assert.equal(next.sourceSHA,spec.sourceSHA);assert.equal(next.nested.sourceSHA,spec.sourceSHA);assert.equal(next.originalSourceSHA,SOURCE);assert.deepEqual(next.retained319,after);assert.equal(next.hashes['src/old.ts'],b);assert.equal(next.unknownRef,a);assert.deepEqual(next.unknown,input.unknown);assert.deepEqual(input,saved);assert.throws(()=>transportCheckpointMetadataValue({...input,retained319:{}},spec));assert.throws(()=>transportCheckpointMetadataValue(input,{...spec,after:{}}));
+});
+test('checkpoint W047 transports the exact retained validator reference',()=>{
+ const source='tools/textbook/transformation/validate.mjs';
+ const current='80011e6774200ebd14fbff7ce9ac353674ada3a572689e43ae515290972ccb5b';
+ const raw=fs.readFileSync(new URL('./w047-release-contract.json',import.meta.url));
+ const original=JSON.parse(raw);
+ const saved=structuredClone(original);
+ const expected=structuredClone(original);
+ expected.required[source]=current;
+ assert.deepEqual(projectCheckpointW047ValidatorReference(original,current),expected);
+ assert.deepEqual(original,saved);
+ assert.throws(()=>projectCheckpointW047ValidatorReference(original,'a'.repeat(64)),/W047_CHECKPOINT_VALIDATOR_PIN/);
+ assert.throws(()=>projectCheckpointW047ValidatorReference(expected,current),/W047_HISTORICAL_VALIDATOR_PIN/);
 });
 test('checkpoint TEST_FIXTURE script transport preserves learner predicates and records exact SHA substitutions',()=>{
  const h='a'.repeat(64),current='b'.repeat(40),body='assert.equal(answer.correct,true);\nassert.deepEqual(actualCases,requiredCases);',raw="const SOURCE='"+SOURCE+"';const FILE_HASH='"+h+"';\n"+body,records=[],next=transportCheckpointScriptReferences(raw,{references:[[SOURCE,current],[h,'c'.repeat(64)]],fileName:'TEST_FIXTURE.mjs'},records);assert.equal(next.slice(next.indexOf('assert.equal')),body);assert.equal(records.length,2);assert.ok(records.every(r=>r.count===1&&r.assertionCodeChanged===false));assert.equal(records[0].beforeSHA256,createHash('sha256').update(raw).digest('hex'));assert.throws(()=>transportCheckpointScriptReferences(raw,{references:[['assert.equal','assert.ok']],fileName:'TEST_FIXTURE.mjs'}));const inventory=transportCheckpointScriptReferences('assert.equal(report.retainedHashes.length,324);\n'+body,{references:[],fileName:'B_verify_browser.mjs'},[]);assert.equal(inventory,'assert.equal(report.retainedHashes.length,335);\n'+body);

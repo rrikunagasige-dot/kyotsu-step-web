@@ -132,7 +132,7 @@ jobs:
           scratch="$(mktemp -d "$RUNNER_TEMP/p005-guide.XXXXXX")"
           tar --no-same-owner --no-same-permissions -xzf "$RUNNER_TEMP/p005-prior/math-geometry-p005-source.tar.gz" -C "$scratch"
           pnpm install --frozen-lockfile --ignore-scripts
-          python3 -B "work/items/W-MATH-GEOMETRY-P005-20261130/P005_REGISTER_BUILD.py" \
+          python3 -B "work/items/W-MATH-GEOMETRY-P005-20261130/P005_REGISTER_CANDIDATE_RECHECK.py" \
             --store "$scratch/store" --screen20 "$RUNNER_TEMP/p005-screen20" --guide "$RUNNER_TEMP/p005-guide-source" --concept "$RUNNER_TEMP/p005-concept" --pattern "$RUNNER_TEMP/p005-pattern" --targets "$RUNNER_TEMP/p005-previous-targets" --revised "$RUNNER_TEMP/p005-revised-targets" --design "$RUNNER_TEMP/p005-design-collection" \
             --approval "$RUNNER_TEMP/p005-approval" --old-build "$RUNNER_TEMP/p005-previous-build" --old-review "$RUNNER_TEMP/p005-previous-display-review" --browser "$RUNNER_TEMP/p005-browser" --app p005-checked-application \
             --app-log "$RUNNER_TEMP/geometry-p005-app.log" --base-log "$RUNNER_TEMP/geometry-p005-base.log" \

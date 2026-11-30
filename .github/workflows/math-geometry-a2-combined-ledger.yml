@@ -1,4 +1,4 @@
-name: Record the corrected geometry design and verification
+name: Audit the corrected geometry application for release
 on:
   push:
     branches: [work/geometry-a2-combined-ledger-20261130]
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Record the design reviews, then verify the approved implementation
+      - name: Record the learner walkthrough and audit public integration
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,13 +45,13 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$CANDIDATE"
-          test "$(git -C runner rev-parse HEAD^)" = 8ae3d3a36b12050142d2824bb8b0dcd3743a6dff
+          test "$(git -C runner rev-parse HEAD^)" = f7ca3952ec169f19d979a525267e7ea9a1a49ae9
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-combined-ledger.yml "$RECORDS/A2_REVIEW_PLAN.json" "$RECORDS/A2_REGISTER.py" | sort) <(git -C runner diff --name-only HEAD^ HEAD | sort)
           test "$(git -C source rev-parse 'HEAD^{tree}')" = 5eadefb8ba6bfc7e2e1cc048f960ed7fcd596e28
           (cd source && pnpm install --frozen-lockfile --ignore-scripts)
           workspace="$(mktemp -d "$RUNNER_TEMP/a2-ledger.XXXXXX")"
           mkdir -p "$workspace/delta"
-          for artifact in 15321489661 15346622985 15346709490 15350110897 15352093725 15352798883 15353302299 15353059011 15354520186 15354477942 15355027542 15355571070; do
+          for artifact in 15321489661 15346622985 15346709490 15350110897 15352093725 15352798883 15353302299 15353059011 15354520186 15354477942 15355027542 15355571070 15356265459; do
             curl --fail --silent --show-error --location --retry 2 --max-time 40 \
               -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
               "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" -o "$workspace/$artifact.zip"
@@ -63,10 +63,15 @@ jobs:
             curl --fail --silent --show-error --location --retry 2 --max-time 40 \
               "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$design_commit/$folder/$name" -o "$workspace/design/$name"
           done
+          curl --fail --silent --show-error --location --retry 2 --max-time 40 -H "Cache-Control: no-cache" \
+            "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json?geometry-audit=$GITHUB_RUN_ID" -o "$workspace/public.json"
+          curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/compare/6c89d5f155c032541eb8ff0b7c4a1d8fb062d613...$CANDIDATE" -o "$workspace/comparison.json"
           python3 -B "runner/$RECORDS/A2_REGISTER.py" --root source --store "$workspace/store" \
             --plan "runner/$RECORDS/A2_REVIEW_PLAN.json" --previous "$workspace/15321489661.zip" \
             --newer "$workspace" --evidence "$workspace/15354477942.zip" --registered "$workspace/15346622985.zip" --accepted "$workspace/15346709490.zip" --display "$workspace/15350110897.zip" \
-            --screen9 "$workspace/15355027542.zip" --design "$workspace/design" --bound "$workspace/15355571070.zip" --out "$workspace/delta/registration.json" --delta "$workspace/delta"
+            --screen9 "$workspace/15355027542.zip" --design "$workspace/design" --bound "$workspace/15355571070.zip" --implemented "$workspace/15356265459.zip" --public "$workspace/public.json" --comparison "$workspace/comparison.json" --out "$workspace/delta/registration.json" --delta "$workspace/delta"
           tar -C "$workspace/delta" -czf "$RUNNER_TEMP/a2-combined-ledger-delta.tar.gz" .
           (cd "$RUNNER_TEMP" && sha256sum a2-combined-ledger-delta.tar.gz > a2-combined-ledger-delta.sha256)
       - uses: actions/upload-artifact@v4

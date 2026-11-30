@@ -415,6 +415,51 @@
     "implementationApproval": {
       "answer": "\u6761\u4ef6\u3092\u6e80\u305f\u305b\u3070C05\u301cG2\u306e\u6b63\u5f0f\u5be9\u67fb\u3092\u627f\u8a8d\u3059\u308b",
       "reference": "request_user_input_async/call_97e99e7af99043d4857287b45fc551/question/0"
+    },
+    "readinessAudit": {
+      "ledger": {
+        "head": "7caec35e57546e310029393a3de2ff0c6d0e3fbb235d177f21b6dcb9c52613e4",
+        "run": 46374056605,
+        "artifact": 15356265459,
+        "events": 656,
+        "archiveSha256": "64da6cefd112cacd7d478807bf4d34acca74916a4347795ea1002cb42e6dca77"
+      },
+      "approval": {
+        "answer": "\u6761\u4ef6\u3092\u6e80\u305f\u305b\u3070C05\u301cG2\u306e\u6b63\u5f0f\u5be9\u67fb\u3092\u627f\u8a8d\u3059\u308b",
+        "reference": "request_user_input_async/call_97e99e7af99043d4857287b45fc551/question/0"
+      },
+      "reports": {
+        "semantics": {
+          "agent": "/root/a2_fcc5_c09_visible",
+          "taskRef": "a2-fcc5-c09-visible-b32509c0",
+          "verdict": "PASS",
+          "candidate": "b32509c0a37c78d7b0f27c0341fa783840a859a7",
+          "firstPass": "Starting with the approved P-004 and guide index, independently walked every one of the 13 decisions and all 26 incorrect choices in the exact b325 build across four widths.",
+          "summary": "The special angles, three ratio tables, horizontal distance, depression angle and grade sequence all conformed. The changed screen 9 uses positions before the answer and roles only after; the 30/60 switches exchange the correct roles and highlight the matching side. Screen 12 reveals the 14-degree and 76-degree methods at the approved stages. Checked restart at 9B/10B/12B, restored explanation, 13/13 completion and return to the materials list.",
+          "limits": "Independent operation used the exact local candidate and browser accessibility information on Chromium at 320, 390, 430 and 1440px. Actual assistive audio and public deployment were outside the walkthrough.",
+          "instruction": "Start with the approved P-004, then independently run the learner sequence and record feedback, visible figures, progression and resume for the exact b325 candidate.",
+          "sources": [
+            "Approved P-004 copy and display supplement",
+            "Guide print pp. 133\u2013135",
+            "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46371593106/artifacts/15354477942"
+          ]
+        },
+        "integration": {
+          "agent": "/root/a2_fcc5_g2_integration",
+          "taskRef": "a2-fcc5-g2-integration-b32509c0",
+          "verdict": "PASS",
+          "candidate": "b32509c0a37c78d7b0f27c0341fa783840a859a7",
+          "firstPass": "No-cache live release lookup, common ancestor comparison, and official ZIP and exact 246-file build verification before author rationale.",
+          "summary": "Active baseline 6c89d5f1, same storage key, exactly 12 scoped changes. At 390px the 25 existing links and representative curriculum screens matched, and the single new entry worked. Exact build retained synthetic histories for A1, sets, C01, eight Counting examples and a separate N07 attempt. The current build and screen9/12 evidence were exact. Existing A1, Counting and past N08 layouts kept their routes and content across the checks.",
+          "limits": "The 946-case shared run excludes two existing files and Playwright had 12 predefined skips. Actual browser confirmation used representative existing routes and simulated history, rather than every possible state.",
+          "instruction": "Independently compare current release, scoped changes, exact test and build artifacts, and preservation of existing curriculum and learning records before author rationale.",
+          "sources": [
+            "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json",
+            "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46371593106"
+          ]
+        }
+      },
+      "storageKey": "kyotsu-step-gate3-math-20261023"
     }
   }
 }

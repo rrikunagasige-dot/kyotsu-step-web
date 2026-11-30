@@ -1,0 +1,307 @@
+name: Attach exact A1 pre-release verification evidence
+on:
+  push:
+    branches: ['work/math-geometry-a1-shared-findings-20261130']
+    paths: ['.github/workflows/geometry-a1-pre-release-proof-registration.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CANDIDATE: 0712ba337a54ab15a61b599867e1c23602d32260
+      REVISION: a29de071907f84fff7d6ac912e646c7823bc0e31
+      PROPOSAL: 81eb8c2f59ecba8785b462a9fcf9e08d279ce84e7b463b86dd9228e10469eb31
+      MATERIALS: 5e647d7435e64eacbca75e06040f8af58f44e997
+      INTEGRATED: ba12484dfdd115518cd3f49ec8a1e8b6ac9881e9
+      REPAIRED: 106d5d37ba87767f58fb18a2947899d9dd167922
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.MATERIALS }}
+          path: materials
+          sparse-checkout: math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-release-final-review-46286840440
+          run-id: 46286840440
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-formal-registration-delta
+          run-id: 46287581388
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/registration
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-source-recheck-delta
+          run-id: 46288172963
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recheck
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-targets-delta
+          run-id: 46288578806
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/targets
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-design-result-delta
+          run-id: 46289412870
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/design-result
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-exact-evidence-46286744785
+          run-id: 46286744785
+          github-token: ${{ github.token }}
+          path: source/a1-corrected-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-served-version-progress
+          run-id: 46288708454
+          github-token: ${{ github.token }}
+          path: source/a1-compatibility
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-implementation-verification-delta
+          run-id: 46289623205
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          path: revision
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-corrected-semantic-failure-delta
+          run-id: 46290650947
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/failure
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-evidence-46291636907
+          run-id: 46291636907
+          github-token: ${{ github.token }}
+          path: source/a1-figure-revision-preview
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-revision-registration-delta
+          run-id: 46291118098
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/revision-register
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-revision-design-failure-delta
+          run-id: 46291682073
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/revision-failure
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-registration-delta
+          run-id: 46292054200
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spacing-register
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-design-bind-delta
+          run-id: 46292574403
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spacing-bound
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-progress
+          run-id: 46291684213
+          github-token: ${{ github.token }}
+          path: source/a1-spacing-compatibility
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-bound-verification-delta
+          run-id: 46293157957
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spacing-verified
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-semantic-and-audit-target-delta
+          run-id: 46293601930
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spacing-semantic
+      - uses: actions/checkout@v4
+        with:
+          ref: 2880369fc1c4f0f818310b74e15abb10c1c4f1a1
+          path: currently-served
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-figure-spacing-audit-finding-delta
+          run-id: 46294293651
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/audit-failure
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REPAIRED }}
+          path: test-repair
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-shared-test-finding-delta
+          run-id: 46335049304
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/shared-findings
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-shared-tests-verified
+          run-id: 46334949872
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/repair-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-current-public-progress
+          run-id: 46332851382
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/integrated-progress
+      - name: Read back the verified candidate and attach audit evidence
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          test "$(git -C ../materials rev-parse HEAD)" = "$MATERIALS"
+          test "$(git -C ../test-repair rev-parse HEAD)" = "$REPAIRED"
+          test "$(git -C ../test-repair rev-parse HEAD^)" = "$INTEGRATED"
+          prior="$RUNNER_TEMP/prior/geometry-a1-release-final-review.tar.gz"
+          test "$(sha256sum "$prior" | cut -d ' ' -f1)" = "82e230679de8d446a33f1e3ebea746ee46f84e87cb5f2d3b84ff5d73a51db303"
+          mkdir -p "$RUNNER_TEMP/current"
+          tar -xzf "$prior" -C "$RUNNER_TEMP/current"
+          records="math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement"
+          mkdir -p "$records"
+          for file in PROPOSAL.md A1_SOURCE_COVERAGE.json P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_ARGUMENT.json A1_KNOWLEDGE.json; do
+            cp "../materials/$records/$file" "$records/$file"
+          done
+          for relative in 'src/components/textbook/AcuteTrigA1ReadingFlow.tsx' 'e2e/acute-trig-a1.spec.ts'; do
+            mkdir -p "a1-figure-revision-preview/$(dirname "$relative")"
+            cp "../revision/$relative" "a1-figure-revision-preview/$relative"
+          done
+          cp "$RUNNER_TEMP/spacing-semantic/a1-spacing-product-comparison.json" a1-spacing-product-comparison.json
+          curl -fsS --retry 2 --max-time 20 -H 'Cache-Control: no-cache' "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json?audit=$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/live-audit.json"
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'PY'
+          from hashlib import sha256
+          import json, os, re
+          from pathlib import Path
+          from shutil import copyfile
+          from subprocess import check_output
+          from runtime import Runtime
+
+          def read(path):
+              return json.loads(Path(path).read_bytes())
+
+          def git(repo, *args):
+              return check_output(['git', '-C', repo, *args], text=True).strip()
+
+          temp = Path(os.environ['RUNNER_TEMP'])
+          store = temp/'current/store'
+          for delta in ('registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure',
+                        'spacing-register','spacing-bound','spacing-verified','spacing-semantic','audit-failure','shared-findings'):
+              for folder in ('events','artifacts'):
+                  for path in (temp/delta/folder).glob('*.json'):
+                      assert not (store/folder/path.name).exists()
+                      copyfile(path,store/folder/path.name)
+          registration = read(temp/'shared-findings/registration.json')
+          rt = Runtime(store,Path.cwd())
+          previous = rt.store.head
+          assert previous == registration['head'] == '68900044be8e2241d92f2b9ca62919b073240dd7f4f2740248d68efa669775f6'
+          work = registration['work']
+          s = rt.state(work)
+          assert not rt.integrity(s) and not s['external']
+          assert set(registration['issues']) <= set(s['issues'])
+          original = rt.store.events()
+          artifacts_before = {p.name for p in (store/'artifacts').glob('*.json')}
+          desired = registration['repairCandidate']
+          baseline = registration['baseline']
+          integrated = registration['observedSource']
+          assert desired == os.environ['REPAIRED'] and integrated == os.environ['INTEGRATED']
+          assert git('../test-repair','rev-parse','HEAD') == desired
+          assert git('../currently-served','rev-parse','HEAD') == baseline
+          assert git('../test-repair','rev-parse',baseline+'^') == '1cda013f26c20bb5645e2d1fb8cf223f5bcf7c68'
+          release = read(temp/'live-audit.json')
+          assert release['sourceSHA'] == release['source_sha'] == release['c01']['sourceSHA'] == baseline
+          assert release['storageKey'] == 'kyotsu-step-gate3-math-20261023'
+          assert release['c01']['route'] == '#/learning/textbook/math-counting-c01'
+          ci = temp/'repair-evidence'
+          assert (ci/'source-sha.txt').read_text().strip() == desired
+          assert (ci/'parent-sha.txt').read_text().strip() == integrated
+          checks = {
+              'shared-vitest.log': ('928 passed (928)', '92 passed (92)'),
+              'a1-browser.log': ('6 passed',),
+              'c01-browser.log': ('4 passed',),
+          }
+          for path,patterns in checks.items():
+              log = re.sub(r'\x1b\[[0-9;]*[A-Za-z]', '', (ci/path).read_text())
+              assert all(p in log for p in patterns), path
+          tests = (ci/'actual-paths.txt').read_text().splitlines()
+          assert tests == (ci/'expected-paths.txt').read_text().splitlines()
+          assert tests == ['src/data/textbook/math/mathReviewIntegrity.test.ts','src/domain/textbook.test.ts']
+          total = git('../test-repair','diff','--name-only',baseline,desired).splitlines()
+          expected = sorted(tests + ['.github/workflows/geometry-a1-current-public-verification.yml',
+              'e2e/acute-trig-a1.spec.ts','src/components/textbook/AcuteTrigA1ReadingFlow.tsx','src/stores/useAppStore.ts'])
+          assert total == expected
+          c01 = git('../test-repair','diff','--name-only',baseline+'^',baseline).splitlines()
+          assert len(c01)==19 and not set(c01).intersection(total)
+          for path in c01:
+              assert git('../test-repair','rev-parse',baseline+':'+path)==git('../test-repair','rev-parse',desired+':'+path)
+          progress = temp/'integrated-progress'
+          assert (progress/'served-source-sha.txt').read_text().strip()==baseline
+          assert (progress/'corrected-source-sha.txt').read_text().strip()==integrated
+          assert (progress/'browser.log').read_text().startswith('PASS:')
+          # Compare the original formal candidate manifest against the reviewed Git tree.
+          refs = {}
+          changed = []
+          for relative,value in s['candidate_manifest'].items():
+              src = Path('../test-repair')/relative
+              if not src.is_file():
+                  src = Path(relative)
+              assert src.is_file(), relative
+              new = sha256(src.read_bytes()).hexdigest()
+              refs[relative]=new
+              if value!=new: changed.append(relative)
+          assert sorted(changed)==['src/data/textbook/math/index.ts','src/data/textbook/math/mathCatalog.ts','src/pages/LearningSetupPage.tsx']
+          proof = Path('a1-exact-release-preflight.json')
+          proof.write_text(json.dumps(dict(work=work, candidate=desired, integrated=integrated, currentPublic=baseline,
+              currentWorkflow=release['workflowSHA'], countingPaths=c01, changedPaths=total, candidateManifest=refs,
+              needsManifestTransition=sorted(changed), registeredIssues=registration['issues'], localStatus='EVIDENCE_VERIFIED',
+              linuxEvidenceRun=46334949872, linuxEvidenceArtifact=15339009940,
+              historicalProgressRun=46332851382, sharedTests=928, a1Browser=6, c01Browser=4, publicationAuthorized=False),
+              indent=2,ensure_ascii=False)+'\n')
+          evidence = rt.evidence(work,'file',dict(path=proof.as_posix(),sha256=sha256(proof.read_bytes()).hexdigest()),
+              source_ref='github-actions:'+os.environ['GITHUB_RUN_ID']+':exact-106d-release-preflight',
+              verification_level='local_execution')
+          assert rt.state(work)['candidate_sha']==s['candidate_sha']
+          assert rt.state(work)['results']==s['results'] and not rt.state(work)['external']
+          out=temp/'a1-exact-release-preflight-delta'
+          for folder in ('events','artifacts'): (out/folder).mkdir(parents=True,exist_ok=True)
+          copyfile(proof,out/proof.name)
+          for event in rt.store.events()[len(original):]:
+              file=f"{event['seq']:08d}-{event['id']}.json"
+              copyfile(store/'events'/file,out/'events'/file)
+          for path in (store/'artifacts').glob('*.json'):
+              if path.name not in artifacts_before: copyfile(path,out/'artifacts'/path.name)
+          (out/'state.json').write_text(json.dumps(dict(work=work,priorHead=previous,head=rt.store.head,evidence=evidence,
+              formalCandidate=s['candidate_sha'],observedCandidate=desired,next='candidate manifest transition',deploymentAuthorized=False),indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-exact-release-preflight-delta
+          path: ${{ runner.temp }}/a1-exact-release-preflight-delta/
+          if-no-files-found: error

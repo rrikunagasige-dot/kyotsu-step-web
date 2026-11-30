@@ -136,6 +136,10 @@ def rereview(rt, plan, previous, root, out):
         assert run["node"] == stage + suffix
         receipts = [rt.store.get(ref) for ref in run["receipts"]]
         outputs = {item["capability"]: rt.store.get(item["output"]) for item in receipts}
+        failures = {key: row for key, row in outputs.items()
+                    if row["status"] not in ("PASS", "NEEDS_AI_REVIEW")}
+        assert not failures, {key: {field: row.get(field) for field in ("status", "reason", "stderr")}
+                              for key, row in failures.items()}
         findings = validate(outputs, old)
         request = run["aiRequest"]
         rt.submit(work, run["node"], run["claimToken"], {

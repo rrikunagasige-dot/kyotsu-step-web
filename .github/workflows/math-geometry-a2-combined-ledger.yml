@@ -28,6 +28,14 @@ jobs:
           ref: ${{ env.CANDIDATE }}
           persist-credentials: false
           path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Restore the prior ledger and recheck source, learning order, cases and solutions
         shell: bash
         env:
@@ -40,6 +48,7 @@ jobs:
           git -C runner fetch --no-tags --depth=1 origin "$CANDIDATE"
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-combined-ledger.yml "$RECORDS/A2_REVIEW_PLAN.json" "$RECORDS/A2_REGISTER.py" | sort) <(git -C runner diff --name-only "$CANDIDATE" HEAD | sort)
           test "$(git -C source rev-parse 'HEAD^{tree}')" = 8058c7476e0ede0be055657ee5ef17b3a919f1e8
+          (cd source && pnpm install --frozen-lockfile --ignore-scripts)
           workspace="$(mktemp -d "$RUNNER_TEMP/a2-ledger.XXXXXX")"
           mkdir -p "$workspace/delta"
           for artifact in 15321489661 15346487661 15346622985; do

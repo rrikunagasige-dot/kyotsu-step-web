@@ -1,0 +1,122 @@
+{
+  "proposal": "P-005",
+  "scope": "formal design review entry",
+  "screens": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "questionIds": [
+    "14A",
+    "15A",
+    "15B",
+    "16A",
+    "16B",
+    "16C",
+    "16D",
+    "17A",
+    "17B",
+    "17C",
+    "17D",
+    "18A",
+    "18B",
+    "19A",
+    "19B",
+    "19C",
+    "19D",
+    "20A",
+    "20B",
+    "21A",
+    "21B",
+    "21C",
+    "21D",
+    "21E"
+  ],
+  "guideEdition": "数Ⅰ711",
+  "guideSha256": "4faa8ba266ea36ee8ea37c2e4ba835bbec7c4053279ed89f1d08758c86708499",
+  "materials": [
+    {
+      "name": "P-005_A4_A5_COPY.md",
+      "role": "learner-proposal",
+      "sha256": "476ebfb830c4368f257e17cf273723320998cc02989903f496aa65ba5b979274"
+    },
+    {
+      "name": "P005_DISPLAY_REVIEW.md",
+      "role": "figure-and-resume",
+      "sha256": "32113f07c169369e2aa7a54b25b5c60ddf9fda72456aff7a4398fe012245f8d4"
+    },
+    {
+      "name": "P005_INPUT_REVIEW.md",
+      "role": "answer-input",
+      "sha256": "02440aaf064857ab1e982bc9ed4ceaa09ceb0d204e504e206801f4f9fab3dfd5"
+    },
+    {
+      "name": "P005_INPUT_CASES.local.json",
+      "role": "input-examples",
+      "sha256": "1b6807145583f622f7451d0324bbf9bd2c54279d1672a6be093ebfcff91e853f"
+    }
+  ],
+  "coverage": [
+    {
+      "screens": [
+        14,
+        15
+      ],
+      "textbook": [
+        111,
+        112
+      ],
+      "guide": [
+        136
+      ],
+      "topic": "三角比の相互関係と三平方からの導出"
+    },
+    {
+      "screens": [
+        16
+      ],
+      "textbook": [
+        112
+      ],
+      "guide": [
+        136,
+        137
+      ],
+      "topic": "問7・8"
+    },
+    {
+      "screens": [
+        17
+      ],
+      "textbook": [
+        113
+      ],
+      "guide": [
+        137
+      ],
+      "topic": "問9・余角"
+    },
+    {
+      "screens": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "textbook": [
+        114
+      ],
+      "guide": [
+        138,
+        139
+      ],
+      "topic": "節末1〜4"
+    }
+  ],
+  "state": "local-preflight"
+}

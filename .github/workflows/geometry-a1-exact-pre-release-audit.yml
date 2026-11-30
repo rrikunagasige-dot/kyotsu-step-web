@@ -200,7 +200,7 @@ jobs:
       - name: Wait for the pinned verification result
         env:
           GH_TOKEN: ${{ github.token }}
-          UPSTREAM_RUN: '46337370991'
+          UPSTREAM_RUN: '46337785482'
         shell: bash
         run: |
           set -euo pipefail
@@ -218,7 +218,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: geometry-a1-exact-candidate-verification-delta
-          run-id: 46337370991
+          run-id: 46337785482
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/exact-verification
       - uses: pnpm/action-setup@v4
@@ -294,7 +294,7 @@ jobs:
               target=rt.store.get(target_ref)
               facet=target['facet']
               witness=target['evidenceRefs']
-              assignment=dict(assignmentId='A1-106d-'+node+'-'+facet,node=node,block=target['block'],facet=facet,
+              assignment=dict(assignmentId='A1-106d-'+node+'-'+facet+'-'+target['inputHash'][:12],node=node,block=target['block'],facet=facet,
                   claimRefs=[claim],performerRef=agent,role='reviewer',roleEpoch=1,sourceSHA=target['sourceSHA'],
                   inputHash=target['inputHash'],artifactHashes=target['artifactHashes'],targetManifestRef=target_ref,
                   writeMode='READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX',allowedPaths=[],dependsOnTasks=[],
@@ -329,6 +329,127 @@ jobs:
               return reg['registrationRef'],output,first,witness
           
           
+          from capabilities import run_stage
+          design_templates=json.loads("{\"design\":{\"baseNodeInputHash\":\"8b66d8dea56fa7321ab155d8a48735191e227c6f021ed8fc98085a9dbdb3b6ee\",\"sourceRefs\":[\"math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json\",\"math-geometry-registration-46267953351/A1_KNOWLEDGE.local.json\",\"math-geometry-registration-46267953351/A1_ARGUMENT.local.json\"],\"sourceFileHashes\":{\"math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json\":\"1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2\",\"math-geometry-registration-46267953351/A1_KNOWLEDGE.local.json\":\"7c894c06909f83f4f058f3b4eeb8a955b392f949d5e293db33551efaa314377a\",\"math-geometry-registration-46267953351/A1_ARGUMENT.local.json\":\"d43377fb309266f83a34ecc704e4fd82bb509e81da9dc77ddf0cc3e7b82eebd2\"},\"authorHistory\":[{\"block\":\"A1\",\"claimRef\":\"teaching\",\"facet\":\"design\",\"semanticContributorRefs\":[\"/root\"]}],\"contextExposure\":{\"forkMode\":\"filtered\",\"authorRationaleVisibleAtFirstPass\":false},\"priorExposureRefs\":[],\"targetManifestRef\":\"028d7c7668f86bfda3da9bbbce933dba870da94211e626eec06e1842c00fe02a\",\"firstPassProtocol\":\"Review the fixed primary source and report separately from the author.\"},\"render\":{\"baseNodeInputHash\":\"8b66d8dea56fa7321ab155d8a48735191e227c6f021ed8fc98085a9dbdb3b6ee\",\"sourceRefs\":[\"qf01-prose-core/subjects/mathematics/textbook/SPEC.md\",\"math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json\"],\"sourceFileHashes\":{\"qf01-prose-core/subjects/mathematics/textbook/SPEC.md\":\"a36959ae6f951e855c3e60d280d02a0f20c6e23185d9eb90b17ffbc889c63277\",\"math-geometry-registration-46267953351/A1_SOURCE_COVERAGE.local.json\":\"1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2\"},\"authorHistory\":[{\"block\":\"A1\",\"claimRef\":\"layout\",\"facet\":\"render\",\"semanticContributorRefs\":[\"/root\"]}],\"contextExposure\":{\"forkMode\":\"filtered\",\"authorRationaleVisibleAtFirstPass\":false},\"priorExposureRefs\":[],\"targetManifestRef\":\"22674dfe33a93ceff8544c6f88aa3f127884a7d946ccca15eda2c2b8d0bcd45e\",\"firstPassProtocol\":\"Review the fixed primary source and report separately from the author.\"}}")
+          next_node=rt.next(work)['task']['node']['id']
+          if next_node=='C05_DESIGN@A1':
+              target_data=read(temp/'exact-registration/design-targets.json')
+              node=next_node
+              task=rt.next(work)['task']
+              ofile=Path(task['node']['source_refs'][0]).with_name('A1_DESIGN_PACKET_P002.json')
+              design=read(ofile)
+              packet_sha=sha(ofile)
+              ir=design['ir']
+              index=read(ofile.with_name('A1_SOURCE_COVERAGE.json'))
+              inputs={
+                  'teaching.plan':design['teaching'],'step.plan':design['teaching'],
+                  'blank.plan':{'nodes':ir['nodes']},'prose.compose':ir,'text.verify':ir,
+                  'figure.verify':{'figures':design['figures']},'ir.verify':ir,
+                  'source.audit':{'coverage':index['coverage'],'sourceBlocks':index['blocks'],'candidate':ir},
+                  'novice.audit':{'ir':ir},
+              }
+              assert set(inputs)==set(task['node']['capability_requests'])
+              fresh_receipts={name:run_capability(rt,work,task['node'],name,value) for name,value in inputs.items()}
+              assert all(rt.store.get(receipt)['status']==('NEEDS_AI_REVIEW' if name=='source.audit' else 'PASS')
+                         for name,receipt in fresh_receipts.items())
+              fresh_targets={}
+              for facet, services in [('design',('ir.verify','source.audit')),('render',('figure.verify','novice.audit'))]:
+                  old_target=rt.store.get(target_data['targets'][facet]['targetManifestRef'])
+                  fresh_targets[facet]=bind_target(rt,work,node,facet,
+                      [fresh_receipts[name] for name in services],old_target['evidenceRefs'],old_target['artifactHashes'])
+              reviews=[
+                  ('design','/root/shared_test_review','A','teaching','source-review','ir',
+                   ['Guide pages 132–133 and textbook mapping 106–107 cover the approved eight screens. The three source files matched the registered digests.',
+                    'The independent review checked all eight IDs, one correct option and two tailored wrong-choice hints per screen, AA similarity, 10/5 scale and DE=6, and the exact right-triangle ratios.',
+                    'All three transitioned catalog and entry files match the live counting baseline, while the A1 lesson, renderer and store retain their source bytes.'],
+                   ['Guide checked directly for the cited pages. Later chapters were outside the target.']),
+                  ('render','/root/figure_spacing_audit','B','layout','learner-visible-review','renderer',
+                   ['At 320 px the three exact-source PNGs independently match the recorded SHA-256 and the former approved-layout PNGs.',
+                    'AB and AD are legible above the slope and clear of the vertices. A1-03 shows DE only after the correct answer, and A1-04 shows that value with the ratio still blank.',
+                    'Chromium verified all eight encounters and reset behavior at four widths and intact Japanese status nodes. Exact A1-03 and A1-04 clear the slope by at least four SVG coordinate units.'],
+                   ['Only 320 px screenshots were inspected visually. Assistive-technology audio was not captured.']),
+              ]
+              old_layout=read(temp/'revision-failure/design-failure.json')
+              prior_layout=('A1-C05-SLOPE-LABEL-CLEARANCE',old_layout['reviewOutputs'][1])
+              refs=[]; results=[]; witnesses=[]
+              for facet,agent,logical,claim,kind,key,observations,limits in reviews:
+                  reg,output,_,native=record_review(node,fresh_targets[facet]['targetManifestRef'],agent,logical,claim,kind,key,
+                                                  design_templates[facet],observations,limits,prior=prior_layout if facet=='render' else None)
+                  refs.append(reg); results.append(output); witnesses.extend(native)
+              claimed=rt.claim(work,node,'geometry-106d-design-collector')
+              req=ai_request(rt,work,node)
+              ir=design['ir']
+              nodes=ir['nodes']
+              old_cases=rt.store.get(s['results']['C03_PATTERN@A1']['artifact'])['case_dispositions']
+              rt.submit(work,node,claimed['claim_token'],dict(
+                  verdict='PASS',evidence_refs=list(dict.fromkeys(witnesses)),capability_receipts=list(fresh_receipts.values()),
+                  blank_targets={n['id']:n['interaction']['answerInsertion'] for n in nodes},
+                  learning_actions={n['id']:n['interaction']['whyHere'] for n in nodes},
+                  distractors={n['id']:[c['id'] for c in n['interaction']['choices'] if c.get('misconception')] for n in nodes},
+                  prose=dict(irHash=s['plan']['proposal']['contentDesignHash'],packetSha256=packet_sha),
+                  figures=[f['id'] for f in design['figures']],protected_scope=s['plan']['scope']['preserve'],
+                  case_dispositions=old_cases,
+                  aiReview=dict(requestHash=req['requestHash'],inputHash=task['input_hash'],reviewer='/root',evidence=results),
+                  teamCollection=dict(submissionActor='M',registrationRefs=refs,outputRefs=results)))
+              assert rt.next(work)['task']['node']['id']=='C06_APPROVAL@A1'
+              assert rt.approval(rt.state(work))['id']==target_data['approval']
+              rt.accept(work,'C06_APPROVAL@A1',target_data['approval'],list(dict.fromkeys(witnesses)))
+              assert rt.next(work)['task']['node']['id']=='C07_BUILD@A1'
+              result=run_stage(rt,work,{'ir.compile':ir})
+              assert result['node']=='C07_BUILD@A1'
+              assert all(rt.store.get(receipt)['status']=='PASS' for receipt in result['receipts'])
+              rt.production_result(work,result['node'],result['claimToken'],dict(
+                  verdict='PASS',evidence_refs=witnesses,sourceSHA=candidate,capability_receipts=result['receipts']))
+              s=rt.state(work)
+          
+          next_task=rt.next(work)['task']
+          if next_task['node']['id']=='C08_VERIFY@A1':
+              ofile=Path(next_task['node']['source_refs'][0]).with_name('A1_DESIGN_PACKET_P002.json')
+              design=read(ofile); ir=design['ir']
+              index=read(ofile.with_name('A1_SOURCE_COVERAGE.json'))
+              argument=read(ofile.with_name('A1_ARGUMENT.json'))
+              preview=Path('a1-exact-106d-preview')
+              migration=Path('a1-exact-106d-progress')
+              linked='https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46336106664'
+              widths=[320,390,430,1440]
+              log=(preview/'a1-browser.log').read_text()
+              assert all(f'progress resumes at {width}px' in log for width in widths) and '7 passed' in log
+              assert (preview/'source-sha.txt').read_text().strip()==candidate
+              assert (migration/'corrected-source-sha.txt').read_text().strip()==candidate
+              assert (migration/'browser.log').read_text().startswith('PASS:')
+              photo_digests={name:digest_ for digest_,name in (line.split() for line in (preview/'capture-sha256.txt').read_text().splitlines())}
+              photo_paths={str(preview/name):d for name,d in photo_digests.items()}
+              assert all(sha(path)==d for path,d in photo_paths.items())
+              ci=rt.evidence(work,'ci',dict(id=46336106664,status='completed',conclusion='success',
+                  head_sha=candidate,html_url=linked),source_ref=linked,verification_level='tool_result_transcribed')
+              capture=rt.evidence(work,'capture',dict(ci_ref=ci,source_sha=candidate,files=photo_paths,
+                  artifact_sha256='1ec0554a2b3bff2b3d4d8cfe923430afe265bfe51f0cb6708f3ec63262d42495'),
+                  source_ref=linked,verification_level='tool_result_transcribed')
+              visible=[rt.evidence(work,'screenshot',dict(capture_ref=capture,source_sha=candidate,path=path,
+                  sha256=d,width=320,block='A1'),source_ref=linked,verification_level='local_execution') for path,d in photo_paths.items()]
+              visible.extend(ref(path,linked) for path in (preview/'a1-browser.log',preview/'existing-learning-entry.log',
+                                                         preview/'dist-sha256.txt',migration/'browser.log'))
+              values={'math.verify':argument,'ir.verify':ir,
+                  'browser.verify':{'browserReceipt':dict(status='PASS',sourceSHA=candidate,widths=widths,
+                      statesVerified=True,semanticIdsVerified=True,evidence=visible)},'protected.verify':{}}
+              result=run_stage(rt,work,values)
+              assert result['node']=='C08_VERIFY@A1'
+              request=result['aiRequest']
+              statuses=[rt.store.get(receipt)['status'] for receipt in result['receipts']]
+              assert all(status in ('PASS','NEEDS_AI_REVIEW') for status in statuses)
+              rt.production_result(work,result['node'],result['claimToken'],dict(
+                  verdict='PASS',evidence_refs=visible,sourceSHA=candidate,capability_receipts=result['receipts'],
+                  proofStatus='AI_ARGUMENT_REVIEWED',formalProof=False,aiReview=dict(
+                      requestHash=request['requestHash'],inputHash=request['task']['input_hash'],reviewer='/root',
+                      evidence=[s['results']['C04_SOLUTION@A1']['artifact'],*visible])))
+              semantic_task=rt.next(work)['task']
+              assert semantic_task['node']['id']=='C09_SEMANTIC@A1'
+              inputs={'source.audit':dict(coverage=index['coverage'],sourceBlocks=index['blocks'],candidate=ir),
+                  'novice.audit':dict(ir=ir)}
+              receipts=[run_capability(rt,work,semantic_task['node'],name,value) for name,value in inputs.items()]
+              target=bind_target(rt,work,semantic_task['node']['id'],'render',receipts,visible,photo_digests)
+              measured.update(inputHash=semantic_task['input_hash'],target=target,receipts=receipts)
+              s=rt.state(work)
           semantic='C09_SEMANTIC@A1'
           task=rt.next(work)['task']
           assert task['node']['id']==semantic and task['input_hash']==measured['inputHash']

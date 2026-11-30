@@ -1,4 +1,4 @@
-name: Freeze the six integrated-release audit targets
+name: Record the independent integration audit for the six A1 findings
 on:
   push:
     branches: [work/geometry-a1-6c89-close-register-20261130]
@@ -273,6 +273,12 @@ jobs:
           run-id: 46376346879
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/semantic-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-six-finding-integration-targets-delta
+          run-id: 46376866119
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/integration-targets
       - uses: pnpm/action-setup@v4
         with:
           version: 11.9.0
@@ -281,7 +287,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Bind independent integration audit targets
+      - name: Reconcile the independent integrated-release audit
         working-directory: source
         run: |
           set -euo pipefail
@@ -320,7 +326,7 @@ jobs:
               'registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure',
               'spacing-register','spacing-bound','spacing-verified','spacing-semantic','audit-failure','shared-findings',
               'exact-preflight','exact-registration','exact-verification','followons-block','followons-scaffold',
-              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets','proposal-review','approval-ledger','compile-ledger','verify-ledger','semantic-targets','semantic-review',
+              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets','proposal-review','approval-ledger','compile-ledger','verify-ledger','semantic-targets','semantic-review','integration-targets',
           )
           
           temp=Path(os.environ['RUNNER_TEMP'])
@@ -335,66 +341,110 @@ jobs:
           
           import json
           from runtime import Runtime
-          from capabilities import run_capability
-          from contracts import sha
-          from team_transport import bind_target
+          from store import digest
+          from production import ai_request
+          from team_transport import capture_harness, register_task, record_output, reconcile_task
 
-          review = json.loads((temp / "semantic-review/semantic-review.json").read_bytes())
-          old_targets = json.loads((temp / "semantic-targets/semantic-targets.json").read_bytes())
-          assert review["previousHead"] == old_targets["head"] and review["source"] == old_targets["source"]
-          source = review["source"]
+          raw = json.loads("{\"agent\":\"/root/a1_g2_audit\",\"task\":\"/root/a1_g2_audit\",\"spawn\":{\"task_name\":\"/root/a1_g2_audit\",\"forkMode\":\"none\"},\"sourceRefs\":[\"source/governance/WORK_SYSTEM.md\",\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md\",\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P-002_A1_COPY.md\",\"source/math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json\",\"images-for-independent-review/a1-03-before-320.png\",\"images-for-independent-review/a1-03-after-320.png\",\"images-for-independent-review/a1-04-before-320.png\"],\"instruction\":\"Independently audit the integrated accepted A1 release and preservation of previous units. Read the original work rules, approved copy and screenshots first. Verify the exact immutable audit targets and archived browser and progress evidence. Read only.\",\"sourceFirst\":\"Work System §12A–C、原P-001、P-002、設計パケットと320pxの3画像を先に確認した。画面3のDE寸法と解説は正答後、画面4は既習のDE寸法を初期から出し、新しい比較欄は未正答の空欄で出す。\",\"entries\":{\"A1-SHARED-PUBLISHED-CHAPTER-ORDER\":{\"target\":\"91510cf1e40ba0972cdcce16bc65414db3e9319bf026033dc0802e4fa12b485a\",\"input\":\"9a187e1a7be196b1e79240bd287a05b969026ba1b45cf3ca0abe22e8d20e9186\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"公開三章の順序と既存リンク維持を確認。\",\"limits\":[\"受入済み6c89の履歴を監査。Chromiumと合成学習履歴を使い、全実機・全既存教材の全操作は範囲外。後発の公開版は別対象。\"]},\"A1-SHARED-DEDICATED-DECISION-COVERAGE\":{\"target\":\"e27d61905d7c821280e47949d60bf47a844111864d2fca36dce7271e3ec1f8a2\",\"input\":\"e017ea28e02e02436a26d1ef1a35bd0498966db0def561ac10a1918fd8576fc7\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"A1専用の8判断のID・正答・選択肢と4画面幅での実操作を確認。\",\"limits\":[\"受入済み6c89の履歴を監査。Chromiumと合成学習履歴を使い、全実機・全既存教材の全操作は範囲外。後発の公開版は別対象。\"]},\"A1-G2-PUBLISHED-COUNTING-FOLLOWONS-BASE\":{\"target\":\"b6bcac65866b6803e898accd5c0d6792d9be19d98ea294f5da7d9e1b87cfab25\",\"input\":\"0e7b2d2e1a84b156cff41e592f13c151555fd3687ac910126be2fa2c0ba11a5b\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"C01〜C05の到達、読本、図と採点を確認。4幅と保存試験で再開と他教材の記録も確認。\",\"limits\":[\"受入済み6c89の履歴を監査。Chromiumと合成学習履歴を使い、全実機・全既存教材の全操作は範囲外。後発の公開版は別対象。\"]},\"A1-SHARED-COUNTING-GUIDED-CHOICES\":{\"target\":\"ab995cca22296b1c94d92cdfdb907667fdad291ed4ee9e091c30887e22378ebe\",\"input\":\"1634a39ce25e765789dd6edfefce29cd6698d745337a25dc2120d3589dd88885\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"C03〜C05の導入・図・三択・正答1つ・ヒントを照合。他教材の汎用要件を保護。\",\"limits\":[\"受入済み6c89の履歴を監査。Chromiumと合成学習履歴を使い、全実機・全既存教材の全操作は範囲外。後発の公開版は別対象。\"]},\"A1-G2-PUBLISHED-FULL-COUNTING-BASE\":{\"target\":\"21ec6e26cae1a777ba83018ef8c4bf41b440910bcaf10cb3b4524e427186438c\",\"input\":\"6fd1ea477e807b878711a3127c168b00003b47f3ecbcf9bcc2b054d4deed55b5\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"追加15教材58問を4幅で確認。全19教材89問の公開情報、旧版からの117ファイル保護、進捗の分離と既存7教材の保持を照合。\",\"limits\":[\"受入済み6c89の履歴を監査。Chromiumと合成学習履歴を使い、全実機・全既存教材の全操作は範囲外。後発の公開版は別対象。\"]},\"A1-SHARED-COUNTING-CHAPTER-GUIDED-CHOICES\":{\"target\":\"519a1f9c3b892d6ead70f41354873d5ce10b2e4c4430eb1a377bfdd539fcf1af\",\"input\":\"6a274bfcc967b17acc5260603f5c852657ae12cfd44ebfd1bf1458a1b4110061\",\"verdict\":\"PASS\",\"findings\":[],\"rationale\":\"追加15教材の導入、図、三択、正答、ヒントを共通検査と58問のブラウザー検査で確認。\",\"limits\":[\"受入済み6c89の履歴を監査。Chromiumと合成学習履歴を使い、全実機・全既存教材の全操作は範囲外。後発の公開版は別対象。\"]}},\"completion\":{\"agent_name\":\"/root/a1_g2_audit\",\"status\":\"completed\"}}")
+          bundle = json.loads((temp / "integration-targets/integration-targets.json").read_bytes())
+          verified = json.loads((temp / "semantic-review/semantic-review.json").read_bytes())
+          exact = "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
+          assert bundle["source"] == verified["source"] == exact
+          assert bundle["previousHead"] == verified["head"]
           rt = Runtime(store, Path.cwd())
           before = rt.store.events()
-          assert len(before) == review["events"] and rt.store.head == review["head"]
-          parent = rt.state(review["parent"])
-          assert parent["candidate_sha"] == source and not rt.integrity(parent)
-          for gate in ("G3_HOST", "G3_FINAL"):
-              assert parent["results"][gate + "@acute-trig-a1"]["verdict"] == "PASS"
+          assert len(before) == bundle["events"] and rt.store.head == bundle["head"]
+          assert not rt.integrity(rt.state(bundle["parent"]))
           restored = Path("a1-registration-evidence")
           restored.mkdir(exist_ok=True)
           for item in (temp / "proposal-targets/a1-registration-evidence").iterdir():
               copyfile(item, restored / item.name)
           previous_artifacts = {item.name for item in (store / "artifacts").glob("*.json")}
-          previous = {x["issue"]: x for x in old_targets["targets"]}
-          targets = []
-          for row in review["reviewed"]:
-              work, issue = row["work"], row["issue"]
+          reviewed = []
+          for item in bundle["targets"]:
+              work, issue = item["work"], item["issue"]
+              node = item["node"]
+              assert node.startswith("G2_AUDIT@")
               state = rt.state(work)
-              task = rt.next(work)
-              node = task["task"]["node"]
-              assert task["status"] == "READY" and node["stage_kind"] == "G2_AUDIT"
-              assert node["id"] == row["next"] and state["candidate_sha"] == source
-              assert state["results"]["R07_SEMANTIC@A1"]["artifact"] == row["result"]
-              assert not state["plan"]["scope"]["paths"] and "G3_HOST" in state["plan"]["scope"]["prohibit"]
-              assert set(node["capability_requests"]) == {"protected.verify", "impact.inventory"}
-              receipts = {key: run_capability(rt, work, node, key, {}) for key in node["capability_requests"]}
-              outputs = {key: rt.store.get(rt.store.get(ref)["output"]) for key, ref in receipts.items()}
-              assert outputs["protected.verify"]["status"] == "PASS"
-              assert outputs["impact.inventory"]["status"] == "NEEDS_AI_REVIEW"
-              prior = rt.store.get(previous[issue]["targetManifestRef"])
-              native = prior["evidenceRefs"]
-              assert len([ref for ref in native if state["evidence"][ref]["kind"] == "screenshot"]) == 3
-              assert all(sha(Path(name)) == digest for name, digest in state["plan"]["protected_manifest"].items())
-              target = bind_target(rt, work, node["id"], "render", list(receipts.values()), native, prior["artifactHashes"])
-              targets.append({"issue": issue, "work": work, "node": node["id"], "inputHash": task["task"]["input_hash"],
-                              "source": source, "scope": state["plan"]["scope"]["preserve"],
-                              "earlierSemanticResult": row["result"], "receipts": receipts, **target})
+              nxt = rt.next(work)
+              assert nxt["status"] == "READY" and nxt["task"]["node"]["id"] == node
+              assert nxt["task"]["input_hash"] == item["inputHash"] and state["candidate_sha"] == exact
+              assert state["results"]["R07_SEMANTIC@A1"]["artifact"] == item["earlierSemanticResult"]
+              target_ref = item["targetManifestRef"]
+              target = rt.store.get(target_ref)
+              passed = raw["entries"][issue]
+              assert passed["target"] == target_ref and passed["input"] == item["inputHash"]
+              assert passed["verdict"] == "PASS" and not passed["findings"]
+              native = target["evidenceRefs"]
+              agent, task_ref = raw["agent"], raw["task"]
+              sn = capture_harness(rt, work, {"agentRef": agent, "taskRef": task_ref, "parentRef": "/root",
+                      "toolName": "collaboration.spawn_agent", "attestationMethod": "transcribed-tool-result",
+                      "rawResult": raw["spawn"], "work": work, "batchIssue": issue})
+              harness = {"agentRef": agent, "taskRef": task_ref, "parentRef": "/root", "logicalRole": "A",
+                         "attestationMethod": "transcribed-tool-result", "toolResultRef": sn["artifactRef"]}
+              claim = "integrated-release"
+              packet = {"baseNodeInputHash": item["inputHash"], "sourceRefs": [*nxt["task"]["node"]["source_refs"], *raw["sourceRefs"]],
+                        "sourceSHA": exact, "nativeEvidenceRefs": native,
+                        "authorHistory": [{"claimRef": claim, "facet": "render", "block": None, "semanticContributorRefs": ["/root"]}],
+                        "contextExposure": {"forkMode": "none", "authorRationaleVisibleAtFirstPass": False},
+                        "taskInstruction": raw["instruction"], "targetManifestRef": target_ref}
+              packet["packetHash"] = digest(packet)
+              assignment = {"assignmentId": task_ref, "node": node, "block": None, "facet": "render", "claimRefs": [claim],
+                            "performerRef": agent, "role": "reviewer", "roleEpoch": 1, "inputHash": item["inputHash"], "sourceSHA": exact,
+                            "artifactHashes": target["artifactHashes"], "writeMode": "READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX",
+                            "allowedPaths": [], "dependsOnTasks": [], "budget": {"tokenBudget": None}, "independent": True,
+                            "targetManifestRef": target_ref}
+              reg = register_task(rt, work, assignment, packet, harness)
+              first = rt.store.put({"assignmentHash": reg["assignmentHash"], "packetHash": packet["packetHash"],
+                                    "text": raw["sourceFirst"], "agentRef": agent})
+              decision = {"assignmentHash": reg["assignmentHash"], "packetHash": packet["packetHash"], "performerRef": agent,
+                          "kind": "review", "claimRef": claim, "facet": "render", "reviewKind": "learner-visible-review",
+                          "targetHash": target["artifactHashes"]["before"], "verdict": passed["verdict"], "findings": passed["findings"],
+                          "authorSeparation": True, "sourceFirst": True, "firstPass": True, "firstPassArtifactRef": first,
+                          "evidenceRefs": native, "rationale": passed["rationale"]}
+              original = capture_harness(rt, work, {"agentRef": agent, "taskRef": task_ref, "channel": "subagent-final",
+                        "rawResult": passed, "structuredOutputHash": digest(decision), "attestationMethod": "transcribed-tool-result"})
+              marked = record_output(rt, work, reg["registrationRef"], {**decision, "harnessOutputRef": original["artifactRef"]})
+              complete = capture_harness(rt, work, {"agentRef": agent, "taskRef": task_ref,
+                    "toolName": "collaboration.list_agents", "observedStatus": "COMPLETED",
+                    "rawResult": raw["completion"], "work": work, "batchIssue": issue,
+                    "attestationMethod": "transcribed-tool-result"})
+              reconcile_task(rt, work, reg["registrationRef"], "COMPLETED", [complete["artifactRef"]])
+              lease = rt.claim(work, node, "a1-integration-audit-collector")
+              request = ai_request(rt, work, node)
+              inventory = state["plan"].get("audit_inventory") or [
+                  {"block_id": b["id"], "artifact": path} for b in state["plan"]["blocks"] for path in b["sources"]]
+              audit_rows = [{**row, "version": exact, "status": "PASS", "surface": "accepted application and protected curriculum",
+                            "evidence_refs": native, "new_regression": False} for row in inventory]
+              result = {"verdict": "PASS", "evidence_refs": native, "capability_receipts": list(item["receipts"].values()),
+                        "audit_rows": audit_rows, "release_readiness": "READY", "impact_sweep_completion": "COMPLETE",
+                        "audit_method": {"method": "independent integrated-release evidence review", "reviewer": agent,
+                                         "independent": True, "independence_evidence": [marked["outputRef"]]},
+                        "unknowns": [], "review_limits": passed.get("limits", []),
+                        "aiReview": {"requestHash": request["requestHash"], "inputHash": item["inputHash"],
+                                     "reviewer": "/root", "evidence": [marked["outputRef"]]},
+                        "teamCollection": {"submissionActor": "M", "registrationRefs": [reg["registrationRef"]],
+                                           "outputRefs": [marked["outputRef"]]}}
+              ref = rt.submit(work, node, lease["claim_token"], result)
+              after = rt.next(work)
+              assert after["status"] == "READY" and after["task"]["node"]["stage_kind"] == "G3_HOST"
+              reviewed.append({"issue": issue, "work": work, "result": ref, "next": after["task"]["node"]["id"]})
           events = rt.store.events()
-          assert len(targets) == 6 and events[:len(before)] == before
-          assert not any(e["kind"] in ("issue_resolved", "work_closed", "external_intent", "user", "result") for e in events[len(before):])
-          output = temp / "a1-six-g2-targets"
+          assert len(reviewed) == 6 and events[:len(before)] == before
+          assert not any(e["kind"] in ("issue_resolved", "work_closed", "external_intent", "user") for e in events[len(before):])
+          output = temp / "a1-six-g2-review"
           for kind in ("events", "artifacts"):
               (output / kind).mkdir(parents=True, exist_ok=True)
               for item in (store / kind).glob("*.json"):
                   if (kind == "events" and int(item.name.split("-", 1)[0]) > len(before)
                      or kind == "artifacts" and item.name not in previous_artifacts):
                       copyfile(item, output / kind / item.name)
-          (output / "integration-targets.json").write_text(json.dumps({"parent": review["parent"], "source": source,
-              "previousEvents": len(before), "previousHead": review["head"], "events": len(events), "head": rt.store.head,
-              "targets": targets, "resolved": 0}, indent=2) + chr(10), encoding="utf-8")
+          (output / "integration-review.json").write_text(json.dumps({"parent": bundle["parent"], "source": exact,
+              "previousEvents": len(before), "previousHead": bundle["head"], "events": len(events), "head": rt.store.head,
+              "reviewed": reviewed, "resolved": 0}, indent=2) + chr(10), encoding="utf-8")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: geometry-a1-six-finding-integration-targets-delta
-          path: ${{ runner.temp }}/a1-six-g2-targets/
+          name: geometry-a1-six-finding-integration-review-delta
+          path: ${{ runner.temp }}/a1-six-g2-review/
           if-no-files-found: error

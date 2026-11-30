@@ -112,7 +112,7 @@
   ],
   "command": "CMD-WORK-002",
   "mode": "textbook",
-  "parent_work": "W-MATH-GEOMETRY-A2-COMBINED-REVIEW-20261130",
+  "parent_work": "W-MATH-GEOMETRY-A2-DISPLAY-REVIEW-20261130",
   "profile": "material",
   "proposal": {
     "contentDesignHash": "e01fbc7f23471d2d7bd263acaad58a45506229df4a265aad8a81578950b6363b",
@@ -121,7 +121,7 @@
     "id": "P-004",
     "patch_hash": "5fb5dba3e2c1bde7ac06212f772d747cda6386b91bd9f7aadf3d16a76a0e3e06",
     "reviewPacketSHA256": "fdeb5f3fb219f3fa3eab7ee4abad346d890037e2049dae2215614049e1cd4f00",
-    "reviewCandidate": "2c313cf3080f5b1288b4b8a79eb8862c4c941858"
+    "reviewCandidate": "fcc5d0bf2c37386ba25d8bfa6bdcd082e293755e"
   },
   "protected_manifest": {
     "AGENTS.md": "9934f0d14004a1eba95712e801630f1302f549f6a5e212151e127e64d772e459",
@@ -200,13 +200,13 @@
     "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P-003_A2_A3_COPY.md": "da345cf68fc038319dc882525055d05a41cf0c00e83ac8dee9f0bcecd613dcce",
     "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/P003_SOURCE_COVERAGE.json": "29f557d3defb1e9bfe0bd56700ed69e6cc5de9397f69624907f17738cfd20771"
   },
-  "source_sha": "2c313cf3080f5b1288b4b8a79eb8862c4c941858",
+  "source_sha": "fcc5d0bf2c37386ba25d8bfa6bdcd082e293755e",
   "subject": "math",
-  "work_id": "W-MATH-GEOMETRY-A2-DISPLAY-REVIEW-20261130",
+  "work_id": "W-MATH-GEOMETRY-A2-SCREEN12-REVIEW-20261130",
   "workflow_version": "production/2",
   "releaseIntegration": {
-    "candidateTree": "dc657b221f3e9973999564c64464be69017802e2",
-    "parentSource": "d71ec10aef9f688aa41113becc9bb40a8ee55f2d",
+    "candidateTree": "c4033aab3e3f51fc9af2936c2a14aedc6fe8afbf",
+    "parentSource": "2c313cf3080f5b1288b4b8a79eb8862c4c941858",
     "parentLedger": {
       "run": 46290464800,
       "id": 15321489661,
@@ -215,7 +215,7 @@
       "events": 392
     },
     "candidateFiles": {
-      "src/components/textbook/AcuteTrigA2A3ReadingFlow.tsx": "f5eed3ffa8cbc785070b2fe0763aaa3a301a1c37102d186150df2125ab5d0df5",
+      "src/components/textbook/AcuteTrigA2A3ReadingFlow.tsx": "940dc29e006d90e801bd273785e8e83d615851e56d76805503bbd05215e4692d",
       "src/stores/useAppStore.ts": "544a65078114b40462e000d5cc978f7abaa6693fed81a17b0560ee6d8da3ae66",
       "src/data/textbook/math/index.ts": "86e30988bcd0b528f58ea0fb3d102c11aacb1551ecd9b0380313f45475c5f71f",
       "src/pages/TextbookUnitPage.tsx": "a9bb6e86e54f3ad2223e822bd5149ce85eda1ca25a4b1d9dd81c31e215ce05c5",
@@ -224,7 +224,7 @@
       "src/data/textbook/math/mathCatalog.test.ts": "da05d34c46f736ba6e7407ce21b3ec61c05fc4661ac9f98aabeb70c38d4dcfc0",
       "src/domain/textbook.test.ts": "92263e8bc153d40831cbabe49bb189fec635d83f502a12bbbb110b0c111ec7ae",
       "src/components/textbook/acute-trig-a2-a3-reading.css": "47db2437024c35db961f504dd5886e773783a92c723ee9dc224c176b94468172",
-      "e2e/acute-trig-a2-a3.spec.ts": "e612f2a0e2c9a1bfd5ac6422965f6f0e230ae8f6a214f67b777fea05088ce4d0",
+      "e2e/acute-trig-a2-a3.spec.ts": "b27963a26e60e37b48fd2f72043bbaa8155b8710da0620600c8077c094f8943d",
       "src/data/textbook/math/mathCatalog.ts": "9f3c19ce0b5baeb66d66a3d3e67de4f18b8f019626b48bfc8e11dc004388aac8"
     },
     "integrationBaseline": "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613",
@@ -241,25 +241,29 @@
       "archiveSha256": "d9098463b6bb6f33e7e5fa1843fac7b3a8efb2d8f18be70b3055d57ed5d10ac1"
     },
     "resumption": {
-      "answer": "条件を満たせば正式登録と並行再照合を承認する",
-      "reference": "request_user_input_async/call_11c9e868f8864a8696c1f091f89feb54/question/0"
+      "answer": "審査枝と、合格後の正式登録を承認する",
+      "reference": "request_user_input_async/call_05ea484124a340ad94b8c972ba1e7794/question/0"
+    },
+    "throughDisplay": {
+      "id": 15350110897,
+      "events": 458,
+      "head": "100549f49095274b8bb4a403913d17abf550da5c9cdc95cd28dd41a0c2f06b34",
+      "archiveSha256": "7cbacc696d584b28b55eb693bb2c3dea83fb0ebe91a7b33afb7d5fb7b71a63d2"
     },
     "review": {
-      "candidate": "2c313cf3080f5b1288b4b8a79eb8862c4c941858",
+      "candidate": "fcc5d0bf2c37386ba25d8bfa6bdcd082e293755e",
       "parent": "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613",
-      "run": 46357690318,
-      "artifact": 15349376675,
-      "zipSha256": "64cdecf081e8c38ad65691ddc7e89788196ba8cfb9c61f06c808c454d67dd8ec",
+      "run": 46365303602,
+      "artifact": 15352033216,
+      "zipSha256": "8acb7cc954bd1218945c2be23fe170d2beb3af3971ae744652b2251c1dd4e059",
       "shared": 946,
       "browser": 36,
       "skippedBrowser": 12,
       "distFiles": 246,
-      "distSHA256": "130b256392b4b5e7faedf799d5ae988c7bea7a65e258e50232559e36d0f6c3ac",
+      "distSHA256": "b598f18e59d36d56a8d03142c408d92ebfb6246b8a1a6b2ca2e84a0455c9cb67",
       "sameBuild": true,
       "images": {
-        "screen09-angle-comparison.png": "93f17a1796486b97d83cb94a20b9b4b49f041b011a63e7edc9133bc37b24587c",
-        "screen11-side-comparison.png": "41f51778dabac671850f60421109573ac381c2ac08c40029d4d2cab280722fa6",
-        "screen13-table-before-next.png": "aafc5e71a4710b89489c034c79b4124313dd322ea3f9a44451bd63f77b1a7c85"
+        "screen12-alternate.png": "2aa705633566d03ed848cb30e98260b89485fb514e22eb9f190ba5a714339a90"
       }
     }
   }

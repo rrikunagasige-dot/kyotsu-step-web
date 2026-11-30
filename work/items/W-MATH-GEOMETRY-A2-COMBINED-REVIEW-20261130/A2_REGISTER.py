@@ -56,11 +56,11 @@ def capture(path, info):
         assert len(manifest.splitlines()) == info["distFiles"] and sha(manifest) == info["distSHA256"]
 
         images = {}
-        for row in package.read("display-screens-sha256.txt").decode().splitlines():
+        for row in package.read("screen12-sha256.txt").decode().splitlines():
             digest, name = row.split()
             assert name in info["images"] and sha(package.read(name)) == digest
             images[name] = digest
-        assert images == info["images"] and len(images) == 3
+        assert images == info["images"] and len(images) == 1
 
 
 def restore_registration(path, info, store):
@@ -109,7 +109,7 @@ def rereview(rt, plan, previous, root, out):
     assert {row["id"] for row in audit["issues"]} == {f"N07-USER-F{i:02d}" for i in range(1, 7)}
     rt.user(work, "priority_override", approval["answer"], plan["proposal"]["hash"],
             approval["reference"], release_unit=block["release_unit"],
-            event_id="A2-DISPLAY-PARALLEL-REREVIEW-20261130")
+            event_id="A2-SCREEN12-PARALLEL-REREVIEW-20261130")
     for node in ("S00_RECOVER", "S01_ROUTE"):
         assert rt.next(work)["task"]["node"]["id"] == node
         rt.execute(work, node)
@@ -226,9 +226,11 @@ def rereview(rt, plan, previous, root, out):
 
 def main():
     cli = argparse.ArgumentParser()
-    for name in ("root", "store", "plan", "previous", "registered", "accepted", "evidence", "out", "delta"):
+    for name in ("root", "store", "plan", "previous", "registered", "accepted", "display", "out", "delta"):
         cli.add_argument("--" + name, type=Path, required=True)
     cli.add_argument("--verify-only", action="store_true")
+    cli.add_argument("--evidence", type=Path)
+    cli.add_argument("--history-only", action="store_true")
     args = cli.parse_args()
     root = args.root.resolve()
     sys.path[:0] = [str(root / "workflow"), str(root)]
@@ -238,15 +240,15 @@ def main():
     plan = read(args.plan)
     integration = plan["releaseIntegration"]
     initial, registered, accepted = (integration[key] for key in ("parentLedger", "registered", "accepted"))
-    review = integration["review"]
+    display = integration["throughDisplay"]
     restore(args.previous, initial, args.store)
     restore_registration(args.registered, registered, args.store)
     restore_registration(args.accepted, accepted, args.store)
-    capture(args.evidence, review)
+    restore_registration(args.display, display, args.store)
     rt = Runtime(args.store, root)
     events = rt.store.events()
-    assert len(events) == accepted["events"] and rt.store.head == accepted["head"]
-    for checkpoint in (initial, registered, accepted):
+    assert len(events) == display["events"] and rt.store.head == display["head"]
+    for checkpoint in (initial, registered, accepted, display):
         assert events[checkpoint["events"] - 1]["hash"] == checkpoint["head"]
     legacy = "W-MATH-GEOMETRY-A2-A3-20261130"
     legacy_state = rt.state(legacy)
@@ -261,12 +263,18 @@ def main():
     for rel, digest in plan["source_manifest"].items():
         data = bytes.fromhex(snapshot[rel])
         assert sha(data) == digest, rel
-        if not args.verify_only:
+        if not (args.verify_only or args.history_only):
             write_identical(root / rel, data)
     assert manifest(root, integration["candidateFiles"]) == integration["candidateFiles"]
     protected = {path: digest for path, digest in plan["protected_manifest"].items()
                  if path not in plan["source_manifest"]}
     assert manifest(root, protected) == protected
+    if args.history_only:
+        print(rt.store.head, len(events), "Frozen source and protected files verified.")
+        return
+    review = integration["review"]
+    assert args.evidence
+    capture(args.evidence, review)
     if args.verify_only:
         print(rt.store.head, len(events), review["shared"], review["browser"])
         return
@@ -280,11 +288,11 @@ def main():
     rt.open(plan)
     approval = integration["resumption"]
     rt.user(work, "continue", approval["answer"], plan["proposal"]["hash"], approval["reference"],
-            release_unit="acute-trig-9-13", event_id="A2-DISPLAY-REGISTER-20261130")
+            release_unit="acute-trig-9-13", event_id="A2-SCREEN12-REGISTER-20261130")
     url = f"https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/{review['run']}"
     ci = rt.evidence(work, "ci", {"id": review["run"], "status": "completed", "conclusion": "success",
         "head_sha": plan["source_sha"], "html_url": url}, source_ref=url)
-    proof_path = "a2-display-review/build-proof.json"
+    proof_path = "a2-screen12-review/build-proof.json"
     proof = json.dumps(review, sort_keys=True).encode() + b"\n"
     write_identical(root / proof_path, proof)
     proof_ref = rt.evidence(work, "file", {"path": proof_path, "sha256": sha(proof)},
@@ -295,7 +303,7 @@ def main():
     assert not rt.state(work)["external"]
     following = rt.next(work)
     assert following["status"] == "READY" and following["task"]["node"]["id"] == "C05_DESIGN@A2-A3"
-    output = {"work": work, "candidate": plan["source_sha"], "priorHead": accepted["head"],
+    output = {"work": work, "candidate": plan["source_sha"], "priorHead": display["head"],
               "head": rt.store.head, "ci": ci, "proof": proof_ref, "stages": stages, "next": following}
     args.out.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for group in ("events", "artifacts"):

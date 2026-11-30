@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { hash,invariant } from '../util.mjs';
-import {resolveTarget,validateChoices} from '../interaction/index.mjs';
+import {resolveTarget,validateChoices,writtenAnswerFinding} from '../interaction/index.mjs';
 import {validateIRV2,compileIRV2,visibleSnapshotV2} from './v2.mjs';
 const id=z.string().min(1);
 const text=z.string().min(1);
@@ -19,10 +19,17 @@ export const groupSchema=z.object({id,kind:z.literal('relationChain'),relation:z
 export const blockSchema=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('paragraph'),id,parts:z.array(partSchema).min(1)}).strict(),groupSchema,
 ]);
-export const interactionSchema=z.object({id,targetPath:text,learningAction:z.enum(['judgment','relation','expression','calculation','meaning','selection']),
+const interactionFields=z.object({id,targetPath:text,learningAction:z.enum(['judgment','relation','expression','calculation','meaning','selection']),
  whyHere:text,prerequisiteIds:z.array(id),expected:z.object({value:text,form:z.enum(['text','number','formula','reduced','minimum']),semanticType:text}),
- choices:z.array(z.object({id,content:text,misconception:text.optional(),feedback:text})).min(2),hints:z.array(text).max(3),
+ hints:z.array(text).max(3),
  answerInsertion:z.object({blockId:id,slotId:id,slotIds:z.array(id).min(1).optional()})}).strict();
+const choiceSchema=z.object({id,content:text,misconception:text.optional(),feedback:text});
+const choiceInteraction=interactionFields.extend({choices:z.array(choiceSchema).min(2)});
+const writtenInteraction=interactionFields.extend({
+ input:z.object({format:z.enum(['fraction','radical']),example:z.string().trim().min(1)}).strict(),
+ choices:z.tuple([]),
+});
+export const interactionSchema=z.union([choiceInteraction,writtenInteraction]);
 export const irSchema=z.object({schemaVersion:z.literal('production-ir/1'),unitId:id,subject:text,mode:z.enum(['textbook','practice']),sourceHash:text,
  sourceBlocks:z.array(z.object({id,kind:text})),coverage:z.array(z.object({sourceId:id,nodeIds:z.array(id),disposition:z.enum(['taught','structural','excluded']),reason:text})),
  initialFacts:z.array(id),nodes:z.array(z.object({id,problemId:id,sourceRefs:z.array(id).min(1),requires:z.array(id),produces:z.array(id),
@@ -36,7 +43,13 @@ export function tokens(ir){return ir.nodes.flatMap(n=>['before','after'].flatMap
 export function visibleSnapshot(ir,nodeId,solvedIds=[]){
  if(ir.schemaVersion==='production-ir/2')return visibleSnapshotV2(ir,nodeId,solvedIds);
  const target=ir.nodes.findIndex(n=>n.id===nodeId);invariant(target>=0,'unknown node');const solved=new Set(solvedIds);
- return {nodeId,nodes:ir.nodes.slice(0,target+1).map((n,i)=>({id:n.id,problemId:n.problemId,before:n.before,...(solved.has(n.id)&&i<=target?{after:n.after}:{}),...(i===target?{interaction:n.interaction}: {})})),knownFacts:[...ir.initialFacts,...ir.nodes.slice(0,target).filter(n=>solved.has(n.id)||!n.interaction).flatMap(n=>n.produces)]};
+ const interaction=ir.nodes[target].interaction;
+ const usesWrittenInput=ir.nodes.some(n=>n.interaction?.input);
+ const visibleInteraction=usesWrittenInput&&interaction?{
+  id:interaction.id,learningAction:interaction.learningAction,
+  ...(interaction.input?{input:interaction.input}:{choices:interaction.choices.map(({id,content})=>({id,content}))}),
+ }:interaction;
+ return {nodeId,nodes:ir.nodes.slice(0,target+1).map((n,i)=>({id:n.id,problemId:n.problemId,before:n.before,...(solved.has(n.id)&&i<=target?{after:n.after}:{}),...(i===target?{interaction:visibleInteraction}: {})})),knownFacts:[...ir.initialFacts,...ir.nodes.slice(0,target).filter(n=>solved.has(n.id)||!n.interaction).flatMap(n=>n.produces)]};
 }
 function finding(rule,node,state,detail,severity='ERROR'){return {id:hash({rule,node,state,detail}),ruleId:rule,nodeId:node,state,detail,severity};}
 export function validateIR(input){
@@ -70,9 +83,14 @@ export function validateIR(input){
    const bound=q.answerInsertion.slotIds??[q.answerInsertion.slotId];
    if(slots.length!==bound.length||new Set(bound).size!==bound.length||slots.some(s=>!bound.includes(s.id))||!bound.includes(q.answerInsertion.slotId)||!n.before.some(b=>b.id===q.answerInsertion.blockId&&partsOf(b).some(p=>p.id===q.answerInsertion.slotId)))add('SLOT_INSERTION',n,'before',q.id);
    try{resolveTarget(n,q.targetPath);}catch{add('TARGET_PATH',n,'before',q.targetPath);}
-   const choiceCheck=validateChoices(q.choices,q.expected.value,{form:q.expected.form});for(const rule of choiceCheck.errors)add(rule,n,'before',q.id);
-   if(new Set(q.choices.map(c=>c.content)).size!==q.choices.length)add('DUPLICATE_CHOICE',n,'before',q.id);
-   if(q.choices.filter(c=>c.content===q.expected.value).length!==1)add('ANSWER_COUNT',n,'before',q.id);
+   if(q.input){
+    if(bound.length!==1||q.expected.form!=='formula')add('WRITTEN_ANSWER_CONTRACT',n,'before',q.id);
+    const issue=writtenAnswerFinding(q.input,q.expected.value);if(issue)add(issue,n,'before',q.id);
+   }else{
+    const choiceCheck=validateChoices(q.choices,q.expected.value,{form:q.expected.form});for(const rule of choiceCheck.errors)add(rule,n,'before',q.id);
+    if(new Set(q.choices.map(c=>c.content)).size!==q.choices.length)add('DUPLICATE_CHOICE',n,'before',q.id);
+    if(q.choices.filter(c=>c.content===q.expected.value).length!==1)add('ANSWER_COUNT',n,'before',q.id);
+   }
    const canonical=x=>x.replace(/\s+/g,'');
    const visible=n.before.flatMap(partsOf).filter(p=>p.kind==='math').map(p=>p.latex);
    if(visible.some(x=>canonical(x)===canonical(q.expected.value)))add('ANSWER_LEAKAGE',n,'before',q.id);
@@ -92,10 +110,11 @@ export function compileIR(ir,{warningResolutions=[]}={}){
  const check=validateIR(ir);invariant(check.status==='PASS',JSON.stringify(check.findings));
  const warnings=check.findings.filter(f=>f.severity==='WARN');invariant(warnings.every(f=>warningResolutions.some(r=>r.findingId===f.id&&r.evidence)),'unresolved semantic warning');
  const equationNumbers={};let number=0;for(const n of ir.nodes)for(const b of [...n.before,...n.after])if(b.kind==='relationChain'&&b.numbering.mode==='group-end'&&!Object.hasOwn(equationNumbers,b.numbering.stableId))equationNumbers[b.numbering.stableId]=++number;
+ const writtenIds=new Set(ir.nodes.flatMap(n=>n.interaction?.input?[n.interaction.id]:[]));
  const semanticMap={};const convert=p=>{semanticMap[p.id]={kind:p.kind,semanticRef:p.semanticRef??p.termId??p.targetId??null};
   if(p.kind==='math')return {type:'math',latex:p.latex,semanticId:p.id};
   if(p.kind==='term')return {type:'term',text:p.text,semanticId:p.id,usage:p.usage};
-  if(p.kind==='answerSlot')return {type:'choice',itemId:p.interactionId,semanticId:p.id};
+  if(p.kind==='answerSlot')return {type:writtenIds.has(p.interactionId)?'math-input':'choice',itemId:p.interactionId,semanticId:p.id};
   return {type:'text',text:p.kind==='ref'?p.label:p.text,semanticId:p.id};};
  const renderBlock=b=>{if(b.kind==='paragraph')return {id:b.id,type:'paragraph',parts:b.parts.map(convert)};
   const expressions=b.expressions.map(e=>e.parts.map(convert));

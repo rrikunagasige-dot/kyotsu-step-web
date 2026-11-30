@@ -1,0 +1,30 @@
+name: Verify P-005 written-input design
+on:
+  push:
+    branches: [work/geometry-p005-design-review-20261130]
+    paths:
+      - .github/workflows/math-geometry-p005-written-input.yml
+      - tools/textbook/ir/index.mjs
+      - tools/textbook/interaction/index.mjs
+      - tools/textbook/tests/production.test.mjs
+permissions:
+  contents: read
+jobs:
+  written-input-design:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run written-input and existing design regression checks
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          node --test tools/textbook/tests/production.test.mjs tools/textbook/tests/operations-warning-resolutions.test.mjs tools/textbook/tests/pipeline.test.mjs

@@ -30,3 +30,62 @@ test('source mapping is bidirectional, context requires solved facts',()=>{const
 test('feedback enters actual author/AI bundle, dispositions mandatory, corpus changes invalidate jobs',()=>{const source=JSON.parse(readFileSync('tools/textbook/fixtures/n07-source-index.json'));const context={corpusHash:'one',modelHash:null,cases:[{id:'case-one',artifactVersion:'a'.repeat(40),dimension:'broken_derivation',evidenceRef:'user-event',quality:'NEGATIVE',scope:'node'}]};const req=prepareProduction(source,context);assert.equal(req.requiredAudit[0].caseId,'case-one');assert.throws(()=>importProductionResponse(req,{inputHash:req.inputHash,ir:fixture()}));const ir=fixture();ir.sourceHash=req.sourceHash;ir.unitId=req.plan.unitId;const original=ir.sourceBlocks[0].id;ir.sourceBlocks=req.plan.sourceCatalog.map(c=>({id:c.id,kind:c.kind}));ir.nodes[0].sourceRefs=[ir.sourceBlocks[0].id];ir.coverage=ir.sourceBlocks.map((c,i)=>({sourceId:c.id,nodeIds:i?[]:['node-one'],disposition:i?'structural':'taught',reason:'isolated fixture coverage; not a real content review'}));const good=importProductionResponse(req,{inputHash:req.inputHash,ir,caseDispositions:[{caseId:'case-one',status:'APPLIED',evidence:'coefficient-chain'}]});assert.deepEqual(good.receipt.usedCaseIds,['case-one']);assert.throws(()=>importProductionResponse(req,{inputHash:'stale'}));const temp=mkdtempSync(join(tmpdir(),'production-'));try{const args={path:join(temp,'job.json'),source,context,parentRun:{work:'test',node:'S08'}};assert.equal(productionJob(args).cached,false);assert.equal(productionJob(args).cached,true);assert.equal(productionJob({...args,context:{...context,corpusHash:'two'}}).cached,false);}finally{rmSync(temp,{recursive:true,force:true});}});
 test('isolated quantity and missing concept emphasis are actual validation failures',()=>{const p=fixture();p.nodes[0].after.push({kind:'relationChain',id:'orphan-scale',relation:'independent',expressions:[{id:'scale-value',parts:[part('scalar-ten','10')]}],operators:[],layoutProfile:'independent',numbering:{stableId:'unneeded-number',mode:'none'}});assert.ok(validateIR(p).findings.some(f=>f.ruleId==='ORPHAN_OUTPUT'));const q=fixture();q.nodes[0].role='definition';q.nodes[0].after[0].parts[0].usage='ordinary';assert.ok(validateIR(q).findings.some(f=>f.ruleId==='DEFINITION_TERM_MISSING'));});
 test('math-looking plain text cannot silently compile; reviewed prose exceptions remain possible',()=>{const p=fixture();p.nodes[0].before[0].parts[0].text='p/(2^u5^v)';const check=validateIR(p);const f=check.findings.find(f=>f.ruleId==='TEXT_MAY_CONTAIN_MATH');assert.throws(()=>compileIR(p),/unresolved/);assert.ok(compileIR(p,{warningResolutions:[{findingId:f.id,evidence:'fixture exception only'}]}));});
+
+function writtenFixture(format, example, value) {
+ const ir=fixture();
+ const n=ir.nodes[0];
+ n.interaction={...n.interaction,input:{format,example},choices:[],expected:{...n.interaction.expected,value,form:'formula'}};
+ return ir;
+}
+
+test('the seven geometry written answers keep their input format and private grading value',()=>{
+ const items=[
+  ['16C','fraction','3/5','3/7'],['16D','fraction','4/5','3/7'],['18B','fraction','12/7','3/7'],
+  ['21B','radical','2√2/3','√3/2'],['21C','radical','2√2','√3/2'],
+  ['21D','radical','2√2/3','√3/2'],['21E','radical','√2/4','√3/2'],
+ ];
+ for(const [id,format,value,example] of items){
+  const ir=writtenFixture(format,example,value);
+  assert.equal(validateIR(ir).status,'PASS',id);
+  const compiled=compileIR(ir);
+  assert.equal(compiled.nodes[0].before[1].parts[2].type,'math-input',id);
+  assert.equal(compiled.nodes[0].interaction.expected.value,value,id);
+  const {nodes:[current]}=visibleSnapshot(ir,'node-one');
+  assert.deepEqual(current.interaction,{id:'coefficient-choice',learningAction:'calculation',input:{format,example}},id);
+  assert.equal(current.after,undefined,id);
+ }
+});
+
+test('a written question rejects a choice, an equivalent example, and an unbound input slot',()=>{
+ const choice=writtenFixture('fraction','3/7','3/5');
+ choice.nodes[0].interaction.choices=fixture().nodes[0].interaction.choices;
+ assert.equal(validateIR(choice).status,'FAIL');
+ for(const example of ['6/10','３／５']){
+  const leak=writtenFixture('fraction',example,'3/5');
+  assert.ok(validateIR(leak).findings.some(f=>f.ruleId==='ANSWER_LEAKAGE'));
+ }
+ for(const example of ['√8/3','sqrt(08)/03']){
+  const leak=writtenFixture('radical',example,'2√2/3');
+  assert.ok(validateIR(leak).findings.some(f=>f.ruleId==='ANSWER_LEAKAGE'));
+ }
+ for(const example of ['√3/0','explanation']){
+  const invalid=writtenFixture('radical',example,'2√2/3');
+  assert.ok(validateIR(invalid).findings.some(f=>f.ruleId==='WRITTEN_ANSWER_CONTRACT'));
+ }
+ const slot=writtenFixture('radical','√3/2','2√2/3');
+ slot.nodes[0].interaction.answerInsertion.slotId='unknown-slot';
+ assert.ok(validateIR(slot).findings.some(f=>f.ruleId==='SLOT_INSERTION'));
+});
+
+test('mixed-material learner snapshots hide scoring and feedback for a choice as well as for written input',()=>{
+ const ir=writtenFixture('radical','√3/2','2√2/3');
+ const choice=fixture().nodes[0];
+ ir.nodes.push({...choice,id:'next-choice'});
+ const snapshot=visibleSnapshot(ir,'next-choice');
+ const visibleChoice=snapshot.nodes[1].interaction;
+ assert.deepEqual(visibleChoice.choices,choice.interaction.choices.map(({id,content})=>({id,content})));
+ assert.equal(visibleChoice.expected,undefined);
+ assert.equal(visibleChoice.hints,undefined);
+ const legacy=visibleSnapshot(fixture(),'node-one').nodes[0].interaction;
+ assert.deepEqual(legacy,choice.interaction);
+});

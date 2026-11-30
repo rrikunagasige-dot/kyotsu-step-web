@@ -1,0 +1,350 @@
+name: Publish the authorized geometry screens 14 through 21
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/math-geometry-p005-main-deploy.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+env:
+  P005_CANDIDATE: 6a50a4a207fc0852b6de01ece035aebdd7a68147
+  P005_SUPPORT: 4d3fbf59875cfd85920a72aa2cafd022a376baae
+  P005_PUBLIC_BASE: b32509c0a37c78d7b0f27c0341fa783840a859a7
+  P005_MAIN_BASE: 02aa9a336b23a01b91824555887ab4e35ba47d82
+  P005_SITE: https://rrikunagasige-dot.github.io/kyotsu-step-web/
+  VITE_BASE_PATH: /kyotsu-step-web/
+  VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+  VITE_PREVIEW_COMMIT: 6a50a4a207fc0852b6de01ece035aebdd7a68147
+  PYTHONUTF8: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 21
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          path: driver
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.P005_SUPPORT }}
+          persist-credentials: false
+          path: support
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.P005_CANDIDATE }}
+          persist-credentials: false
+          path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46335201394
+          name: math-geometry-p005-source-46335201394
+          path: ${{ runner.temp }}/p005-inputs/prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46387372815
+          name: p005-screen20-evidence-46387372815
+          path: ${{ runner.temp }}/p005-inputs/screen20
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46388943951
+          name: p005-guide-source-46388943951
+          path: ${{ runner.temp }}/p005-inputs/guide
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46389610645
+          name: p005-concept-review-46389610645
+          path: ${{ runner.temp }}/p005-inputs/concept
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46390584302
+          name: p005-pattern-solution-46390584302
+          path: ${{ runner.temp }}/p005-inputs/pattern
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46393057635
+          name: p005-design-targets-46393057635
+          path: ${{ runner.temp }}/p005-inputs/targets
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46394705291
+          name: p005-design-revision-46394705291
+          path: ${{ runner.temp }}/p005-inputs/revised
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46395089085
+          name: p005-design-collection-46395089085
+          path: ${{ runner.temp }}/p005-inputs/design
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46396367053
+          name: p005-approval-46396367053
+          path: ${{ runner.temp }}/p005-inputs/approval
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46401245970
+          name: p005-build-registration-46401245970
+          path: ${{ runner.temp }}/p005-inputs/old-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46402076050
+          name: p005-display-review-46402076050
+          path: ${{ runner.temp }}/p005-inputs/old-review
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46407055365
+          name: p005-candidate-recheck-46407055365
+          path: ${{ runner.temp }}/p005-inputs/recheck
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46407992238
+          name: p005-release-audit-46407992238
+          path: ${{ runner.temp }}/p005-inputs/audit
+      - name: Verify the audit, record approval and build exactly the approved source
+        working-directory: support
+        env:
+          P005_DEPLOY_APPROVAL: この版の配信・配信後検査・承認記録を承認する
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git -C ../support rev-parse HEAD)" = "$P005_SUPPORT"
+          test "$(git -C ../source rev-parse HEAD)" = "$P005_CANDIDATE"
+          inputs="$RUNNER_TEMP/p005-inputs"
+          (cd "$inputs/prior" && sha256sum --check math-geometry-p005-source.sha256)
+          scratch="$(mktemp -d "$RUNNER_TEMP/p005-host.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$inputs/prior/math-geometry-p005-source.tar.gz" -C "$scratch"
+          pnpm install --frozen-lockfile --ignore-scripts
+          (cd ../source && pnpm install --frozen-lockfile --ignore-scripts)
+          test "$(git -C ../driver rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../driver rev-parse HEAD^)" = "$P005_MAIN_BASE"
+          test "$(git -C ../driver diff --name-only HEAD^ HEAD)" = .github/workflows/math-geometry-p005-main-deploy.yml
+          (cd ../source && pnpm run build)
+          test "$(find ../source/dist/p005-grade/runtime -maxdepth 1 -type f | wc -l)" -eq 9
+          curl --fail --silent --show-error --retry 2 --max-time 25 -H 'Cache-Control: no-cache' \
+            "$P005_SITE""release.json?geometry-authorize=$GITHUB_RUN_ID" -o "$scratch/public.json"
+          python3 -B "work/items/W-MATH-GEOMETRY-P005-20261130/P005_HOST_RECORD.py" \
+            --phase authorize --store "$scratch/store" --inputs "$inputs" --manifest "$scratch/public.json" \
+            --publisher "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --build-manifest ../source/dist/release.json \
+            --out "$RUNNER_TEMP/p005-authorization"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p005-authorization-${{ github.run_id }}
+          path: ${{ runner.temp }}/p005-authorization
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: source/dist
+
+  publish:
+    runs-on: ubuntu-24.04
+    needs: prepare
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm the current public source before publishing
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_REF" = refs/heads/main
+          curl --fail --silent --show-error --max-time 25 -H 'Cache-Control: no-cache' \
+            "$P005_SITE""release.json?geometry-predeploy=$GITHUB_RUN_ID" |
+            jq -e --arg sha "$P005_PUBLIC_BASE" --arg key "$VITE_STORAGE_NAMESPACE" \
+              '.sourceSHA == $sha and .source_sha == $sha and .storageKey == $key' >/dev/null
+
+      - uses: actions/deploy-pages@v4
+        id: deployment
+
+  verify-hosted:
+    runs-on: ubuntu-24.04
+    needs: [prepare, publish]
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.P005_SUPPORT }}
+          persist-credentials: false
+          path: support
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.P005_CANDIDATE }}
+          persist-credentials: false
+          path: source
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46335201394
+          name: math-geometry-p005-source-46335201394
+          path: ${{ runner.temp }}/p005-inputs/prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46387372815
+          name: p005-screen20-evidence-46387372815
+          path: ${{ runner.temp }}/p005-inputs/screen20
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46388943951
+          name: p005-guide-source-46388943951
+          path: ${{ runner.temp }}/p005-inputs/guide
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46389610645
+          name: p005-concept-review-46389610645
+          path: ${{ runner.temp }}/p005-inputs/concept
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46390584302
+          name: p005-pattern-solution-46390584302
+          path: ${{ runner.temp }}/p005-inputs/pattern
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46393057635
+          name: p005-design-targets-46393057635
+          path: ${{ runner.temp }}/p005-inputs/targets
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46394705291
+          name: p005-design-revision-46394705291
+          path: ${{ runner.temp }}/p005-inputs/revised
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46395089085
+          name: p005-design-collection-46395089085
+          path: ${{ runner.temp }}/p005-inputs/design
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46396367053
+          name: p005-approval-46396367053
+          path: ${{ runner.temp }}/p005-inputs/approval
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46401245970
+          name: p005-build-registration-46401245970
+          path: ${{ runner.temp }}/p005-inputs/old-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46402076050
+          name: p005-display-review-46402076050
+          path: ${{ runner.temp }}/p005-inputs/old-review
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46407055365
+          name: p005-candidate-recheck-46407055365
+          path: ${{ runner.temp }}/p005-inputs/recheck
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46407992238
+          name: p005-release-audit-46407992238
+          path: ${{ runner.temp }}/p005-inputs/audit
+      - uses: actions/download-artifact@v4
+        with:
+          name: p005-authorization-${{ github.run_id }}
+          path: ${{ runner.temp }}/p005-authorization
+      - name: Verify the live reader, same-site grader and existing learning history
+        working-directory: support
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git -C ../support rev-parse HEAD)" = "$P005_SUPPORT"
+          test "$(git -C ../source rev-parse HEAD)" = "$P005_CANDIDATE"
+          inputs="$RUNNER_TEMP/p005-inputs"
+          (cd "$inputs/prior" && sha256sum --check math-geometry-p005-source.sha256)
+          scratch="$(mktemp -d "$RUNNER_TEMP/p005-host.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$inputs/prior/math-geometry-p005-source.tar.gz" -C "$scratch"
+          pnpm install --frozen-lockfile --ignore-scripts
+          (cd ../source && pnpm install --frozen-lockfile --ignore-scripts)
+          for attempt in {1..20}; do
+            if curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' \
+                "$P005_SITE""release.json?geometry-hosted=$GITHUB_RUN_ID-$attempt" -o "$scratch/hosted.json" &&
+                jq -e --arg sha "$P005_CANDIDATE" --arg run "$GITHUB_SHA" --arg key "$VITE_STORAGE_NAMESPACE" \
+                  '.sourceSHA == $sha and .source_sha == $sha and .workflowSHA == $run and .storageKey == $key' "$scratch/hosted.json" >/dev/null; then
+              break
+            fi
+            sleep 5
+          done
+          jq -e --arg sha "$P005_CANDIDATE" --arg run "$GITHUB_SHA" \
+            '.sourceSHA == $sha and .workflowSHA == $run' "$scratch/hosted.json" >/dev/null
+          export GEOMETRY_BASE_URL=https://rrikunagasige-dot.github.io
+          export P005_WIDTHS=320,1440 P005_BROWSER_GRADING=1
+          export P005_EVIDENCE="$RUNNER_TEMP/p005-live-checks"
+          mkdir -p "$P005_EVIDENCE"
+          (
+            cd ../source
+            pnpm exec playwright install --with-deps chromium
+            node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs')
+          const text = fs.readFileSync('e2e/geometry-p005-operation.cjs', 'utf8')
+          const guard = text.split('\n').filter(line => line.includes('Set GEOMETRY_BASE_URL to the isolated loopback preview'))
+          if (guard.length !== 1) throw new Error('The audited loopback guard changed')
+          const check = "  assert.equal(origin, 'https://rrikunagasige-dot.github.io')"
+          fs.writeFileSync('e2e/.geometry-p005-hosted-check.cjs', text.replace(guard[0], check))
+          NODE
+            node e2e/.geometry-p005-hosted-check.cjs
+          )
+          python3 -B "work/items/W-MATH-GEOMETRY-P005-20261130/P005_HOST_RECORD.py" \
+            --phase verify --store "$scratch/store" --inputs "$inputs" --manifest "$scratch/hosted.json" \
+            --publisher "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --browser "$P005_EVIDENCE" \
+            --authorization "$RUNNER_TEMP/p005-authorization" --out "$RUNNER_TEMP/p005-hosting"
+          cp "$scratch/hosted.json" "$P005_EVIDENCE/verified-release.json"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p005-hosted-evidence-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/p005-hosting
+            ${{ runner.temp }}/p005-live-checks
+          if-no-files-found: error

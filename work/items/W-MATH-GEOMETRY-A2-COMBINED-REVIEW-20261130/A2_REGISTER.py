@@ -108,108 +108,69 @@ def verify_measurement():
 
 
 
-def finish_release(rt, plan, args, g2):
+def accept_and_close(rt, plan, args, hosted):
     from capabilities import run_stage
-    from store import digest
 
     work = plan["work_id"]
     unit = "acute-trig-9-13"
+    source = plan["source_sha"]
     integration = plan["releaseIntegration"]
-    review = integration["review"]
-    release = integration["publication"]
-    source, baseline = review["candidate"], review["parent"]
-    route, = (item["review_route"] for item in plan["release_units"] if item["id"] == unit)
-    assert g2["work"] == work and g2["candidate"] == source
-    assert g2["stages"] == {"C09_SEMANTIC": "PASS", "G2_AUDIT": "PASS"}
-    assert rt.store.head == g2["head"] == release["ledger"]["head"]
-    state = rt.state(work)
-    assert state["candidate_sha"] == source and route == release["route"]
-    assert state["results"]["G2_AUDIT@" + unit]["verdict"] == "PASS"
-    assert state["results"]["C09_SEMANTIC@A2-A3"]["verdict"] == "PASS"
-    assert not state["external"]
-    assert rt.next(work)["task"]["node"]["id"] == "G3_HOST@" + unit
-    if args.phase == "check":
-        return {"work": work, "candidate": source, "base": baseline, "auditHead": rt.store.head,
-                "auditRun": release["ledger"]["run"], "distManifestSHA256": review["distSHA256"], "route": route}
-    assert args.publisher and re.fullmatch(r"[0-9a-f]{40}", args.publisher) and args.run and args.manifest
+    permit = integration["finalAcceptance"]
     live = read(args.manifest)
-    assert live["storageKey"] == release["storage"]
-    operation = "A2-DEPLOY-B325-MAIN-20261130"
-    run_url = f"https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/{args.run}"
-    request = digest({"candidate": source, "baseline": baseline, "route": route,
-                      "publisher": args.publisher, "releaseUnit": unit, "dist": review["distSHA256"]})
-    metadata = {"work": work, "releaseUnit": unit, "route": route, "sourceSHA": source,
-                "previousSourceSHA": baseline, "distManifestSHA256": review["distSHA256"],
-                "auditRun": release["ledger"]["run"], "verificationRun": review["run"], "run": args.run}
-    if args.phase == "authorize":
-        assert live["sourceSHA"] == live["source_sha"] == baseline
-        assert live["a1"]["sourceSHA"] == baseline
-        assert "geometryA2" not in live
-        assert live["countingChapter"]["lessons"] == 19 and live["countingChapter"]["questions"] == 89
-        with zipfile.ZipFile(args.evidence) as package:
-            manifest = package.read("dist-sha256.txt")
-        assert sha(manifest) == review["distSHA256"]
-        expected = {}
-        for line in manifest.decode().splitlines():
-            checksum, name = line.split()
-            path = PurePosixPath(name)
-            assert not path.is_absolute() and ".." not in path.parts and path.as_posix() not in expected
-            expected[path.as_posix()] = checksum
-        dist = rt.root / "dist"
-        actual = {path.relative_to(dist).as_posix(): sha(path.read_bytes()) for path in dist.rglob("*") if path.is_file()}
-        assert len(actual) == review["distFiles"] and actual == expected
-        approval = release["approval"]
-        user = rt.user(work, "authorize_deploy", approval["answer"], request, approval["reference"],
-                       release_unit=unit, event_id="A2-B325-MAIN-LIVE-APPROVAL-20261130")
-        rt.external_intent(work, "DEPLOY", request, operation, release_unit=unit)
-        assert rt.state(work)["external"][operation]["request_hash"] == request
-        live.update(sourceSHA=source, source_sha=source, workflowSHA=args.publisher, geometryA2=metadata)
-        (dist / "release.json").write_text(json.dumps(live, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        return {"work": work, "priorHead": g2["head"], "head": rt.store.head, "authorization": user,
-                "operation": operation, "candidate": source, "base": baseline, "requestHash": request,
-                "run": args.run, "publisher": args.publisher, "route": route}
-
-    assert args.hosted and args.authorization
-    archive = args.authorization
-    assert sha(archive.read_bytes()) == args.authorization_hash
-    with zipfile.ZipFile(archive) as package:
-        raw = package.read("a2-combined-ledger-delta.tar.gz")
-        assert sha(raw) == package.read("a2-combined-ledger-delta.sha256").decode().split()[0]
-        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tar:
-            authorization = json.load(tar.extractfile("./registration.json"))
-    assert authorization["priorHead"] == g2["head"] and authorization["operation"] == operation
-    assert authorization["requestHash"] == request and authorization["publisher"] == args.publisher
-    assert authorization["run"] == args.run and authorization["candidate"] == source
-    restore_registration(archive, {"head": authorization["head"], "archiveSha256": sha(archive.read_bytes())}, args.store)
+    url = integration["publication"]["site"] + integration["publication"]["route"]
+    assert live["sourceSHA"] == live["source_sha"] == source
+    assert live["geometryA2"]["sourceSHA"] == source and live["geometryA2"]["route"] == integration["publication"]["route"]
+    assert hosted["work"] == work and hosted["sourceSHA"] == source and hosted["url"] == url
+    assert hosted["hostedRun"] == live["geometryA2"]["run"] and rt.store.head == hosted["head"]
     state = rt.state(work)
-    assert rt.store.head == authorization["head"]
-    pending = state["external"][operation]
-    assert pending["operation"] == "DEPLOY" and pending["release_unit"] == unit and not pending.get("outcome")
-    assert pending["request_hash"] == request
-    assert live["sourceSHA"] == live["source_sha"] == source and live["workflowSHA"] == args.publisher
-    assert live["geometryA2"] == metadata and live["a1"]["sourceSHA"] == baseline
-    hosted = read(args.hosted)
-    url = release["site"] + route
-    assert hosted["url"] == url and hosted["authWall"] is False and hosted["progressIsolated"] is True
-    assert hosted["widths"] == [320, 390, 430, 1440] and hosted["directWidths"] == [320, 1440]
-    assert hosted["a2Tests"] == 6 and hosted["existingEntryTests"] >= 1 and hosted["a1Tests"] >= 5
-    ref = rt.evidence(work, "app", {"release_unit": unit, "source_sha": source, "manifest_sha": source,
-        "url": url, "reachable": True, "auth_wall": False,
-        "mobile": {"method": "Chromium viewport and touch emulation", "widths": [320, 390, 430]},
-        "desktop": {"method": "Chromium browser", "width": 1440}, "progress_isolated": True,
-        "hostedRun": args.run, "hostedManifestHash": sha(args.manifest.read_bytes()),
-    }, source_ref=run_url, verification_level="tool_result_transcribed")
-    rt.external_outcome(work, operation, "SUCCESS", ref)
-    stage = run_stage(rt, work, {"release.verify": {"appEvidence": ref}})
-    assert stage["node"] == "G3_HOST@" + unit
-    rt.production_result(work, stage["node"], stage["claimToken"], {
-        "verdict": "PASS", "sourceSHA": source, "evidence_refs": [ref], "capability_receipts": stage["receipts"],
+    app = hosted["appEvidence"]
+    assert state["candidate_sha"] == source and state["evidence"][app]["data"]["url"] == url
+    assert state["results"]["G3_HOST@" + unit]["verdict"] == "PASS"
+    accept_node = "G3_FINAL@" + unit
+    assert rt.next(work)["task"]["node"]["id"] == accept_node
+    user = rt.user(work, "accept_app", permit["answer"], app, permit["reference"],
+                   release_unit=unit, event_id="A2-B325-LIVE-ACCEPTED-20261130")
+    rt.accept(work, accept_node, user, [app])
+
+    review = integration["review"]
+    browser = f"https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/{review['run']}"
+    deployed = f"https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/{hosted['hostedRun']}"
+    design = state["results"]["C05_DESIGN@A2-A3"]["artifact"]
+    audit = state["results"]["G2_AUDIT@" + unit]["artifact"]
+    cases = [
+        {"id": "A2-REFERENCE-ANGLE-ACCESSIBLE-ROLES", "disposition": "TEST", "quality": "UNKNOWN",
+         "links": [design, browser], "reason": "Before answering, describe the position and known lengths of the legs. After answering, verify the opposite and adjacent roles for both angles in the browser accessibility information and SVG emphasis."},
+        {"id": "A2-MEASUREMENT-ALTERNATE-EXPLANATION", "disposition": "TEST", "quality": "UNKNOWN",
+         "links": [design, browser], "reason": "Check that the 14-degree and 76-degree figures specify the matching legs in the appropriate stages, including after reload and keyboard toggle."},
+        {"id": "A2-PUBLISHED-BASE-AND-EXISTING-RECORDS", "disposition": "EXISTING_RULE", "quality": "UNKNOWN",
+         "links": [audit, deployed], "reason": "Use an unchanged served baseline, verify the exact build and live entry, and exercise independent textbook resets and preserved histories."},
+    ]
+    finalized = [{"caseId": case["id"], "regressionRef": case["links"][-1], "ruleDisposition": case["disposition"],
+                  "datasetDisposition": "NOT_TRAINABLE", "notes": case["reason"]} for case in cases]
+    step = run_stage(rt, work, {"case.finalize": {"caseUpdates": finalized}, "ml.train": {}})
+    assert step["node"] == "L01_LEARNING@" + unit
+    receipts = {}
+    for ref in step["receipts"]:
+        receipt = rt.store.get(ref)
+        receipts[receipt["capability"]] = rt.store.get(receipt["output"])
+    assert all(result["status"] == "PASS" for result in receipts.values())
+    assert receipts["ml.train"]["modelDisposition"] == "NOT_TRAINABLE" and receipts["ml.train"]["trainingRun"] is False
+    catalog = receipts["case.finalize"]["catalogArtifact"]
+    request = step["aiRequest"]
+    rt.submit(work, step["node"], step["claimToken"], {
+        "verdict": "PASS", "evidence_refs": [app], "capability_receipts": step["receipts"],
+        "case_updates": cases, "rule_links": ["subjects/mathematics/textbook/SPEC.md", "governance/WORK_SYSTEM.md"],
+        "regression_links": [browser, deployed], "unresolved": [], "modelDisposition": "NOT_TRAINABLE",
+        "deduplication": {"catalogArtifact": catalog, "caseIds": [case["id"] for case in cases]},
+        "aiReview": {"requestHash": request["requestHash"], "inputHash": request["task"]["input_hash"],
+                     "reviewer": "/root", "evidence": [catalog, design, audit]},
     })
-    next_step = rt.next(work)
-    assert next_step["status"] == "WAITING" and next_step["task"]["node"]["id"] == "G3_FINAL@" + unit
-    return {"work": work, "priorHead": g2["head"], "authorizationHead": authorization["head"],
-            "head": rt.store.head, "sourceSHA": source, "url": url, "appEvidence": ref,
-            "releaseUnit": unit, "hostedRun": args.run, "next": next_step}
+    assert rt.next(work)["task"]["node"]["id"] == "Z01_CLOSE"
+    rt.execute(work, "Z01_CLOSE")
+    assert rt.next(work)["status"] == "DONE"
+    return {"work": work, "candidate": source, "priorHead": hosted["head"], "head": rt.store.head,
+            "userAcceptance": user, "url": url, "historyFinalization": catalog,
+            "closed": rt.state(work)["closed"], "status": "DONE"}
 
 def main():
     cli = argparse.ArgumentParser()
@@ -218,18 +179,8 @@ def main():
     cli.add_argument("--verify-only", action="store_true")
     cli.add_argument("--evidence", type=Path)
     cli.add_argument("--history-only", action="store_true")
-    cli.add_argument("--phase", required=True, choices=("check", "authorize", "verify"))
-    for name in ("manifest", "authorization", "hosted"):
-        cli.add_argument("--" + name, type=Path)
-    cli.add_argument("--authorization-hash")
-    cli.add_argument("--publisher")
-    cli.add_argument("--run", type=int)
-    cli.add_argument("--newer", type=Path, required=True)
-    cli.add_argument("--screen9", type=Path, required=True)
-    cli.add_argument("--design", type=Path, required=True)
-    cli.add_argument("--bound", type=Path, required=True)
-    for name in ("implemented", "g2"):
-        cli.add_argument("--" + name, type=Path, required=True)
+    cli.add_argument("--manifest", type=Path, required=True)
+    cli.add_argument("--hosted-receipt", type=Path, required=True)
     args = cli.parse_args()
     root = args.root.resolve()
     sys.path[:0] = [str(root / "workflow"), str(root)]
@@ -323,7 +274,12 @@ def main():
             write_identical(root / "a2-screen9-review" / name, image)
     old_files = {p.relative_to(args.store) for group in ("events", "artifacts")
                  for p in (args.store / group).glob("*.json")}
-    output = finish_release(rt, plan, args, proof_report)
+    acceptance = integration["finalAcceptance"]["ledger"]
+    hosted = restore_registration(args.hosted_receipt, acceptance, args.store)
+    assert len(rt.store.events()) == acceptance["events"]
+    old_files = {p.relative_to(args.store) for group in ("events", "artifacts")
+                 for p in (args.store / group).glob("*.json")}
+    output = accept_and_close(rt, plan, args, hosted)
     args.out.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for group in ("events", "artifacts"):
         for file in (args.store / group).glob("*.json"):

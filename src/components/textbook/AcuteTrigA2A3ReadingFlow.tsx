@@ -35,11 +35,14 @@ function SpecialAngleFigure({ showHeight, reference }: { showHeight: boolean; re
   const A: Point = [94, 28]
   const B: Point = [194, 201]
   const C: Point = [94, 201]
+  const horizontal = '横の辺で長さ1'
+  const vertical = '縦の辺で長さ√3'
+  const [opposite, adjacent] = reference === 60 ? [vertical, horizontal] : [horizontal, vertical]
   const alt = reference
-    ? `底辺1、斜辺2、高さ√3の直角三角形。現在は${reference}°と、長さ${reference === 30 ? '1' : '√3'}の対辺を強調しています。`
+    ? `${reference}°を基準にすると、対辺は${opposite}、底辺は${adjacent}、斜辺は長さ2です。${reference}°と対辺を強調しています。`
     : showHeight
-      ? '底辺1、斜辺2、高さ√3の直角三角形。頂点側が30°、底辺側が60°です。30°を基準とします。'
-      : '底辺1、斜辺2の直角三角形。頂点側の鋭角は30°、底辺側は60°。高さの長さを求めます。'
+      ? '横の辺は長さ1、斜辺は長さ2、縦の辺は長さ√3です。上の角が30°、右下の角が60°。今は30°を基準にします。'
+      : '横の辺は長さ1、斜辺は長さ2です。上の角が30°、右下の角が60°。縦の辺の長さを求めます。'
   return <figure className="geometry-study-drawing">
     <svg id={reference ? 'geometry-study-comparison-figure' : undefined}
       viewBox="0 0 260 230" role="img" aria-label={alt} data-testid="a2-a3-figure">

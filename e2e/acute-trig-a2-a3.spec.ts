@@ -35,7 +35,8 @@ for (const width of [320, 390, 430, 1440]) {
         await expect(lesson.locator('[data-answer=true]')).toHaveCount(0)
       }
       if (stage.id === 'a2-09a') {
-        await expect(figure).not.toHaveAccessibleName(/√3/)
+        await expect(figure).toHaveAccessibleName(/横の辺は長さ1.*縦の辺の長さを求めます/)
+        await expect(figure).not.toHaveAccessibleName(/√3|対辺|底辺/)
         await expect(lesson.getByRole('table')).toHaveCount(0)
       }
       if (stage.id === 'a3-12a') {
@@ -48,7 +49,7 @@ for (const width of [320, 390, 430, 1440]) {
       if (stage.id === 'a2-09b' || stage.id === 'a3-12b') {
         await page.reload()
         await expect(question).toHaveText(stage.title)
-        await expect(figure).toHaveAccessibleName(stage.id === 'a2-09b' ? /底辺1、斜辺2、高さ√3.*30°/ : /高さは15 m.*距離はx m.*14°/)
+        await expect(figure).toHaveAccessibleName(stage.id === 'a2-09b' ? /横の辺は長さ1.*縦の辺は長さ√3.*30°/ : /高さは15 m.*距離はx m.*14°/)
       }
 
       for (const choice of stage.choices.filter(option => option.hint)) {
@@ -56,6 +57,7 @@ for (const width of [320, 390, 430, 1440]) {
         await expect(status).toBeEmpty()
         await answer.click()
         await expect(status).toHaveText(choice.hint!)
+        if (stage.id === 'a2-09b') await expect(figure).not.toHaveAccessibleName(/対辺|底辺/)
         await expect(explanation).toHaveCount(0)
         await expect(next).toHaveCount(0)
       }
@@ -79,14 +81,14 @@ for (const width of [320, 390, 430, 1440]) {
         const second = comparison.getByRole('button', { name: specialAngles ? '60°の対辺' : 'AB（斜辺）' })
         const highlighted = figure.locator('line.geometry-study-emphasis')
         await expect(first).toHaveAttribute('aria-pressed', 'true')
-        await expect(figure).toHaveAccessibleName(specialAngles ? /30°と、長さ1の対辺/ : /直角辺ACを強調/)
+        await expect(figure).toHaveAccessibleName(specialAngles ? /30°を基準にすると、対辺は横の辺で長さ1、底辺は縦の辺で長さ√3/ : /直角辺ACを強調/)
         await expect(highlighted).toHaveCount(1)
         await expect(highlighted).toHaveAttribute('y2', specialAngles ? '201' : '137')
         if (specialAngles) await expect(figure.locator('path.geometry-study-emphasis')).toHaveCount(1)
         await second.press('Enter')
         await expect(second).toHaveAttribute('aria-pressed', 'true')
         await expect(first).toHaveAttribute('aria-pressed', 'false')
-        await expect(figure).toHaveAccessibleName(specialAngles ? /60°と、長さ√3の対辺/ : /斜辺ABを強調/)
+        await expect(figure).toHaveAccessibleName(specialAngles ? /60°を基準にすると、対辺は縦の辺で長さ√3、底辺は横の辺で長さ1/ : /斜辺ABを強調/)
         await expect(highlighted).toHaveCount(1)
         await expect(highlighted).toHaveAttribute('y2', specialAngles ? '28' : '91')
         if (specialAngles) {

@@ -33,8 +33,9 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 2619e632859564492cde1620a760f5f03844a304
+          test "$(git rev-parse HEAD^)" = fcc5d0bf2c37386ba25d8bfa6bdcd082e293755e
           git fetch --no-tags --depth=1 origin "$BASE"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-on-6c89-review.yml e2e/acute-trig-a2-a3.spec.ts src/components/textbook/AcuteTrigA2A3ReadingFlow.tsx | sort) <(git diff --name-only HEAD^ HEAD | sort)
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-on-6c89-review.yml e2e/acute-trig-a2-a3.spec.ts src/components/textbook/AcuteTrigA2A3ReadingFlow.tsx src/components/textbook/acute-trig-a2-a3-reading.css src/data/textbook/math/geometry/acuteTrigA2A3Lesson.ts src/data/textbook/math/index.ts src/data/textbook/math/mathCatalog.test.ts src/data/textbook/math/mathCatalog.ts src/data/textbook/math/mathReviewIntegrity.test.ts src/domain/textbook.test.ts src/pages/TextbookUnitPage.tsx src/stores/useAppStore.ts | sort) <(git diff --name-only "$BASE" HEAD | sort)
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm run build
@@ -55,6 +56,7 @@ jobs:
           route="http://127.0.0.1:4181/kyotsu-step-web/"
           curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 "$route" -o /dev/null
           A2_ROUTE="$route" A2_RESULTS="$out" node --input-type=module <<'JS'
+          import { writeFile } from 'node:fs/promises'
           import { join } from 'node:path'
           import { chromium, expect } from '@playwright/test'
 
@@ -68,9 +70,27 @@ jobs:
             const feedback = lesson.getByTestId('a2-a3-explanation')
             const correctOptions = [0, 0, 1, 1, 0, 1, 1, 1, 2, 0, 1]
             for (const [i, answer] of correctOptions.entries()) {
+              if (i === 1) {
+                await expect(figure).toHaveAccessibleName(/横の辺は長さ1.*縦の辺は長さ√3.*30°/)
+                await expect(figure).not.toHaveAccessibleName(/対辺|底辺/)
+              }
               await lesson.getByRole('radio').nth(answer).check()
               await lesson.getByRole('button', { name: '回答する' }).click()
               await expect(feedback).toBeVisible()
+              if (i === 1) {
+                const names = {}
+                for (const degrees of [30, 60]) {
+                  await lesson.getByRole('button', { name: degrees + '°の対辺' }).click()
+                  const mapping = degrees === 30
+                    ? /30°を基準にすると、対辺は横の辺で長さ1、底辺は縦の辺で長さ√3/
+                    : /60°を基準にすると、対辺は縦の辺で長さ√3、底辺は横の辺で長さ1/
+                  await expect(figure).toHaveAccessibleName(mapping)
+                  names[degrees] = await figure.ariaSnapshot()
+                  await page.evaluate(() => window.scrollTo(0, 0))
+                  await page.screenshot({ path: join(process.env.A2_RESULTS, 'screen9-' + degrees + '.png'), fullPage: true })
+                }
+                await writeFile(join(process.env.A2_RESULTS, 'screen9-reading.json'), JSON.stringify(names, null, 2))
+              }
               if (i < correctOptions.length - 1) {
                 await lesson.getByRole('button', { name: '次へ', exact: true }).click()
               }
@@ -85,7 +105,7 @@ jobs:
             await browser.close()
           }
           JS
-          (cd "$out" && sha256sum screen12-alternate.png > screen12-sha256.txt)
+          (cd "$out" && sha256sum screen9-30.png screen9-60.png screen9-reading.json screen12-alternate.png > screen9-12-sha256.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: geometry-a2-on-6c89-review-evidence

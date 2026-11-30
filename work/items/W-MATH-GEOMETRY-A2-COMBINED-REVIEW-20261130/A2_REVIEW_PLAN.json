@@ -332,7 +332,89 @@
           "30": "The horizontal leg of length 1 is opposite; the vertical leg of length sqrt(3) is adjacent.",
           "60": "The vertical leg of length sqrt(3) is opposite; the horizontal leg of length 1 is adjacent."
         }
+      },
+      "submission": {
+        "ledger": {
+          "head": "6b99b7cacf69f8e08f4a9b3b1f0d7e201ae2aa55fbaa529fdb44d8f618fd229c",
+          "run": 46373027391,
+          "artifact": 15355571070,
+          "events": 624,
+          "archiveSha256": "b8d5fd35386de6bf3acfbc816bd6d5322fab0f5930e094a0b7da7aec32c1aaba"
+        },
+        "approval": {
+          "answer": "\u6761\u4ef6\u3092\u6e80\u305f\u305b\u3070C05\u301cG2\u306e\u6b63\u5f0f\u5be9\u67fb\u3092\u627f\u8a8d\u3059\u308b",
+          "reference": "request_user_input_async/call_97e99e7af99043d4857287b45fc551/question/0"
+        },
+        "reports": {
+          "design": {
+            "agentRef": "/root/a2_b325_design_formal",
+            "taskRef": "a2_b325_design_formal",
+            "verdict": "PASS",
+            "findings": [],
+            "sourceFirstRefs": [
+              "Guide print pp. 133\u2013135",
+              "P-004_A2_A3_COPY.md",
+              "P003_SOURCE_COVERAGE.json",
+              "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46371593106/artifacts/15354477942"
+            ],
+            "sourceFirstRaw": {
+              "recordType": "collector-summary",
+              "text": "Before author rationale, checked the guide print pages 133\u2013135 against its pinned PDF, the approved packet and coverage index, then checked all 13 answers and the two reference-angle roles."
+            },
+            "rationale": "The 13 questions, figures and solutions agree with the approved source. At 30 degrees the horizontal leg of length 1 is opposite and the vertical leg of length sqrt(3) adjacent; at 60 degrees they reverse. Before 9B is solved the accessible description names positions and known values; it does not identify the two roles. GitHub's pinned-candidate source object IDs and the four artifact digest entries match. No required changes. Wording and more descriptive source metadata suggestions were recorded by the reviewer as optional. Actual assistive audio was outside the check.",
+            "resultRaw": {
+              "recordType": "collector-summary",
+              "text": "The 13 questions, figures and solutions agree with the approved source. At 30 degrees the horizontal leg of length 1 is opposite and the vertical leg of length sqrt(3) adjacent; at 60 degrees they reverse. Before 9B is solved the accessible description names positions and known values; it does not identify the two roles. GitHub's pinned-candidate source object IDs and the four artifact digest entries match. No required changes. Wording and more descriptive source metadata suggestions were recorded by the reviewer as optional. Actual assistive audio was outside the check."
+            },
+            "taskInstruction": "Independently verify the design facet of b32509c0 using the approved sources and fixed evidence before the author rationale.",
+            "assignmentToolResult": {
+              "task_name": "/root/a2_b325_design_formal"
+            },
+            "completionObservation": {
+              "agent_name": "/root/a2_b325_design_formal",
+              "agent_status": "completed"
+            },
+            "targetManifestRef": "19e79c4e908f3f16f70f804c60516882bdd4a2abfd50671facb2269ca9587571",
+            "inputHash": "fef9e57dcdb349223c59717bae825f059db7d0314422dea9bc6e8960a240559d",
+            "packetSha256": "fdeb5f3fb219f3fa3eab7ee4abad346d890037e2049dae2215614049e1cd4f00"
+          },
+          "render": {
+            "agentRef": "/root/a2_b325_render_formal",
+            "taskRef": "a2_b325_render_formal",
+            "verdict": "PASS",
+            "findings": [],
+            "sourceFirstRefs": [
+              "P-004_A2_A3_COPY.md",
+              "P003_DISPLAY_SPEC.md",
+              "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46371593106/artifacts/15354477942"
+            ],
+            "sourceFirstRaw": {
+              "recordType": "collector-summary",
+              "text": "Read the approved script and supplement, then entered the exact candidate from the textbook list at width 320px; independently checked the order of evidence, including screen 9 and 12."
+            },
+            "rationale": "Edge walkthrough at 320/390/430/1440 confirmed all 13 steps before and after answering. Screen 9 preserves progressive disclosure and keyboard toggling between the two angles, synchronizing the correct opposite/adjacent roles, SVG emphasis and pressed state. Screen 12 keeps both solutions and the 76-degree alternate appropriately gated. Checked focus, keyboard movement and restoration on reload. All 246 build hashes matched the fixed artifact. Used browser accessibility information; actual assistive audio, live publication and A1 history transfer were outside this role.",
+            "resultRaw": {
+              "recordType": "collector-summary",
+              "text": "Edge walkthrough at 320/390/430/1440 confirmed all 13 steps before and after answering. Screen 9 preserves progressive disclosure and keyboard toggling between the two angles, synchronizing the correct opposite/adjacent roles, SVG emphasis and pressed state. Screen 12 keeps both solutions and the 76-degree alternate appropriately gated. Checked focus, keyboard movement and restoration on reload. All 246 build hashes matched the fixed artifact. Used browser accessibility information; actual assistive audio, live publication and A1 history transfer were outside this role."
+            },
+            "taskInstruction": "Independently verify the render facet of b32509c0 using the approved sources and fixed evidence before the author rationale.",
+            "assignmentToolResult": {
+              "task_name": "/root/a2_b325_render_formal"
+            },
+            "completionObservation": {
+              "agent_name": "/root/a2_b325_render_formal",
+              "agent_status": "completed"
+            },
+            "targetManifestRef": "8cc5b38bb31f8613ee516b56ed818ec57d220ba2285efe8d4b1a36556e26035c",
+            "inputHash": "fef9e57dcdb349223c59717bae825f059db7d0314422dea9bc6e8960a240559d",
+            "packetSha256": "fdeb5f3fb219f3fa3eab7ee4abad346d890037e2049dae2215614049e1cd4f00"
+          }
+        }
       }
+    },
+    "implementationApproval": {
+      "answer": "\u6761\u4ef6\u3092\u6e80\u305f\u305b\u3070C05\u301cG2\u306e\u6b63\u5f0f\u5be9\u67fb\u3092\u627f\u8a8d\u3059\u308b",
+      "reference": "request_user_input_async/call_97e99e7af99043d4857287b45fc551/question/0"
     }
   }
 }

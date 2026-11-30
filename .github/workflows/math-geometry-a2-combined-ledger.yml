@@ -1,4 +1,4 @@
-name: Bind the corrected screen 9 design review
+name: Record the corrected geometry design and verification
 on:
   push:
     branches: [work/geometry-a2-combined-ledger-20261130]
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify the approved screen 9 wording and bind the design targets
+      - name: Record the design reviews, then verify the approved implementation
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,13 +45,13 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$CANDIDATE"
-          test "$(git -C runner rev-parse HEAD^)" = 8c6b85fcdd9fe04add8a2c07e7103c194a701b60
+          test "$(git -C runner rev-parse HEAD^)" = 8ae3d3a36b12050142d2824bb8b0dcd3743a6dff
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-combined-ledger.yml "$RECORDS/A2_REVIEW_PLAN.json" "$RECORDS/A2_REGISTER.py" | sort) <(git -C runner diff --name-only HEAD^ HEAD | sort)
           test "$(git -C source rev-parse 'HEAD^{tree}')" = 5eadefb8ba6bfc7e2e1cc048f960ed7fcd596e28
           (cd source && pnpm install --frozen-lockfile --ignore-scripts)
           workspace="$(mktemp -d "$RUNNER_TEMP/a2-ledger.XXXXXX")"
           mkdir -p "$workspace/delta"
-          for artifact in 15321489661 15346622985 15346709490 15350110897 15352093725 15352798883 15353302299 15353059011 15354520186 15354477942 15355027542; do
+          for artifact in 15321489661 15346622985 15346709490 15350110897 15352093725 15352798883 15353302299 15353059011 15354520186 15354477942 15355027542 15355571070; do
             curl --fail --silent --show-error --location --retry 2 --max-time 40 \
               -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
               "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" -o "$workspace/$artifact.zip"
@@ -66,7 +66,7 @@ jobs:
           python3 -B "runner/$RECORDS/A2_REGISTER.py" --root source --store "$workspace/store" \
             --plan "runner/$RECORDS/A2_REVIEW_PLAN.json" --previous "$workspace/15321489661.zip" \
             --newer "$workspace" --evidence "$workspace/15354477942.zip" --registered "$workspace/15346622985.zip" --accepted "$workspace/15346709490.zip" --display "$workspace/15350110897.zip" \
-            --screen9 "$workspace/15355027542.zip" --design "$workspace/design" --out "$workspace/delta/registration.json" --delta "$workspace/delta"
+            --screen9 "$workspace/15355027542.zip" --design "$workspace/design" --bound "$workspace/15355571070.zip" --out "$workspace/delta/registration.json" --delta "$workspace/delta"
           tar -C "$workspace/delta" -czf "$RUNNER_TEMP/a2-combined-ledger-delta.tar.gz" .
           (cd "$RUNNER_TEMP" && sha256sum a2-combined-ledger-delta.tar.gz > a2-combined-ledger-delta.sha256)
       - uses: actions/upload-artifact@v4

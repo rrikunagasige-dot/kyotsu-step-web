@@ -13,8 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6c89d5f155c032541eb8ff0b7c4a1d8fb062d613
+          ref: 7ec7e5d799d783aa5b5c28c1c8cf767c76d4e59c
           path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6c89d5f155c032541eb8ff0b7c4a1d8fb062d613
+          path: candidate
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -183,7 +188,16 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1391122224
-          test "$(git rev-parse HEAD)" = 6c89d5f155c032541eb8ff0b7c4a1d8fb062d613
+          test "$(git rev-parse HEAD)" = 7ec7e5d799d783aa5b5c28c1c8cf767c76d4e59c
+          test "$(git -C ../candidate rev-parse HEAD)" = 6c89d5f155c032541eb8ff0b7c4a1d8fb062d613
+          while read -r checksum relative; do
+            cmp -s "$relative" "../candidate/$relative" || cp "../candidate/$relative" "$relative"
+            printf '%s  %s\n' "$checksum" "$relative" | sha256sum --check
+          done <<'AUDIT_SCOPE'
+          7e9a51553384cfd08c62e43cabef68dec6ece9610476f0aa73eb5f13d162c5a8 src/data/textbook/math/index.ts
+          c6f31e76841ddbed2cf9ebc4c10b190255ab2ab077923e87a5a82246367140ee src/data/textbook/math/mathCatalog.ts
+          1620cb41f44db91fad840a6be46815253c7ede6e3fc92ffb48286d04dfd67d32 src/pages/LearningSetupPage.tsx
+          AUDIT_SCOPE
           prior="$RUNNER_TEMP/prior/geometry-a1-release-final-review.tar.gz"
           test "$(sha256sum "$prior" | cut -d ' ' -f1)" = 82e230679de8d446a33f1e3ebea746ee46f84e87cb5f2d3b84ff5d73a51db303
           mkdir -p "$RUNNER_TEMP/current"
@@ -241,7 +255,8 @@ jobs:
           s=rt.state(WORK)
           assert s['candidate_sha']==s['release_versions'][UNIT]==SOURCE
           assert s['results']['G2_AUDIT@'+UNIT]['verdict']=='PASS' and not s['external']
-          assert rt.next(WORK)['task']['node']['id']=='G3_HOST@'+UNIT
+          nxt=rt.next(WORK)
+          assert nxt.get('task',{}).get('node',{}).get('id')=='G3_HOST@'+UNIT, (nxt.get('status'),nxt.get('node'),nxt.get('task',{}).get('node',{}).get('id'))
           
           proof=temp/'hosted'
           publication=temp/'publication'

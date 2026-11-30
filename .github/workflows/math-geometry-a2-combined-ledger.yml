@@ -45,7 +45,7 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$CANDIDATE"
-          test "$(git -C runner rev-parse HEAD^)" = 817075249e3bd53232f9496e4d01ffbb5307a76b
+          test "$(git -C runner rev-parse HEAD^)" = a3a0b6b9b7b077e239aea2a1f21b955f82269775
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-combined-ledger.yml "$RECORDS/A2_REVIEW_PLAN.json" "$RECORDS/A2_REGISTER.py" | sort) <(git -C runner diff --name-only HEAD^ HEAD | sort)
           test "$(git -C source rev-parse 'HEAD^{tree}')" = 5eadefb8ba6bfc7e2e1cc048f960ed7fcd596e28
           (cd source && pnpm install --frozen-lockfile --ignore-scripts)

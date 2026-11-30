@@ -181,6 +181,12 @@ def main():
     cli.add_argument("--history-only", action="store_true")
     cli.add_argument("--manifest", type=Path, required=True)
     cli.add_argument("--hosted-receipt", type=Path, required=True)
+    cli.add_argument("--newer", type=Path, required=True)
+    cli.add_argument("--screen9", type=Path, required=True)
+    cli.add_argument("--design", type=Path, required=True)
+    cli.add_argument("--bound", type=Path, required=True)
+    for name in ("implemented", "g2"):
+        cli.add_argument("--" + name, type=Path, required=True)
     args = cli.parse_args()
     root = args.root.resolve()
     sys.path[:0] = [str(root / "workflow"), str(root)]

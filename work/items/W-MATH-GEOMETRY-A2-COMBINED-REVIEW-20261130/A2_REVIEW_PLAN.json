@@ -486,7 +486,8 @@
         "archiveSha256": "bf87ed1e34006f8120d5b6781a32137e7228448e14dc4c7a293ffb44518e8a40"
       },
       "answer": "\u64cd\u4f5c\u3057\u3066\u78ba\u8a8d\u3057\u3001\u53d7\u5165\u3068\u7d42\u4e86\u767b\u9332\u3092\u627f\u8a8d\u3059\u308b",
-      "reference": "request_user_input_async/call_7963fcf9e405421b8ee92871d9bfd2ce/question/0"
+      "reference": "request_user_input_async/call_7963fcf9e405421b8ee92871d9bfd2ce/question/0",
+      "record": "G3_FINAL, L01_LEARNING, and Z01_CLOSE"
     }
   }
 }

@@ -214,7 +214,7 @@ export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUni
   }
 
   return <div className="page-stack geometry-study" data-testid="p005-lesson" data-question-id={decision.id}>
-    <header><p className="geometry-study-chapter">第4章　図形と計量</p><h1>{unit.title}</h1></header>
+    <header><p className="geometry-study-chapter">第4章&#x3000;図形と計量</p><h1>{unit.title}</h1></header>
     <section className="geometry-study-stage" aria-labelledby="p005-heading">
       <h2 id="p005-heading" data-testid="p005-question" ref={heading} tabIndex={-1}>{decision.title}</h2>
       {introductions[decision.screen] && <p><MathText text={introductions[decision.screen]} /></p>}

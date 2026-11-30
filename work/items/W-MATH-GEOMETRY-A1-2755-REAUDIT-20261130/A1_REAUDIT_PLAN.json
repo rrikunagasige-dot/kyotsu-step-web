@@ -385,6 +385,13 @@
         "answer": "2名の所見と正式設計審査の登録を承認する",
         "reference": "request_user_input_async/call_1a24cc40eb014e2db7fcbcc5a8605f24/question/0"
       }
+    },
+    "implementationCheck": {
+      "artifact": 15341384314,
+      "archiveSha256": "cbc5713d72fd0f3d5d397ee7767d828e5ca03a30f00ca228355915fcc615925e",
+      "head": "b2639537f7bb25520b29bd9a60338a6f5caa53c1e778213879369f0d0c0ee1fa",
+      "answer": "最新候補の実装承認の記録とC07・C08の検証を承認する",
+      "reference": "request_user_input_async/call_2281466e2e174522a339fd7359c3e877/question/0"
     }
   }
 }

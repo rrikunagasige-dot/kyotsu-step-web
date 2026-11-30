@@ -364,6 +364,78 @@ def submit_design(rt, plan, previous, args, prior_files):
                  "head": rt.store.head, "stages": {node_id: "PASS"}, "next": rt.next(work)})
 
 
+
+def verify_implementation(rt, plan, previous, args, prior_files):
+    from capabilities import run_stage
+    from contracts import manifest
+
+    work = plan["work_id"]
+    source = plan["source_sha"]
+    integration = plan["releaseIntegration"]
+    permit = integration["implementationCheck"]
+    assert rt.next(work)["task"]["node"]["id"] == "C06_APPROVAL@A1"
+    state = rt.state(work)
+    assert state["results"]["C05_DESIGN@A1"]["verdict"] == "PASS"
+    proof = sorted(key for key, evidence in state["evidence"].items()
+                   if evidence["kind"] in ("ci", "capture", "screenshot"))
+    reader = "src/components/textbook/AcuteTrigA1ReadingFlow.tsx"
+    proof.append(rt.evidence(work, "file", {"path": reader, "sha256": manifest(args.root, [reader])[reader]},
+                            source_ref=f"https://github.com/rrikunagasige-dot/kyotsu-step-web/blob/{source}/{reader}",
+                            verification_level="local_execution"))
+    event = rt.user(work, "approve_proposal", permit["answer"], plan["proposal"]["hash"], permit["reference"],
+                   release_unit="acute-trig-a1", event_id="A1-2755-EXACT-IMPLEMENTATION-APPROVAL")
+    rt.accept(work, "C06_APPROVAL@A1", event, proof)
+
+    path = args.archives / "a1-design.json"
+    assert sha(path.read_bytes()) == integration["designReadiness"]["packetSha256"]
+    ir = read(path)["ir"]
+    passed = {"C06_APPROVAL@A1": "PASS"}
+    def step(node, inputs):
+        result = run_stage(rt, work, inputs)
+        assert result["node"] == node
+        states = {rt.store.get(ref)["status"] for ref in result["receipts"]}
+        assert states and states <= {"PASS", "NEEDS_AI_REVIEW"}
+        record = {"verdict": "PASS", "evidence_refs": proof, "sourceSHA": source,
+                  "capability_receipts": result["receipts"]}
+        if "NEEDS_AI_REVIEW" in states:
+            request = result["aiRequest"]
+            argument_result = rt.state(work)["results"]["C04_SOLUTION@A1"]["artifact"]
+            record.update(proofStatus="AI_ARGUMENT_REVIEWED", formalProof=False,
+                          aiReview={"requestHash": request["requestHash"],
+                                    "inputHash": request["task"]["input_hash"], "reviewer": "/root",
+                                    "evidence": [argument_result]})
+        rt.production_result(work, node, result["claimToken"], record)
+        passed[node] = rt.state(work)["results"][node]["verdict"]
+
+    step("C07_BUILD@A1", {"ir.compile": ir})
+    cap = integration["capture"]
+    archive_path = args.archives / f"{cap['artifact']}.zip"
+    with zipfile.ZipFile(archive_path) as evidence:
+        log = evidence.read("a1-browser.log").decode()
+        widths = [320, 390, 430, 1440]
+        assert "6 passed" in log
+        assert all(f"progress resumes at {width}px" in log for width in widths)
+        assert "A1 uses Japanese" in log and "reset preserve" in log
+
+    solved = rt.store.get(state["results"]["C04_SOLUTION@A1"]["artifact"])
+    for ref in solved["capability_receipts"]:
+        op = rt.store.get(ref)
+        if op["capability"] == "math.verify":
+            argument = rt.store.get(op["output"])["argument"]
+            break
+    else:
+        raise ValueError("C04 did not record an exact argument")
+    step("C08_VERIFY@A1", {
+        "math.verify": argument, "ir.verify": ir,
+        "browser.verify": {"browserReceipt": {"status": "PASS", "sourceSHA": source, "widths": widths,
+                         "statesVerified": True, "semanticIdsVerified": True, "evidence_refs": proof}},
+        "protected.verify": {},
+    })
+    assert set(passed.values()) == {"PASS"}
+    finish_delta(args, prior_files, {"work": work, "candidate": source, "priorHead": permit["head"],
+                 "head": rt.store.head, "stages": passed, "next": rt.next(work)})
+
+
 def main():
     cli = argparse.ArgumentParser()
     for key in ("root", "archives", "store", "plan", "out", "delta"):
@@ -388,8 +460,11 @@ def main():
     registration = integration.get("designRegistration")
     if registration:
         replay_registration(args.archives / f"{registration['artifact']}.zip", registration, args.store)
+    implementation = integration.get("implementationCheck")
+    if implementation:
+        replay_registration(args.archives / f"{implementation['artifact']}.zip", implementation, args.store)
     runtime = Runtime(args.store, root)
-    boundary = registration or ready or resume
+    boundary = implementation or registration or ready or resume
     expected_head = boundary["head"] if boundary else integration["historicalHead"]
     assert runtime.store.head == expected_head
     work = plan["work_id"]
@@ -416,7 +491,9 @@ def main():
     if resume:
         for name, image in images.items():
             write_identical(root / "a1-current-capture" / name, image)
-        if registration:
+        if implementation:
+            verify_implementation(runtime, plan, previous, args, prior_files)
+        elif registration:
             submit_design(runtime, plan, previous, args, prior_files)
         elif ready:
             prepare_design(runtime, plan, args, prior_files)

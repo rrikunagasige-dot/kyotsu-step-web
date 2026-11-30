@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = d71ec10aef9f688aa41113becc9bb40a8ee55f2d
+          test "$(git rev-parse HEAD^)" = 2c313cf3080f5b1288b4b8a79eb8862c4c941858
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-on-6c89-review.yml e2e/acute-trig-a2-a3.spec.ts src/components/textbook/AcuteTrigA2A3ReadingFlow.tsx src/components/textbook/acute-trig-a2-a3-reading.css src/data/textbook/math/geometry/acuteTrigA2A3Lesson.ts src/data/textbook/math/index.ts src/data/textbook/math/mathCatalog.test.ts src/data/textbook/math/mathCatalog.ts src/data/textbook/math/mathReviewIntegrity.test.ts src/domain/textbook.test.ts src/pages/TextbookUnitPage.tsx src/stores/useAppStore.ts | sort) <(git diff --name-only "$BASE" HEAD | sort)
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm run build
@@ -63,39 +63,28 @@ jobs:
             await page.goto(process.env.A2_ROUTE + '#/learning/textbook/math-geometry-acute-trig-9-13')
             const lesson = page.getByTestId('acute-trig-a2-a3')
             const figure = lesson.getByTestId('a2-a3-figure')
+            const alternateFigure = lesson.getByTestId('a2-a3-alternate-figure')
             const feedback = lesson.getByTestId('a2-a3-explanation')
-            const correctOptions = [0, 0, 1, 1, 0, 1, 1, 1, 2, 0, 1, 2]
+            const correctOptions = [0, 0, 1, 1, 0, 1, 1, 1, 2, 0, 1]
             for (const [i, answer] of correctOptions.entries()) {
               await lesson.getByRole('radio').nth(answer).check()
               await lesson.getByRole('button', { name: '回答する' }).click()
               await expect(feedback).toBeVisible()
-              if (i === 1) {
-                await expect(figure).toHaveAccessibleName(/30°と、長さ1の対辺/)
-                await lesson.getByRole('button', { name: '60°の対辺' }).click()
-                await expect(figure).toHaveAccessibleName(/60°と、長さ√3の対辺/)
-                await page.evaluate(() => window.scrollTo(0, 0))
-                await page.screenshot({ path: join(process.env.A2_RESULTS, 'screen09-angle-comparison.png'), fullPage: true })
-              }
-              if (i === 8) {
-                await expect(figure).toHaveAccessibleName(/直角辺ACを強調/)
-                await lesson.getByRole('button', { name: 'AB（斜辺）' }).click()
-                await expect(figure).toHaveAccessibleName(/斜辺ABを強調/)
-                await feedback.screenshot({ path: join(process.env.A2_RESULTS, 'screen11-side-comparison.png') })
-              }
-              if (i === 11) {
-                const table = feedback.getByRole('table', { name: '0.20に近い正接を探す' })
-                await expect(table).toBeVisible()
-                await expect(table.locator('[data-answer=true]')).toHaveCount(0)
-                await feedback.screenshot({ path: join(process.env.A2_RESULTS, 'screen13-table-before-next.png') })
-              } else {
+              if (i < correctOptions.length - 1) {
                 await lesson.getByRole('button', { name: '次へ', exact: true }).click()
               }
             }
+            await expect(figure).toHaveAccessibleName(/Aを基準に、高さ15 mは対辺、水平距離xは底辺/)
+            await lesson.getByRole('button', { name: '屋上側の角を使う別解' }).click()
+            await expect(alternateFigure).toHaveAccessibleName(/76°です。Bを基準に、水平距離CAは対辺、高さBCは底辺/)
+            await expect(alternateFigure.locator('line.geometry-study-emphasis')).toHaveCount(2)
+            await page.evaluate(() => window.scrollTo(0, 0))
+            await page.screenshot({ path: join(process.env.A2_RESULTS, 'screen12-alternate.png'), fullPage: true })
           } finally {
             await browser.close()
           }
           JS
-          (cd "$out" && sha256sum screen09-angle-comparison.png screen11-side-comparison.png screen13-table-before-next.png > display-screens-sha256.txt)
+          (cd "$out" && sha256sum screen12-alternate.png > screen12-sha256.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: geometry-a2-on-6c89-review-evidence

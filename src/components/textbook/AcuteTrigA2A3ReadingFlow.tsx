@@ -111,8 +111,11 @@ function DepressionFigure({ showGroundAngle, showDistance, alternate = false }:
   const roof: Point = [66, 64]
   const base = '屋上Bと真下Cの高さは15 m。地面のAとCの距離はx mで、Cは直角です。Bを通る水平線から視線ABまでが14°です。'
   const afterAngle = '平行な水平線を視線ABが横切るので、Aの地面と視線の間の角も14°です。'
-  const alt = base + (showGroundAngle ? afterAngle : '') + (showDistance ? '水平距離は約60.2 mです。' : '')
-    + (alternate ? '直角三角形のBの内角は76°です。' : '')
+  const sideRoles = alternate
+    ? '直角三角形のBの内角は76°です。Bを基準に、水平距離CAは対辺、高さBCは底辺です。'
+    : 'Aを基準に、高さ15 mは対辺、水平距離xは底辺です。'
+  const alt = base + (showGroundAngle ? afterAngle : '')
+    + (showDistance ? sideRoles + '水平距離は約60.2 mです。' : '')
   return <figure className="geometry-study-drawing">
     <svg viewBox="0 0 340 168" role="img" aria-label={alt} data-testid={alternate ? 'a2-a3-alternate-figure' : 'a2-a3-figure'}>
       <polyline points={[A, B, C, A].map(point => point.join(',')).join(' ')} />
@@ -120,7 +123,11 @@ function DepressionFigure({ showGroundAngle, showDistance, alternate = false }:
       <RightAngle at={C} direction={-1} />
       <Angle at={B} toward={roof} other={A} radius={58} />
       {showGroundAngle && <Angle at={A} toward={C} other={B} radius={48} />}
-      {alternate && <Angle at={B} toward={A} other={C} radius={30} />}
+      {alternate && <>
+        <Angle at={B} toward={A} other={C} radius={30} emphasized />
+        <line className="geometry-study-emphasis" x1={C[0]} y1={C[1]} x2={A[0]} y2={A[1]} />
+        <line className="geometry-study-emphasis" x1={B[0]} y1={B[1]} x2={C[0]} y2={C[1]} />
+      </>}
       <text x="16" y="146">A</text>
       <text x="301" y="54">B</text>
       <text x="305" y="148">C</text>
@@ -263,7 +270,8 @@ export function AcuteTrigA2A3ReadingFlow({ unit, progress }: { unit: TextbookUni
             {alternate && <>
               <h4>屋上側の角を使う別解</h4>
               <DepressionFigure showGroundAngle showDistance alternate />
-              <p>三角形内部のBの角は90°−14°＝76°です。<InlineMath math={String.raw`x=15\tan 76^\circ`} />でも、同じ水平距離を求められます。</p>
+              <p>三角形内部のBの角は90°−14°＝76°です。Bを基準に、対辺は水平距離CA、底辺は高さ15 mのBCです。</p>
+              <p><InlineMath math={String.raw`x=15\tan 76^\circ`} />でも、同じ水平距離を求められます。</p>
             </>}
           </div>
         </>}

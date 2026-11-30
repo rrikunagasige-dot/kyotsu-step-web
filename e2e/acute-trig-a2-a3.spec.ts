@@ -41,6 +41,10 @@ for (const width of [320, 390, 430, 1440]) {
       if (stage.id === 'a3-12a') {
         await expect(figure).not.toHaveAccessibleName(/Aの地面と視線の間の角も14°|76°|60\.2/)
       }
+      if (stage.id === 'a3-12b') {
+        await expect(figure).not.toHaveAccessibleName(/高さ15 mは対辺|水平距離xは底辺|60\.2/)
+        await expect(lesson.getByRole('button', { name: '屋上側の角を使う別解' })).toHaveCount(0)
+      }
       if (stage.id === 'a2-09b' || stage.id === 'a3-12b') {
         await page.reload()
         await expect(question).toHaveText(stage.title)
@@ -100,16 +104,26 @@ for (const width of [320, 390, 430, 1440]) {
         await expect(gradeTable.locator('[data-answer=true]')).toHaveCount(0)
       }
       if (stage.id === 'a3-12b') {
+        const aRoles = /Aを基準に、高さ15 mは対辺、水平距離xは底辺/
+        await expect(figure).toHaveAccessibleName(aRoles)
+        await page.reload()
+        await expect(question).toHaveText(stage.title)
+        await expect(figure).toHaveAccessibleName(aRoles)
         const alternate = lesson.getByRole('button', { name: '屋上側の角を使う別解' })
+        const alternateFigure = lesson.getByTestId('a2-a3-alternate-figure')
         await expect(alternate).toHaveAttribute('aria-expanded', 'false')
-        await expect(lesson.getByTestId('a2-a3-alternate-figure')).toHaveCount(0)
+        await expect(alternateFigure).toHaveCount(0)
         await alternate.focus()
         await alternate.press('Space')
         await expect(alternate).toHaveAttribute('aria-expanded', 'true')
-        await expect(lesson.getByTestId('a2-a3-alternate-figure')).toHaveAccessibleName(/76°/)
+        await expect(alternateFigure).toHaveAccessibleName(/76°です。Bを基準に、水平距離CAは対辺、高さBCは底辺/)
+        await expect(alternateFigure.locator('path.geometry-study-emphasis')).toHaveCount(1)
+        await expect(alternateFigure.locator('line.geometry-study-emphasis')).toHaveCount(2)
+        await expect(alternateFigure.locator('line.geometry-study-emphasis[x1="294"][y1="131"][x2="26"][y2="131"]')).toHaveCount(1)
+        await expect(alternateFigure.locator('line.geometry-study-emphasis[x1="294"][y1="64"][x2="294"][y2="131"]')).toHaveCount(1)
         await alternate.press('Enter')
         await expect(alternate).toBeFocused()
-        await expect(lesson.getByTestId('a2-a3-alternate-figure')).toHaveCount(0)
+        await expect(alternateFigure).toHaveCount(0)
       }
       expect(await lesson.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
       await expect(page.locator('.katex-error')).toHaveCount(0)

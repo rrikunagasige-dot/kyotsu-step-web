@@ -28,6 +28,18 @@
   justify-items: start;
 }
 
+.geometry-study-comparison {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+}
+
+.geometry-study-comparison [aria-pressed='true'] {
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .geometry-study-drawing {
   display: grid;
   justify-items: center;

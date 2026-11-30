@@ -10,11 +10,13 @@ import './acute-trig-a2-a3-reading.css'
 
 type Point = readonly [number, number]
 
-function Angle({ at, toward, other, radius = 30 }: { at: Point; toward: Point; other: Point; radius?: number }) {
+function Angle({ at, toward, other, radius = 30, emphasized = false }:
+  { at: Point; toward: Point; other: Point; radius?: number; emphasized?: boolean }) {
   const start = offset(at, toward, radius)
   const end = offset(at, other, radius)
   const sweep = (start[0] - at[0]) * (end[1] - at[1]) - (start[1] - at[1]) * (end[0] - at[0]) > 0 ? 1 : 0
-  return <path className="geometry-study-arc" d={`M ${start.join(' ')} A ${radius} ${radius} 0 0 ${sweep} ${end.join(' ')}`} />
+  return <path className={emphasized ? 'geometry-study-emphasis' : 'geometry-study-arc'}
+    d={`M ${start.join(' ')} A ${radius} ${radius} 0 0 ${sweep} ${end.join(' ')}`} />
 }
 
 function offset(at: Point, toward: Point, distance: number): Point {
@@ -29,27 +31,29 @@ function RightAngle({ at, direction }: { at: Point; direction: 1 | -1 }) {
   return <polyline points={`${x + 12 * direction},${y} ${x + 12 * direction},${y - 12} ${x},${y - 12}`} />
 }
 
-function SpecialAngleFigure({ showHeight, showRatios }: { showHeight: boolean; showRatios: boolean }) {
+function SpecialAngleFigure({ showHeight, reference }: { showHeight: boolean; reference?: 30 | 60 }) {
   const A: Point = [94, 28]
   const B: Point = [194, 201]
   const C: Point = [94, 201]
-  const alt = showRatios
-    ? '底辺1、斜辺2、高さ√3の直角三角形です。30°の対辺は長さ1、60°の対辺は長さ√3です。'
+  const alt = reference
+    ? `底辺1、斜辺2、高さ√3の直角三角形。現在は${reference}°と、長さ${reference === 30 ? '1' : '√3'}の対辺を強調しています。`
     : showHeight
       ? '底辺1、斜辺2、高さ√3の直角三角形。頂点側が30°、底辺側が60°です。30°を基準とします。'
       : '底辺1、斜辺2の直角三角形。頂点側の鋭角は30°、底辺側は60°。高さの長さを求めます。'
   return <figure className="geometry-study-drawing">
-    <svg viewBox="0 0 260 230" role="img" aria-label={alt} data-testid="a2-a3-figure">
+    <svg id={reference ? 'geometry-study-comparison-figure' : undefined}
+      viewBox="0 0 260 230" role="img" aria-label={alt} data-testid="a2-a3-figure">
       <polyline points="94,28 194,201 94,201 94,28" />
       <RightAngle at={C} direction={1} />
-      <Angle at={A} toward={C} other={B} radius={45} />
-      <Angle at={B} toward={A} other={C} radius={25} />
+      <Angle at={A} toward={C} other={B} radius={45} emphasized={reference === 30} />
+      <Angle at={B} toward={A} other={C} radius={25} emphasized={reference === 60} />
       <text x="118" y="101">30°</text>
       <text x="149" y="186">60°</text>
       <text x="145" y="223">1</text>
       <text x="160" y="108">2</text>
       {showHeight && <text x="61" y="123">√3</text>}
-      {showRatios && <line className="geometry-study-emphasis" x1={C[0]} y1={C[1]} x2={B[0]} y2={B[1]} />}
+      {reference && <line className="geometry-study-emphasis" x1={C[0]} y1={C[1]}
+        x2={reference === 30 ? B[0] : A[0]} y2={reference === 30 ? B[1] : A[1]} />}
     </svg>
   </figure>
 }
@@ -70,7 +74,8 @@ function FortyFiveFigure() {
   </figure>
 }
 
-function SlopeFigure({ grade, solved, showRatio = false }: { grade: boolean; solved: boolean; showRatio?: boolean }) {
+function SlopeFigure({ grade, emphasizedSide, showRatio = false }:
+  { grade: boolean; emphasizedSide?: 'AC' | 'AB'; showRatio?: boolean }) {
   const A: Point = [25, 137]
   const C: Point = [285, 137]
   const B: Point = [285, grade ? 85 : 91]
@@ -78,9 +83,12 @@ function SlopeFigure({ grade, solved, showRatio = false }: { grade: boolean; sol
     ? '水平距離100 m、高さ20 mの坂です。Aは坂と地面の間の角です。'
     : 'Aから傾き10°の坂に沿ってBまで100 m。Bから水平線に下ろした垂線の足がC。AからCまでの水平距離がx mです。'
   const alt = names + (showRatio ? '高さ20 mを水平100 mで割ると正接は0.20です。' : '')
-    + (!grade && solved ? 'ACは基準角に接する直角辺です。水平距離は約98 mです。' : '')
+    + (emphasizedSide === 'AC' ? '基準角Aに接する直角辺ACを強調しています。水平距離は約98 mです。' : '')
+    + (emphasizedSide === 'AB' ? '斜辺ABを強調しています。坂に沿った距離は100 mです。' : '')
+  const endpoint = emphasizedSide === 'AC' ? C : B
   return <figure className="geometry-study-drawing">
-    <svg viewBox="0 0 330 165" role="img" aria-label={alt} data-testid="a2-a3-figure">
+    <svg id={emphasizedSide ? 'geometry-study-comparison-figure' : undefined}
+      viewBox="0 0 330 165" role="img" aria-label={alt} data-testid="a2-a3-figure">
       <polyline points={[A, B, C, A].map(point => point.join(',')).join(' ')} />
       <RightAngle at={C} direction={-1} />
       <Angle at={A} toward={C} other={B} radius={49} />
@@ -90,10 +98,7 @@ function SlopeFigure({ grade, solved, showRatio = false }: { grade: boolean; sol
       <text x="151" y="158">{grade ? '100 m' : 'x m'}</text>
       <text x="100" y="113">{grade ? '∠A' : '10°'}</text>
       {grade ? <text x="307" y="116">20 m</text> : <text x="166" y="103">100 m</text>}
-      {!grade && solved && <>
-        <line className="geometry-study-emphasis" x1={A[0]} y1={A[1]} x2={C[0]} y2={C[1]} />
-        <line className="geometry-study-emphasis" x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} />
-      </>}
+      {emphasizedSide && <line className="geometry-study-emphasis" x1={A[0]} y1={A[1]} x2={endpoint[0]} y2={endpoint[1]} />}
     </svg>
   </figure>
 }
@@ -144,16 +149,18 @@ function StudyTable({ table, solved }: { table: RatioTable; solved: boolean }) {
   </table>
 }
 
-function StageFigure({ decision, solved }: { decision: AcuteTrigDecision; solved: boolean }) {
+function StageFigure({ decision, solved, showSecondComparison }:
+  { decision: AcuteTrigDecision; solved: boolean; showSecondComparison: boolean }) {
   switch (decision.screen) {
     case 9:
-      return <SpecialAngleFigure showHeight={solved || decision.id === 'a2-09b'} showRatios={solved && decision.id === 'a2-09b'} />
+      return <SpecialAngleFigure showHeight={solved || decision.id === 'a2-09b'}
+        reference={solved && decision.id === 'a2-09b' ? (showSecondComparison ? 60 : 30) : undefined} />
     case 11:
-      return <SlopeFigure grade={false} solved={solved} />
+      return <SlopeFigure grade={false} emphasizedSide={solved ? (showSecondComparison ? 'AB' : 'AC') : undefined} />
     case 12:
       return <DepressionFigure showGroundAngle={solved || decision.id === 'a3-12b'} showDistance={solved && decision.id === 'a3-12b'} />
     case 13:
-      return <SlopeFigure grade solved={solved} showRatio={decision.id === 'a3-13b'} />
+      return <SlopeFigure grade showRatio={solved || decision.id === 'a3-13b'} />
     default:
       return null
   }
@@ -172,6 +179,7 @@ export function AcuteTrigA2A3ReadingFlow({ unit, progress }: { unit: TextbookUni
   const [selection, setSelection] = useState<number | null>(null)
   const [hint, setHint] = useState<string>()
   const [alternate, setAlternate] = useState(false)
+  const [showSecondComparison, setShowSecondComparison] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const feedback = useRef<HTMLHeadingElement>(null)
 
@@ -189,6 +197,7 @@ export function AcuteTrigA2A3ReadingFlow({ unit, progress }: { unit: TextbookUni
     setSelection(null)
     setHint(undefined)
     setAlternate(false)
+    setShowSecondComparison(false)
     requestAnimationFrame(() => heading.current?.focus())
   }
 
@@ -205,6 +214,9 @@ export function AcuteTrigA2A3ReadingFlow({ unit, progress }: { unit: TextbookUni
 
   const showSpecialAngles = solved && decision.id === 'a2-09b'
   const showAlternate = solved && decision.id === 'a3-12b'
+  const comparisonLabels = showSpecialAngles ? ['30°の対辺', '60°の対辺']
+    : solved && decision.id === 'a3-11a' ? ['AC（水平距離）', 'AB（斜辺）'] : undefined
+  const figure = <StageFigure decision={decision} solved={solved} showSecondComparison={showSecondComparison} />
   return <div className="page-stack geometry-study" data-testid="acute-trig-a2-a3" lang="ja">
     <header>
       <p className="geometry-study-chapter">第4章　図形と計量</p>
@@ -213,7 +225,7 @@ export function AcuteTrigA2A3ReadingFlow({ unit, progress }: { unit: TextbookUni
     <section className="geometry-study-stage" aria-labelledby="geometry-study-heading">
       <h2 id="geometry-study-heading" ref={heading} tabIndex={-1}>{decision.title}</h2>
       <p id="geometry-study-prompt">{decision.prompt}</p>
-      <StageFigure decision={decision} solved={solved} />
+      {!comparisonLabels && figure}
       {decision.table && <StudyTable table={decision.table} solved={solved} />}
       {!solved && <form onSubmit={submit}>
         <fieldset aria-describedby="geometry-study-prompt">
@@ -230,6 +242,16 @@ export function AcuteTrigA2A3ReadingFlow({ unit, progress }: { unit: TextbookUni
       {solved && <div className="geometry-study-feedback" data-testid="a2-a3-explanation">
         <h3 ref={feedback} tabIndex={-1}>正解です。</h3>
         {decision.explanation.map(line => <p key={line}>{line}</p>)}
+        {comparisonLabels && <>
+          <div className="geometry-study-comparison" role="group" aria-label="図で確かめる">
+            {comparisonLabels.map((label, position) => <button key={label}
+              className="text-button" type="button" aria-controls="geometry-study-comparison-figure"
+              aria-pressed={showSecondComparison === (position === 1)}
+              onClick={() => setShowSecondComparison(position === 1)}>{label}</button>)}
+          </div>
+          {figure}
+        </>}
+        {decision.revealedTable && <StudyTable table={decision.revealedTable} solved={false} />}
         {showSpecialAngles && <>
           <FortyFiveFigure />
           <StudyTable table={specialAngleRatios} solved={false} />

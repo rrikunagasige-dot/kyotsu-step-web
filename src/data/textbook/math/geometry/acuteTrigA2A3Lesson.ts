@@ -21,9 +21,16 @@ export type AcuteTrigDecision = {
   answer: string
   explanation: readonly string[]
   table?: RatioTable
+  revealedTable?: RatioTable
 }
 
 const ratioHeaders = ['角', '正弦 sin', '余弦 cos', '正接 tan']
+const gradeAngleTable: RatioTable = {
+  caption: '0.20に近い正接を探す',
+  headers: ['角', '正接 tan'],
+  rows: [['10°', '0.1763'], ['11°', '0.1944'], ['12°', '0.2126']],
+  correct: [1, 1],
+}
 
 export const specialAngleRatios: RatioTable = {
   caption: '30°・45°・60°の三角比',
@@ -176,6 +183,7 @@ export const acuteTrigDecisions: readonly AcuteTrigDecision[] = [
     ],
     answer: '正接',
     explanation: ['高さ20 mを水平距離100 mで割るので、tan A＝20/100＝0.20です。正接の表で近い値を探します。'],
+    revealedTable: gradeAngleTable,
   },
   {
     id: 'a3-13b', screen: 13, title: '勾配から近い角を選ぶ',
@@ -187,7 +195,7 @@ export const acuteTrigDecisions: readonly AcuteTrigDecision[] = [
     ],
     answer: '11°',
     explanation: ['0.20との差は順に0.0237、0.0056、0.0126です。最も近いのは0.1944なので、角Aは約11°です。正接の分母は水平距離です。'],
-    table: { caption: '0.20に近い正接を探す', headers: ['角', '正接 tan'], rows: [['10°', '0.1763'], ['11°', '0.1944'], ['12°', '0.2126']], correct: [1, 1] },
+    table: gradeAngleTable,
   },
 ]
 

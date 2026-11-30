@@ -19,12 +19,16 @@ for (const width of [320, 390, 430, 1440]) {
     const answer = lesson.getByRole('button', { name: '回答する' })
     const figure = lesson.getByTestId('a2-a3-figure')
     const next = lesson.getByRole('button', { name: '次へ' })
+    const comparison = lesson.getByRole('group', { name: '図で確かめる' })
+    const gradeTable = lesson.getByRole('table', { name: '0.20に近い正接を探す' })
 
     for (const [index, stage] of acuteTrigDecisions.entries()) {
       await expect(question).toHaveText(stage.title)
       await expect(lesson.locator('#geometry-study-prompt')).toHaveText(stage.prompt)
       await expect(explanation).toHaveCount(0)
       await expect(radios).toHaveCount(3)
+      await expect(comparison).toHaveCount(0)
+      if (stage.id === 'a3-13a') await expect(gradeTable).toHaveCount(0)
       if (stage.table) {
         await expect(lesson.getByRole('table').getByRole('columnheader')).toHaveCount(stage.table.headers.length)
         await expect(lesson.getByRole('table').getByRole('rowheader')).toHaveCount(stage.table.rows.length)
@@ -65,7 +69,36 @@ for (const width of [320, 390, 430, 1440]) {
       await expect(explanation).toBeVisible()
       await expect(explanation.getByRole('heading', { name: '正解です。' })).toBeFocused()
       if (stage.table) await expect(lesson.locator('[data-answer=true]')).toHaveCount(1)
-      if (stage.id === 'a2-09b') await expect(explanation.getByRole('table', { name: '30°・45°・60°の三角比' })).toBeVisible()
+      if (stage.id === 'a2-09b' || stage.id === 'a3-11a') {
+        const specialAngles = stage.id === 'a2-09b'
+        const first = comparison.getByRole('button', { name: specialAngles ? '30°の対辺' : 'AC（水平距離）' })
+        const second = comparison.getByRole('button', { name: specialAngles ? '60°の対辺' : 'AB（斜辺）' })
+        const highlighted = figure.locator('line.geometry-study-emphasis')
+        await expect(first).toHaveAttribute('aria-pressed', 'true')
+        await expect(figure).toHaveAccessibleName(specialAngles ? /30°と、長さ1の対辺/ : /直角辺ACを強調/)
+        await expect(highlighted).toHaveCount(1)
+        await expect(highlighted).toHaveAttribute('y2', specialAngles ? '201' : '137')
+        if (specialAngles) await expect(figure.locator('path.geometry-study-emphasis')).toHaveCount(1)
+        await second.press('Enter')
+        await expect(second).toHaveAttribute('aria-pressed', 'true')
+        await expect(first).toHaveAttribute('aria-pressed', 'false')
+        await expect(figure).toHaveAccessibleName(specialAngles ? /60°と、長さ√3の対辺/ : /斜辺ABを強調/)
+        await expect(highlighted).toHaveCount(1)
+        await expect(highlighted).toHaveAttribute('y2', specialAngles ? '28' : '91')
+        if (specialAngles) {
+          await expect(figure.locator('path.geometry-study-emphasis')).toHaveCount(1)
+          await expect(explanation.getByRole('table', { name: '30°・45°・60°の三角比' })).toBeVisible()
+        }
+      }
+      if (stage.id === 'a3-13a') {
+        await expect(explanation.getByRole('table', { name: '0.20に近い正接を探す' })).toBeVisible()
+        await expect(gradeTable.getByRole('rowheader')).toHaveText(['10°', '11°', '12°'])
+        await expect(gradeTable.locator('[data-answer=true]')).toHaveCount(0)
+        await page.reload()
+        await expect(question).toHaveText(stage.title)
+        await expect(explanation.getByRole('table', { name: '0.20に近い正接を探す' })).toBeVisible()
+        await expect(gradeTable.locator('[data-answer=true]')).toHaveCount(0)
+      }
       if (stage.id === 'a3-12b') {
         const alternate = lesson.getByRole('button', { name: '屋上側の角を使う別解' })
         await expect(alternate).toHaveAttribute('aria-expanded', 'false')

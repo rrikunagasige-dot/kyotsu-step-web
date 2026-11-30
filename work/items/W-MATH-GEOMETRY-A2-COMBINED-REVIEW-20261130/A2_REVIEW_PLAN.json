@@ -241,7 +241,7 @@
       "archiveSha256": "d9098463b6bb6f33e7e5fa1843fac7b3a8efb2d8f18be70b3055d57ed5d10ac1"
     },
     "resumption": {
-      "answer": "審査枝と、合格後の正式登録を承認する",
+      "answer": "\u5be9\u67fb\u679d\u3068\u3001\u5408\u683c\u5f8c\u306e\u6b63\u5f0f\u767b\u9332\u3092\u627f\u8a8d\u3059\u308b",
       "reference": "request_user_input_async/call_05ea484124a340ad94b8c972ba1e7794/question/0"
     },
     "throughDisplay": {
@@ -265,6 +265,28 @@
       "images": {
         "screen12-alternate.png": "2aa705633566d03ed848cb30e98260b89485fb514e22eb9f190ba5a714339a90"
       }
+    },
+    "designBinding": {
+      "ledger": {
+        "work": "W-MATH-GEOMETRY-A2-SCREEN12-REVIEW-20261130",
+        "head": "085c1986e062a9b5a36b87a1a4befb2c5fea581159b2608d0c2dd453e352d973",
+        "candidate": "fcc5d0bf2c37386ba25d8bfa6bdcd082e293755e",
+        "artifact": 15352093725,
+        "events": 491,
+        "run": 46366353328,
+        "archiveSha256": "a9311f80ac8dfb1aa56e4508a50e757617d5ae086161b8a53d6d58817c31a1ca"
+      },
+      "approval": {
+        "answer": "3\u30d5\u30a1\u30a4\u30eb\u306e\u66f4\u65b0\u3068\u6b63\u5f0f\u306a\u8a2d\u8a08\u5be9\u67fb\u3092\u627f\u8a8d\u3059\u308b",
+        "reference": "request_user_input_async/call_a8c2d61a3e4f4c5d9b9e3eb775a32741/question/0"
+      },
+      "designCommit": "8155d33cf93eb595036b241f0fd9e6199e66e1fc",
+      "records": {
+        "P-004_A2_A3_COPY.md": "783b3ca41fd011b43ac8890d17dc738d304829da018acdb4c04b47ca2b9af907",
+        "P003_DISPLAY_SPEC.md": "adde465061fdc62928ef4f99747dde4069c03588d2fdbabdeb7046d0d41c0093",
+        "P004_REVIEW_PACKET.json": "fdeb5f3fb219f3fa3eab7ee4abad346d890037e2049dae2215614049e1cd4f00"
+      },
+      "irHash": "e01fbc7f23471d2d7bd263acaad58a45506229df4a265aad8a81578950b6363b"
     }
   }
 }

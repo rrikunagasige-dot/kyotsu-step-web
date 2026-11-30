@@ -1,4 +1,4 @@
-name: Register the geometry screen 12 correction and confirm source review
+name: Bind the geometry screen 12 design review
 on:
   push:
     branches: [work/geometry-a2-combined-ledger-20261130]
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Restore the prior ledger and recheck source, learning order, cases and solutions
+      - name: Verify and bind the design and display targets
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,21 +45,28 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$CANDIDATE"
-          test "$(git -C runner rev-parse HEAD^)" = d5b9838d6ddd2c87ea8e4e830ce192cc625ccccd
+          test "$(git -C runner rev-parse HEAD^)" = a5961d64f80dce37e3ab4bfffcddb2749d3766c7
           diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-combined-ledger.yml "$RECORDS/A2_REVIEW_PLAN.json" "$RECORDS/A2_REGISTER.py" | sort) <(git -C runner diff --name-only HEAD^ HEAD | sort)
           test "$(git -C source rev-parse 'HEAD^{tree}')" = c4033aab3e3f51fc9af2936c2a14aedc6fe8afbf
           (cd source && pnpm install --frozen-lockfile --ignore-scripts)
           workspace="$(mktemp -d "$RUNNER_TEMP/a2-ledger.XXXXXX")"
           mkdir -p "$workspace/delta"
-          for artifact in 15321489661 15346622985 15346709490 15350110897 15352033216; do
+          for artifact in 15321489661 15346622985 15346709490 15350110897 15352033216 15352093725; do
             curl --fail --silent --show-error --location --retry 2 --max-time 40 \
               -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
               "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" -o "$workspace/$artifact.zip"
           done
+          folder=math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement
+          design_commit=8155d33cf93eb595036b241f0fd9e6199e66e1fc
+          mkdir -p "$workspace/design"
+          for name in P-004_A2_A3_COPY.md P003_DISPLAY_SPEC.md P004_REVIEW_PACKET.json; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$design_commit/$folder/$name" -o "$workspace/design/$name"
+          done
           python3 -B "runner/$RECORDS/A2_REGISTER.py" --root source --store "$workspace/store" \
             --plan "runner/$RECORDS/A2_REVIEW_PLAN.json" --previous "$workspace/15321489661.zip" \
             --evidence "$workspace/15352033216.zip" --registered "$workspace/15346622985.zip" --accepted "$workspace/15346709490.zip" --display "$workspace/15350110897.zip" \
-            --out "$workspace/delta/registration.json" --delta "$workspace/delta"
+            --screen12 "$workspace/15352093725.zip" --design "$workspace/design" --out "$workspace/delta/registration.json" --delta "$workspace/delta"
           tar -C "$workspace/delta" -czf "$RUNNER_TEMP/a2-combined-ledger-delta.tar.gz" .
           (cd "$RUNNER_TEMP" && sha256sum a2-combined-ledger-delta.tar.gz > a2-combined-ledger-delta.sha256)
       - uses: actions/upload-artifact@v4

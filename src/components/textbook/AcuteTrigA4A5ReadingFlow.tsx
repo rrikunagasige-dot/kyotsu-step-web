@@ -56,7 +56,7 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
     : "AからCへ水平な辺b、CからBへ垂直な辺a、AとBを結ぶ辺c。Cが直角。"
   return <>
     <div className="geometry-study-drawing">
-    <svg viewBox={measure ? '0 0 320 220' : altitude ? '0 0 320 196' : '0 0 320 172'} className="geometry-study-figure" role="img" aria-label={description} data-testid="p005-figure">
+    <svg viewBox={measure ? '0 0 320 260' : altitude ? '0 0 320 196' : '0 0 320 172'} className="geometry-study-figure" role="img" aria-label={description} data-testid="p005-figure">
       <path data-p005-diagram-edge d={'M '+ax+' '+base+' L '+cx+' '+cy+' L '+bx+' '+by+' Z'} />
       {!altitude && !tower && <path d={'M '+rightX+' '+base+' v -10 h 10'}/>}
       {tower && <path data-p005-diagram-edge d={`M ${cx} ${base} h 9 v -9 h -9`}/>}
@@ -71,10 +71,10 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
         <path d={'M '+(dx+17)+' '+base+' A 17 17 0 0 0 '+(dx+17*3/Math.sqrt(13))+' '+(base-17*2/Math.sqrt(13))}/>
         <text x={dx} y={150}>D</text><path d={'M '+ax+' 154 v 8 M '+dx+' 154 v 8 M '+ax+' 158 H '+dx}/><text x={99} y={173}>6</text>
         {showDistances && <>
-          <path d={'M '+dx+' 178 v 8 M '+cx+' 178 v 8 M '+dx+' 182 H '+cx}/>
-          <text x={(dx+cx)/2-17} y={195}>3x/2</text>
-          <path d={'M '+ax+' 198 v 8 M '+cx+' 198 v 8 M '+ax+' 202 H '+cx}/>
-          <text x={126} y={216}>5x</text>
+          <path data-p005-diagram-edge d={'M '+dx+' 178 v 8 M '+cx+' 178 v 8 M '+dx+' 182 H '+cx}/>
+          <text data-p005-diagram-label x={(dx+cx)/2} y={205}>3x/2</text>
+          <path data-p005-diagram-edge d={'M '+ax+' 220 v 8 M '+cx+' 220 v 8 M '+ax+' 224 H '+cx}/>
+          <text data-p005-diagram-label x={(ax+cx)/2} y={247}>5x</text>
         </>}
       </>}
       {altitude && <>
@@ -95,7 +95,7 @@ function Diagram({ screen, id, solved, alternate }: { screen: number; id: string
       {screen <= 16 && <><text x={128} y={154}>{alternate ? '2' : 'b'}</text><text x={cx+16} y={88}>{alternate ? '√5' : 'a'}</text><text x={113} y={69}>{alternate ? '3' : 'c'}</text></>}
       {measure && <>
         <path d={`M ${cx} 108 H ${cx+16}`} className="p005-figure-leader"/>
-        <text data-p005-diagram-label x={cx+40} y={107}>{id==='18B' && solved ? '12/7' : 'x'}</text>
+        <text data-p005-diagram-label x={cx+37} y={107}>{id==='18B' && solved ? 'x = 12/7' : 'x'}</text>
       </>}
       {tower && <>
         <path d="M 85 72 H 98 M 102 91 H 123" className="p005-figure-leader"/>
@@ -174,7 +174,10 @@ export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUni
     setInput('')
     setHint('')
     setAlternate(false)
-    requestAnimationFrame(() => heading.current?.focus())
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true })
+      heading.current?.scrollIntoView({ block: 'center', inline: 'nearest' })
+    })
   }
 
   function record(value: string, correct: boolean) {

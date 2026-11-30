@@ -99,6 +99,17 @@ async function assertWidth(page, lesson) {
   assert.ok(scrollWidth <= width + 2 && width <= viewport + 1, `horizontal overflow: ${scrollWidth}/${width}/${viewport}`)
 }
 
+async function assertFocusVisible(heading) {
+  await expect(heading).toBeFocused()
+  await expect.poll(() => heading.evaluate(element => {
+    const rect = element.getBoundingClientRect()
+    if (rect.top < 0 || rect.bottom > window.innerHeight) return false
+    return [rect.top + 2, rect.bottom - 2].every(y =>
+      element.contains(document.elementFromPoint(rect.left + Math.min(rect.width / 2, 24), y))
+    )
+  })).toBe(true)
+}
+
 async function assertDiagramLabels(figure) {
   const problems = await figure.evaluate(svg => {
     const view = svg.viewBox.baseVal
@@ -293,6 +304,7 @@ async function walkthrough(browser, width) {
       }
       if (id === '18B') {
         await expect(figure).toHaveAccessibleName(/12\/7/)
+        await expect(figure.getByText('x = 12/7', { exact: true })).toBeVisible()
         if (browserGrading) assert.equal(fallbackAssets.size, 0, 'fraction grading loaded the detailed grader')
       }
       if (id === '20B') {
@@ -305,6 +317,7 @@ async function walkthrough(browser, width) {
       if (/^(18|19|20)/.test(id)) await assertDiagramLabels(figure)
       if (process.env.P005_EVIDENCE && ['14A', '17A', '18A', '18B', '19A', '19B', '19C', '19D', '20A', '20B', '21D'].includes(id)) {
         await mkdir(process.env.P005_EVIDENCE, { recursive: true })
+        await page.evaluate(() => window.scrollTo(0, 0))
         await page.screenshot({ path: path.join(process.env.P005_EVIDENCE, `${width}-${id}.png`), fullPage: true })
       }
       if (id === '14A') await expect(figure.locator('.p005-side-a, .p005-side-b')).toHaveCount(2)
@@ -315,7 +328,7 @@ async function walkthrough(browser, width) {
       observed.push(id)
       if (index + 1 < decisions.length) {
         await next.click()
-        await expect(question).toBeFocused()
+        await assertFocusVisible(question)
       }
       if (['16B', '21C'].includes(id)) {
         await page.reload()

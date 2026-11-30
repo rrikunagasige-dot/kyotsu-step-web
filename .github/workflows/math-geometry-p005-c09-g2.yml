@@ -1,0 +1,69 @@
+name: Record the P-005 learner review and audit disposition
+on:
+  push:
+    branches: [work/geometry-p005-design-review-20261130]
+    paths:
+      - .github/workflows/math-geometry-p005-c09-g2.yml
+      - work/items/W-MATH-GEOMETRY-P005-20261130/P005_REVIEW_C09_G2.py
+      - work/items/W-MATH-GEOMETRY-P005-20261130/P005_C09_G2_REPORT.json
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: math-geometry-p005-c09-g2
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46403127070
+          name: p005-formal-verification-46403127070
+          path: ${{ runner.temp }}/p005-formal
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46401585947
+          name: geometry-p005-verification
+          path: ${{ runner.temp }}/p005-browser
+      - name: Record the exact learner review
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          start=86851bbee8fff9d50dab47de2eeebc59f31feb3a
+          git merge-base --is-ancestor "$start" HEAD
+          item=work/items/W-MATH-GEOMETRY-P005-20261130
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-p005-c09-g2.yml "$item/P005_REVIEW_C09_G2.py" "$item/P005_C09_G2_REPORT.json" | sort) <(git diff --name-only "$start" HEAD | sort)
+          old="$RUNNER_TEMP/p005-formal"
+          (cd "$old" && sha256sum --check p005-formal-verification.sha256)
+          out="$(mktemp -d "$RUNNER_TEMP/p005-c09-g2.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$old/p005-formal-verification.tar.gz" -C "$out"
+          pnpm install --frozen-lockfile --ignore-scripts
+          python3 -B "$item/P005_REVIEW_C09_G2.py" --root . --store "$out/store" --browser "$RUNNER_TEMP/p005-browser" --out "$out/review.json"
+          tar -C "$out" -czf "$RUNNER_TEMP/p005-c09-g2.tar.gz" store review.json
+          (cd "$RUNNER_TEMP" && sha256sum p005-c09-g2.tar.gz > p005-c09-g2.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p005-c09-g2-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/p005-c09-g2.tar.gz
+            ${{ runner.temp }}/p005-c09-g2.sha256
+          if-no-files-found: error

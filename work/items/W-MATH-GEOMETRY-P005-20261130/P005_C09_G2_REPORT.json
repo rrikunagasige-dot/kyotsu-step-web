@@ -1,0 +1,76 @@
+{
+  "candidate": "c6c5a9eda028e206fe10149e9a48a9a5bc20a2f2",
+  "approval": {
+    "answer": "C09・G2の審査と3ファイルの掲載を承認する",
+    "ref": "request_user_input_async/call_f789800ef253493b93fb65c1feac2bb6/question/0"
+  },
+  "browser": {
+    "artifactUrl": "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46401585947/artifacts/15371280525",
+    "fileHashes": {
+      "tested-sha.txt": "87390f4d17c454d3a31d78fa38692a81ac948c0649669307619100a1e2059442",
+      "p005-browser-operation-results.json": "82763420f991def34129d3b871aba446845698c0399361605b22ca5862adec1c",
+      "320-18A.png": "5242eb7b3ad9163ec02ed1cc8ab3e4cc35a1b2cc2d826287778a323481ed4c55",
+      "320-18B.png": "e1de6497b4f5e694af74627b33d5702815d07a1d891371b3637b73e9d16a820f"
+    }
+  },
+  "semantic": {
+    "reviewer": "/root/p005_semantic",
+    "verdict": "FAIL",
+    "math": [
+      "承認済み台本の24問と、本文、採点値、選択肢、ヒント、解説が一致。三角比の関係式、垂線を用いる長さ、塔の近似値を検算した。"
+    ],
+    "questionSequence": [
+      "17問の選択、7問の自力入力。20A正答後も表を閉じ、20Bの開始で表を表示し、正答後に差と85°を表示する。"
+    ],
+    "findings": [
+      {
+        "id": "P005-VIS-FOCUS-HEADER",
+        "statement": "Edgeの320×900で17D正答後の見出しが固定ヘッダーに隠れ、17Dから18Aへ進んだ直後も18Aの見出し上部が11px隠れる。解答した状態から次の問いを見つけにくい。",
+        "steps": [
+          "17Dを正答",
+          "320×900で見出しと固定ヘッダーの重なりを測る",
+          "次へを押して18Aを開き、フォーカスされた見出しを確認する"
+        ],
+        "observed": {
+          "header": {
+            "top": 0,
+            "bottom": 64
+          },
+          "after17D": {
+            "top": 10,
+            "bottom": 51,
+            "centerHit": "固定ヘッダーの文字"
+          },
+          "afterNext18A": {
+            "top": 53,
+            "bottom": 94
+          },
+          "afterNext18B": {
+            "top": 75,
+            "bottom": 116
+          },
+          "comparison": "320×568と320×667では同じ経路で18A・18Bの後続見出しは見切れなかった。"
+        },
+        "captures": [
+          "320-18A.png",
+          "320-18B.png"
+        ]
+      }
+    ]
+  },
+  "integration": {
+    "reviewer": "/root/p005_audit",
+    "stage": "G2_AUDIT",
+    "disposition": "PENDING_C09",
+    "baseline": "b32509c0a37c78d7b0f27c0341fa783840a859a7",
+    "addedFailures": 0,
+    "existing": {
+      "commonFailures": 2,
+      "staticErrors": 28,
+      "staticWarnings": 3,
+      "disposition": "正式台帳の別件3件を次の公開前監査で関連修正Workへ引き継ぐ。"
+    },
+    "reviewRoute": "#/learning/textbook/math-geometry-acute-trig-14-21",
+    "note": "確認先の経路はアプリ定義と照合した。正式に配信するWorkの計画に固定する工程が残る。"
+  }
+}

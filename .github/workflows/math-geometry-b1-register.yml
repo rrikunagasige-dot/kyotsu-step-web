@@ -119,7 +119,13 @@ jobs:
           run-id: 46409161375
           name: p005-hosted-evidence-46409161375
           path: ${{ runner.temp }}/p005-hosted
-      - name: Record the separate B1 Work and source coverage
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46412270475
+          name: b1-registration-46412270475
+          path: ${{ runner.temp }}/b1-original-registration
+      - name: Read the correction queue from the registered B1 Work
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1391122224
@@ -130,9 +136,9 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
           python3 -B "work/items/W-MATH-GEOMETRY-B1-20261130/B1_REGISTER_SOURCE.py" --store "$scratch/store" --inputs "$inputs" \
             --authorization "$RUNNER_TEMP/p005-publication-authorization" --hosted "$RUNNER_TEMP/p005-hosted/p005-hosting" \
-            --app exact-app --out "$RUNNER_TEMP/b1-registration"
+            --app exact-app --existing "$RUNNER_TEMP/b1-original-registration" --out "$RUNNER_TEMP/b1-registration"
       - uses: actions/upload-artifact@v4
         with:
-          name: b1-registration-${{ github.run_id }}
+          name: b1-correction-queue-${{ github.run_id }}
           path: ${{ runner.temp }}/b1-registration
           if-no-files-found: error

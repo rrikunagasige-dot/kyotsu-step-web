@@ -51,6 +51,7 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("store", "inputs", "authorization", "hosted", "app", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--existing", type=Path)
     args = parser.parse_args()
     rt = restore(args)
     restore_artifacts(args.authorization, args.store)
@@ -87,7 +88,19 @@ def main():
                            "review_route": "/learning/textbook/math-geometry-trig-extension-22-29"}],
     }
     before, prior_artifacts = rt.store.events(), set((args.store / "artifacts").glob("*.json"))
-    rt.open(plan)
+    if args.existing is None:
+        rt.open(plan)
+    else:
+        restore_artifacts(args.existing, args.store)
+        rt = Runtime(args.store, ROOT)
+        assert rt.state(NEW_WORK)["plan"]["source_sha"] == ROOT_CANDIDATE
+        n = rt.next(NEW_WORK)
+        assert n["status"] == "BLOCKED" and n["reason"] == "CORRECTION_FIRST"
+        queue = [{key: issue.get(key) for key in ("id", "work", "version", "origin")} for issue in n["issues"]]
+        args.out.mkdir(parents=True)
+        (args.out / "b1-pending.json").write_text(json.dumps({"work": NEW_WORK, "head": rt.store.head, "pending": queue}, ensure_ascii=False, indent=2)+"\n")
+        print(json.dumps({"work": NEW_WORK, "head": rt.store.head, "pending": queue}, ensure_ascii=False))
+        return
     evidence = [rt.evidence(NEW_WORK, "file", {"path": relative, "sha256": sha(ROOT/relative)},
                 source_ref=f"https://github.com/rrikunagasige-dot/kyotsu-step-web/blob/{ROOT_CANDIDATE}/{relative}",
                 verification_level="local_execution") for relative in (PACKET, DRAFT)]

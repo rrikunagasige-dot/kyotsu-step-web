@@ -1,0 +1,26 @@
+{
+  "design": {
+    "packetSHA256": "2665619747a8b7e4a65f52a04744536299c536ec530b5fdec365d8317a1cd399",
+    "verdict": "PASS",
+    "assignmentToolResult": {
+      "task_name": "/root/p005_c05_source"
+    },
+    "taskInstruction": "最初に指定ガイド印刷136〜139ページを読み、作者案を見ずに出典の第一報を報告する。その後、固定された制作案と設計パケットを読み、7題・24問の数学と出典、二つの追記を照合する。",
+    "sourceFirstRaw": "出典第一報。指定ガイド印刷136–139（PDF138–141枚目）を全ページ画像で確認。136頁 問7（教科書p.112）「Aが鋭角、cos A=2/3」→sin A=√5/3、tan A=√5/2。公式番号は①tan A=sin A/cos A、②sin²A+cos²A=1、③1+tan²A=1/cos²A。",
+    "resultRaw": "新SHAでteaching差分審査 PASS。実ファイル2件のSHA（JSON 266561…d399、MD b0be40…3b06）とJSON内proposalSha256の一致を確認。ガイドPDF実SHAとir.sourceHashは前回と同じ4faa8b…8499、irHash欄も8bb268…6561のまま。全24問のID・表示順・期待値・選択肢順を前回の読み取り結果と照合し同じ（17選択、7自力）。ガイド7題の与件・解法、15A、画面20の三段階順も維持。JSON 3193行 learnerCopyAuthority が全文・共通条件・補足解説を制作案に、問い順等をIRに置くと明記したため、前回のJSON単独への留保は本審査の併用前提で解消。17A正答後の対応表はJSON uiRequirementsとMD 84行が一致（A: AC/BC/AB、B: BC/AC/AB）。未確定の数式を途中再開時に消す仕様はJSON uiRequirementsとMD 19行で一致。21B確定値を21D欄へ自動入力しないJSON規定はMDの空欄規定と整合。teaching設計の未解決指摘なし。教科書本体との直接照合は引き続きUNVERIFIED、動作・採点・配信は今回対象外。",
+    "completionNotice": "FINAL_ANSWER: teaching差分審査はPASS。設計範囲に未解決の指摘はありません。教科書本体との直接照合は UNVERIFIED です。",
+    "rationale": "同一版のガイドに照らして7題の与件と答え、24問の表示順、17Aの辺の対応表と再開条件を照合。確認対象の設計に未解決の指摘なし。"
+  },
+  "render": {
+    "packetSHA256": "2665619747a8b7e4a65f52a04744536299c536ec530b5fdec365d8317a1cd399",
+    "verdict": "PASS",
+    "assignmentToolResult": {
+      "task_name": "/root/p005_c05_display"
+    },
+    "taskInstruction": "最初に指定ガイド印刷136〜139ページを読み、作者案を見ずに図・式・表の開示順の第一報を報告する。その後、固定された制作案と設計パケットを読み、17A・18・20Aと20B・21Dと再開条件の表示を照合する。",
+    "sourceFirstRaw": "出典の第一報（作者案未読）。指定PDF4ページを画像で確認。ガイド印刷136（PDF138）＝教科書p.112 問7、印刷137（PDF139）＝p.112 問8・p.113 問9、印刷138〜139（PDF140〜141）＝p.114 節末1〜4。解答前に常時示すのは問題の条件・求める対象・解くための元の図／参照表。ガイドの具体的な解法順序、各代入や中間値、答え、解答を示す図注・選択済みの表行は学習者の操作後に回す。",
+    "resultRaw": "正式な表示設計再審査 PASS。現物SHA-256はJSON 2665619747a8b7e4a65f52a04744536299c536ec530b5fdec365d8317a1cd399、MD b0be407e52486134286fb8fa47df8f97673802d66753aa70ada5b34f6a273b06 に一致。JSON自身の proposalSha256 も当該MDに一致。前回指摘2件は解消。①17Aの表はJSON uiRequirements.complementTable が `17A-correct`、列は基準角／底辺／対辺／斜辺、A／AC／BC／AB、B／BC／AC／AB。MD84は同じ表を正答後に図の下へ配置。②JSON writtenResume は未確定の数式入力と誤答ヒントを消去し現在の問い・確定済みの答えと解説を復元、21Bの確定した正弦を21D欄へ自動入力しない。MD17–19も未確定の数式入力の解除と、確定した解答・解説の参照/復元を支持。20A/Bの順は維持。20A正答直後は式・近似値で表は閉じた状態→次へで20Bの無強調3行→20B正答時のみ差と85°行・角Aを強調（MD155–175、JSON uiRequirements.tower、table.showAt 20B-entry、showDifferencesAndEmphasisAt 20B-correct）。設計上の未解決指摘なし。候補実アプリでの320px表示、読み上げ、入力・再開の実動作はUNVERIFIED。読み取りのみ。",
+    "completionNotice": "FINAL_ANSWER: 正式な表示設計判定は PASS。修正版2ファイルのSHA-256は指定値と一致し、前回の指摘2件は解消されました。",
+    "rationale": "17Aの辺の対応表、途中再開での確定・未確定の値、20A/20Bの表の開示順を、提示・誤答・正答・再開の各段階で照合。確認対象の設計に未解決の指摘なし。"
+  }
+}

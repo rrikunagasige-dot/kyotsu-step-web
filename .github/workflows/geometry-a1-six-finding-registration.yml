@@ -1,4 +1,4 @@
-name: Record the six A1 proposal approvals
+name: Verify the compiled design for the six A1 findings
 on:
   push:
     branches: [work/geometry-a1-6c89-close-register-20261130]
@@ -237,49 +237,27 @@ jobs:
           run-id: 46369505205
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/proposal-targets
-      - name: Prepare a receipt channel scoped to this run
-        run: |
-          set -euo pipefail
-          umask 077
-          mkdir -p "$RUNNER_TEMP/approval-channel" "$RUNNER_TEMP/approval-public"
-          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/approval-channel/key.pem" 2>/dev/null
-          openssl pkey -in "$RUNNER_TEMP/approval-channel/key.pem" -pubout -out "$RUNNER_TEMP/approval-public/key.pem"
-          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/approval-public/workflow-sha.txt"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: geometry-a1-cl-approval-public-key
-          path: ${{ runner.temp }}/approval-public/
-          if-no-files-found: error
-      - name: Receive and verify the approval envelope
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          umask 077
-          channel="$RUNNER_TEMP/approval-channel"
-          ref="heads/work/geometry-a1-6c89-close-register-20261130"
-          for round in $(seq 1 45); do
-            latest="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/$ref" --jq .object.sha)"
-            if [ "$latest" != "$GITHUB_SHA" ]; then
-              gh api "repos/$GITHUB_REPOSITORY/git/commits/$latest" > "$channel/envelope-commit.json"
-              break
-            fi
-            sleep 12
-          done
-          test -s "$channel/envelope-commit.json"
-          base_tree="$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)"
-          jq -e --arg parent "$GITHUB_SHA" --arg tree "$base_tree" '.parents | length == 1 and .[0].sha == $parent' "$channel/envelope-commit.json" >/dev/null
-          jq -e --arg tree "$base_tree" '.tree.sha == $tree' "$channel/envelope-commit.json" >/dev/null
-          jq -er --arg run "$GITHUB_RUN_ID" '.message | select(startswith("A1 CL envelope " + $run + " ")) | split(" ") | .[4] | select(test("^[A-Za-z0-9+/=]+$"))' "$channel/envelope-commit.json" | base64 --decode > "$channel/envelope.bin"
-          openssl pkeyutl -decrypt -inkey "$channel/key.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$channel/envelope.bin" -out "$channel/answer.json"
-          rm "$channel/key.pem"
       - uses: actions/download-artifact@v4
         with:
           name: geometry-a1-six-finding-proposal-review-delta
           run-id: 46370799876
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/proposal-review
-      - name: Record the approval against the six frozen proposals
+      - uses: actions/download-artifact@v4
+        with:
+          name: geometry-a1-six-finding-approval-delta
+          run-id: 46373156939
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/approval-ledger
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: source/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Recompile the unchanged design approved for all six findings
         working-directory: source
         run: |
           set -euo pipefail
@@ -309,6 +287,7 @@ jobs:
           for file in PROPOSAL.md A1_SOURCE_COVERAGE.json P-002_A1_COPY.md A1_DESIGN_PACKET_P002.json A1_ARGUMENT.json A1_KNOWLEDGE.json; do
             cp "../materials/$records/$file" "$records/$file"
           done
+          pnpm install --frozen-lockfile --ignore-scripts
           PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=workflow:. python3 - <<'PY'
           import os
           from pathlib import Path
@@ -317,7 +296,7 @@ jobs:
               'registration','recheck','targets','design-result','verified','failure','revision-register','revision-failure',
               'spacing-register','spacing-bound','spacing-verified','spacing-semantic','audit-failure','shared-findings',
               'exact-preflight','exact-registration','exact-verification','followons-block','followons-scaffold',
-              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets','proposal-review',
+              'followons-registration','followons-audit','full-registration','final-audit','hosted-ledger','accepted-ledger','follow-up-ledger','registered-ledger','findings-reviewed','causes-ledger','impact-ledger','proposal-targets','proposal-review','approval-ledger',
           )
           
           temp=Path(os.environ['RUNNER_TEMP'])
@@ -332,77 +311,65 @@ jobs:
           
           import json
           from runtime import Runtime
-          from store import digest
+          from capabilities import run_stage
 
-          target_source = "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
-          old_head = "d31fab5775164bab46fe83eb14d001a274e2c7e8321df937a10c5b9adf0db50e"
-          review = json.loads((temp / "proposal-review/proposal-review.json").read_bytes())
+          approval = json.loads((temp / "approval-ledger/approval.json").read_bytes())
           frozen = json.loads((temp / "proposal-targets/targets.json").read_bytes())
-          assert review["head"] == old_head and review["source"] == frozen["source"] == target_source
-          payload = temp / "approval-channel/answer.json"
-          decision = json.loads(payload.read_bytes())
-          payload.unlink()
-          assert set(decision) == {"run", "workflow", "response"}
-          assert decision["run"] == os.environ["GITHUB_RUN_ID"] and decision["workflow"] == os.environ["GITHUB_SHA"]
-          quote = decision["response"]
-          assert isinstance(quote, str) and quote.strip() == quote and quote and len(quote) < 60
-          assert chr(10) not in quote and chr(13) not in quote
-
+          exact_source = "6c89d5f155c032541eb8ff0b7c4a1d8fb062d613"
+          exact_design = "14deb7a46617074dd80ac17ddd859836e628a204dc4eb51337beeff38b1f2321"
+          assert approval["source"] == frozen["source"] == exact_source and frozen["designHash"] == exact_design
+          assert len(approval["accepted"]) == 6
           rt = Runtime(store, Path.cwd())
-          prior = rt.store.events()
-          assert len(prior) == review["events"] == 1489 and rt.store.head == old_head
-          assert not rt.integrity(rt.state(review["parent"]))
+          before = rt.store.events()
+          assert len(before) == approval["events"] and rt.store.head == approval["head"]
+          assert not rt.integrity(rt.state(approval["parent"]))
           restored = Path("a1-registration-evidence")
           restored.mkdir(exist_ok=True)
           for item in (temp / "proposal-targets/a1-registration-evidence").iterdir():
               copyfile(item, restored / item.name)
-          original_artifacts = {item.name for item in (store / "artifacts").glob("*.json")}
-          proposals = {item["issue"]: item for item in frozen["targets"]}
-          accepted = []
-          for item in review["reviewed"]:
-              work = item["work"]
-              assert item["proposal"] == proposals[item["issue"]]["proposal"]
+          pack = Path("math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_DESIGN_PACKET_P002.json")
+          ir = json.loads(pack.read_bytes())["ir"]
+          assert len(ir["nodes"]) == 8
+          previous_artifacts = {item.name for item in (store / "artifacts").glob("*.json")}
+          targets = {item["issue"]: item for item in frozen["targets"]}
+          compiled = []
+          for row in approval["accepted"]:
+              work = row["work"]
               state = rt.state(work)
               node = rt.next(work)
-              assert node["status"] == "WAITING" and node["task"]["node"]["id"] == "R05_APPROVAL@A1"
-              assert state["candidate_sha"] == target_source and state["plan"]["proposal"]["hash"] == item["proposal"]
-              assert not state["plan"]["scope"]["paths"] and "G3_HOST" in state["plan"]["scope"]["prohibit"]
-              assert state["results"]["R04_PROPOSAL@A1"]["artifact"] == item["result"]
-              bundle, = state["plan"]["approval_bundles"]
-              ref = rt.user(work, "approve_proposal", quote, item["proposal"], "conversation:approval:a1-six-existing-release",
-                            bundle_ids=[bundle["id"]], event_id="a1-r05-" + item["proposal"][:20])
-              review_result = rt.store.get(item["result"])
-              assert digest(review_result) == item["result"] and review_result["verdict"] == "PASS"
-              assert review_result["proposal_hash"] == item["proposal"]
-              proof = rt.evidence(work, "check", {"status": "PASS", "source_sha": target_source,
-                   "checks": ["R04 same-version proposal result", "scope", "design", "render"],
-                   "proposal": item["proposal"], "result": item["result"]},
-                   source_ref="https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46370799876/artifacts/15353814173",
-                   eid="check-a1-r05-" + item["proposal"][:20])
-              approval = rt.accept(work, "R05_APPROVAL@A1", ref, evidence_refs=[proof])
-              following = rt.next(work)
-              assert following["task"]["node"]["id"] == "R06_PATCH@A1" and following["status"] == "READY"
-              accepted.append({"issue": item["issue"], "work": work, "proposal": item["proposal"], "result": approval,
-                               "next": "R06_PATCH@A1"})
+              assert node["task"]["node"]["id"] == "R06_PATCH@A1" and node["status"] == "READY"
+              assert state["candidate_sha"] == exact_source and not state["plan"]["scope"]["paths"]
+              assert row["proposal"] == state["plan"]["proposal"]["hash"]
+              assert state["results"]["R05_APPROVAL@A1"]["artifact"] == row["result"]
+              compile_result = run_stage(rt, work, {"ir.compile": ir})
+              assert compile_result["node"] == node["task"]["node"]["id"]
+              out = [rt.store.get(rt.store.get(ref)["output"]) for ref in compile_result["receipts"]]
+              assert len(out) == 1 and out[0]["status"] == "PASS"
+              assert out[0].get("compiled", out[0])["irHash"] == exact_design
+              evidence = targets[row["issue"]]["evidence"]["render"]
+              result = rt.production_result(work, compile_result["node"], compile_result["claimToken"],
+                     {"verdict": "PASS", "evidence_refs": evidence, "capability_receipts": compile_result["receipts"],
+                      "sourceSHA": exact_source, "compiledDesign": exact_design, "changedPaths": []})
+              nxt = rt.next(work)
+              assert nxt["status"] == "READY" and nxt["task"]["node"]["id"] == "R07_VERIFY@A1"
+              compiled.append({"issue": row["issue"], "work": work, "proposal": row["proposal"], "result": result,
+                               "next": "R07_VERIFY@A1"})
           events = rt.store.events()
-          delta = events[len(prior):]
-          assert events[:len(prior)] == prior and len(accepted) == 6
-          assert sum(e["kind"] == "user" for e in delta) == sum(e["kind"] == "result" for e in delta) == 6
-          assert not any(e["kind"] in ("issue_resolved", "work_closed", "external_intent") for e in delta)
-          out = temp / "a1-six-approval"
+          assert len(compiled) == 6 and events[:len(before)] == before
+          assert not any(e["kind"] in ("issue_resolved", "work_closed", "external_intent", "user") for e in events[len(before):])
+          output = temp / "a1-six-compile"
           for kind in ("events", "artifacts"):
-              (out / kind).mkdir(parents=True, exist_ok=True)
+              (output / kind).mkdir(parents=True, exist_ok=True)
               for item in (store / kind).glob("*.json"):
-                  if (kind == "events" and int(item.name.split("-", 1)[0]) > len(prior)
-                     or kind == "artifacts" and item.name not in original_artifacts):
-                      copyfile(item, out / kind / item.name)
-          (out / "approval.json").write_text(json.dumps({"parent": review["parent"], "source": target_source,
-             "previousEvents": len(prior), "previousHead": old_head, "events": len(events), "head": rt.store.head,
-             "accepted": accepted, "resolved": 0}, indent=2) + chr(10), encoding="utf-8")
-          print("Six approval decisions bound to the reviewed proposals.")
+                  if (kind == "events" and int(item.name.split("-", 1)[0]) > len(before)
+                     or kind == "artifacts" and item.name not in previous_artifacts):
+                      copyfile(item, output / kind / item.name)
+          (output / "compile.json").write_text(json.dumps({"parent": approval["parent"], "source": exact_source,
+              "design": exact_design, "previousEvents": len(before), "previousHead": approval["head"], "events": len(events),
+              "head": rt.store.head, "compiled": compiled, "resolved": 0}, indent=2) + chr(10), encoding="utf-8")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: geometry-a1-six-finding-approval-delta
-          path: ${{ runner.temp }}/a1-six-approval/
+          name: geometry-a1-six-finding-compile-delta
+          path: ${{ runner.temp }}/a1-six-compile/
           if-no-files-found: error

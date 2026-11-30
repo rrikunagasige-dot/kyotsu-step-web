@@ -1,0 +1,40 @@
+{
+  "visible": {
+    "candidate": "6a50a4a207fc0852b6de01ece035aebdd7a68147",
+    "agentRef": "/root/p005_display_candidate",
+    "role": "A",
+    "assignmentToolResult": {
+      "task_name": "/root/p005_display_candidate"
+    },
+    "taskInstruction": "承認台本、対象版の実ブラウザー画像、操作記録から学習者表示を非作者として検証する。",
+    "sourceFirstRaw": "fa75の検証ZIPとtested-shaを確認。18A/B・19A–D・20A/Bを4幅で目視し、図や文字の見切れ・重なりがない。17Aの表と式を確認。",
+    "resultRaw": "最新版の成果物15372091242、ZIP SHA256 158f15bca1c05f1abffa82e9b749276c078eeffffd9fd4467eb3b86f807e3a0f。f7efと画面画像44件が全て一致し、18〜20と17Aの目視が合格。14・17〜21本文、16Bの別解は承認文どおり。16B/17Aの履歴、17Dから18Aに移ったときに見出しが固定ヘッダーに隠れないことを4幅の操作検査で確認。",
+    "completionNotice": {
+      "task_name": "/root/p005_display_candidate",
+      "status": "COMPLETED"
+    },
+    "verdict": "PASS",
+    "rationale": "測量・垂線・塔の図の重なり・切れを解消し、関係式、表、図の段階表示、過去の解説へのアクセスを確認した。正答直後のフォーカス先はブラウザー検査で確認。支援技術の実音声は確認範囲外。",
+    "findings": [],
+    "evidenceLink": "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46405984467/artifacts/15372091242"
+  },
+  "audit": {
+    "candidate": "6a50a4a207fc0852b6de01ece035aebdd7a68147",
+    "agentRef": "/root/p005_pre_release_candidate",
+    "role": "B",
+    "assignmentToolResult": {
+      "task_name": "/root/p005_pre_release_candidate"
+    },
+    "taskInstruction": "同じ候補の操作、差分、公開元との共通検査の一致と通常ビルドの同梱を確認する。",
+    "sourceFirstRaw": "公開版比較ジョブはb32509c0を実チェックアウト。候補差分20ファイル。候補CIだけが事前同梱するため標準ビルドでは追跡外のruntimeが生成されない。",
+    "resultRaw": "修正版6a50a4aの差分を確認。通常ビルドで資材9ファイル全ハッシュ照合、4幅で24問・7入力・完了・リセット・画面1〜13の履歴保持、同一配信元追加採点・取消2件。双方の共通検査の失敗と静的検査の指摘が完全一致し候補固有の指摘0。f7efの320pxの18A・20Bを画像で確認し、6a50a4aの教材・表示部品とは差分なし。",
+    "completionNotice": {
+      "task_name": "/root/p005_pre_release_candidate",
+      "status": "COMPLETED"
+    },
+    "verdict": "PASS",
+    "rationale": "承認済み教材との一致、21ファイルの範囲、通常ビルドと同版のブラウザー操作、公開元との既存診断の一致を検証した。配信先の公開元は主担当の直接確認で補完する。",
+    "findings": [],
+    "evidenceLink": "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46405984467/artifacts/15372091242"
+  }
+}

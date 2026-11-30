@@ -1,0 +1,132 @@
+name: Register the verified P-005 implementation
+on:
+  push:
+    branches: [work/geometry-p005-build-ledger-20261130]
+    paths:
+      - .github/workflows/math-geometry-p005-build-registration.yml
+      - work/items/W-MATH-GEOMETRY-P005-20261130/P005_REGISTER_BUILD.py
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: math-geometry-p005-build-registration
+  cancel-in-progress: false
+jobs:
+  register-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 6
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46335201394
+          name: math-geometry-p005-source-46335201394
+          path: ${{ runner.temp }}/p005-prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46387372815
+          name: p005-screen20-evidence-46387372815
+          path: ${{ runner.temp }}/p005-screen20
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46388943951
+          name: p005-guide-source-46388943951
+          path: ${{ runner.temp }}/p005-guide-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46389610645
+          name: p005-concept-review-46389610645
+          path: ${{ runner.temp }}/p005-concept
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46390584302
+          name: p005-pattern-solution-46390584302
+          path: ${{ runner.temp }}/p005-pattern
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46393057635
+          name: p005-design-targets-46393057635
+          path: ${{ runner.temp }}/p005-previous-targets
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46394705291
+          name: p005-design-revision-46394705291
+          path: ${{ runner.temp }}/p005-revised-targets
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46395089085
+          name: p005-design-collection-46395089085
+          path: ${{ runner.temp }}/p005-design-collection
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46396367053
+          name: p005-approval-46396367053
+          path: ${{ runner.temp }}/p005-approval
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46400184949
+          name: geometry-p005-verification
+          path: ${{ runner.temp }}/p005-browser
+      - uses: actions/checkout@v4
+        with:
+          ref: 6bab2144759c572b74b304880254ded28fd9e787
+          fetch-depth: 0
+          persist-credentials: false
+          path: p005-checked-application
+      - name: Validate the approved source, the application evidence and the existing diagnostics
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          candidate_run=46400184949
+          app_sha=6bab2144759c572b74b304880254ded28fd9e787
+          artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate_run/artifacts")"
+          artifact_id="$(jq -er --arg sha "$app_sha" '.artifacts[] | select(.name=="geometry-p005-verification" and .expired==false and .workflow_run.head_sha==$sha) | .id' <<< "$artifacts")"
+          jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate_run/jobs")"
+          job_candidate="$(jq -er '.jobs[] | select(.name=="verify" and .status=="completed") | .id' <<< "$jobs")"
+          job_base="$(jq -er '.jobs[] | select(.name=="published-baseline" and .conclusion=="success") | .id' <<< "$jobs")"
+          jq -e '.jobs[] | select(.name=="verify") | [.steps[] | select(.name=="Check full lesson and saved progress at four widths" and .conclusion=="success")] | length==1' <<< "$jobs" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job_candidate/logs" > "$RUNNER_TEMP/geometry-p005-app.log"
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job_base/logs" > "$RUNNER_TEMP/geometry-p005-base.log"
+          (
+            cd "$RUNNER_TEMP/p005-prior"
+            sha256sum --check math-geometry-p005-source.sha256
+          )
+          scratch="$(mktemp -d "$RUNNER_TEMP/p005-guide.XXXXXX")"
+          tar --no-same-owner --no-same-permissions -xzf "$RUNNER_TEMP/p005-prior/math-geometry-p005-source.tar.gz" -C "$scratch"
+          pnpm install --frozen-lockfile --ignore-scripts
+          python3 -B "work/items/W-MATH-GEOMETRY-P005-20261130/P005_REGISTER_BUILD.py" \
+            --store "$scratch/store" --screen20 "$RUNNER_TEMP/p005-screen20" --guide "$RUNNER_TEMP/p005-guide-source" --concept "$RUNNER_TEMP/p005-concept" --pattern "$RUNNER_TEMP/p005-pattern" --targets "$RUNNER_TEMP/p005-previous-targets" --revised "$RUNNER_TEMP/p005-revised-targets" --design "$RUNNER_TEMP/p005-design-collection" \
+            --approval "$RUNNER_TEMP/p005-approval" --browser "$RUNNER_TEMP/p005-browser" --app p005-checked-application \
+            --app-log "$RUNNER_TEMP/geometry-p005-app.log" --base-log "$RUNNER_TEMP/geometry-p005-base.log" \
+            --artifact "$artifact_id" --out "$RUNNER_TEMP/p005-build-registration"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p005-build-registration-${{ github.run_id }}
+          path: ${{ runner.temp }}/p005-build-registration
+          if-no-files-found: error

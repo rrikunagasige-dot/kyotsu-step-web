@@ -2,9 +2,24 @@ import { describe, expect, it } from 'vitest'
 import { getTextbookChoices } from '../../../domain/textbook'
 import { mathTextbookUnits } from './index'
 import { acuteTrigA1UnitId, acuteTrigScreens } from './geometry/acuteTrigA1Lesson'
+import { acuteTrigA2A3UnitId, acuteTrigDecisions } from './geometry/acuteTrigA2A3Lesson'
 import n09Compiled from './numbers/n09ConstructionCompiled.json'
 import n10Compiled from './numbers/n10ConstructionCompiled.json'
 const nestedFor = (id: string) => id === n09Compiled.unitId ? n09Compiled : id === n10Compiled.unitId ? n10Compiled : undefined
+
+const acuteTrigScreenFlows = [
+  {
+    unitId: acuteTrigA1UnitId,
+    decisions: acuteTrigScreens,
+    expectedIds: ['a1-01', 'a1-02', 'a1-03', 'a1-04', 'a1-05', 'a1-06', 'a1-07', 'a1-08'],
+  },
+  {
+    unitId: acuteTrigA2A3UnitId,
+    decisions: acuteTrigDecisions,
+    expectedIds: ['a2-09a', 'a2-09b', 'a2-10a', 'a2-10b', 'a2-10c', 'a2-10d', 'a2-10e', 'a2-10f',
+      'a3-11a', 'a3-12a', 'a3-12b', 'a3-13a', 'a3-13b'],
+  },
+]
 
 const guidedCountingCases = [
   ['c02', 4, 'c02-three-sets-thirty', 'c02-heading', 'c02-intro'],
@@ -74,8 +89,8 @@ describe('math textbook review integrity', () => {
   it('uses one answer per decision, including explicitly shared operation slots', () => {
     for (const unit of mathTextbookUnits) {
       if (unit.constructionLessonVersion) for (const node of nestedFor(unit.unitId)!.nodeDesign) for (const part of node.parts) expect(node.rows.reduce((n, row) => n + row.template.split('{' + part.key + '}').length - 1, 0), part.id).toBe(1)
-      const usesAcuteTrigScreenFlow = unit.unitId === acuteTrigA1UnitId && unit.revision === 1
-      if (usesAcuteTrigScreenFlow) expect(unit.sections).toHaveLength(1)
+      const dedicatedFlow = acuteTrigScreenFlows.find(flow => unit.revision === 1 && flow.unitId === unit.unitId)
+      if (dedicatedFlow) expect(unit.sections).toHaveLength(1)
       for (const section of unit.sections) {
         const counts = new Map<string, number>()
 
@@ -87,13 +102,13 @@ describe('math textbook review integrity', () => {
           }
         }
 
-        if (usesAcuteTrigScreenFlow) {
-          const expectedIds = ['a1-01', 'a1-02', 'a1-03', 'a1-04', 'a1-05', 'a1-06', 'a1-07', 'a1-08']
-          expect(counts.size, 'A1 decisions belong to the dedicated screen flow').toBe(0)
-          expect(acuteTrigScreens.map((screen) => screen.id)).toEqual(expectedIds)
+        if (dedicatedFlow) {
+          const { decisions, expectedIds } = dedicatedFlow
+          expect(counts.size, unit.unitId + ' decisions belong to the dedicated screen flow').toBe(0)
+          expect(decisions.map((screen) => screen.id)).toEqual(expectedIds)
           expect(section.items.map((item) => item.id)).toEqual(expectedIds)
           for (const [index, item] of section.items.entries()) {
-            const screen = acuteTrigScreens[index]
+            const screen = decisions[index]
             expect(item.answer, item.id).toBe(screen.answer)
             expect(item.choices, item.id).toEqual(screen.choices.map((choice) => choice.value))
           }

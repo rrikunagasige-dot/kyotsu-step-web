@@ -1,0 +1,81 @@
+name: Check geometry screens 9–13 against the current app
+on:
+  push:
+    branches: [work/geometry-a2-on-6c89-review-20261130]
+    paths: [.github/workflows/math-geometry-a2-on-6c89-review.yml]
+permissions:
+  contents: read
+jobs:
+  candidate-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BASE: 6c89d5f155c032541eb8ff0b7c4a1d8fb062d613
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_PREVIEW_COMMIT: ${{ github.sha }}
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the exact candidate and its existing learner routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-on-6c89-review.yml e2e/acute-trig-a2-a3.spec.ts src/components/textbook/AcuteTrigA2A3ReadingFlow.tsx src/components/textbook/acute-trig-a2-a3-reading.css src/data/textbook/math/geometry/acuteTrigA2A3Lesson.ts src/data/textbook/math/index.ts src/data/textbook/math/mathCatalog.test.ts src/data/textbook/math/mathCatalog.ts src/data/textbook/math/mathReviewIntegrity.test.ts src/domain/textbook.test.ts src/pages/TextbookUnitPage.tsx src/stores/useAppStore.ts | sort) <(git diff --name-only "$BASE" HEAD | sort)
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          pnpm exec playwright install --with-deps chromium
+          out="$RUNNER_TEMP/a2-review"
+          mkdir -p "$out"
+          git rev-parse HEAD > "$out/source-sha.txt"
+          printf '%s\n' "$BASE" > "$out/baseline-sha.txt"
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$out/dist-sha256.txt"
+          historical=e6fc1017f3ce8f5cdce6102720b32afdc73f652b
+          git fetch --no-tags --depth=1 origin "$historical"
+          cmp <(git show "$historical:work/items/W-MATH-032-n07-semantic-repair/NODE_DESIGN.json") work/items/W-MATH-032-n07-semantic-repair/NODE_DESIGN.json
+          pnpm exec vitest run --exclude src/data/physicsTaxonomy.test.ts --exclude src/domain/questionSchema.test.ts | tee "$out/shared-vitest.log"
+          pnpm exec playwright test e2e/acute-trig-a1.spec.ts e2e/acute-trig-a2-a3.spec.ts e2e/math-counting-c01.spec.ts e2e/math-counting-followons.spec.ts e2e/math-counting-chapter.spec.ts --project=mobile-chromium --project=desktop-chromium --workers=2 --retries=0 --reporter=list | tee "$out/browser.log"
+          pnpm exec vite preview --host 127.0.0.1 --port 4181 --strictPort > "$RUNNER_TEMP/a2-preview.log" 2>&1 &
+          preview=$!
+          trap 'kill "$preview" 2>/dev/null || true' EXIT
+          route="http://127.0.0.1:4181/kyotsu-step-web/"
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 "$route" -o /dev/null
+          A2_ROUTE="$route" A2_RESULTS="$out" node --input-type=module <<'JS'
+          import { join } from 'node:path'
+          import { chromium, expect } from '@playwright/test'
+
+          const browser = await chromium.launch()
+          try {
+            const page = await browser.newPage({ viewport: { width: 390, height: 1040 } })
+            await page.goto(process.env.A2_ROUTE + '#/learning/textbook/math-geometry-acute-trig-9-13')
+            const lesson = page.getByTestId('acute-trig-a2-a3')
+            await expect(lesson.getByRole('heading', { name: '特殊角の比をつくる', exact: true })).toBeVisible()
+            await expect(lesson.getByTestId('a2-a3-explanation')).toHaveCount(0)
+            await page.screenshot({ path: join(process.env.A2_RESULTS, 'screen09-before.png') })
+            await lesson.getByRole('radio', { name: '√3', exact: true }).check()
+            await lesson.getByRole('button', { name: '回答する' }).click()
+            await expect(lesson.getByTestId('a2-a3-explanation')).toBeVisible()
+            await page.screenshot({ path: join(process.env.A2_RESULTS, 'screen09-after.png') })
+          } finally {
+            await browser.close()
+          }
+          JS
+          (cd "$out" && sha256sum screen09-before.png screen09-after.png > screen09-sha256.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a2-on-6c89-review-evidence
+          path: ${{ runner.temp }}/a2-review/
+          if-no-files-found: error

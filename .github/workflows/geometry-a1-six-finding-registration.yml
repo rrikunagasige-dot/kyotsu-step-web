@@ -330,6 +330,9 @@ jobs:
               refs=list(item["evidence"].values())
               for name, ref in item["evidence"].items():
                   assert sha(target/name)==state["evidence"][ref]["data"]["sha256"]
+              rt.production_context(work, {"corpusHash":digest([]),"modelHash":None,
+                  "rulesHash":digest(state["plan"]["rules"]),"featureSchema":"learner-context-chunk-mean/1",
+                  "caseInput":"No compatible versioned retrieval corpus was registered. Use the verified original issue and release evidence."})
               step=run_stage(rt,work,{
                   "case.retrieve":{"request":{"query":original["description"],"cases":[],
                       "corpusHash":digest([]),"scope":{"subject":"math","mode":"textbook"},

@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa03Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da03',
-  revision: 1,
+  revision: 2,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -229,31 +229,50 @@ const rawDa03Unit = {
           { type: 'text', text: "といいます。" },
         ],
       },
-      { id: 'full-box', type: 'figure', figureId: 'full-box', hideAfterItemId: 'da03-08' },
       {
-        id: 'fence-rule', type: 'paragraph', parts: [
-          { type: 'text', text: "箱から大きく離れた値を見るため、下側の境界を「Q₁−1.5×四分位範囲」、上側の境界を「Q₃＋1.5×四分位範囲」とします。" },
+        id: 'da03-example-outlier-fences-heading', type: 'heading', exampleFrameId: 'da03-example-outlier-fences',
+        text: "例題4　外れ値の境界を求める",
+      },
+      {
+        id: 'da03-example-outlier-fences-prompt', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', parts: [
+          { type: 'text', text: "ある運動を8日間に行った回数は、小さい順に2、3、4、4、5、5、6、14回です。箱の左端は3.5、右端は5.5です。箱の両端から四分位範囲の1.5倍だけ外側に進んだ位置を、外れ値の候補を調べる境界にします。" },
+        ],
+      },
+      { id: 'full-box', type: 'figure', figureId: 'full-box', hideAfterItemId: 'da03-08', exampleFrameId: 'da03-example-outlier-fences' },
+      {
+        id: 'fence-rule', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
+          { type: 'text', text: "箱の幅は " },
+          { type: 'math', latex: "5.5-3.5=2" },
+          { type: 'text', text: " です。左にも右にも使う距離を " },
+          { type: 'math', latex: "d" },
+          { type: 'text', text: " として、この幅の1.5倍を求めます。" },
         ],
       },
       {
-        id: 'ask-da03-06', type: 'paragraph', parts: [
-          { type: 'text', text: "四分位範囲の1.5倍を箱の端から外側に取ると、外れ値の候補を探す境界はどこですか？" },
-          { type: 'choice', itemId: 'da03-06' },
-        ],
-      },
-      {
-        id: 'explain-da03-06', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
-          { type: 'text', text: "四分位範囲2の1.5倍を求めます。" },
+        id: 'da03-06-distance-rule', type: 'formula', derivationId: 'da03-06-calculation', parts: [
+          { type: 'math', latex: "d=1.5(Q_3-Q_1)" },
         ],
       },
       {
         id: 'da03-06-distance', type: 'formula', derivationId: 'da03-06-calculation', parts: [
-          { type: 'math', latex: "1.5\\times2=3" },
+          { type: 'math', latex: "d=1.5\\times2=" },
+          { type: 'choice', itemId: 'da03-r005-fence-distance' },
         ],
       },
       {
         id: 'da03-06-offset', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
-          { type: 'text', text: "第1四分位数から3を引いた値が下側、第3四分位数に3を足した値が上側の境界です。" },
+          { type: 'text', text: "左へ進むと数は小さくなるので3.5から3を引き、右へ進むと数は大きくなるので5.5に3を足します。" },
+        ],
+      },
+      {
+        id: 'da03-06-fence-inputs', type: 'formula', derivationId: 'da03-06-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\text{下側}\\quad&Q_1-d=3.5-3\\\\\\text{上側}\\quad&Q_3+d=5.5+3\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'ask-da03-06', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
+          { type: 'text', text: "四分位範囲の1.5倍を箱の端から外側に取ると、外れ値の候補を探す境界はどこですか？" },
+          { type: 'choice', itemId: 'da03-06' },
         ],
       },
       {
@@ -263,7 +282,7 @@ const rawDa03Unit = {
       },
       {
         id: 'da03-06-result', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
-          { type: 'text', text: "この境界より外側にある記録を、外れ値の候補として調べます。" },
+          { type: 'text', text: "0.5より小さい値、または8.5より大きい値を、外れ値の候補として調べます。" },
         ],
       },
       { id: 'outlier-fences', type: 'figure', figureId: 'outlier-fences', hideAfterItemId: 'da03-08' },
@@ -399,6 +418,17 @@ const rawDa03Unit = {
           "14": "14は全体の最大値です。中央値を読み直しましょう。",
         },
         hints: ["五つの数から第2四分位数を一つ選びましょう。"],
+      },
+      {
+        id: 'da03-r005-fence-distance', label: "箱の幅から境界までの距離を求める",
+        prompt: "箱の幅2の1.5倍はいくつですか？", answer: "3", answerType: 'number',
+        purpose: 'relation-selection', scaffoldLevel: 'light', choices: ["2", "3", "1.5", "4.5"],
+        wrongChoiceHints: {
+          "2": "2は箱の幅です。その1.5倍を求めましょう。",
+          "1.5": "1.5は倍率です。箱の幅2に掛けましょう。",
+          "4.5": "4.5は箱の中にある中央値です。いまは箱の幅2を1.5倍します。",
+        },
+        hints: ["箱の幅2と倍率1.5を見て、掛け算を確かめましょう。"],
       },
       {
         id: 'da03-06', label: "四分位範囲から境界を計算する",

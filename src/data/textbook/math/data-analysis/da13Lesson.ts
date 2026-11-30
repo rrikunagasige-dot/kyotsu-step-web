@@ -108,16 +108,46 @@ const rawDa13Unit = {
       { id: 'compare-cities', type: 'heading', text: "同じ目盛りで二都市を比べる" },
       {
         id: 'ask-da13-04', type: 'paragraph', parts: [
-          { type: 'text', text: "二都市の12点の散布図と一致する説明はどれですか？" },
+          { type: 'text', text: "札幌市と名古屋市の散布図（各12点）と一致する説明はどれですか？" },
           { type: 'choice', itemId: 'da13-04' },
         ],
       },
       {
+        id: 'da13-04-spreadsheet-rows', type: 'paragraph', parts: [
+          { type: 'text', text: "1行目を見出し、A列を月とし、1月から12月までを2行目から13行目に並べます。" },
+        ],
+      },
+      {
+        id: 'da13-04-sapporo-columns', type: 'paragraph', parts: [
+          { type: 'text', text: "札幌市はB列に気温、C列に支出を置きます。" },
+        ],
+      },
+      {
+        id: 'da13-04-sapporo-correl', type: 'paragraph', parts: [
+          { type: 'text', text: "=CORREL(B2:B13,C2:C13)" },
+        ],
+      },
+      {
+        id: 'da13-04-nagoya-columns', type: 'paragraph', parts: [
+          { type: 'text', text: "名古屋市はD列に気温、E列に支出を置きます。" },
+        ],
+      },
+      {
+        id: 'da13-04-nagoya-correl', type: 'paragraph', parts: [
+          { type: 'text', text: "=CORREL(D2:D13,E2:E13)" },
+        ],
+      },
+      {
         id: 'explain-da13-04', type: 'paragraph', parts: [
-          { type: 'text', text: "2024年の12組で、相関係数は札幌市が約0.706、名古屋市が約0.831です。どちらにも正の相関があり、名古屋市の方が直線的な傾向が強く見えます。" },
+          { type: 'text', text: "2024年の各都市の12組で、相関係数は札幌市が約0.706、名古屋市が約0.831です。" },
         ],
       },
       { id: 'city-correlations', type: 'figure', figureId: 'city-correlations' },
+      {
+        id: 'da13-04-compare-correlations', type: 'paragraph', parts: [
+          { type: 'text', text: "どちらにも正の相関があり、名古屋市の方が直線的な傾向が強く見えます。" },
+        ],
+      },
       { id: 'next-inquiry', type: 'heading', text: "気温の影響を調べる次の問い" },
       {
         id: 'ask-da13-05', type: 'paragraph', parts: [
@@ -177,7 +207,7 @@ const rawDa13Unit = {
       },
       {
         id: 'da13-04', label: "二都市の散布図を比べる",
-        prompt: "二都市の12点の散布図と一致する説明はどれですか？", answer: "両都市とも正の相関が見え、名古屋市の方が直線的な傾向が強い", answerType: 'text',
+        prompt: "札幌市と名古屋市の散布図（各12点）と一致する説明はどれですか？", answer: "両都市とも正の相関が見え、名古屋市の方が直線的な傾向が強い", answerType: 'text',
         purpose: 'transfer', scaffoldLevel: 'light',
         choices: [
           "両都市とも正の相関が見え、名古屋市の方が直線的な傾向が強い",

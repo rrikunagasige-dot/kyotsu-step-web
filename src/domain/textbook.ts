@@ -181,9 +181,41 @@ function migrateN09ToRevision2(progress: TextbookUnitProgress): TextbookUnitProg
   }
 }
 
+const chapter5GuidedItemIds = new Map<string, ReadonlySet<string>>([
+  ['math-data-analysis-da01', new Set([
+    'da01-r004-b-first', 'da01-r004-b-second', 'da01-r004-b-sum', 'da01-r004-b-total',
+    'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum',
+  ])],
+  ['math-data-analysis-da02', new Set(['da02-r005-first-frequency'])],
+  ['math-data-analysis-da03', new Set(['da03-r005-fence-distance'])],
+  ['math-data-analysis-da04', new Set(['da04-r006-shift-sign'])],
+  ['math-data-analysis-da06', new Set(['da06-r007-denominator'])],
+  ['math-data-analysis-da08', new Set(['da08-r008-coin-exponent'])],
+  ['math-data-analysis-da10', new Set(['da10-r011-hokkaido-2020'])],
+  ['math-data-analysis-da12', new Set(['da12-r012-distance-from-one', 'da12-r012-six-squared'])],
+])
+
+export function isDataAnalysisGuidedItem(unit: TextbookUnit, itemId: string): boolean {
+  return unit.revision === 2 && (chapter5GuidedItemIds.get(unit.unitId)?.has(itemId) ?? false)
+}
+
 export function effectiveTextbookProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined): TextbookUnitProgress | undefined {
   if (!progress) return undefined
   if (progress.unitRevision === unit.revision) return progress
+
+  if (chapter5GuidedItemIds.has(unit.unitId) && unit.revision === 2
+    && progress.unitId === unit.unitId && progress.unitRevision === 1) {
+    const { archivedRevisions, ...original } = progress
+    return {
+      ...original,
+      unitRevision: 2,
+      completedAt: undefined,
+      answers: { ...original.answers },
+      migratedFromRevision: 1,
+      previousRevisionCompletedAt: original.completedAt ?? original.previousRevisionCompletedAt,
+      archivedRevisions: { ...archivedRevisions, '1': original },
+    }
+  }
 
   // W-MATH-016/P-001: Q12 adds two distinct subtraction decisions.
   // Normalize historical v1–v4 through existing approved v5 migration,
@@ -604,14 +636,16 @@ export function effectiveTextbookProgress(unit: TextbookUnit, progress: Textbook
   return undefined
 }
 
-/** N12 v3 reset keeps old archived revisions, but clears all v3 active answers. */
+/** Reset the current guided lesson while retaining archived revision history. */
 export function resetTextbookUnitProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined, now: number): TextbookUnitProgress | undefined {
-  if (unit.unitId !== 'math-numbers-expressions-n12' || unit.revision !== 3 || !progress) return undefined
+  const keepsArchive = (unit.unitId === 'math-numbers-expressions-n12' && unit.revision === 3)
+    || (chapter5GuidedItemIds.has(unit.unitId) && unit.revision === 2)
+  if (!keepsArchive || !progress) return undefined
   const current = effectiveTextbookProgress(unit, progress)
   if (!current) return undefined
   return {
     unitId: unit.unitId,
-    unitRevision: 3,
+    unitRevision: unit.revision,
     startedAt: now,
     updatedAt: now,
     answers: {},
@@ -680,6 +714,22 @@ export function textbookUnitProgress(unit: TextbookUnit, progress: TextbookUnitP
   const items = unit.sections.flatMap((section) => section.items)
   const completed = items.filter((item) => isTextbookItemResolved(item, currentProgress?.answers[item.id])).length
   return { completed, total: items.length, percent: items.length ? Math.round((completed / items.length) * 100) : 0 }
+}
+
+export function dataAnalysisGuidedProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined) {
+  const guidedIds = chapter5GuidedItemIds.get(unit.unitId)
+  if (unit.revision !== 2 || !guidedIds) return undefined
+  const currentProgress = effectiveTextbookProgress(unit, progress)
+  const original = { completed: 0, total: 0 }
+  const guided = { completed: 0, total: 0 }
+  for (const section of unit.sections) {
+    for (const item of section.items) {
+      const group = guidedIds.has(item.id) ? guided : original
+      group.total += 1
+      if (isTextbookItemResolved(item, currentProgress?.answers[item.id])) group.completed += 1
+    }
+  }
+  return { original, guided }
 }
 
 

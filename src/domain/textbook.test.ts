@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { builtInTextbookUnits } from '../data/textbookUnits'
 import {
   answerTextbookItem,
+  dataAnalysisGuidedProgress,
   effectiveTextbookProgress,
   getTextbookChoices,
   groupTextbookUnitsByChapter,
+  isDataAnalysisGuidedItem,
   isTextbookAnswerCorrect,
   isTextbookItemResolved,
   normalizeTextbookAnswer,
@@ -17,10 +19,95 @@ import { mathNumbersN12Unit } from '../data/textbook/math/numbers/n12Lesson'
 import { mathNumbersN01Unit, n01SourceToItemIds } from '../data/textbook/math/numbers/n01Lesson'
 import { mathNumbersN03Unit, n03SourceToItemIds } from '../data/textbook/math/numbers/n03Lesson'
 import { mathNumbersN09Unit } from '../data/textbook/math/numbers/n09Lesson'
+import { mathDataAnalysisDa01Unit } from '../data/textbook/math/data-analysis/da01Lesson'
+import { mathDataAnalysisDa02Unit } from '../data/textbook/math/data-analysis/da02Lesson'
+import { mathDataAnalysisDa03Unit } from '../data/textbook/math/data-analysis/da03Lesson'
+import { mathDataAnalysisDa04Unit } from '../data/textbook/math/data-analysis/da04Lesson'
+import { mathDataAnalysisDa08Unit } from '../data/textbook/math/data-analysis/da08Lesson'
+import { mathDataAnalysisDa10Unit } from '../data/textbook/math/data-analysis/da10Lesson'
+import { mathDataAnalysisDa12Unit } from '../data/textbook/math/data-analysis/da12Lesson'
+import { mathDataAnalysisDa06Unit } from '../data/textbook/math/data-analysis/da06Lesson'
 
 const unit = builtInTextbookUnits[0]
 const firstItem = unit.sections[0].items[0]
 const formulaItem = unit.sections[0].items.find((item) => item.id === 'a6')!
+
+describe('DA01 guided examples revision', () => {
+  it('keeps the seven original answers and does not credit the seven new decisions', () => {
+    const lesson = mathDataAnalysisDa01Unit
+    const original = lesson.sections[0].items.filter(item => !item.id.startsWith('da01-r004-'))
+    const additions = lesson.sections[0].items.filter(item => item.id.startsWith('da01-r004-'))
+    const oldLesson = { ...lesson, revision: 1, sections: [{ ...lesson.sections[0], items: original }] }
+    const oldProgress = original.reduce<TextbookUnitProgress | undefined>(
+      (progress, item, index) => answerTextbookItem(progress, oldLesson, item, item.answer, index + 1),
+      undefined,
+    )!
+    const migrated = effectiveTextbookProgress(lesson, oldProgress)!
+
+    expect(migrated.unitRevision).toBe(2)
+    expect(migrated.answers).toEqual(oldProgress.answers)
+    expect(migrated.archivedRevisions?.['1'].answers).toEqual(oldProgress.answers)
+    expect(migrated.previousRevisionCompletedAt).toBe(oldProgress.completedAt)
+    expect(migrated.completedAt).toBeUndefined()
+    expect(dataAnalysisGuidedProgress(lesson, migrated)).toEqual({
+      original: { completed: 7, total: 7 },
+      guided: { completed: 0, total: 7 },
+    })
+
+    const first = additions[0]
+    const wrong = getTextbookChoices(lesson, first).find(value => value !== first.answer)!
+    const attempted = answerTextbookItem(migrated, lesson, first, wrong, 8)
+    expect(dataAnalysisGuidedProgress(lesson, attempted)?.guided.completed).toBe(0)
+    const completed = additions.reduce(
+      (progress, item, index) => answerTextbookItem(progress, lesson, item, item.answer, 9 + index),
+      attempted,
+    )
+    expect(completed.answers[first.id].attemptCount).toBe(2)
+    expect(completed.completedAt).toBe(15)
+    expect(completed.previousRevisionCompletedAt).toBe(oldProgress.completedAt)
+
+    const reset = resetTextbookUnitProgress(lesson, completed, 20)
+    expect(reset?.answers).toEqual({})
+    expect(reset?.archivedRevisions?.['1'].completedAt).toBe(oldProgress.completedAt)
+  })
+})
+
+describe('Data analysis guided examples revision', () => {
+  it.each([mathDataAnalysisDa02Unit, mathDataAnalysisDa03Unit, mathDataAnalysisDa04Unit, mathDataAnalysisDa06Unit, mathDataAnalysisDa08Unit, mathDataAnalysisDa10Unit, mathDataAnalysisDa12Unit])('keeps prior attempts and reopens guidance for $unitId', lesson => {
+    const original = lesson.sections[0].items.filter(item => !isDataAnalysisGuidedItem(lesson, item.id))
+    const guided = lesson.sections[0].items.filter(item => isDataAnalysisGuidedItem(lesson, item.id))
+    const priorLesson = { ...lesson, revision: 1, sections: [{ ...lesson.sections[0], items: original }] }
+    const first = original[0]
+    const wrong = getTextbookChoices(priorLesson, first).find(choice => choice !== first.answer)!
+    const attempted = answerTextbookItem(undefined, priorLesson, first, wrong, 1)
+    const prior = original.reduce(
+      (progress, item, index) => answerTextbookItem(progress, priorLesson, item, item.answer, index + 2),
+      attempted,
+    )
+    const partial = effectiveTextbookProgress(lesson, attempted)!
+    expect(partial.answers[first.id]).toEqual(attempted.answers[first.id])
+    for (const item of guided) expect(partial.answers[item.id]).toBeUndefined()
+    const migrated = effectiveTextbookProgress(lesson, prior)!
+    expect(migrated.answers).toEqual(prior.answers)
+    expect(migrated.archivedRevisions?.['1']).toEqual(prior)
+    expect(migrated.completedAt).toBeUndefined()
+    expect(dataAnalysisGuidedProgress(lesson, migrated)).toEqual({
+      original: { completed: original.length, total: original.length },
+      guided: { completed: 0, total: guided.length },
+    })
+    let completed = migrated
+    for (const [index, item] of guided.entries()) {
+      expect(completed.completedAt).toBeUndefined()
+      completed = answerTextbookItem(completed, lesson, item, item.answer, 20 + index)
+    }
+    expect(completed.completedAt).toBe(19 + guided.length)
+    const reloaded = JSON.parse(JSON.stringify(completed)) as TextbookUnitProgress
+    expect(dataAnalysisGuidedProgress(lesson, reloaded)?.guided.completed).toBe(guided.length)
+    const reset = resetTextbookUnitProgress(lesson, reloaded, 21)
+    expect(reset?.answers).toEqual({})
+    expect(reset?.archivedRevisions?.['1'].completedAt).toBe(prior.completedAt)
+  })
+})
 
 describe('textbook learning state', () => {
   it('groups published textbook units into ordered chapters', () => {

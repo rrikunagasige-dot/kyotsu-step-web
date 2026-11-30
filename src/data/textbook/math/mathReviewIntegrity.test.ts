@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getTextbookChoices } from '../../../domain/textbook'
+import { getTextbookChoices, isDataAnalysisGuidedItem } from '../../../domain/textbook'
 import { mathTextbookUnits } from './index'
 
 function normalize(value: string) {
@@ -116,12 +116,20 @@ describe('math textbook review integrity', () => {
     for (const unit of mathTextbookUnits.filter((candidate) => candidate.status === 'review')) {
       const items = unit.sections.flatMap((section) => section.items)
       if (unit.unitId === 'math-data-analysis-da01') {
-        expect(items.map(item => item.scaffoldLevel)).toEqual(Array(7).fill('light'))
-        expect(items.map(item => item.choices?.length)).toEqual(Array(7).fill(4))
+        expect(items.map(item => item.scaffoldLevel)).toEqual(Array(14).fill('light'))
+        expect(items.map(item => item.choices?.length)).toEqual(Array(14).fill(4))
+        expect(items.filter(item => item.id.startsWith('da01-r004-'))).toHaveLength(7)
         continue
       }
       if (unit.unitId === 'math-data-analysis-da09') {
         expect(items.map(item => getTextbookChoices(unit, item).length)).toEqual([3, 3, 4, 4])
+        continue
+      }
+      if (unit.unitId === 'math-data-analysis-da12') {
+        const guided = items.filter(item => isDataAnalysisGuidedItem(unit, item.id))
+        const original = items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
+        expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 4, 4])
+        expect(guided.map(item => getTextbookChoices(unit, item).length)).toEqual([3, 3])
         continue
       }
       expect(items[0]?.scaffoldLevel, `${unit.unitId}: first item should be strongly scaffolded`).toBe('strong')

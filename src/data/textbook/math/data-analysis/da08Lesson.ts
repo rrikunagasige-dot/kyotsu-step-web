@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa08Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da08',
-  revision: 1,
+  revision: 2,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -101,19 +101,62 @@ const rawDa08Unit = {
       },
       { id: 'coin-results', type: 'heading', text: "起きた結果を基準と比べる" },
       {
-        id: 'ask-da08-03', type: 'paragraph', parts: [
-          { type: 'text', text: "4回投げると全て表でした。公平・独立なら、この結果以上に表が多い確率はいくらですか？" },
+        id: 'da08-example-four-tosses-heading', type: 'heading', exampleFrameId: 'da08-example-four-tosses',
+        text: "例題7　4回とも表になる確率",
+      },
+      {
+        id: 'da08-example-four-tosses-prompt', type: 'paragraph', exampleFrameId: 'da08-example-four-tosses', parts: [
+          { type: 'text', text: "硬貨を4回投げたところ、すべて表でした。表がこれ以上多い結果はないので、公平・独立なら4回とも表になる確率を求めます。" },
+        ],
+      },
+      {
+        id: 'da08-03-model', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+          { type: 'text', text: "公平と仮定するので、各回で表が出る確率は " },
+          { type: 'math', latex: "\\frac12" },
+          { type: 'text', text: " です。独立なので、それまでの結果がどうであっても、次の回で表が出る確率は同じです。4回とも表になる確率は、各回の表の確率を掛け合わせて求めます。" },
+        ],
+      },
+      {
+        id: 'da08-03-product', type: 'formula', derivationId: 'da08-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&\\frac12\\cdot\\frac12\\cdot\\frac12\\cdot\\frac12\\\\&=\\left(\\frac12\\right)^k\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da08-03-exponent-prompt', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+          { type: 'text', text: "同じ " },
+          { type: 'math', latex: "\\frac12" },
+          { type: 'text', text: " を何個掛け合わせたかを指数 " },
+          { type: 'math', latex: "k" },
+          { type: 'text', text: " で表します。指数はいくつですか？" },
+        ],
+      },
+      {
+        id: 'da08-03-exponent-hole', type: 'formula', derivationId: 'da08-03-calculation', parts: [
+          { type: 'math', latex: "k=" },
+          { type: 'choice', itemId: 'da08-r008-coin-exponent' },
+        ],
+      },
+      {
+        id: 'explain-da08-r008-coin-exponent', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+          { type: 'text', text: "2分の1を4個掛け合わせるので " },
+          { type: 'math', latex: "\\left(\\frac12\\right)^4" },
+          { type: 'text', text: " です。" },
+        ],
+      },
+      {
+        id: 'ask-da08-03', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+          { type: 'text', text: "公平・独立なら、4回とも表になる確率はいくらですか？" },
           { type: 'choice', itemId: 'da08-03' },
         ],
       },
       {
         id: 'explain-da08-03', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
-          { type: 'text', text: "公平で各回が独立という仮定では、各回で表が出る確率の1/2を四回分掛けます。" },
+          { type: 'text', text: "2分の1の4乗を計算し、百分率で表します。" },
         ],
       },
       {
         id: 'da08-03-four-probability', type: 'formula', derivationId: 'da08-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac12\\cdot\\frac12\\cdot\\frac12\\cdot\\frac12\\\\&=\\left(\\frac12\\right)^4\\\\&=\\frac1{16}\\\\&=0.0625\\\\&=6.25\\%\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}\\left(\\frac12\\right)^4&=\\frac1{16}\\\\&=0.0625\\\\&=6.25\\%\\end{aligned}" },
         ],
       },
       {
@@ -284,6 +327,17 @@ const rawDa08Unit = {
           "結果を見てから": "結果に合わせて基準を選ぶと、判断がどう変わるでしょうか。",
         },
         hints: ["条件を固定してから硬貨を投げる順序を考えましょう。"],
+      },
+      {
+        id: 'da08-r008-coin-exponent', label: "指数を求める",
+        prompt: "指数はいくつですか？", answer: "4", answerType: 'formula',
+        purpose: 'representation-link', scaffoldLevel: 'medium',
+        choices: ["4", "2", "8"],
+        wrongChoiceHints: {
+          "2": "表と裏の種類の数ではなく、式に並ぶ「2分の1」の個数を数えましょう。",
+          "8": "硬貨を1回投げるごとに、この積に入る表の確率は一つです。積の中を数えましょう。",
+        },
+        hints: ["1回目から4回目まで、式の「2分の1」を一つずつ対応させましょう。"],
       },
       {
         id: 'da08-03', label: "4回すべて表になる確率を求める",

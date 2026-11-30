@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa10Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da10',
-  revision: 1,
+  revision: 2,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -86,10 +86,39 @@ const rawDa10Unit = {
           { type: 'text', text: "同じ国勢調査・期間・単位を使います。これで二つの時点の人口から、同じ5年間の変化を比べられます。" },
         ],
       },
-      { id: 'census-population', type: 'figure', figureId: 'census-population' },
-      { id: 'compare-counts', type: 'heading', text: "減少した人数を比べる" },
       {
-        id: 'ask-da10-03', type: 'paragraph', parts: [
+        id: 'compare-counts', type: 'heading', exampleFrameId: 'da10-example-population-loss',
+        text: "例題8　減少人数を比べる",
+      },
+      {
+        id: 'da10-counts-example-prompt', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', parts: [
+          { type: 'text', text: "同じ地域の2015年の人口から、2020年の人口を引きます。" },
+        ],
+      },
+      { id: 'census-population', type: 'figure', figureId: 'census-population', exampleFrameId: 'da10-example-population-loss' },
+      {
+        id: 'da10-counts-read-source', type: 'paragraph', derivationId: 'da10-03-calculation', parts: [
+          { type: 'text', text: "北海道の2020年の人口を表から読んで、引く数を選びましょう。" },
+        ],
+      },
+      {
+        id: 'da10-03-hokkaido-hole', type: 'formula', derivationId: 'da10-03-calculation', parts: [
+          { type: 'math', latex: "5{,}381{,}733-" },
+          { type: 'choice', itemId: 'da10-r011-hokkaido-2020' },
+        ],
+      },
+      {
+        id: 'explain-da10-r011-hokkaido-2020', type: 'paragraph', derivationId: 'da10-03-calculation', parts: [
+          { type: 'text', text: "秋田県も2015年の人口から2020年の人口を引きます。" },
+        ],
+      },
+      {
+        id: 'da10-03-akita-setup', type: 'formula', derivationId: 'da10-03-calculation', parts: [
+          { type: 'math', latex: "1{,}023{,}119-959{,}502" },
+        ],
+      },
+      {
+        id: 'ask-da10-03', type: 'paragraph', derivationId: 'da10-03-calculation', parts: [
           { type: 'text', text: "2015年から2020年までに、減少した人数が多いのはどちらですか？" },
           { type: 'choice', itemId: 'da10-03' },
         ],
@@ -106,7 +135,7 @@ const rawDa10Unit = {
       },
       {
         id: 'da10-03-akita-intro', type: 'paragraph', derivationId: 'da10-03-calculation', parts: [
-          { type: 'text', text: "秋田県も同じ年の人口どうしで差を取ります。" },
+          { type: 'text', text: "秋田県も、2015年と2020年の人口の差を求めます。" },
         ],
       },
       {
@@ -207,6 +236,17 @@ const rawDa10Unit = {
         hints: ["調査の種類、始めと終わりの年、数える単位をそろえましょう。"],
       },
       {
+        id: 'da10-r011-hokkaido-2020', label: "北海道の2020年の人口を読む",
+        prompt: "北海道の引き算で、差し引く2020年の人口は何人ですか？",
+        answer: "5,224,614", answerType: 'number', purpose: 'representation-link', scaffoldLevel: 'medium',
+        choices: ["5,224,614", "5,381,733", "959,502"],
+        wrongChoiceHints: {
+          "5,381,733": "北海道の行で、右の2020年の列を見ましょう。",
+          "959,502": "2020年の列で、北海道の行を見ましょう。",
+        },
+        hints: ["北海道の行と2020年の列が交わるところを見ましょう。"],
+      },
+      {
         id: 'da10-03', label: "減少した人数を比べる",
         prompt: "2015年から2020年までに、減少した人数が多いのはどちらですか？", answer: "北海道", answerType: 'text',
         purpose: 'transfer', scaffoldLevel: 'medium',
@@ -216,7 +256,7 @@ const rawDa10Unit = {
           "同じ",
         ],
         wrongChoiceHints: {
-          "秋田県": "人口の大きさそのものではなく、2015年から2020年を引きましょう。",
+          "秋田県": "各地域で2015年の人口から2020年の人口を引いて、減った人数どうしを比べましょう。",
           "同じ": "二つの差を別々に計算して確かめましょう。",
         },
         hints: ["二地域それぞれで、2015年の人口−2020年の人口を計算します。"],

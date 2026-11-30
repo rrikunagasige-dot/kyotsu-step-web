@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa12Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da12',
-  revision: 1,
+  revision: 2,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -57,20 +57,49 @@ const rawDa12Unit = {
       },
     ],
     readingFlow: [
-      { id: 'measuring-distance', type: 'heading', text: "基準からの距離を比べる" },
+      { id: 'measuring-distance', type: 'heading', text: "例題9　距離を平均する", exampleFrameId: 'da12-example-mean-distance' },
       {
-        id: 'data-intro', type: 'paragraph', parts: [
-          { type: 'text', text: "三つの値は1、1、7です。数直線で1に点が二つあり、平均の3を基準にします。" },
+        id: 'data-intro', type: 'paragraph', exampleFrameId: 'da12-example-mean-distance', parts: [
+          { type: 'text', text: "三つの値は1、1、7です。数直線では、1の位置に点が二つあります。" },
         ],
       },
-      { id: 'points-and-center', type: 'figure', figureId: 'points-and-center', hideAfterItemId: 'da12-01' },
+      {
+        id: 'points-and-center', type: 'figure', figureId: 'points-and-center', hideAfterItemId: 'da12-01',
+        exampleFrameId: 'da12-example-mean-distance',
+      },
       {
         id: 'da12-01-mean', type: 'formula', derivationId: 'da12-01-preparation', parts: [
           { type: 'math', latex: "\\begin{aligned}&\\frac{1+1+7}{3}\\\\&=\\frac93\\\\&=3\\end{aligned}" },
         ],
       },
       {
-        id: 'ask-da12-01', type: 'paragraph', parts: [
+        id: 'da12-01-distance-rule', type: 'paragraph', derivationId: 'da12-01-calculation', parts: [
+          { type: 'text', text: "平均の3を基準にします。3からの距離は、3との差の絶対値で表します。" },
+        ],
+      },
+      {
+        id: 'da12-01-first-distance', type: 'formula', derivationId: 'da12-01-calculation', parts: [
+          { type: 'math', latex: "\\lvert1-3\\rvert=" },
+          { type: 'choice', itemId: 'da12-r012-distance-from-one' },
+        ],
+      },
+      {
+        id: 'explain-da12-r012-distance-from-one', type: 'paragraph', derivationId: 'da12-01-calculation', parts: [
+          { type: 'text', text: "点1は二つあるので、距離2を二回使います。点7までの距離も求めます。" },
+        ],
+      },
+      {
+        id: 'da12-01-distance-from-seven', type: 'formula', derivationId: 'da12-01-calculation', parts: [
+          { type: 'math', latex: "\\lvert7-3\\rvert=4" },
+        ],
+      },
+      {
+        id: 'da12-01-average-setup', type: 'formula', derivationId: 'da12-01-calculation', parts: [
+          { type: 'math', latex: "\\dfrac{2+2+4}{3}" },
+        ],
+      },
+      {
+        id: 'ask-da12-01', type: 'paragraph', derivationId: 'da12-01-calculation', parts: [
           { type: 'text', text: "1、1、7の平均は3です。3からの距離の平均はいくつですか？" },
           { type: 'choice', itemId: 'da12-01' },
         ],
@@ -123,9 +152,45 @@ const rawDa12Unit = {
         ],
       },
       { id: 'distance-from-one', type: 'figure', figureId: 'distance-from-one' },
-      { id: 'squared-distance', type: 'heading', text: "距離を二乗してから平均する" },
+      { id: 'squared-distance', type: 'heading', text: "例題10　距離を二乗する", exampleFrameId: 'da12-example-squared-distance' },
       {
-        id: 'ask-da12-03', type: 'paragraph', parts: [
+        id: 'da12-03-distance-three', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', parts: [
+          { type: 'text', text: "基準3からの距離は2、2、4。" },
+        ],
+      },
+      {
+        id: 'da12-03-distance-one', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', parts: [
+          { type: 'text', text: "基準1からの距離は0、0、6。" },
+        ],
+      },
+      {
+        id: 'da12-03-square-rule', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', parts: [
+          { type: 'text', text: "それぞれの距離を先に二乗し、出た三つの値を平均します。" },
+        ],
+      },
+      {
+        id: 'da12-03-first-square', type: 'formula', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "6^2=" },
+          { type: 'choice', itemId: 'da12-r012-six-squared' },
+        ],
+      },
+      {
+        id: 'explain-da12-r012-six-squared', type: 'paragraph', derivationId: 'da12-03-calculation', parts: [
+          { type: 'text', text: "基準3、基準1の順に、三つの距離を二乗して平均する式を作ります。" },
+        ],
+      },
+      {
+        id: 'da12-03-base-three-setup', type: 'formula', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "\\dfrac{2^2+2^2+4^2}{3}" },
+        ],
+      },
+      {
+        id: 'da12-03-base-one-setup', type: 'formula', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "\\dfrac{0^2+0^2+6^2}{3}" },
+        ],
+      },
+      {
+        id: 'ask-da12-03', type: 'paragraph', derivationId: 'da12-03-calculation', parts: [
           { type: 'text', text: "基準からの距離を二乗して平均すると、基準3と基準1ではどちらが小さいですか？" },
           { type: 'choice', itemId: 'da12-03' },
         ],
@@ -176,6 +241,17 @@ const rawDa12Unit = {
     ],
     items: [
       {
+        id: 'da12-r012-distance-from-one', label: "数直線で基準3までの距離を読む",
+        prompt: "点1から基準3までの距離はいくつですか？", answer: "2", answerType: 'number',
+        purpose: 'representation-link', scaffoldLevel: 'medium',
+        choices: ["2", "−2", "3"],
+        wrongChoiceHints: {
+          "−2": "差は−2です。数直線で1から3まで何目盛りあるか見ましょう。",
+          "3": "3は基準の位置です。点1と基準3の間を数えましょう。",
+        },
+        hints: ["1から3まで、目盛りの間を一つずつ数えましょう。"],
+      },
+      {
         id: 'da12-01', label: "平均からの距離を平均する",
         prompt: "1、1、7の平均は3です。3からの距離の平均はいくつですか？", answer: "8/3", answerType: 'text',
         purpose: 'relation-selection', scaffoldLevel: 'strong',
@@ -204,6 +280,17 @@ const rawDa12Unit = {
         hints: ["1から1、1、7までの距離を足し、3で割りましょう。"],
       },
       {
+        id: 'da12-r012-six-squared', label: "距離を二乗する",
+        prompt: "6を二乗するといくつですか？", answer: "36", answerType: 'number',
+        purpose: 'representation-link', scaffoldLevel: 'medium',
+        choices: ["36", "6", "12"],
+        wrongChoiceHints: {
+          "6": "6は二乗する前の距離です。同じ6を二つ掛けましょう。",
+          "12": "二乗は同じ数を二つ掛けます。6に掛ける数を確認しましょう。",
+        },
+        hints: ["6の二乗を、6と6の積で考えましょう。"],
+      },
+      {
         id: 'da12-03', label: "距離の二乗の平均を比べる",
         prompt: "基準からの距離を二乗して平均すると、基準3と基準1ではどちらが小さいですか？", answer: "基準3の方が小さい", answerType: 'text',
         purpose: 'transfer', scaffoldLevel: 'light',
@@ -215,7 +302,7 @@ const rawDa12Unit = {
         ],
         wrongChoiceHints: {
           "基準1の方が小さい": "今回は、足す前に距離を一つずつ二乗します。",
-          "二つとも同じ": "3と1を基準にしたときの最大の距離を比べましょう。",
+          "二つとも同じ": "それぞれ三つの距離を二乗して足し、その合計を比べましょう。どちらも3で割ります。",
           "どちらも計算できない": "どちらの基準からも、三つの距離が分かります。",
         },
         hints: ["3からの距離2、2、4と、1からの距離0、0、6をそれぞれ二乗して平均しましょう。"],

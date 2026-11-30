@@ -1,23 +1,30 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { getTextbookChoices } from '../../../../domain/textbook'
+import { getTextbookChoices, isDataAnalysisGuidedItem } from '../../../../domain/textbook'
 import { textbookRepository } from '../../../../repositories/textbookRepository'
 import { mathDataAnalysisDa01Unit } from './da01Lesson'
 import { mathDataAnalysisDa02Unit as unit } from './da02Lesson'
 
 const section = unit.sections[0]
+const original = section.items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
 const figure = (name: string) => readFileSync(resolve(process.cwd(), 'public/assets/math/textbook/data-analysis/da02', name + '.svg'), 'utf8')
 
 describe('DA02 representative values', () => {
-  it('scaffolds nine decisions and includes a first hint for each displayed distractor', () => {
+  it('scaffolds nine original decisions and includes a first hint for each displayed distractor', () => {
     const answers = ['5', '左から3番目の2', '2と3の平均をとる', '4', '平均値は大きくなり、中央値は同じ', '22.5分', '(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷12', '22.5分', '各人の記録を階級の真ん中に置き換えたため']
-    expect(section.items.map(item => item.answer)).toEqual(answers)
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4])
+    expect(original.map(item => item.answer)).toEqual(answers)
+    expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4])
     const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
+    expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id)).map(item => item.id))
+      .toEqual(['da02-r005-first-frequency'])
+    expect(readingIds[readingIds.indexOf('da02-07') - 1]).toBe('da02-r005-first-frequency')
+    const example = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da02-example-class-mean')
+    expect(example.map(block => block.type)).toEqual(['heading', 'paragraph', 'figure'])
+    expect(example[2]).toMatchObject({ figureId: 'class-values-filled' })
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)

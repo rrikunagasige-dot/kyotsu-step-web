@@ -10,8 +10,8 @@ const mean = (numbers: number[]) => numbers.reduce((sum, number) => sum + number
 
 describe('DA12 choosing a measure of spread', () => {
   it('uses the approved choices and supplies individual and retry hints', () => {
-    expect(section.items.map(item => item.answer)).toEqual(['8/3', '2', '基準3の方が小さい', '中央値と四分位範囲'])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 4, 4])
+    expect(section.items.map(item => item.answer)).toEqual(['2', '8/3', '2', '36', '基準3の方が小さい', '中央値と四分位範囲'])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([3, 2, 3, 3, 4, 4])
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
@@ -38,18 +38,19 @@ describe('DA12 choosing a measure of spread', () => {
     expect(svg('points-and-center')).not.toMatch(/8\/3|三つの距離/)
     const milestones = section.readingFlow.flatMap(block => {
       if (block.type === 'figure') return [block.figureId]
-      if (block.type !== 'paragraph') return []
+      if (block.type !== 'paragraph' && block.type !== 'formula') return []
       return block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
     })
     expect(milestones).toEqual([
-      'points-and-center', 'da12-01', 'distance-from-three', 'da12-02', 'distance-from-one',
-      'da12-03', 'mean-comparison', 'da12-04',
+      'points-and-center', 'da12-r012-distance-from-one', 'da12-01', 'distance-from-three', 'da12-02',
+      'distance-from-one', 'da12-r012-six-squared', 'da12-03', 'mean-comparison', 'da12-04',
     ])
   })
 
   it('allows a direct review link and preserves the published and setup catalogs', async () => {
     expect(await textbookRepository.getById(unit.unitId)).toEqual(unit)
     expect(unit.status).toBe('review')
+    expect(unit.revision).toBe(2)
     expect((await textbookRepository.listPublished()).map(entry => entry.unitId)).not.toContain(unit.unitId)
     expect((await textbookRepository.listLearningSetup()).map(entry => entry.unitId)).not.toContain(unit.unitId)
   })

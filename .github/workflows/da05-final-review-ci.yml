@@ -1,0 +1,96 @@
+name: DA05 formal review CI
+
+on:
+  push:
+    branches: [work/w-math-da05-final-ci]
+    paths:
+      - '.github/workflows/da05-final-review-ci.yml'
+      - 'playwright.da05-final-review.config.ts'
+      - 'src/**'
+      - 'e2e/**'
+
+permissions:
+  contents: read
+
+jobs:
+  chapter:
+    name: Chapter review at ${{ matrix.width }}px
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [320, 390, 430, 1440]
+    env:
+      VITE_MATH_DATA_ANALYSIS_REVIEW: 'true'
+      E2E_DATA_ANALYSIS_CHAPTER_REVIEW: 'true'
+      DA05_REPORT: ci-evidence/chapter.json
+      DA05_WIDTH: ${{ matrix.width }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build
+      - name: Walk through all DA05 tests and capture the corrected formulas
+        run: pnpm exec playwright test --config playwright.da05-final-review.config.ts --project "w$DA05_WIDTH"
+      - name: Verify report and captures
+        run: |
+          node -e "const s=require('./ci-evidence/chapter.json').stats; if(s.expected!==60 || s.skipped!==1 || s.unexpected || s.flaky) throw Error(JSON.stringify(s))"
+          test "$(find test-results -name 'r014-*.png' | wc -l)" -eq 20
+          git rev-parse HEAD > ci-evidence/commit.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: da05-chapter-${{ matrix.width }}-${{ github.sha }}
+          path: |
+            ci-evidence/
+            test-results/**/*.png
+          if-no-files-found: error
+          retention-days: 14
+
+  ordinary:
+    name: Ordinary build and related unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DA05_REPORT: ci-evidence/ordinary.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run related unit and domain tests
+        run: pnpm exec vitest run src/data/textbook src/domain/textbook src/repositories/textbookRepository --reporter=json --outputFile=ci-evidence/vitest.json
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build
+      - name: Verify the ordinary learning entry on all four widths
+        run: pnpm exec playwright test --config playwright.da05-final-review.config.ts --grep 'ordinary setup'
+      - name: Verify ordinary report
+        run: |
+          node -e "const s=require('./ci-evidence/ordinary.json').stats; if(s.expected!==4 || s.skipped || s.unexpected || s.flaky) throw Error(JSON.stringify(s))"
+          git rev-parse HEAD > ci-evidence/commit.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: da05-ordinary-${{ github.sha }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 14

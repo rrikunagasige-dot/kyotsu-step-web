@@ -36,22 +36,46 @@ for (const distractor of [0, 1, 2]) {
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, response] = wrongChoices[distractor % wrongChoices.length]
       if (upcoming) await expect(item(upcoming.id)).toHaveCount(0)
-      if (index < 8) await expect(originals).toHaveCount(0)
+      if (question.id !== 'da02-09') await expect(originals).toHaveCount(0)
       if (stage) {
         await expect(figure(stage.before)).toBeVisible()
         await expect(figure(stage.after)).toHaveCount(0)
       }
-      if (index === 4) await expect(figure('extreme-comparison')).toHaveCount(0)
-      if (index === 8) await expect(figure('mean-comparison')).toHaveCount(0)
+      if (question.id === 'da02-05') await expect(figure('extreme-comparison')).toHaveCount(0)
+      if (question.id === 'da02-09') await expect(figure('mean-comparison')).toHaveCount(0)
 
+      if (question.id === 'da02-r005-first-frequency') {
+        await expect(page.getByTestId('da02-example-class-mean').locator('img[src$="/class-values-filled.svg"]')).toBeVisible()
+        await expect(page.getByTestId('textbook-formula-da02-07-class-totals')).toHaveCount(0)
+      }
+      if (question.id === 'da02-07') {
+        await expect(page.getByTestId('textbook-formula-da02-07-class-totals')).toBeVisible()
+        await expect(page.getByTestId('textbook-formula-da02-07-mean')).toHaveCount(0)
+      }
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices!.length)
-      if (index === 6) {
+      if (question.id === 'da02-r005-first-frequency') {
+        await expect(panel.getByText('度数分布表で、階級値12.5分と同じ行の人数を読もう。', { exact: true })).toBeVisible()
+      }
+      if (question.id === 'da02-07') {
+        await expect(panel.locator('.reading-choice-options--math-wide')).toBeVisible()
+        await expect(panel.locator('.katex')).toHaveCount(4)
+        for (const choice of question.choices!) {
+          const denominator = choice.split('÷').at(-1)!
+          const button = panel.getByRole('button', { name: choice, exact: true })
+          await expect(button.locator('math mfrac > :nth-child(2)')).toHaveText(denominator)
+          if (choice === '(12.5＋17.5＋22.5＋27.5)÷4') {
+            const rows = button.locator('math mfrac > :nth-child(1) mtr')
+            await expect(rows).toHaveText(['12.5+17.5', '+22.5+27.5'])
+            expect(await button.locator('.reading-choice-formula-line').evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0)
+            if (distractor === 0) await panel.screenshot({ path: testInfo.outputPath('r014-choice-da02-07.png') })
+          }
+        }
         for (const option of await panel.locator('.reading-choice-option > strong').all()) {
           expect(await option.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
         }
       }
-      if (distractor === 0 && [1, 5, 6].includes(index)) {
+      if (distractor === 0 && ['da02-02', 'da02-06', 'da02-r005-first-frequency', 'da02-07'].includes(question.id)) {
         await panel.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`before-${question.id}.png`) })
       }
@@ -64,14 +88,19 @@ for (const distractor of [0, 1, 2]) {
       await expect(hint).toContainText(question.hints[0])
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
+      if (question.id === 'da02-07') {
+        const resolved = page.getByTestId('resolved-da02-07')
+        await expect(resolved.locator('math mfrac > :nth-child(2)')).toHaveText('12')
+        if (distractor === 0) await resolved.locator('..').screenshot({ path: testInfo.outputPath('r014-resolved-da02-07.png') })
+      }
 
       if (stage) {
         await expect(figure(stage.before)).toHaveCount(0)
         await expect(figure(stage.after)).toBeVisible()
       }
-      if (index === 7) await expect(originals).toBeVisible()
-      if (distractor === 0 && [1, 4, 5, 8].includes(index)) {
-        const anchor = figure(stage?.after ?? (index === 4 ? 'extreme-comparison' : 'mean-comparison'))
+      if (question.id === 'da02-08') await expect(originals).toBeVisible()
+      if (distractor === 0 && ['da02-02', 'da02-05', 'da02-06', 'da02-09'].includes(question.id)) {
+        const anchor = figure(stage?.after ?? (question.id === 'da02-05' ? 'extreme-comparison' : 'mean-comparison'))
         await expect(anchor).toBeVisible()
         await anchor.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`after-${question.id}.png`) })
@@ -84,7 +113,17 @@ for (const distractor of [0, 1, 2]) {
       await expect(image).toHaveJSProperty('complete', true)
       expect(await image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
     }
+    if (distractor === 0) {
+      await page.evaluate(() => {
+        const key = 'kyotsu-step-store'
+        const saved = JSON.parse(localStorage.getItem(key)!)
+        const correct = saved.state.textbookProgress['math-data-analysis-da02'].answers['da02-07']
+        correct.value = correct.value.normalize('NFKC')
+        localStorage.setItem(key, JSON.stringify(saved))
+      })
+    }
     await page.reload()
+    await expect(page.getByTestId('resolved-da02-07').locator('math mfrac > :nth-child(2)')).toHaveText('12')
     await expect(page.getByTestId('resolved-da02-09')).toBeVisible()
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))

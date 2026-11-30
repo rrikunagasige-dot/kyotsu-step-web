@@ -1,24 +1,31 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { getTextbookChoices } from '../../../../domain/textbook'
+import { getTextbookChoices, isDataAnalysisGuidedItem } from '../../../../domain/textbook'
 import { textbookRepository } from '../../../../repositories/textbookRepository'
 import { mathDataAnalysisDa03Unit as unit } from './da03Lesson'
 
 const section = unit.sections[0]
+const original = section.items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
 const figure = (name: string) => readFileSync(resolve(process.cwd(), 'public/assets/math/textbook/data-analysis/da03', name + '.svg'), 'utf8')
 
 describe('DA03 spread and quartiles', () => {
-  it('registers ten choices in order and a first hint for every distractor', () => {
-    expect(section.items.map(item => item.answer)).toEqual([
+  it('registers ten original choices in order and a first hint for every distractor', () => {
+    expect(original.map(item => item.answer)).toEqual([
       '12回', '3.5回', '5.5回', '2回', '4.5', '0.5と8.5', '14だけ', '2と6',
       '範囲は小さくなり、四分位範囲は同じ', '元の記録や測定した状況を確かめる',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4])
-    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph'
+    expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4])
+    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
+    expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id)).map(item => item.id))
+      .toEqual(['da03-r005-fence-distance'])
+    expect(readingIds[readingIds.indexOf('da03-06') - 1]).toBe('da03-r005-fence-distance')
+    const example = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da03-example-outlier-fences')
+    expect(example.map(block => block.type)).toEqual(['heading', 'paragraph', 'figure'])
+    expect(example[2]).toMatchObject({ figureId: 'full-box' })
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)

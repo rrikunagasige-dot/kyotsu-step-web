@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToString } from 'katex'
 import { describe, expect, it } from 'vitest'
-import { getTextbookChoices } from '../../../../domain/textbook'
+import { getTextbookChoices, isDataAnalysisGuidedItem } from '../../../../domain/textbook'
 import { textbookRepository } from '../../../../repositories/textbookRepository'
 import { mathDataAnalysisDa04Unit as unit } from './da04Lesson'
 
@@ -12,12 +12,16 @@ const average = (values: number[]) => values.reduce((sum, value) => sum + value,
 const variance = (values: number[]) => average(values.map(value => (value - average(values)) ** 2))
 
 describe('DA04 variance and standard deviation', () => {
-  it('registers the eleven decisions, staged choice counts and distractor hints', () => {
-    expect(section.items.map(item => item.answer)).toEqual([
+  it('registers the eleven original decisions and the separate sign choice', () => {
+    const original = section.items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
+    expect(original.map(item => item.answer)).toEqual([
       '−2ページ', '0', '(4＋0＋4)÷3', '平方根をとる', '−2m²', '41/3−9＝14/3',
       '平均は1増え、分散は同じ', '−4、0、＋4', 'a倍', '2倍', '5/9倍',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4])
+    expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4])
+    const guided = section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id))
+    expect(guided).toHaveLength(1)
+    expect(guided[0]).toMatchObject({ id: 'da04-r006-shift-sign', choices: ['−', '＋'], answer: '−' })
     const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
@@ -35,6 +39,9 @@ describe('DA04 variance and standard deviation', () => {
     for (const [a, b] of [[1, 1], [2, 1], [-2, 13], [0, 13]]) {
       const transformed = base.map(value => a * value + b)
       expect(average(transformed)).toBe(a * average(base) + b)
+      for (const [index, value] of transformed.entries()) {
+        expect(value - average(transformed)).toBeCloseTo(a * (base[index] - average(base)))
+      }
       expect(variance(transformed)).toBeCloseTo(a ** 2 * variance(base))
       expect(Math.sqrt(variance(transformed))).toBeCloseTo(Math.abs(a) * Math.sqrt(variance(base)))
     }
@@ -57,10 +64,14 @@ describe('DA04 variance and standard deviation', () => {
       'da04-06-mean', 'da04-06-mean-square', 'da04-06-alternative', 'da04-06-verify',
       'da04-07-mean', 'da04-07-deviations', 'da04-07-variance',
       'da04-08-mean', 'da04-08-deviations', 'da04-08-variance', 'da04-08-standard-deviation',
-      'da04-09-new-mean', 'transformed-deviation', 'transformed-spread', 'da04-09-standard-deviation',
+      'da04-09-numeric-deviation', 'da04-09-new-mean', 'da04-09-parentheses', 'da04-09-shift-sign',
+      'da04-09-after-shift', 'transformed-deviation', 'transformed-spread', 'da04-09-standard-deviation',
       'da04-10-mean', 'da04-10-deviations', 'da04-11-conversion', 'da04-11-deviations',
     ])
     for (const formula of latex) expect(renderToString(formula, { throwOnError: true })).toContain('katex')
+    expect(section.readingFlow.find(block => block.id === 'da04-09-shift-sign')).toMatchObject({
+      parts: [{ type: 'math', latex: 'ax_i+b-am' }, { type: 'choice', itemId: 'da04-r006-shift-sign' }, { type: 'math', latex: 'b' }],
+    })
     const proof = section.readingFlow.find(block => block.type === 'formula' && block.id === 'variance-identity-line')
     expect(proof).toMatchObject({ derivationId: 'da04-variance-expand' })
     const proofLatex = proof?.type === 'formula' && proof.parts[0].type === 'math' ? proof.parts[0].latex : ''

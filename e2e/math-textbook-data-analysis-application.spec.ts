@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test'
+import { answerTextbookItem } from '../src/domain/textbook'
 import { mathDataAnalysisDa09Unit } from '../src/data/textbook/math/data-analysis/da09Lesson'
 
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da09'
@@ -10,6 +11,19 @@ const stagedFigures = new Map([
   ['da09-04', ['rows-sorted']],
 ])
 const lateFigures = Array.from(stagedFigures.values()).flat()
+
+const firstQuestion = section.items[0]
+
+async function expectVarianceEquation(target: Locator) {
+  const math = target.locator('math')
+  await expect(math).toHaveCount(1)
+  await expect(math.locator('mtable > mtr')).toHaveCount(2)
+  await expect(math.locator('mfrac > :nth-child(2)')).toHaveText(['3', '3', '3'])
+  await expect(math.locator('mtable > mtr').nth(1).locator('mo').first()).toHaveText('−')
+  await expect(math.locator('mtable > mtr').nth(1).locator('msup')).toHaveCount(1)
+  await expect(math.locator('annotation')).toContainText('\\dfrac{2+4+a}{3}')
+  await expect(target.locator('.katex-error')).toHaveCount(0)
+}
 
 for (const distractor of [0, 1, 2]) {
   test(`DA09 section practice and spreadsheets, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
@@ -45,6 +59,10 @@ for (const distractor of [0, 1, 2]) {
     await expect(equation).toHaveCount(0)
     await expect(factored).toHaveCount(0)
     await expect(reference).toHaveCount(0)
+    const introduction = page.locator('p.reading-paragraph').filter({ hasText: '3人の得点は2、4、aです。' })
+    await expect(introduction.locator('math mfrac > :nth-child(1)')).toHaveText('8')
+    await expect(introduction.locator('math mfrac > :nth-child(2)')).toHaveText('3')
+    await expect(item('da09-01')).toHaveAccessibleName(firstQuestion.prompt)
 
     for (const [index, question] of section.items.entries()) {
       const next = section.items[index + 1]
@@ -64,7 +82,27 @@ for (const distractor of [0, 1, 2]) {
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
+      if (question.id === 'da09-01') {
+        await expect(panel.locator('.reading-choice-options--math-wide')).toBeVisible()
+        const measured = await panel.getByRole('button').evaluateAll(buttons => buttons.map(button => {
+          const row = button.querySelector('.reading-choice-formula-line') as HTMLElement
+          return { numberLeft: button.firstElementChild!.getBoundingClientRect().left, overflow: row.scrollWidth - row.clientWidth }
+        }))
+        expect(new Set(measured.map(row => row.numberLeft)).size).toBe(1)
+        expect(measured.every(row => row.overflow <= 1)).toBe(true)
+        await expectVarianceEquation(panel.getByRole('button', { name: question.answer, exact: true }))
+        for (const choice of Object.keys(question.wrongChoiceHints ?? {})) {
+          const math = panel.getByRole('button', { name: choice, exact: true }).locator('math')
+          await expect(math.locator('mfrac > :nth-child(2)')).toHaveText(['3', '3'])
+          await expect(math.locator('mtable > mtr')).toHaveCount(0)
+        }
+        if (distractor === 0) await screenshot(panel, 'variance-options')
+      }
       await activate(wrongButton)
+      if (question.id === 'da09-01') {
+        await expect(equation).toHaveCount(0)
+        await expect(factored).toHaveCount(0)
+      }
       if (next) await expect(item(next.id)).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
@@ -78,7 +116,25 @@ for (const distractor of [0, 1, 2]) {
       if (question.id === 'da09-01') {
         await expect(equation).toBeVisible()
         await expect(factored).toBeVisible()
-        if (distractor === 0) await screenshot(factored, 'after-equation')
+        const settled = page.getByTestId('resolved-da09-01')
+        await expectVarianceEquation(settled)
+        const position = await settled.evaluate(el => {
+          const prose = document.createRange()
+          prose.setStart(el.parentElement!, 0)
+          prose.setEndBefore(el)
+          const expression = el.querySelector('.katex-html')!.getBoundingClientRect()
+          return { proseEnd: prose.getBoundingClientRect().bottom, formulaTop: expression.top, width: expression.width, available: el.clientWidth }
+        })
+        expect(position.formulaTop).toBeGreaterThanOrEqual(position.proseEnd - 1)
+        expect(position.width).toBeLessThanOrEqual(position.available + 1)
+        if (distractor === 0) {
+          await screenshot(settled, 'settled-variance')
+          await screenshot(factored, 'after-equation')
+        }
+      }
+      if (question.id === 'da09-02') {
+        const check = page.locator('p.reading-paragraph').filter({ hasText: 'と一致するので、求める得点は6です。' })
+        await expect(check.locator('math mfrac > :nth-child(2)')).toHaveText('3')
       }
       if (question.id === 'da09-04') {
         await expect(reference).toBeVisible()
@@ -94,6 +150,7 @@ for (const distractor of [0, 1, 2]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
     await page.reload()
     await expect(page.getByTestId('resolved-da09-04')).toBeVisible()
+    await expectVarianceEquation(page.getByTestId('resolved-da09-01'))
     await expectLoaded(figure('rows-sorted'))
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))
@@ -106,3 +163,24 @@ for (const distractor of [0, 1, 2]) {
     }
   })
 }
+
+test('DA09 restores the canonical equation for an equivalent legacy answer', async ({ page }) => {
+  const answer = firstQuestion.answer.replace('−', ' - ')
+  const saved = answerTextbookItem(undefined, mathDataAnalysisDa09Unit, firstQuestion, answer, 8)
+  expect(saved.answers[firstQuestion.id].resolved).toBe(true)
+  await page.addInitScript(({ unitId, saved }) => {
+    if (sessionStorage.getItem('da09-legacy-answer-seeded')) return
+    sessionStorage.setItem('da09-legacy-answer-seeded', 'yes')
+    localStorage.setItem('kyotsu-step-store', JSON.stringify({ state: { textbookProgress: { [unitId]: saved } }, version: 1 }))
+  }, { unitId: mathDataAnalysisDa09Unit.unitId, saved })
+  await page.goto(route)
+  await expectVarianceEquation(page.getByTestId('resolved-da09-01'))
+  await expect(page.getByTestId('textbook-item-da09-02')).toBeVisible()
+  await page.reload()
+  await expectVarianceEquation(page.getByTestId('resolved-da09-01'))
+  const stored = await page.evaluate(unitId => {
+    const { state } = JSON.parse(localStorage.getItem('kyotsu-step-store')!)
+    return state.textbookProgress[unitId].answers['da09-01']
+  }, mathDataAnalysisDa09Unit.unitId)
+  expect(stored).toEqual(saved.answers[firstQuestion.id])
+})

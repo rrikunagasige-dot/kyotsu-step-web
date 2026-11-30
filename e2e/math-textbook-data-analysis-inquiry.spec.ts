@@ -4,6 +4,7 @@ import { mathDataAnalysisDa10Unit } from '../src/data/textbook/math/data-analysi
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da10'
 const previousRoute = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da09'
 const section = mathDataAnalysisDa10Unit.sections[0]
+const populationChoice = 'da10-r011-hokkaido-2020'
 const stagedFigures = new Map([
   ['da10-02', ['census-population']],
   ['da10-03', ['population-loss']],
@@ -42,6 +43,12 @@ for (const distractor of [0, 1, 2]) {
     for (const name of lateFigures) await expect(figure(name)).toHaveCount(0)
     await expect(page.getByText(/157,119/)).toHaveCount(0)
     await expect(page.getByText(/約6.2%/)).toHaveCount(0)
+    const example = page.getByTestId('da10-example-population-loss')
+    const hole = page.getByTestId('textbook-formula-da10-03-hokkaido-hole')
+    const akitaSetup = page.getByTestId('textbook-formula-da10-03-akita-setup')
+    const hokkaido = page.getByTestId('textbook-formula-da10-03-hokkaido')
+    const akita = page.getByTestId('textbook-formula-da10-03-akita')
+    await expect(example).toHaveCount(0)
 
     for (const [index, question] of section.items.entries()) {
       const next = section.items[index + 1]
@@ -55,6 +62,26 @@ for (const distractor of [0, 1, 2]) {
       const explanationText = page.getByText(firstPart.text, { exact: explanation.parts.length === 1 })
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
+      if (question.id === populationChoice) {
+        await expect(example.getByRole('heading', { name: '例題8 減少人数を比べる', exact: true })).toBeVisible()
+        await expect(example.locator('img[src$="/census-population.svg"]')).toHaveAttribute('alt', /北海道.*5,381,733.*5,224,614.*秋田県.*1,023,119.*959,502/)
+        await expect(hole.locator('math annotation')).toHaveText('5{,}381{,}733-')
+        await expect(akitaSetup).toHaveCount(0)
+        const positions = await hole.evaluate(element => {
+          const formula = element.querySelector('.katex-html')!.getBoundingClientRect()
+          const button = element.querySelector('button')!.getBoundingClientRect()
+          return { formulaRight: formula.right, buttonLeft: button.left, sharedRow: formula.top < button.bottom && button.top < formula.bottom }
+        })
+        expect(positions.sharedRow).toBe(true)
+        expect(positions.formulaRight).toBeLessThanOrEqual(positions.buttonLeft + 1)
+        if (distractor === 0) await screenshot(example, 'population-example')
+      }
+      if (question.id === 'da10-03') {
+        await expect(hole.getByTestId(`resolved-${populationChoice}`)).toHaveText('5,224,614')
+        await expect(akitaSetup.locator('math annotation')).toHaveText('1{,}023{,}119-959{,}502')
+        await expect(hokkaido).toHaveCount(0)
+        await expect(akita).toHaveCount(0)
+      }
       if (question.id === 'da10-04') {
         await expectLoaded(figure('population-loss'))
         await expect(page.getByText(/約6.2%/)).toHaveCount(0)
@@ -65,7 +92,21 @@ for (const distractor of [0, 1, 2]) {
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
+      if (question.id === populationChoice) {
+        const optionRows = await panel.locator('button > strong').evaluateAll(labels => labels.map(label => {
+          const range = document.createRange()
+          range.selectNodeContents(label)
+          return Array.from(range.getClientRects()).filter(rect => rect.width > 0).length
+        }))
+        expect(optionRows).toEqual([1, 1, 1])
+        if (distractor === 0) await screenshot(panel, 'population-hole')
+      }
       await activate(wrongButton)
+      if (question.id === populationChoice || question.id === 'da10-03') {
+        await expect(hokkaido).toHaveCount(0)
+        await expect(akita).toHaveCount(0)
+        await expect(figure('population-loss')).toHaveCount(0)
+      }
       if (next) await expect(item(next.id)).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
@@ -76,6 +117,17 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       await expect(explanationText).toBeVisible()
+      if (question.id === populationChoice) {
+        await expect(hole.getByTestId(`resolved-${populationChoice}`)).toHaveText('5,224,614')
+        await expect(hole.getByRole('button')).toHaveCount(0)
+        if (distractor === 0) await screenshot(akitaSetup, 'population-setup')
+      }
+      if (question.id === 'da10-03') {
+        await expect(hokkaido.locator('math annotation')).toContainText('157{,}119')
+        await expect(akita.locator('math annotation')).toContainText('63{,}617')
+        await expect(figure('population-loss-rate')).toHaveCount(0)
+        if (distractor === 0) await screenshot(hokkaido, 'population-results')
+      }
       for (const name of after) {
         const image = figure(name)
         await expectLoaded(image)

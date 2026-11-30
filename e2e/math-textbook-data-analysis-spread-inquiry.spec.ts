@@ -4,6 +4,8 @@ import { mathDataAnalysisDa12Unit } from '../src/data/textbook/math/data-analysi
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da12'
 const previousRoute = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da11'
 const section = mathDataAnalysisDa12Unit.sections[0]
+const distanceGuide = 'da12-r012-distance-from-one'
+const squareGuide = 'da12-r012-six-squared'
 const stagedFigures = new Map([
   ['da12-01', ['distance-from-three']],
   ['da12-02', ['distance-from-one']],
@@ -45,6 +47,35 @@ for (const distractor of [0, 1, 2]) {
 
     for (const [index, question] of section.items.entries()) {
       const next = section.items[index + 1]
+      if (question.id === distanceGuide || question.id === squareGuide) {
+        const isDistance = question.id === distanceGuide
+        const frame = page.getByTestId(isDistance ? 'da12-example-mean-distance' : 'da12-example-squared-distance')
+        const expectedTitle = isDistance ? '例題9 距離を平均する' : '例題10 距離を二乗する'
+        await expect(frame.getByRole('heading', { name: expectedTitle, exact: true })).toBeVisible()
+        if (isDistance) {
+          await expectLoaded(frame.locator('img[src$="/points-and-center.svg"]'))
+        } else {
+          await expect(frame.getByText('基準3からの距離は2、2、4。', { exact: true })).toBeVisible()
+          await expect(frame.getByText('基準1からの距離は0、0、6。', { exact: true })).toBeVisible()
+        }
+        const formula = page.getByTestId(isDistance ? 'textbook-formula-da12-01-first-distance' : 'textbook-formula-da12-03-first-square')
+        await expect(formula.locator('math annotation')).toHaveText(isDistance ? '\\lvert1-3\\rvert=' : '6^2=')
+        expect(await formula.evaluate(element => {
+          const text = element.querySelector('.katex-html')!.getBoundingClientRect()
+          const button = element.querySelector('button')!.getBoundingClientRect()
+          return text.top < button.bottom && button.top < text.bottom && text.right <= button.left + 1
+        })).toBe(true)
+        if (distractor === 0) await screenshot(formula, isDistance ? 'distance-formula' : 'square-formula')
+      }
+      if (question.id === 'da12-01') {
+        await expect(page.getByTestId('textbook-formula-da12-01-average-setup').locator('math mfrac')).toBeAttached()
+        await expect(page.getByTestId('textbook-formula-da12-01-average')).toHaveCount(0)
+      }
+      if (question.id === 'da12-03') {
+        await expect(page.getByTestId('textbook-formula-da12-03-base-three-setup').locator('math mfrac')).toBeAttached()
+        await expect(page.getByTestId('textbook-formula-da12-03-base-one-setup').locator('math mfrac')).toBeAttached()
+        await expect(page.getByTestId('textbook-formula-da12-03-compare')).toHaveCount(0)
+      }
       const after = stagedFigures.get(question.id) ?? []
       const panel = page.getByTestId(`inline-choice-panel-${question.id}`)
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
@@ -61,6 +92,10 @@ for (const distractor of [0, 1, 2]) {
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
+      if (question.id === 'da12-01') {
+        await expect(panel.getByRole('button', { name: '8/3', exact: true }).locator('math mfrac')).toBeAttached()
+        if (distractor === 0) await screenshot(panel, 'distance-fraction-choice')
+      }
       await activate(wrongButton)
       if (next) await expect(item(next.id)).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
@@ -72,7 +107,10 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       await expect(explanationText).toBeVisible()
-      if (question.id === 'da12-01') await expect(figure('points-and-center')).toHaveCount(0)
+      if (question.id === 'da12-01') {
+        await expect(figure('points-and-center')).toHaveCount(0)
+        await expect(page.getByTestId('resolved-da12-01').locator('math mfrac')).toBeAttached()
+      }
       if (question.id === 'da12-04' && distractor === 0) await screenshot(explanationText, 'after-choose-measure')
       for (const name of after) {
         const image = figure(name)
@@ -87,7 +125,8 @@ for (const distractor of [0, 1, 2]) {
     await expectLoaded(figure('mean-comparison'))
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))
-    await expect(item('da12-01')).toBeVisible()
+    await expect(item(distanceGuide)).toBeVisible()
+    await expect(item('da12-01')).toHaveCount(0)
     await expect(item('da12-02')).toHaveCount(0)
     for (const name of lateFigures) await expect(figure(name)).toHaveCount(0)
     if (distractor === 0) {

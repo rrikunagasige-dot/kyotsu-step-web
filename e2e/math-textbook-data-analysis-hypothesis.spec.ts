@@ -15,6 +15,35 @@ const coinRule = 'ここでは『表が観測結果以上に多い確率が公�
 const cardRule = 'カードの有無は各人の達成結果に影響しない、と仮定します。'
 
 
+type ExpectedDisplay = readonly [math: string | null, ...labels: string[]]
+const approvedDisplay: Record<string, Record<string, ExpectedDisplay>> = {
+  'da08-01': {
+    "表の確率は1": ["1", "表の確率は"],
+    "各回の表の確率は1/2で、互いに独立": ["\\dfrac{1}{2}", "各回の表の確率は", "で、互いに独立"],
+  },
+  'da08-05': {
+    "1/16なので保留": ["\\dfrac{1}{16}", "なので保留"],
+    "2/32なので保留": ["\\dfrac{2}{32}", "なので保留"],
+    "硬貨が必ず表だと証明した": [null, "硬貨が必ず表だと証明した"],
+    "1/32なので棄却する": ["\\dfrac{1}{32}", "なので棄却する"],
+  },
+}
+
+const expectApprovedDisplay = async (element: Locator, [math, ...labels]: ExpectedDisplay) => {
+  await expect(element.locator('math annotation')).toHaveText(math ? [math] : [])
+  for (const label of labels) await expect(element).toContainText(label)
+  const fits = await element.evaluate(root => {
+    const container = root.querySelector('strong') ?? root
+    const boundary = root.tagName === 'BUTTON'
+      ? container.getBoundingClientRect() : { left: 0, right: window.innerWidth }
+    return Array.from(container.querySelectorAll('.katex-html')).every(part => {
+      const rect = part.getBoundingClientRect()
+      return rect.left >= boundary.left - 1 && rect.right <= boundary.right + 1
+    })
+  })
+  expect(fits).toBe(true)
+}
+
 for (const distractor of [0, 1, 2]) {
   test(`DA08 hypothesis testing, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
     const activate = async (target: Locator) => {
@@ -43,7 +72,11 @@ for (const distractor of [0, 1, 2]) {
     await page.goto(route)
     await expect(page.getByRole('heading', { name: '仮説検定の考え方', exact: true })).toBeVisible()
     for (const name of lateFigures) await expect(figure(name)).toHaveCount(0)
-    const firstCoinResult = page.getByText(/4回投げると全て表でした。/)
+    const firstCoinResult = page.getByTestId('da08-example-four-tosses')
+    const product = page.getByTestId('textbook-formula-da08-03-product')
+    const exponent = page.getByTestId('textbook-formula-da08-03-exponent-hole')
+    const probability = page.getByTestId('textbook-formula-da08-03-four-probability')
+    const threshold = page.getByTestId('textbook-formula-da08-04-threshold')
     await expect(firstCoinResult).toHaveCount(0)
     await expect(page.getByText(coinRule)).toHaveCount(0)
     await expect(page.getByText(cardRule)).toHaveCount(0)
@@ -52,10 +85,24 @@ for (const distractor of [0, 1, 2]) {
       const next = section.items[index + 1]
       const after = stagedFigures.get(question.id) ?? []
       if (question.id === 'da08-02') await expect(firstCoinResult).toHaveCount(0)
-      if (question.id === 'da08-03') {
+      if (question.id === 'da08-r008-coin-exponent') {
         await expect(page.getByText(coinRule)).toBeVisible()
-        await expect(firstCoinResult).toBeVisible()
-        if (distractor === 0) await screenshot(page.getByText(coinRule), 'before-four-tosses')
+        await expect(firstCoinResult.getByRole('heading', { name: '例題7 4回とも表になる確率' })).toBeVisible()
+        await expect(firstCoinResult).toContainText('表がこれ以上多い結果はない')
+        await expect(product.locator('.katex-mathml mfrac')).toHaveCount(5)
+        await expect(exponent.locator('.katex-mathml')).toContainText('k=')
+        await expect(probability).toHaveCount(0)
+        await expect(threshold).toHaveCount(0)
+        await expect(figure('four-tosses')).toHaveCount(0)
+        if (distractor === 0) {
+          await screenshot(firstCoinResult, 'before-four-tosses')
+          await screenshot(exponent, 'exponent-blank')
+        }
+      }
+      if (question.id === 'da08-03') {
+        await expect(exponent.getByTestId('resolved-da08-r008-coin-exponent')).toContainText('4')
+        await expect(exponent.getByRole('button')).toHaveCount(0)
+        await expect(probability).toHaveCount(0)
       }
       if (question.id === 'da08-06') {
         await expect(page.getByText(cardRule)).toBeVisible()
@@ -76,7 +123,38 @@ for (const distractor of [0, 1, 2]) {
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
+      const display = approvedDisplay[question.id]
+      if (display) {
+        for (const [choice, parts] of Object.entries(display)) {
+          const card = panel.getByRole('button', { name: choice, exact: true })
+          await expectApprovedDisplay(card, parts)
+          expect(await card.locator('strong').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+        }
+        if (distractor === 0) await panel.screenshot({ path: testInfo.outputPath('r014-choice-' + question.id + '.png') })
+      }
+      if (question.id === 'da08-01') {
+        const choice = panel.getByRole('button', { name: question.answer, exact: true })
+        const phrase = choice.getByText('で、互いに独立', { exact: true })
+        expect(await phrase.evaluate(element => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return Array.from(range.getClientRects()).filter(rect => rect.width > 0).length
+        })).toBe(1)
+      }
+      if (question.id === 'da08-03') {
+        for (const [value, numerator, denominator] of [['1/16', '1', '16'], ['1/4', '1', '4'], ['2/16', '2', '16']]) {
+          const fraction = panel.getByRole('button', { name: value, exact: true }).locator('.katex-mathml mfrac')
+          await expect(fraction.locator('> :nth-child(1)')).toHaveText(numerator)
+          await expect(fraction.locator('> :nth-child(2)')).toHaveText(denominator)
+        }
+        if (distractor === 0) await screenshot(panel, 'fraction-choices')
+      }
       await activate(wrongButton)
+      if (question.id === 'da08-03' || question.id === 'da08-r008-coin-exponent') {
+        await expect(probability).toHaveCount(0)
+        await expect(threshold).toHaveCount(0)
+        await expect(figure('four-tosses')).toHaveCount(0)
+      }
       if (next) await expect(item(next.id)).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
@@ -86,7 +164,26 @@ for (const distractor of [0, 1, 2]) {
       await expect(hint).toContainText(question.hints[0])
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
+      if (display) {
+        const resolved = page.getByTestId('resolved-' + question.id)
+        await expectApprovedDisplay(resolved, display[question.answer])
+        if (distractor === 0) await resolved.locator('..').screenshot({ path: testInfo.outputPath('r014-resolved-' + question.id + '.png') })
+      }
       await expect(explanationText).toBeVisible()
+      if (question.id === 'da08-03') {
+        const resolved = page.getByTestId('resolved-da08-03').locator('.katex-mathml mfrac')
+        await expect(resolved.locator('> :nth-child(1)')).toHaveText('1')
+        await expect(resolved.locator('> :nth-child(2)')).toHaveText('16')
+        await expect(probability.locator('.katex-mathml mtable mtr')).toHaveCount(3)
+        await expect(probability.locator('.katex-mathml')).toContainText('6.25%')
+        const equalsPositions = await probability.locator('.katex-html .mrel').evaluateAll(
+          elements => elements.map(element => element.getBoundingClientRect().left),
+        )
+        expect(equalsPositions).toHaveLength(3)
+        expect(Math.max(...equalsPositions) - Math.min(...equalsPositions)).toBeLessThanOrEqual(1)
+        await expect(threshold).toHaveCount(0)
+        if (distractor === 0) await screenshot(probability, 'probability-calculation')
+      }
       if (question.id === 'da08-06') await expect(figure('card-counts')).toHaveCount(0)
       for (const name of after) {
         const image = figure(name)
@@ -96,7 +193,12 @@ for (const distractor of [0, 1, 2]) {
     }
     await expect(page.getByTestId('textbook-unit-complete')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+    await expect(page.locator('.katex-error')).toHaveCount(0)
     await page.reload()
+    for (const [id, display] of Object.entries(approvedDisplay)) {
+      const question = section.items.find(entry => entry.id === id)!
+      await expectApprovedDisplay(page.getByTestId('resolved-' + id), display[question.answer])
+    }
     await expect(page.getByTestId('resolved-da08-07')).toBeVisible()
     await expectLoaded(figure('allocation-result'))
     page.once('dialog', dialog => dialog.accept())

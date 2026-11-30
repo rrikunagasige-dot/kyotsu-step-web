@@ -1,9 +1,14 @@
+import { useState } from 'react'
 import { InlineMath } from 'react-katex'
 import type { TextbookUnitProgress } from '../../domain/textbook'
 import { isTextbookItemResolved } from '../../domain/textbook'
 import { normalizeTextbookMath } from '../../domain/textbookMath'
-import { textbookDisplayLines } from '../../domain/textbookDisplayLines'
+import { dataAnalysisChoiceDisplay, textbookDisplayLines } from '../../domain/textbookDisplayLines'
 import type { TextbookReadingBlock, TextbookSection } from '../../domain/textbookSchema'
+import { ConstructionMathRow, NeutralFrameProbe, type AxisMathRow, type NeutralFramePlan } from './ConstructionMathRow'
+import { MathAxisSlot } from './MathAxisSlot'
+import type { FrameEnvelope } from './axisGeometry'
+import './construction-math-axis.css'
 
 type FormulaBlock = Extract<TextbookReadingBlock, { type: 'formula' }>
 
@@ -12,6 +17,81 @@ type Props = {
   section: TextbookSection
   progress: TextbookUnitProgress | undefined
   onOpen: (itemId: string) => void
+  activeItemId?: string | null
+}
+
+function Da01AxisFormula({ block, rows, plan }: { block: FormulaBlock; rows: AxisMathRow[]; plan: NeutralFramePlan }) {
+  const [envelope, setEnvelope] = useState<FrameEnvelope>()
+  return (
+    <div className="reading-formula-line reading-da01-axis n08-axis-reader" data-testid={'textbook-formula-' + block.id} data-latex-status="ok">
+      <NeutralFrameProbe plan={plan} onMeasure={setEnvelope} />
+      {envelope && <ConstructionMathRow id={block.id} rows={rows} envelope={envelope} number={block.equationNumber} />}
+    </div>
+  )
+}
+
+function Da01DenominatorFormula({ block, section, progress, onOpen, activeItemId }: Props) {
+  const item = section.items.find(({ id }) => id === block.denominatorChoiceId)
+  const numerator = block.parts.find(part => part.type === 'math')
+  if (!item || !numerator) return null
+
+  const record = progress?.answers[item.id]
+  const resolved = isTextbookItemResolved(item, record)
+  const slot = resolved
+    ? <span data-testid={'resolved-' + item.id}><InlineMath math={normalizeTextbookMath(record?.value ?? item.answer)} /></span>
+    : <span className="reading-da01-denominator-slot" data-testid={'textbook-item-' + item.id}>
+        <MathAxisSlot parentId={block.id} partId={item.id} label={item.prompt} panelId={'inline-choice-panel-' + item.id}
+          active={activeItemId === item.id} wrong={Boolean(record)} onActivate={() => onOpen(item.id)} />
+      </span>
+  const fraction = <span className="reading-da01-fraction">
+    <span><InlineMath math={numerator.latex} /></span>
+    <span>{slot}</span>
+  </span>
+  const phantomRelation = '\\phantom{=}'
+  const plan: NeutralFramePlan = {
+    id: block.id,
+    left: [[{ kind: 'math', latex: numerator.latex }],
+      [{ kind: 'part', partRef: item.id, candidates: item.choices ?? [item.answer] }]],
+    relation: [[{ kind: 'math', latex: phantomRelation }]],
+    right: [],
+  }
+  const rows: AxisMathRow[] = [{
+    id: block.id + '-row',
+    sourceNodeId: block.id,
+    left: fraction,
+    relation: <InlineMath math={phantomRelation} />,
+    right: null,
+  }]
+  return <Da01AxisFormula block={block} rows={rows} plan={plan} />
+}
+
+// Only the explicitly numbered DA01 blocks use aligned display rows.
+function da01EquationRows(latex: string) {
+  return latex.replace(/^\\begin\{aligned\}|\\end\{aligned\}$/g, '').split('\\\\').map(line => {
+    const row = line.trim()
+    const [, left = '', relation = '', right = ''] = /^(.*?)&?(=|\\approx)\s*(.+)$/.exec(row) ?? []
+    if (relation) return { left: left.trim(), relation, right }
+    return { left: row, relation: '\\phantom{=}', right: '' }
+  })
+}
+
+function Da01NumberedFormula({ block, latex }: { block: FormulaBlock; latex: string }) {
+  const equations = da01EquationRows(latex)
+  const plan: NeutralFramePlan = {
+    id: block.id,
+    left: equations.map(({ left }) => left ? [{ kind: 'math', latex: left }] : []),
+    relation: equations.map(({ relation }) => [{ kind: 'math', latex: relation }]),
+    right: equations.map(({ right }) => right ? [{ kind: 'math', latex: right }] : []),
+  }
+  const rows: AxisMathRow[] = equations.map(({ left, relation, right }, index) => ({
+    id: block.id + '-row-' + (index + 1),
+    sourceNodeId: block.id,
+    left: left && <InlineMath math={left} />,
+    relation: <InlineMath math={relation} />,
+    right: right && <InlineMath math={right} />,
+    continuation: index > 0 && !left,
+  }))
+  return <Da01AxisFormula block={block} rows={rows} plan={plan} />
 }
 
 // Display-only: one solved coefficient of 1 immediately before the simple factor x+….
@@ -33,7 +113,14 @@ function isSolvedUnitCoefficientBeforeX(
   return isTextbookItemResolved(item, record) && (record?.value ?? item.answer) === '1'
 }
 
-export function TextbookFormula({ block, section, progress, onOpen }: Props) {
+export function TextbookFormula(props: Props) {
+  const { block, section, progress, onOpen } = props
+  if (block.denominatorChoiceId) return <Da01DenominatorFormula {...props} />
+  const firstPart = block.parts[0]
+  if (block.equationNumber !== undefined && firstPart?.type === 'math') {
+    return <Da01NumberedFormula block={block} latex={firstPart.latex} />
+  }
+
   const n12Formula = section.items.some((item) => item.id === 'n12-01')
   return (
     <div
@@ -83,6 +170,7 @@ export function TextbookFormula({ block, section, progress, onOpen }: Props) {
           if (resolved) {
             const value = record?.value ?? item.answer
             const showCoefficientAsX = isSolvedUnitCoefficientBeforeX(block, index, section, progress)
+            const displayPart = item.id === 'da04-05' ? dataAnalysisChoiceDisplay(item.id, item.answer)?.[0] : undefined
             return (
               <span
                 className="reading-formula-answer"
@@ -90,7 +178,9 @@ export function TextbookFormula({ block, section, progress, onOpen }: Props) {
                 aria-label={showCoefficientAsX ? '係数は1（式ではx）' : undefined}
                 key={key}
               >
-                {item.answerType === 'formula'
+                {displayPart && 'math' in displayPart
+                  ? <InlineMath math={displayPart.math} />
+                  : item.answerType === 'formula'
                   ? (() => {
                     const lines = textbookDisplayLines(item.id, value)
                     return lines.length > 1
@@ -98,7 +188,7 @@ export function TextbookFormula({ block, section, progress, onOpen }: Props) {
                           {lines.map((line, i) =>
                             <span key={i}><InlineMath math={normalizeTextbookMath(line)} /></span>)}
                         </span>
-                      : <InlineMath math={showCoefficientAsX ? 'x' : normalizeTextbookMath(value)} />
+                      : <InlineMath math={showCoefficientAsX ? 'x' : normalizeTextbookMath(lines[0] ?? value)} />
                   })()
                   : value}
               </span>

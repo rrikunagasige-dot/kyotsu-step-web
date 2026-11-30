@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa06Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da06',
-  revision: 1,
+  revision: 2,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -192,29 +192,74 @@ const rawDa06Unit = {
       },
       { id: 'r-definition', type: 'formula', parts: [{ type: 'math', latex: "r=\\frac{s_{xy}}{s_xs_y}" }] },
       {
-        id: 'ask-da06-04', type: 'paragraph', parts: [
-          { type: 'text', text: "共分散が1/3、xとyの分散がそれぞれ2/3です。相関係数はいくつですか？" },
+        id: 'da06-example-correlation-heading', type: 'heading', exampleFrameId: 'da06-example-correlation',
+        text: "例題6　標準偏差から相関係数を求める",
+      },
+      {
+        id: 'da06-example-correlation-prompt', type: 'paragraph', exampleFrameId: 'da06-example-correlation', parts: [
+          { type: 'text', text: "共分散は " },
+          { type: 'math', latex: "\\frac{1}{3}" },
+          { type: 'text', text: "、横と縦の分散はそれぞれ " },
+          { type: 'math', latex: "\\frac{2}{3}" },
+          { type: 'text', text: " です。共分散を両方の標準偏差の積で割って、相関係数を求めましょう。" },
+        ],
+      },
+      {
+        id: 'da06-04-standard-deviation-intro', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
+          { type: 'text', text: "分散から標準偏差を求めるには、分散の非負の平方根を取ります。" },
+        ],
+      },
+      {
+        id: 'da06-04-standard-deviations', type: 'formula', derivationId: 'da06-04-calculation', parts: [
+          { type: 'math', latex: "s_x=s_y=\\sqrt{\\frac{2}{3}}" },
+        ],
+      },
+      {
+        id: 'da06-04-denominator-prompt', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
+          { type: 'text', text: "相関係数の分母は、二つの標準偏差の積です。分母はいくつですか？" },
+        ],
+      },
+      {
+        id: 'da06-04-denominator-hole', type: 'formula', derivationId: 'da06-04-calculation', parts: [
+          { type: 'math', latex: "s_xs_y=" },
+          { type: 'choice', itemId: 'da06-r007-denominator' },
+        ],
+      },
+      {
+        id: 'da06-04-positive-denominator', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
+          { type: 'text', text: "どちらの標準偏差も正なので、その積で割れます。" },
+        ],
+      },
+      {
+        id: 'da06-04-denominator', type: 'formula', derivationId: 'da06-04-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}s_xs_y&=\\sqrt{\\frac{2}{3}}\\cdot\\sqrt{\\frac{2}{3}}\\\\&=\\frac{2}{3}\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'ask-da06-04', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
+          { type: 'text', text: "共分散が " },
+          { type: 'math', latex: "\\frac{1}{3}" },
+          { type: 'text', text: "、" },
+          { type: 'math', latex: "x,y" },
+          { type: 'text', text: " の分散がそれぞれ " },
+          { type: 'math', latex: "\\frac{2}{3}" },
+          { type: 'text', text: " です。相関係数はいくつですか？" },
           { type: 'choice', itemId: 'da06-04' },
         ],
       },
       {
         id: 'explain-da06-04', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
-          { type: 'text', text: "分母には二つの分散の平方根を掛けたものを入れます。" },
-        ],
-      },
-      {
-        id: 'da06-04-denominator', type: 'formula', derivationId: 'da06-04-calculation', parts: [
-          { type: 'math', latex: "\\sqrt{\\frac23}\\cdot\\sqrt{\\frac23}=\\frac23" },
+          { type: 'text', text: "分子に共分散、分母に標準偏差の積を入れます。分数で割るので、その逆数を掛けます。" },
         ],
       },
       {
         id: 'da06-04-ratio', type: 'formula', derivationId: 'da06-04-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}r&=\\frac{1/3}{2/3}\\\\&=\\frac13\\cdot\\frac32\\\\&=\\frac12\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}r&=\\frac{\\frac{1}{3}}{\\frac{2}{3}}\\\\&=\\frac{1}{3}\\cdot\\frac{3}{2}\\\\&=\\frac{1}{2}\\end{aligned}" },
         ],
       },
       {
         id: 'da06-04-result', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
-          { type: 'text', text: "相関係数は1/2です。正の符号は右上がりの方向を表します。" },
+          { type: 'text', text: "正の符号は、点が全体として右上がりに並ぶ傾向を表します。" },
         ],
       },
       { id: 'compare-strength', type: 'figure', figureId: 'compare-strength' },
@@ -476,6 +521,17 @@ const rawDa06Unit = {
           "10,000倍になる": "積の二つの要素のうち、倍率がかかるのはどちらですか。",
         },
         hints: ["各項はxの偏差とyの偏差を一つずつ掛けています。"],
+      },
+      {
+        id: 'da06-r007-denominator', label: "二つの標準偏差を掛けて分母を求める",
+        prompt: "相関係数の分母は、二つの標準偏差の積です。分母はいくつですか？", answer: "2/3", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["2/3", "4/9", "√(2/3)"],
+        wrongChoiceHints: {
+          "4/9": "掛けるのは分散そのものではありません。それぞれの分散の平方根を取りましょう。",
+          "√(2/3)": "これは一方の標準偏差です。横と縦の標準偏差を一つずつ掛けましょう。",
+        },
+        hints: ["同じ正の数の平方根どうしを掛けます。根号の中の数と積を比べましょう。"],
       },
       {
         id: 'da06-04', label: "共分散を標準偏差の積で割る",

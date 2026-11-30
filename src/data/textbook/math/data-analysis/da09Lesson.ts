@@ -60,12 +60,16 @@ const rawDa09Unit = {
       { id: 'recover-score', type: 'heading', text: "分散から一つの得点を求める" },
       {
         id: 'score-start', type: 'paragraph', parts: [
-          { type: 'text', text: "3人の得点は2、4、aです。a＞4で、得点の分散は8/3です。分散から未知の得点を探します。" },
+          { type: 'text', text: "3人の得点は2、4、aです。a＞4で、得点の分散は" },
+          { type: 'math', latex: "\\frac{8}{3}" },
+          { type: 'text', text: "です。分散から未知の得点を探します。" },
         ],
       },
       {
         id: 'ask-da09-01', type: 'paragraph', parts: [
-          { type: 'text', text: "得点が2、4、aで、分散が8/3になる式はどれですか？" },
+          { type: 'text', text: "得点が2、4、aで、分散が" },
+          { type: 'math', latex: "\\frac{8}{3}" },
+          { type: 'text', text: "になる式はどれですか？" },
           { type: 'choice', itemId: 'da09-01' },
         ],
       },
@@ -142,7 +146,9 @@ const rawDa09Unit = {
       },
       {
         id: 'da09-02-result', type: 'paragraph', derivationId: 'da09-02-calculation', parts: [
-          { type: 'text', text: "元の分散8/3と一致するので、求める得点は6です。" },
+          { type: 'text', text: "元の分散" },
+          { type: 'math', latex: "\\frac{8}{3}" },
+          { type: 'text', text: "と一致するので、求める得点は6です。" },
         ],
       },
       { id: 'variance-check', type: 'figure', figureId: 'variance-check' },

@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa02Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da02',
-  revision: 1,
+  revision: 2,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -210,16 +210,30 @@ const rawDa02Unit = {
           { type: 'text', text: "といいます。" },
         ],
       },
-      { id: 'class-values-complete', type: 'figure', figureId: 'class-values-filled' },
       {
-        id: 'ask-da02-07', type: 'paragraph', parts: [
-          { type: 'text', text: "12.5、17.5、22.5、27.5分を階級値に使うとき、最初のクラスの平均を見積もる式はどれですか？" },
-          { type: 'choice', itemId: 'da02-07' },
+        id: 'da02-example-class-mean-heading', type: 'heading', exampleFrameId: 'da02-example-class-mean',
+        text: "例題3　階級値から平均を見積もる",
+      },
+      {
+        id: 'da02-example-class-mean-prompt', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', parts: [
+          { type: 'text', text: "最初のクラスの通学時間を、度数分布表から見積もります。それぞれの階級に入る人の通学時間を、その階級値で代表させます。" },
+        ],
+      },
+      { id: 'class-values-complete', type: 'figure', figureId: 'class-values-filled', exampleFrameId: 'da02-example-class-mean' },
+      {
+        id: 'da02-07-first-frequency-intro', type: 'paragraph', derivationId: 'da02-07-calculation', parts: [
+          { type: 'text', text: "まず、10分以上15分未満の行を見ます。この行では1人の通学時間を12.5分と見積もります。12.5分を何人分として掛けますか？" },
+        ],
+      },
+      {
+        id: 'da02-07-first-frequency', type: 'formula', derivationId: 'da02-07-calculation', parts: [
+          { type: 'math', latex: "12.5\\times" },
+          { type: 'choice', itemId: 'da02-r005-first-frequency' },
         ],
       },
       {
         id: 'explain-da02-07', type: 'paragraph', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "各階級の全員をその階級値で置き換え、階級値に人数を掛けます。" },
+          { type: 'text', text: "12.5分と見積もった2人の合計は25分です。残りも、表の同じ行にある階級値と人数を掛けます。" },
         ],
       },
       {
@@ -228,23 +242,39 @@ const rawDa02Unit = {
         ],
       },
       {
+        id: 'da02-07-subtotals', type: 'paragraph', derivationId: 'da02-07-calculation', parts: [
+          { type: 'text', text: "4階級の見積もりを合わせます。" },
+        ],
+      },
+      {
+        id: 'da02-07-combined-total', type: 'formula', derivationId: 'da02-07-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}&25+52.5+112.5+55\\\\&=245\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da02-07-average-intro', type: 'paragraph', derivationId: 'da02-07-calculation', parts: [
+          { type: 'text', text: "合わせると245分です。この合計を1人あたりに直すには、何で割ればよいでしょうか？" },
+        ],
+      },
+      {
+        id: 'ask-da02-07', type: 'paragraph', derivationId: 'da02-07-calculation', parts: [
+          { type: 'text', text: "12.5、17.5、22.5、27.5分を階級値に使うとき、最初のクラスの平均を見積もる式はどれですか？" },
+          { type: 'choice', itemId: 'da02-07' },
+        ],
+      },
+      {
         id: 'da02-07-estimate', type: 'paragraph', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "四つの階級の分を足すと、見積もった合計は245分です。これを全12人で割ります。" },
+          { type: 'text', text: "245分は4つの階級を合わせた見積もりです。表の合計12人で割ると、1人あたりの時間になります。" },
         ],
       },
       {
         id: 'da02-07-mean', type: 'formula', derivationId: 'da02-07-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}25+52.5&=77.5\\\\112.5+55&=167.5\\\\77.5+167.5&=245\\\\\\frac{245}{12}&\\approx20.42\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}&\\frac{245}{12}\\\\&=20.4166\\ldots\\\\&\\approx20.42\\end{aligned}" },
         ],
       },
       {
         id: 'da02-07-result', type: 'paragraph', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "平均は約20.42分と見積もれます。" },
-        ],
-      },
-      {
-        id: 'weighted-products', type: 'paragraph', parts: [
-          { type: 'text', text: "階級ごとの見積りは、12.5分×2人で25分、17.5分×3人で52.5分、22.5分×5人で112.5分、27.5分×2人で55分です。" },
+          { type: 'text', text: "区間内の実際の通学時間を階級値で代表させたので、約20.42分は見積もりです。" },
         ],
       },
       {
@@ -398,6 +428,17 @@ const rawDa02Unit = {
           "5分": "5は区間の幅です。真ん中の位置とは区別しましょう。",
         },
         hints: ["20と25を足して2で割りましょう。"],
+      },
+      {
+        id: 'da02-r005-first-frequency', label: "最初の階級の度数を表から読む",
+        prompt: "12.5分を何人分として掛けますか？", answer: "2", answerType: 'number',
+        purpose: 'graph-reading', scaffoldLevel: 'light', choices: ["2", "3", "4", "12"],
+        wrongChoiceHints: {
+          "3": "3人は隣の階級です。12.5分と同じ行を見ましょう。",
+          "4": "4は表の階級の数です。この行の度数を読みましょう。",
+          "12": "12は表全体の人数です。いま使うのは最初の行の度数です。",
+        },
+        hints: ["いま考えている階級の行で、階級値と度数を横に見比べましょう。"],
       },
       {
         id: 'da02-07', label: "人数を反映して平均を見積もる",

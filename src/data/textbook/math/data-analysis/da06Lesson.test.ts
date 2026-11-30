@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToString } from 'katex'
 import { describe, expect, it } from 'vitest'
-import { getTextbookChoices } from '../../../../domain/textbook'
+import { getTextbookChoices, isDataAnalysisGuidedItem } from '../../../../domain/textbook'
+import { normalizeTextbookMath } from '../../../../domain/textbookMath'
+import { textbookDisplayLines } from '../../../../domain/textbookDisplayLines'
 import { textbookRepository } from '../../../../repositories/textbookRepository'
 import { mathDataAnalysisDa06Unit as unit } from './da06Lesson'
 
@@ -17,15 +19,20 @@ function correlation(xs: number[], ys: number[]) {
 }
 
 describe('DA06 covariance and correlation', () => {
-  it('preserves ten ordered decisions, choices and targeted distractor hints', () => {
-    expect(section.items.map(item => item.answer)).toEqual([
+  it('preserves ten ordered original decisions and adds the denominator step', () => {
+    const original = section.items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
+    expect(original.map(item => item.answer)).toEqual([
       '1', '1/3', '100倍になる', '1/2', '−0.9', '0になり、相関係数を定義できない', '同じ値', '−1/2', 'rは1以下', 'すべて0',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4])
-    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph'
+    expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4])
+    expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id))).toEqual([
+      expect.objectContaining({ id: 'da06-r007-denominator', choices: ['2/3', '4/9', '√(2/3)'], answer: '2/3' }),
+    ])
+    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
+    expect(readingIds.slice(3, 5)).toEqual(['da06-r007-denominator', 'da06-04'])
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
@@ -67,13 +74,26 @@ describe('DA06 covariance and correlation', () => {
     const formulaIds = section.readingFlow.filter(block => block.type === 'formula').map(block => block.id)
     expect(formulaIds).toEqual([
       'da06-coordinate-means', 'da06-01-deviations', 'da06-01-product', 'da06-02-average',
-      'da06-03-scale-deviation', 'da06-03-covariance', 'r-definition', 'da06-04-denominator', 'da06-04-ratio',
+      'da06-03-scale-deviation', 'da06-03-covariance', 'r-definition', 'da06-04-standard-deviations',
+      'da06-04-denominator-hole', 'da06-04-denominator', 'da06-04-ratio',
       'da06-05-magnitudes', 'da06-06-denominator', 'da06-07-product', 'da06-07-denominator',
       'da06-08-deviation', 'da06-08-ratio', 'standardized-deviations', 'da06-09-u-square', 'da06-09-uv',
       'standardized-moments', 'square-difference-mean', 'da06-09-upper', 'da06-09-square-sum',
       'da06-09-lower', 'square-sum-and-bound', 'da06-10-zero-mean', 'da06-10-line',
     ])
     for (const formula of latex) expect(renderToString(formula, { throwOnError: true })).toContain('katex')
+  })
+
+  it('renders the original and added fraction choices with their math markup', () => {
+    for (const id of ['da06-r007-denominator', 'da06-04']) {
+      const item = section.items.find(candidate => candidate.id === id)!
+      for (const choice of getTextbookChoices(unit, item)) {
+        const [latex] = textbookDisplayLines(id, choice)
+        const math = renderToString(normalizeTextbookMath(latex), { throwOnError: true, strict: 'error' })
+        expect(math).toContain('<mfrac>')
+        if (choice.startsWith('√')) expect(math).toContain('<msqrt>')
+      }
+    }
   })
 
   it('can open the review unit directly while preserving both existing catalogs', async () => {

@@ -9,11 +9,12 @@ const svg = (name: string) => readFileSync(`public/assets/math/textbook/data-ana
 
 describe('DA08 the idea of hypothesis testing', () => {
   it('uses the approved answers, choices and error-specific hints', () => {
+    expect(unit.revision).toBe(2)
     expect(section.items.map(item => item.answer)).toEqual([
-      '各回の表の確率は1/2で、互いに独立', '結果を知る前', '1/16', 'この基準では棄却せず、判断を保留する',
+      '各回の表の確率は1/2で、互いに独立', '結果を知る前', '4', '1/16', 'この基準では棄却せず、判断を保留する',
       '1/32なので棄却する', '100パーセントポイント', '1通り',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 3, 4, 4, 4])
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
@@ -23,7 +24,29 @@ describe('DA08 the idea of hypothesis testing', () => {
 
   it('shows the rules before outcomes and keeps the answers out of the early graphics', () => {
     const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
-    expect(index('explain-da08-02')).toBeLessThan(index('ask-da08-03'))
+    const coinSequence = [
+      'explain-da08-02', 'da08-example-four-tosses-heading', 'da08-example-four-tosses-prompt',
+      'da08-03-model', 'da08-03-product', 'da08-03-exponent-prompt', 'da08-03-exponent-hole',
+      'explain-da08-r008-coin-exponent', 'ask-da08-03', 'da08-03-four-probability',
+      'four-tosses', 'ask-da08-04', 'separate-coin-plan', 'ask-da08-05',
+    ]
+    for (const [position, id] of coinSequence.entries()) {
+      expect(index(id)).toBeGreaterThan(position ? index(coinSequence[position - 1]) : -1)
+    }
+    const formula = (id: string) => {
+      const block = section.readingFlow[index(id)]
+      expect(block.type).toBe('formula')
+      return block.type === 'formula' ? block.parts : []
+    }
+    expect(formula('da08-03-product')[0]).toMatchObject({
+      latex: expect.stringContaining('\\frac12\\cdot\\frac12\\cdot\\frac12\\cdot\\frac12\\\\&=\\left(\\frac12\\right)^k'),
+    })
+    expect(formula('da08-03-exponent-hole')).toEqual([
+      { type: 'math', latex: 'k=' }, { type: 'choice', itemId: 'da08-r008-coin-exponent' },
+    ])
+    expect(formula('da08-03-four-probability')[0]).toMatchObject({
+      latex: expect.stringContaining('\\frac1{16}\\\\&=0.0625\\\\&=6.25\\%'),
+    })
     expect(index('ask-da08-03')).toBeLessThan(index('four-tosses'))
     expect(index('ask-da08-05')).toBeLessThan(index('coin-comparison'))
     expect(index('card-rule')).toBeLessThan(index('card-counts'))

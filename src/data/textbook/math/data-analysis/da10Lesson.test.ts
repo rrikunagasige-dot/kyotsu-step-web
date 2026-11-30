@@ -9,12 +9,13 @@ const svg = (name: string) => readFileSync(`public/assets/math/textbook/data-ana
 
 describe('DA10 statistical inquiry', () => {
   it('uses the approved choices and provides feedback for each distractor', () => {
+    expect(unit.revision).toBe(2)
     expect(section.items.map(item => item.answer)).toEqual([
       '同じ期間の減少人数と、もとの人口に対する減少割合',
       '両方とも国勢調査の2015年と2020年の人口（人）',
-      '北海道', 'その地域の2015年の人口', '同じ期間の出生・死亡と、転入・転出の人数',
+      '5,224,614', '北海道', 'その地域の2015年の人口', '同じ期間の出生・死亡と、転入・転出の人数',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 4, 4])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 3, 4, 4])
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
@@ -25,13 +26,18 @@ describe('DA10 statistical inquiry', () => {
   it('discloses populations, counts, rates, and the conclusion at the corresponding steps', () => {
     const ids = section.readingFlow.flatMap(block => {
       if (block.type === 'figure') return [block.figureId]
-      if (block.type !== 'paragraph') return []
+      if (block.type !== 'paragraph' && block.type !== 'formula') return []
       return block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
     })
     expect(ids).toEqual([
-      'da10-01', 'da10-02', 'census-population', 'da10-03', 'population-loss',
+      'da10-01', 'da10-02', 'census-population', 'da10-r011-hokkaido-2020', 'da10-03', 'population-loss',
       'da10-04', 'population-loss-rate', 'da10-05', 'inquiry-summary',
     ])
+    const before = section.readingFlow.findIndex(block => block.id === 'ask-da10-03')
+    const setup = section.readingFlow.find(block => block.id === 'da10-03-akita-setup')
+    expect(setup).toMatchObject({ type: 'formula', parts: [{ type: 'math', latex: '1{,}023{,}119-959{,}502' }] })
+    expect(section.readingFlow.indexOf(setup!)).toBeLessThan(before)
+    expect(section.readingFlow.findIndex(block => block.id === 'da10-03-hokkaido')).toBeGreaterThan(before)
     const census = svg('census-population')
     for (const value of ['2015年', '2020年', '5,381,733', '5,224,614', '1,023,119', '959,502', '10月1日']) {
       expect(census).toContain(value)

@@ -430,7 +430,7 @@ const rawDa04Unit = {
       },
       {
         id: 'da04-09-numeric-deviation', type: 'formula', derivationId: 'da04-09-preparation', parts: [
-          { type: 'math', latex: "\\begin{aligned}5-9&=(2\\cdot2+1)\\\\&\\quad{}-(2\\cdot4+1)\\\\&=2\\cdot2-2\\cdot4+1-1\\\\&=-4\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}5-9&=(2\\cdot2+1)\\\\&\\quad{}-(2\\cdot4+1)\\\\&=2\\cdot2-2\\cdot4\\\\&\\quad{}+1-1\\\\&=-4\\end{aligned}" },
         ],
       },
       {

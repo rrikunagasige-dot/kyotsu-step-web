@@ -300,6 +300,39 @@
         "artifact": 15354520186,
         "archiveSha256": "11b20ea47243ae7117415af0375f68aa2faefb7c833d2930cb4d1d97f0c14da5"
       }
-    ]
+    ],
+    "designBinding": {
+      "ledger": {
+        "head": "8b15d4a0025a851dd268f013d4af5e78130523841245fa9f99538d3313578834",
+        "run": 46372599859,
+        "artifact": 15355027542,
+        "events": 598,
+        "archiveSha256": "903f730fcee16782a8176d57586268e9a0c006514f80f3deb9544d9b357deacf"
+      },
+      "approval": {
+        "answer": "\u6761\u4ef6\u3092\u6e80\u305f\u305b\u3070C05\u301cG2\u306e\u6b63\u5f0f\u5be9\u67fb\u3092\u627f\u8a8d\u3059\u308b",
+        "reference": "request_user_input_async/call_97e99e7af99043d4857287b45fc551/question/0"
+      },
+      "designCommit": "8155d33cf93eb595036b241f0fd9e6199e66e1fc",
+      "records": {
+        "P-004_A2_A3_COPY.md": "783b3ca41fd011b43ac8890d17dc738d304829da018acdb4c04b47ca2b9af907",
+        "P003_DISPLAY_SPEC.md": "adde465061fdc62928ef4f99747dde4069c03588d2fdbabdeb7046d0d41c0093",
+        "P004_REVIEW_PACKET.json": "fdeb5f3fb219f3fa3eab7ee4abad346d890037e2049dae2215614049e1cd4f00"
+      },
+      "irHash": "e01fbc7f23471d2d7bd263acaad58a45506229df4a265aad8a81578950b6363b",
+      "facetKeys": {
+        "design": "ir",
+        "render": "display"
+      },
+      "approvedWording": {
+        "record": "request_user_input_async/call_de0fda4b77ba4e78954ca5bd950effc8/question/0",
+        "supersedes": "P003 display specification: the screen 9 auditory terms for horizontal and vertical legs.",
+        "beforeAnswer": "Describe the horizontal and vertical positions. Withhold the vertical length until 9A and the two reference-angle roles until 9B are answered.",
+        "afterAnswer": {
+          "30": "The horizontal leg of length 1 is opposite; the vertical leg of length sqrt(3) is adjacent.",
+          "60": "The vertical leg of length sqrt(3) is opposite; the horizontal leg of length 1 is adjacent."
+        }
+      }
+    }
   }
 }

@@ -218,7 +218,7 @@ jobs:
       - name: Wait for the exact proposal registration
         env:
           GH_TOKEN: ${{ github.token }}
-          UPSTREAM_RUN: '46339701458'
+          UPSTREAM_RUN: '46340110605'
         shell: bash
         run: |
           set -euo pipefail
@@ -247,7 +247,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: geometry-a1-followons-final-registration-delta
-          run-id: 46339701458
+          run-id: 46340110605
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/followons-registration
       - uses: actions/download-artifact@v4

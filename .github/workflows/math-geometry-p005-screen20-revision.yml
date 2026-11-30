@@ -1,0 +1,122 @@
+name: Record the P-005 screen 20 revision
+on:
+  push:
+    branches: [work/geometry-p005-design-review-20261130]
+    paths:
+      - .github/workflows/math-geometry-p005-screen20-revision.yml
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: math-geometry-p005-screen20-revision
+  cancel-in-progress: false
+jobs:
+  append-screen20-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46335201394
+          name: math-geometry-p005-source-46335201394
+          path: ${{ runner.temp }}/p005-prior
+      - name: Verify the approved difference and append file evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 984b8cba986b40b3c4e7999db885ebe39d81278d
+          (
+            cd "$RUNNER_TEMP/p005-prior"
+            sha256sum --check math-geometry-p005-source.sha256
+          )
+          workdir="$(mktemp -d "$RUNNER_TEMP/p005-screen20.XXXXXX")"
+          export P005_REVISION_WORKDIR="$workdir"
+          tar --no-same-owner --no-same-permissions -xzf "$RUNNER_TEMP/p005-prior/math-geometry-p005-source.tar.gz" -C "$workdir"
+          python3 -B - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          root = Path.cwd()
+          sys.path.insert(0, str(root / "workflow"))
+          from runtime import Runtime
+
+          work = "W-MATH-GEOMETRY-P005-20261130"
+          folder = f"work/items/{work}"
+          registration_commit = "64550fb9090ad8013ecd70586090bc0d4383ccd7"
+          prior_head = "ebc13f2ec1a126ed5d58c0b02faa260e7b1df8932dfbc54d4fd79b3d69532bc5"
+          proposal_path = f"{folder}/P005_SCREEN20_REVISED_PROPOSAL.md"
+          check_path = f"{folder}/P005_SCREEN20_REVISION_CHECK.md"
+          old = subprocess.check_output(["git", "show", f"{registration_commit}:{folder}/P-005_A4_A5_COPY.md"])
+          new = (root / proposal_path).read_bytes()
+          sha = lambda data: hashlib.sha256(data).hexdigest()
+          assert sha(old) == "476ebfb830c4368f257e17cf273723320998cc02989903f496aa65ba5b979274"
+          assert sha(new) == "2a812a5ea666e5272b0ed8669abd7286984e6087ed153098ddb4dd03060fef04"
+          old_text = old.decode("utf-8").replace("\r\n", "\n")
+          new_text = new.decode("utf-8").replace("\r\n", "\n")
+          opening = "ここで初めて次の表を開く。"
+          start = "**20B**「表の正弦の値が0.9966に最も近い角は？」"
+          assert old_text.count(opening) == old_text.count(start) == 1
+          expected = old_text.replace(opening, "「次へ」に進むまで、表は閉じた状態にする。")
+          expected = expected.replace(start, "20Bに入ると、図と近似値を残し、84°・85°・86°の正弦表を開く。\n\n" + start)
+          assert expected == new_text
+          question_ids = re.findall(r"^\*\*(\d+[A-E])\*\*", new_text, re.M)
+          assert len(question_ids) == len(set(question_ids)) == 24
+
+          scratch = Path(os.environ["P005_REVISION_WORKDIR"])
+          rt = Runtime(scratch / "store", root)
+          before = rt.store.events()
+          assert rt.store.head == prior_head
+          source_node = "C01_SOURCE@A4-A5"
+          source_result = rt.state(work)["results"][source_node]
+          assert source_result["verdict"] == "UNVERIFIED"
+          source_base = f'https://github.com/{os.environ["GITHUB_REPOSITORY"]}/blob/{os.environ["GITHUB_SHA"]}'
+          for path, evidence_id in (
+              (proposal_path, "P005-SCREEN20-REVISED-PROPOSAL"),
+              (check_path, "P005-SCREEN20-REVISION-CHECK"),
+          ):
+              rt.evidence(work, "file", {"path": path, "sha256": sha((root / path).read_bytes())},
+                          source_ref=f"{source_base}/{path}", verification_level="local_execution",
+                          eid=evidence_id)
+
+          after = rt.store.events()
+          delta = after[len(before):]
+          assert after[:len(before)] == before
+          assert len(delta) == 2 and delta[0]["previous"] == prior_head
+          assert all(event["kind"] == "evidence" and event["work"] == work for event in delta)
+          assert rt.state(work)["results"][source_node] == source_result
+
+          out = Path(os.environ["RUNNER_TEMP"]) / "p005-screen20-evidence"
+          out.mkdir()
+          for event in delta:
+              name = f"{event['seq']:08d}-{event['id']}.json"
+              (out / name).write_text(json.dumps(event, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          summary = {
+              "work": work, "previousArtifactId": 15339029014, "previousHead": prior_head,
+              "head": rt.store.head, "previousEventCount": len(before), "eventCount": len(after),
+              "sourceStage": source_node, "sourceStageVerdict": source_result["verdict"],
+              "commit": os.environ["GITHUB_SHA"], "questionIds": question_ids,
+              "beforeProposalSha256": sha(old), "revisedProposalSha256": sha(new),
+              "difference": "20A keeps the table closed; entering 20B opens it."
+          }
+          (out / "p005-screen20-evidence.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(summary))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p005-screen20-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/p005-screen20-evidence
+          if-no-files-found: error

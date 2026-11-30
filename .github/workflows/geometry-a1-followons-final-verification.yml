@@ -1,0 +1,503 @@
+name: Verify the exact A1 candidate and the protected published counting units
+
+on:
+  push:
+    branches: ['work/math-geometry-a1-shared-findings-20261130']
+    paths: ['.github/workflows/geometry-a1-followons-final-verification.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      A1_PUBLISHED_BASE: 27557afb8272c133dfb0f80a43eafcbe7a907a38
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_PREVIEW_COMMIT: 7ec7e5d799d783aa5b5c28c1c8cf767c76d4e59c
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7ec7e5d799d783aa5b5c28c1c8cf767c76d4e59c
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the deployed baseline before testing
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/a1-release-evidence"
+          mkdir -p "$out"
+          scratch="$(mktemp)"
+          trap 'rm -f "$scratch"' EXIT
+          curl --fail --silent --show-error --retry 2 --max-time 15 -H 'Cache-Control: no-cache' "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json?review=$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT.$GITHUB_JOB.start" > "$scratch"
+          node --input-type=commonjs - "$scratch" "$A1_PUBLISHED_BASE" "$out/live-baseline-start.json" <<'LIVE_BASELINE'
+          const fs = require('node:fs')
+          const [input, expected, output] = process.argv.slice(2)
+          const release = JSON.parse(fs.readFileSync(input, 'utf8'))
+          const received = release.sourceSHA
+          const sha = /^[0-9a-f]{40}$/
+          const same = sha.test(expected) && received === expected && release.source_sha === expected
+          const hasCounting = release.c01?.releaseUnit === 'math-counting-c01'
+            && release.c01?.sourceSHA === '2880369fc1c4f0f818310b74e15abb10c1c4f1a1'
+            && release.c01?.route === '#/learning/textbook/math-counting-c01'
+          const courseRoutes = [3, 4, 5].map(n => '#/learning/textbook/math-counting-c0' + n)
+          const followons = release.countingC03ToC05
+          const hasFollowons = followons?.sourceSHA === expected
+            && JSON.stringify(followons?.routes) === JSON.stringify(courseRoutes)
+          const result = {
+            expectedSource: expected,
+            deployedSource: received ?? null,
+            deployWorkflow: release.workflowSHA ?? null,
+            countingSource: release.c01?.sourceSHA ?? null,
+            followonSource: followons?.sourceSHA ?? null,
+            followonRoutes: followons?.routes ?? [],
+            match: Boolean(same && hasCounting && hasFollowons),
+          }
+          fs.writeFileSync(output, JSON.stringify(result, null, 2) + '\n')
+          if (!result.match) {
+            console.error('Live release does not match the reviewed baseline. ' + JSON.stringify(result))
+            process.exitCode = 1
+          }
+          LIVE_BASELINE
+      - name: Verify source identity and build at the exact Actions head
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git rev-parse HEAD)" = "$VITE_PREVIEW_COMMIT"
+          test "$(git rev-parse HEAD^^)" = "$A1_PUBLISHED_BASE"
+          out="$RUNNER_TEMP/a1-release-evidence"
+          mkdir -p "$out"
+          git rev-parse HEAD > "$out/source-sha.txt"
+          git rev-parse HEAD^ > "$out/parent-sha.txt"
+          printf '%s\n' "$A1_PUBLISHED_BASE" > "$out/published-base-sha.txt"
+          cat > "$out/candidate-files.sha256" <<'A1_SCOPE'
+          fea838976aa8a1a8eb2b38d48f44a5af0c79cd6ba286bff7c838a4c8a77876d6  src/components/textbook/AcuteTrigA1ReadingFlow.tsx
+          4efa136ad85fad0f79d1488b79cbb53f75c240e19ea91b1baca18565f86187e0  e2e/acute-trig-a1.spec.ts
+          c8d29aa3bb95b5cfd484e18f1cbcee7a246ff48061634380d4c62a8a2ebbfc3d  src/stores/useAppStore.ts
+          A1_SCOPE
+          sha256sum --check "$out/candidate-files.sha256"
+          {
+            cut -d ' ' -f3 "$out/candidate-files.sha256"
+            printf '%s\n' 'src/domain/textbook.test.ts' 'src/data/textbook/math/mathReviewIntegrity.test.ts'
+          } | LC_ALL=C sort > "$out/expected-paths.txt"
+          git diff --name-only "$A1_PUBLISHED_BASE" HEAD | LC_ALL=C sort > "$out/actual-paths.txt"
+          diff -u "$out/expected-paths.txt" "$out/actual-paths.txt"
+          git diff --name-only '2880369fc1c4f0f818310b74e15abb10c1c4f1a1' "$A1_PUBLISHED_BASE" > "$out/published-c03-c05-paths.txt"
+          test "$(wc -l < "$out/published-c03-c05-paths.txt")" = 31
+          while IFS= read -r relative; do
+            test "$(git rev-parse "$A1_PUBLISHED_BASE:$relative")" = "$(git rev-parse "HEAD:$relative")"
+          done < "$out/published-c03-c05-paths.txt"
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$out/dist-sha256.txt"
+          pnpm exec playwright install --with-deps chromium
+          cat > e2e/geometry-a1-profile-reset-review.spec.ts <<'TS'
+          import { expect, test } from '@playwright/test'
+
+          const namespace = process.env.VITE_STORAGE_NAMESPACE || 'kyotsu-step-store'
+          const unit = 'math-geometry-acute-trig-a1'
+          const route = '/kyotsu-step-web/#/'
+          const key = `${namespace}:textbook:${unit}:r1:screen`
+          const oldKey = key.replace(':r1:', ':r2:')
+          const foreignKeys = [
+            key.replace(namespace, 'different-app'),
+            key.replace(unit, unit + '0'),
+            key + ':extra',
+            key.replace(':r1:', ':r1.5:'),
+          ]
+
+          test('profile clear isolates A1 cursor keys and preserves unrelated state', async ({ page }) => {
+            await page.goto(route + 'learning/textbook/' + unit)
+            await page.getByRole('radio').nth(1).check()
+            await page.getByRole('button', { name: '回答する' }).click()
+            await page.getByRole('button', { name: '次へ', exact: true }).click()
+            const read = (keys: string[]) => page.evaluate(keys => keys.map(key => localStorage.getItem(key)), keys)
+            expect(await read([key])).toEqual(['1'])
+            await page.evaluate(keys => keys.forEach(key => localStorage.setItem(key, '3')), [oldKey, ...foreignKeys])
+            const readState = () => page.evaluate(ns => JSON.parse(localStorage.getItem(ns)!).state, namespace)
+            const prior = await readState()
+            await page.goto(route + 'profile')
+            await page.getByRole('button', { name: '学習記録を消去' }).click()
+            await page.getByRole('button', { name: '記録を消去', exact: true }).click()
+            const after = await readState()
+            expect(after.textbookProgress).toEqual({})
+            expect(after.settings).toEqual(prior.settings)
+            expect(after.customQuestions).toEqual(prior.customQuestions)
+            expect(await read(foreignKeys)).toEqual(foreignKeys.map(() => '3'))
+            const expected = process.env.EXPECT_RESET_FIX === '1' ? [null, null] : ['1', '3']
+            expect(await read([key, oldKey])).toEqual(expected)
+            await page.goto(route + 'learning/textbook/' + unit)
+            await expect(page.locator('#a1-stage-title')).toHaveText('高さを見つける')
+          })
+          TS
+          EXPECT_RESET_FIX=1 pnpm exec playwright test e2e/acute-trig-a1.spec.ts e2e/geometry-a1-profile-reset-review.spec.ts --project=desktop-chromium --workers=2 --timeout=60000 --retries=0 --reporter=list | tee "$out/a1-browser.log"
+          pnpm exec playwright test e2e/math-textbook-set-smoke.spec.ts --grep 'learning setup' --project=desktop-chromium --retries=0 --reporter=list | tee "$out/existing-learning-entry.log"
+          pnpm exec playwright test e2e/math-counting-c01.spec.ts --project=desktop-chromium --project=mobile-chromium --retries=0 --workers=2 --reporter=list | tee "$out/counting-browser.log"
+          pnpm exec playwright test e2e/math-counting-followons.spec.ts --project=desktop-chromium --project=mobile-chromium --retries=0 --workers=2 --reporter=list | tee "$out/counting-followons-browser.log"
+          pnpm exec vitest run src/data/textbook/math/counting/c01Lesson.test.ts src/data/textbook/math/mathCatalog.test.ts | tee "$out/counting-catalog.log"
+          rm e2e/geometry-a1-profile-reset-review.spec.ts
+          test -z "$(git status --porcelain)"
+      - name: Capture the revised diagrams on A1-03 and A1-04
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/a1-release-evidence"
+          export A1_CAPTURE_DIR="$out"
+          pnpm exec vite preview --host 127.0.0.1 --port 4177 --strictPort > "$RUNNER_TEMP/a1-preview.log" 2>&1 &
+          preview_pid="$!"
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS 'http://127.0.0.1:4177/kyotsu-step-web/' > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS 'http://127.0.0.1:4177/kyotsu-step-web/' > /dev/null
+          node --input-type=module <<'A1_CAPTURE'
+          import { chromium, expect } from '@playwright/test'
+          import { join } from 'node:path'
+
+          const browser = await chromium.launch()
+          try {
+            const page = await browser.newPage({ viewport: { width: 320, height: 900 } })
+            await page.goto('http://127.0.0.1:4177/kyotsu-step-web/#/learning/textbook/math-geometry-acute-trig-a1')
+            const lesson = page.getByTestId('acute-trig-a1')
+            const question = lesson.locator('#a1-prompt')
+            const figure = lesson.getByTestId('a1-figure')
+            const answer = lesson.getByRole('button', { name: '回答する' })
+            const next = lesson.getByRole('button', { name: '次へ' })
+            const explanation = lesson.getByTestId('a1-explanation')
+            for (const correct of [1, 1]) {
+              await lesson.getByRole('radio').nth(correct).check()
+              await answer.click()
+              await next.click()
+            }
+            const expectSlopeLabels = async () => {
+              await expect(figure.getByText('AB＝5 m', { exact: true })).toBeVisible()
+              await expect(figure.getByText('AD＝10 m', { exact: true })).toBeVisible()
+            }
+            await expect(question).toContainText('AD＝10 m')
+            await expectSlopeLabels()
+            await expect(figure.getByText('6 m')).toHaveCount(0)
+            await expect(explanation).toHaveCount(0)
+            await page.evaluate(() => document.fonts.ready)
+            await lesson.screenshot({ path: join(process.env.A1_CAPTURE_DIR, 'a1-03-before-320.png'), animations: 'disabled' })
+            await lesson.getByRole('radio').nth(2).check()
+            await answer.click()
+            await expect(figure.getByText('6 m')).toBeVisible()
+            await expectSlopeLabels()
+            await expect(lesson.locator('.a1-blank')).toHaveText('6 m')
+            await expect(explanation).toBeVisible()
+            await expect(next).toBeVisible()
+            await lesson.screenshot({ path: join(process.env.A1_CAPTURE_DIR, 'a1-03-after-320.png'), animations: 'disabled' })
+            await next.click()
+            await expectSlopeLabels()
+            await expect(explanation).toHaveCount(0)
+            await lesson.screenshot({ path: join(process.env.A1_CAPTURE_DIR, 'a1-04-before-320.png'), animations: 'disabled' })
+          } finally {
+            await browser.close()
+          }
+          A1_CAPTURE
+          (cd "$out" && sha256sum a1-03-before-320.png a1-03-after-320.png a1-04-before-320.png > capture-sha256.txt)
+      - name: Verify the deployed baseline after testing
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/a1-release-evidence"
+          mkdir -p "$out"
+          scratch="$(mktemp)"
+          trap 'rm -f "$scratch"' EXIT
+          curl --fail --silent --show-error --retry 2 --max-time 15 -H 'Cache-Control: no-cache' "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json?review=$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT.$GITHUB_JOB.finish" > "$scratch"
+          node --input-type=commonjs - "$scratch" "$A1_PUBLISHED_BASE" "$out/live-baseline-finish.json" <<'LIVE_BASELINE'
+          const fs = require('node:fs')
+          const [input, expected, output] = process.argv.slice(2)
+          const release = JSON.parse(fs.readFileSync(input, 'utf8'))
+          const received = release.sourceSHA
+          const sha = /^[0-9a-f]{40}$/
+          const same = sha.test(expected) && received === expected && release.source_sha === expected
+          const hasCounting = release.c01?.releaseUnit === 'math-counting-c01'
+            && release.c01?.sourceSHA === '2880369fc1c4f0f818310b74e15abb10c1c4f1a1'
+            && release.c01?.route === '#/learning/textbook/math-counting-c01'
+          const courseRoutes = [3, 4, 5].map(n => '#/learning/textbook/math-counting-c0' + n)
+          const followons = release.countingC03ToC05
+          const hasFollowons = followons?.sourceSHA === expected
+            && JSON.stringify(followons?.routes) === JSON.stringify(courseRoutes)
+          const result = {
+            expectedSource: expected,
+            deployedSource: received ?? null,
+            deployWorkflow: release.workflowSHA ?? null,
+            countingSource: release.c01?.sourceSHA ?? null,
+            followonSource: followons?.sourceSHA ?? null,
+            followonRoutes: followons?.routes ?? [],
+            match: Boolean(same && hasCounting && hasFollowons),
+          }
+          fs.writeFileSync(output, JSON.stringify(result, null, 2) + '\n')
+          if (!result.match) {
+            console.error('Live release does not match the reviewed baseline. ' + JSON.stringify(result))
+            process.exitCode = 1
+          }
+          LIVE_BASELINE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-a1-followons-final-browser
+          path: ${{ runner.temp }}/a1-release-evidence/
+          if-no-files-found: ignore
+  progress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SERVED: 27557afb8272c133dfb0f80a43eafcbe7a907a38
+      CORRECTED: 7ec7e5d799d783aa5b5c28c1c8cf767c76d4e59c
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SERVED }}
+          path: served
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CORRECTED }}
+          path: corrected
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: corrected/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the deployed baseline before testing
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/a1-served-version-progress"
+          mkdir -p "$out"
+          scratch="$(mktemp)"
+          trap 'rm -f "$scratch"' EXIT
+          curl --fail --silent --show-error --retry 2 --max-time 15 -H 'Cache-Control: no-cache' "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json?review=$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT.$GITHUB_JOB.start" > "$scratch"
+          node --input-type=commonjs - "$scratch" "$SERVED" "$out/live-baseline-start.json" <<'LIVE_BASELINE'
+          const fs = require('node:fs')
+          const [input, expected, output] = process.argv.slice(2)
+          const release = JSON.parse(fs.readFileSync(input, 'utf8'))
+          const received = release.sourceSHA
+          const sha = /^[0-9a-f]{40}$/
+          const same = sha.test(expected) && received === expected && release.source_sha === expected
+          const hasCounting = release.c01?.releaseUnit === 'math-counting-c01'
+            && release.c01?.sourceSHA === '2880369fc1c4f0f818310b74e15abb10c1c4f1a1'
+            && release.c01?.route === '#/learning/textbook/math-counting-c01'
+          const courseRoutes = [3, 4, 5].map(n => '#/learning/textbook/math-counting-c0' + n)
+          const followons = release.countingC03ToC05
+          const hasFollowons = followons?.sourceSHA === expected
+            && JSON.stringify(followons?.routes) === JSON.stringify(courseRoutes)
+          const result = {
+            expectedSource: expected,
+            deployedSource: received ?? null,
+            deployWorkflow: release.workflowSHA ?? null,
+            countingSource: release.c01?.sourceSHA ?? null,
+            followonSource: followons?.sourceSHA ?? null,
+            followonRoutes: followons?.routes ?? [],
+            match: Boolean(same && hasCounting && hasFollowons),
+          }
+          fs.writeFileSync(output, JSON.stringify(result, null, 2) + '\n')
+          if (!result.match) {
+            console.error('Live release does not match the reviewed baseline. ' + JSON.stringify(result))
+            process.exitCode = 1
+          }
+          LIVE_BASELINE
+      - name: Compile both hashes and move only synthetic progress between them
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C served rev-parse HEAD)" = "$SERVED"
+          test "$(git -C corrected rev-parse HEAD)" = "$CORRECTED"
+          for mode in served corrected; do
+            (cd "$mode" && pnpm install --frozen-lockfile --ignore-scripts && pnpm run build)
+          done
+          (cd corrected && pnpm exec playwright install --with-deps chromium)
+          (cd served && exec pnpm exec vite preview --host 127.0.0.1 --port 4180 --strictPort) > "$RUNNER_TEMP/served-preview.log" 2>&1 &
+          served_pid="$!"
+          (cd corrected && exec pnpm exec vite preview --host 127.0.0.1 --port 4181 --strictPort) > "$RUNNER_TEMP/corrected-preview.log" 2>&1 &
+          corrected_pid="$!"
+          trap 'kill "$served_pid" "$corrected_pid" 2>/dev/null || true' EXIT
+          for port in 4180 4181; do
+            for attempt in {1..20}; do
+              if curl --max-time 3 -fsS "http://127.0.0.1:$port/kyotsu-step-web/" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS "http://127.0.0.1:$port/kyotsu-step-web/" >/dev/null
+          done
+          out="$RUNNER_TEMP/a1-served-version-progress"
+          mkdir -p "$out"
+          cd corrected
+          node --input-type=module <<'TEST' | tee "$out/browser.log"
+          import { chromium, expect } from '@playwright/test'
+          import assert from 'node:assert/strict'
+
+          const unit='math-geometry-acute-trig-a1'
+          const ns=process.env.VITE_STORAGE_NAMESPACE
+          const cursor=`${ns}:textbook:${unit}:r1:screen`
+          const route='/kyotsu-step-web/#/learning/textbook/'
+          const served='http://127.0.0.1:4180'+route
+          const corrected='http://127.0.0.1:4181'+route
+          const browser=await chromium.launch()
+          try {
+            const old=await browser.newPage()
+            await old.goto(served+'math-sets')
+            await old.getByTestId('textbook-item-set-a01').click()
+            await old.getByRole('button',{name:'1, 2, 3, 4, 6, 8, 12, 24',exact:true}).click()
+            const counting='math-counting-c01'
+            const firstCounting='c01-01'
+            await old.goto(served+counting)
+            await old.getByTestId('textbook-item-'+firstCounting).click()
+            await old.getByTestId('inline-choice-panel-'+firstCounting).getByRole('button',{name:'E・F・G',exact:true}).click()
+            await expect(old.getByTestId('resolved-'+firstCounting)).toBeVisible()
+            const followons = [[3, 'AB'], [4, 'ない'], [5, '2']]
+            for (const [number, answer] of followons) {
+              const topic='math-counting-c0'+number
+              const item='c0'+number+'-01'
+              await old.goto(served+topic)
+              await old.getByTestId('textbook-item-'+item).click()
+              await old.getByTestId('inline-choice-panel-'+item).getByRole('button',{name:answer,exact:true}).click()
+              await expect(old.getByTestId('resolved-'+item)).toBeVisible()
+            }
+            await old.goto(served+unit)
+            const lesson=old.getByTestId('acute-trig-a1')
+            for (const [index,option] of [1,1,2].entries()) {
+              await lesson.getByRole('radio').nth(option).check()
+              await lesson.getByRole('button',{name:'回答する'}).click()
+              if (index<2) await lesson.getByRole('button',{name:'次へ',exact:true}).click()
+            }
+            await expect(lesson.locator('#a1-stage-title')).toHaveText('倍率を使う')
+            await expect(lesson.getByTestId('a1-explanation')).toBeVisible()
+            const fixture=await old.evaluate(({ns,cursor})=>[localStorage.getItem(ns),localStorage.getItem(cursor)],{ns,cursor})
+            assert.equal(fixture[1],'2')
+            const baseline=JSON.parse(fixture[0]).state.textbookProgress
+            assert.ok(baseline['math-sets'])
+            assert.equal(Object.keys(baseline[counting].answers).length,1)
+            assert.equal(Object.keys(baseline[unit].answers).length,3)
+
+            const current=await browser.newPage()
+            await current.addInitScript(({ns,cursor,fixture})=>{
+              if (!localStorage.getItem(ns)) {
+                localStorage.setItem(ns,fixture[0])
+                localStorage.setItem(cursor,fixture[1])
+              }
+            },{ns,cursor,fixture})
+            await current.goto(corrected+unit)
+            const reader=current.getByTestId('acute-trig-a1')
+            await expect(reader.locator('#a1-stage-title')).toHaveText('倍率を使う')
+            await expect(reader.locator('.a1-blank')).toHaveText('6 m')
+            await expect(reader.getByRole('button',{name:'次へ',exact:true})).toBeVisible()
+            const restored=()=>current.evaluate(ns=>JSON.parse(localStorage.getItem(ns)).state.textbookProgress,ns)
+            assert.deepEqual(await restored(),baseline)
+            await reader.getByRole('button',{name:'次へ',exact:true}).click()
+            await expect(reader.locator('#a1-stage-title')).toHaveText('同じ比を見つける')
+            await current.reload()
+            await expect(reader.locator('#a1-stage-title')).toHaveText('同じ比を見つける')
+            assert.deepEqual((await restored())['math-sets'],baseline['math-sets'])
+            assert.deepEqual((await restored())[counting],baseline[counting])
+            await current.goto(corrected+counting)
+            await expect(current.getByTestId('resolved-'+firstCounting)).toBeVisible()
+            for (const [number] of followons) {
+              const topic='math-counting-c0'+number
+              const item='c0'+number+'-01'
+              await current.goto(corrected+topic)
+              await expect(current.getByTestId('resolved-'+item)).toBeVisible()
+              const state=await current.evaluate(ns=>JSON.parse(localStorage.getItem(ns)).state.textbookProgress,ns)
+              assert.deepEqual(state[topic],baseline[topic])
+            }
+            console.log('PASS: A1 resumes screens 3 and 4, and sets and C01/C03/C04/C05 progress are preserved.')
+          } finally {
+            await browser.close()
+          }
+          TEST
+          printf '%s\n' "$SERVED" > "$out/served-source-sha.txt"
+          printf '%s\n' "$CORRECTED" > "$out/corrected-source-sha.txt"
+      - name: Verify the deployed baseline after testing
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/a1-served-version-progress"
+          mkdir -p "$out"
+          scratch="$(mktemp)"
+          trap 'rm -f "$scratch"' EXIT
+          curl --fail --silent --show-error --retry 2 --max-time 15 -H 'Cache-Control: no-cache' "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json?review=$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT.$GITHUB_JOB.finish" > "$scratch"
+          node --input-type=commonjs - "$scratch" "$SERVED" "$out/live-baseline-finish.json" <<'LIVE_BASELINE'
+          const fs = require('node:fs')
+          const [input, expected, output] = process.argv.slice(2)
+          const release = JSON.parse(fs.readFileSync(input, 'utf8'))
+          const received = release.sourceSHA
+          const sha = /^[0-9a-f]{40}$/
+          const same = sha.test(expected) && received === expected && release.source_sha === expected
+          const hasCounting = release.c01?.releaseUnit === 'math-counting-c01'
+            && release.c01?.sourceSHA === '2880369fc1c4f0f818310b74e15abb10c1c4f1a1'
+            && release.c01?.route === '#/learning/textbook/math-counting-c01'
+          const courseRoutes = [3, 4, 5].map(n => '#/learning/textbook/math-counting-c0' + n)
+          const followons = release.countingC03ToC05
+          const hasFollowons = followons?.sourceSHA === expected
+            && JSON.stringify(followons?.routes) === JSON.stringify(courseRoutes)
+          const result = {
+            expectedSource: expected,
+            deployedSource: received ?? null,
+            deployWorkflow: release.workflowSHA ?? null,
+            countingSource: release.c01?.sourceSHA ?? null,
+            followonSource: followons?.sourceSHA ?? null,
+            followonRoutes: followons?.routes ?? [],
+            match: Boolean(same && hasCounting && hasFollowons),
+          }
+          fs.writeFileSync(output, JSON.stringify(result, null, 2) + '\n')
+          if (!result.match) {
+            console.error('Live release does not match the reviewed baseline. ' + JSON.stringify(result))
+            process.exitCode = 1
+          }
+          LIVE_BASELINE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-a1-followons-final-progress
+          path: ${{ runner.temp }}/a1-served-version-progress/
+          if-no-files-found: ignore
+
+
+  shared:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ['7ec7e5d799d783aa5b5c28c1c8cf767c76d4e59c']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.source }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run the same common suite on the live source and candidate
+        env:
+          EXAMINED_SOURCE: ${{ matrix.source }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/shared-evidence"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = "$EXAMINED_SOURCE"
+          git rev-parse HEAD > "$out/source-sha.txt"
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm exec vitest run --exclude src/data/physicsTaxonomy.test.ts --exclude src/domain/questionSchema.test.ts | tee "$out/shared-vitest.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-a1-followons-final-common-${{ matrix.source }}
+          path: ${{ runner.temp }}/shared-evidence/
+          if-no-files-found: error

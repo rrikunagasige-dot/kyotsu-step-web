@@ -282,7 +282,7 @@ jobs:
           removed=[path for path in current_delta if path not in older]
           assert len(removed)==26
           for i in (3,4,5): assert f'src/data/textbook/math/counting/c0{i}Lesson.ts' in removed
-          patch_paths=[path for path in s['candidate_manifest'] if path in published and published[path]!=older.get(path)]
+          patch_paths=[path for path in s['candidate_manifest'] if path in stacked and stacked[path]!=older.get(path)]
           assert sorted(patch_paths)==['src/data/textbook/math/index.ts','src/data/textbook/math/mathCatalog.ts','src/pages/LearningSetupPage.tsx','src/pages/TextbookUnitPage.tsx']
           record=Path('a1-followons-new-public-baseline.json')
           record.write_text(json.dumps(dict(work=work,historicCandidate=historic,currentPublic=current,newCandidate=new,

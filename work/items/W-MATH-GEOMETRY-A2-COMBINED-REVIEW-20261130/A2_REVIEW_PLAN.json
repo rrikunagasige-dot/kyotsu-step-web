@@ -460,6 +460,22 @@
         }
       },
       "storageKey": "kyotsu-step-gate3-math-20261023"
+    },
+    "publication": {
+      "ledger": {
+        "head": "72491099f7053a98002f7895a993c0ee723eaee4eee93db8a9ce9cff581da429",
+        "run": 46374705364,
+        "artifact": 15356022048,
+        "events": 688,
+        "archiveSha256": "d0e93df7982a49eada0212cf716e771001b05fa37c29fa448710d814e123e2e1"
+      },
+      "approval": {
+        "answer": "\u6761\u4ef6\u3092\u6e80\u305f\u305b\u3070\u8a2d\u5b9a\u306e\u8ffd\u52a0\u3068\u5b66\u7fd2\u8005\u5411\u3051\u914d\u4fe1\u3092\u627f\u8a8d\u3059\u308b",
+        "reference": "request_user_input_async/call_0d8a55ea91444e88b6d256898fae8ff9/question/0"
+      },
+      "site": "https://rrikunagasige-dot.github.io/kyotsu-step-web/",
+      "storage": "kyotsu-step-gate3-math-20261023",
+      "route": "#/learning/textbook/math-geometry-acute-trig-9-13"
     }
   }
 }

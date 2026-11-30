@@ -108,195 +108,108 @@ def verify_measurement():
 
 
 
-def record_post_build_review(rt, work, node, source, claim, role, proof, target_ref, target_hash, report):
-    from store import digest
-    from team_transport import capture_harness, record_output, reconcile_task, register_task
-
-    task = rt.task(work, node)
-    target = rt.store.get(target_ref)
-    actor = report["agent"]
-    task_ref = report["taskRef"]
-    assert report["verdict"] in {"PASS", "FAIL"} and report["candidate"] == source
-    assert target["sourceSHA"] == source and target["inputHash"] == task["input_hash"]
-    assert target_hash in target["artifactHashes"].values()
-    seen = capture_harness(rt, work, {"agentRef": actor, "taskRef": task_ref, "parentRef": "/root",
-        "toolName": "collaboration.followup_task", "attestationMethod": "transcribed-tool-result",
-        "rawResult": {"target": actor, "recordType": "collector-observed-followup"}})["artifactRef"]
-    packet = {"baseNodeInputHash": task["input_hash"], "sourceSHA": source,
-              "sourceRefs": [*task["node"]["source_refs"], *report["sources"]], "nativeEvidenceRefs": proof,
-              "authorHistory": [{"claimRef": claim, "facet": "render", "block": task["node"]["block"],
-                                 "semanticContributorRefs": ["/root"]}],
-              "contextExposure": {"forkMode": "none", "authorRationaleVisibleAtFirstPass": False},
-              "taskInstruction": report["instruction"], "targetManifestRef": target_ref}
-    packet["packetHash"] = digest(packet)
-    assignment = {"assignmentId": task_ref, "node": node, "block": task["node"]["block"],
-                  "facet": "render", "claimRefs": [claim], "performerRef": actor, "role": "reviewer",
-                  "roleEpoch": 1, "inputHash": task["input_hash"], "sourceSHA": source,
-                  "artifactHashes": target["artifactHashes"], "writeMode": "READ_ONLY_BY_INSTRUCTION_NOT_OS_SANDBOX",
-                  "allowedPaths": [], "dependsOnTasks": [], "budget": {"tokenBudget": None},
-                  "independent": True, "targetManifestRef": target_ref}
-    reg = register_task(rt, work, assignment, packet, {"agentRef": actor, "taskRef": task_ref,
-        "parentRef": "/root", "attestationMethod": "transcribed-tool-result", "logicalRole": role, "toolResultRef": seen})
-    first_ref = rt.store.put({"assignmentHash": reg["assignmentHash"], "packetHash": packet["packetHash"],
-                             "agentRef": actor, "recordType": "collector-summary", "text": report["firstPass"]})
-    findings = []
-    if report["verdict"] == "FAIL":
-        findings.append({"findingId": "A2-B325-AUDIT-FINDING",
-                         "claimRef": claim, "facet": "render", "reason": report["summary"],
-                         "evidenceRefs": proof, "resolution": "OPEN"})
-    decision = {"assignmentHash": reg["assignmentHash"], "packetHash": packet["packetHash"],
-                "performerRef": actor, "kind": "review", "claimRef": claim, "facet": "render",
-                "reviewKind": "learner-visible-review", "targetHash": target_hash, "verdict": report["verdict"],
-                "findings": findings, "authorSeparation": True, "sourceFirst": True, "firstPass": True,
-                "firstPassArtifactRef": first_ref, "evidenceRefs": proof,
-                "rationale": report["summary"] + " " + report["limits"]}
-    transcript = capture_harness(rt, work, {"agentRef": actor, "taskRef": task_ref, "channel": "subagent-message",
-        "rawResult": {"recordType": "collector-summary", "text": report["summary"], "limits": report["limits"]},
-        "structuredOutputHash": digest(decision), "attestationMethod": "transcribed-tool-result"})["artifactRef"]
-    saved = record_output(rt, work, reg["registrationRef"], {**decision, "harnessOutputRef": transcript})
-    done = capture_harness(rt, work, {"agentRef": actor, "taskRef": task_ref, "toolName": "collaboration.list_agents",
-        "observedStatus": "COMPLETED", "rawResult": {"agent_name": actor, "agent_status": "completed"},
-        "attestationMethod": "transcribed-tool-result"})["artifactRef"]
-    reconcile_task(rt, work, reg["registrationRef"], "COMPLETED", [done])
-    return reg["registrationRef"], saved["outputRef"]
-
-
-
-
-def register_screen9_capture(rt, plan, candidate_zip):
-    work = plan["work_id"]
-    source = plan["source_sha"]
-    review = plan["releaseIntegration"]["review"]
-    state = rt.state(work)
-    ci_ref = next(ref for ref, row in state["evidence"].items() if row["kind"] == "ci" and
-                  row["data"]["head_sha"] == source and row["data"]["id"] == review["run"])
-    paths = {}
-    with zipfile.ZipFile(candidate_zip) as evidence:
-        for name, checksum in review["images"].items():
-            image = evidence.read(name)
-            assert sha(image) == checksum
-            assert image.startswith(b"\x89PNG\r\n\x1a\n") and int.from_bytes(image[16:20], "big") == 390
-            path = "a2-screen9-review/" + name
-            write_identical(rt.root / path, image)
-            paths[path] = checksum
-    url = f"https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/{review['run']}/artifacts/{review['artifact']}"
-    capture_ref = rt.evidence(work, "capture", {
-        "ci_ref": ci_ref, "source_sha": source, "artifact_sha256": review["zipSha256"], "files": paths,
-    }, source_ref=url)
-    return [ci_ref, capture_ref, *[rt.evidence(work, "screenshot", {
-        "capture_ref": capture_ref, "source_sha": source, "path": path, "sha256": checksum, "width": 390,
-    }, source_ref=url, verification_level="local_execution") for path, checksum in paths.items()]]
-
-
-def confirm_readiness(rt, plan, args, previous):
+def finish_release(rt, plan, args, g2):
     from capabilities import run_stage
-    from team_transport import bind_target
+    from store import digest
 
     work = plan["work_id"]
-    source = plan["source_sha"]
+    unit = "acute-trig-9-13"
     integration = plan["releaseIntegration"]
-    audit = integration["readinessAudit"]
+    review = integration["review"]
+    release = integration["publication"]
+    source, baseline = review["candidate"], review["parent"]
+    route, = (item["review_route"] for item in plan["release_units"] if item["id"] == unit)
+    assert g2["work"] == work and g2["candidate"] == source
+    assert g2["stages"] == {"C09_SEMANTIC": "PASS", "G2_AUDIT": "PASS"}
+    assert rt.store.head == g2["head"] == release["ledger"]["head"]
     state = rt.state(work)
-    assert previous["candidate"] == source and rt.store.head == previous["head"] == audit["ledger"]["head"]
-    assert state["results"]["C08_VERIFY@A2-A3"]["verdict"] == "PASS"
-    assert rt.next(work)["task"]["node"]["id"] == "C09_SEMANTIC@A2-A3"
-    public = read(args.public)
-    comparison = read(args.comparison)
-    base = integration["review"]["parent"]
-    assert public["sourceSHA"] == public["a1"]["sourceSHA"] == base
-    assert public["storageKey"] == audit["storageKey"]
-    assert public["countingChapter"]["lessons"] == 19 and public["countingChapter"]["questions"] == 89
-    assert comparison["merge_base_commit"]["sha"] == base and comparison["behind_by"] == 0
-    expected = set(integration["candidateFiles"]) | {".github/workflows/math-geometry-a2-on-6c89-review.yml"}
-    assert {item["filename"] for item in comparison["files"]} == expected
-    assert len(expected) == 12
+    assert state["candidate_sha"] == source and route == release["route"]
+    assert state["results"]["G2_AUDIT@" + unit]["verdict"] == "PASS"
+    assert state["results"]["C09_SEMANTIC@A2-A3"]["verdict"] == "PASS"
+    assert not state["external"]
+    assert rt.next(work)["task"]["node"]["id"] == "G3_HOST@" + unit
+    if args.phase == "check":
+        return {"work": work, "candidate": source, "base": baseline, "auditHead": rt.store.head,
+                "auditRun": release["ledger"]["run"], "distManifestSHA256": review["distSHA256"], "route": route}
+    assert args.publisher and re.fullmatch(r"[0-9a-f]{40}", args.publisher) and args.run and args.manifest
+    live = read(args.manifest)
+    assert live["storageKey"] == release["storage"]
+    operation = "A2-DEPLOY-B325-MAIN-20261130"
+    run_url = f"https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/{args.run}"
+    request = digest({"candidate": source, "baseline": baseline, "route": route,
+                      "publisher": args.publisher, "releaseUnit": unit, "dist": review["distSHA256"]})
+    metadata = {"work": work, "releaseUnit": unit, "route": route, "sourceSHA": source,
+                "previousSourceSHA": baseline, "distManifestSHA256": review["distSHA256"],
+                "auditRun": release["ledger"]["run"], "verificationRun": review["run"], "run": args.run}
+    if args.phase == "authorize":
+        assert live["sourceSHA"] == live["source_sha"] == baseline
+        assert live["a1"]["sourceSHA"] == baseline
+        assert "geometryA2" not in live
+        assert live["countingChapter"]["lessons"] == 19 and live["countingChapter"]["questions"] == 89
+        with zipfile.ZipFile(args.evidence) as package:
+            manifest = package.read("dist-sha256.txt")
+        assert sha(manifest) == review["distSHA256"]
+        expected = {}
+        for line in manifest.decode().splitlines():
+            checksum, name = line.split()
+            path = PurePosixPath(name)
+            assert not path.is_absolute() and ".." not in path.parts and path.as_posix() not in expected
+            expected[path.as_posix()] = checksum
+        dist = rt.root / "dist"
+        actual = {path.relative_to(dist).as_posix(): sha(path.read_bytes()) for path in dist.rglob("*") if path.is_file()}
+        assert len(actual) == review["distFiles"] and actual == expected
+        approval = release["approval"]
+        user = rt.user(work, "authorize_deploy", approval["answer"], request, approval["reference"],
+                       release_unit=unit, event_id="A2-B325-MAIN-LIVE-APPROVAL-20261130")
+        rt.external_intent(work, "DEPLOY", request, operation, release_unit=unit)
+        assert rt.state(work)["external"][operation]["request_hash"] == request
+        live.update(sourceSHA=source, source_sha=source, workflowSHA=args.publisher, geometryA2=metadata)
+        (dist / "release.json").write_text(json.dumps(live, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return {"work": work, "priorHead": g2["head"], "head": rt.store.head, "authorization": user,
+                "operation": operation, "candidate": source, "base": baseline, "requestHash": request,
+                "run": args.run, "publisher": args.publisher, "route": route}
 
-    approval = audit["approval"]
-    rt.user(work, "continue", approval["answer"], plan["proposal"]["hash"], approval["reference"],
-            release_unit="acute-trig-9-13", event_id="A2-SCREEN9-C09-G2-20261130")
-    proofs = register_screen9_capture(rt, plan, args.evidence)
-    info = integration["review"]
-    image_hashes = info["images"]
-    image_hash = image_hashes["screen9-30.png"]
-    public_reference = "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json"
-    proofs.append(rt.evidence(work, "check", {"status": "PASS", "source_sha": source, "checks": {
-        "verifiedLiveBase": base, "commonAncestor": comparison["merge_base_commit"]["sha"],
-        "changedPaths": sorted(expected), "storageKey": public["storageKey"],
-        "existingCountingLessons": 19, "existingCountingDecisions": 89,
-    }}, source_ref=public_reference, verification_level="local_execution"))
-    index_path, = plan["blocks"][0]["sources"]
-    index = read(rt.root / index_path)
-    packet = read(args.design / "P004_REVIEW_PACKET.json")
-    ir = packet["ir"]
-    assert len(ir["nodes"]) == 13 and packet["references"]["irHash"] == integration["designBinding"]["irHash"]
-    cases = rt.store.get(state["results"]["C03_PATTERN@A2-A3"]["artifact"])
-
-    def audited(node, inputs, claim, key, role, details):
-        result = run_stage(rt, work, inputs)
-        assert result["node"] == node
-        assert all(rt.store.get(ref)["status"] in ("PASS", "NEEDS_AI_REVIEW") for ref in result["receipts"])
-        target = bind_target(rt, work, node, "render", result["receipts"], proofs, image_hashes)["targetManifestRef"]
-        report = audit["reports"][key]
-        registration, outcome = record_post_build_review(rt, work, node, source, claim, role, proofs, target, image_hash, report)
-        request = result["aiRequest"]
-        rt.submit(work, node, result["claimToken"], {
-            **details, "verdict": report["verdict"], "evidence_refs": proofs,
-            "capability_receipts": result["receipts"],
-            "teamCollection": {"submissionActor": "M", "registrationRefs": [registration], "outputRefs": [outcome]},
-            "aiReview": {"requestHash": request["requestHash"], "inputHash": request["task"]["input_hash"],
-                         "reviewer": "/root", "evidence": [outcome]},
-        })
-        assert rt.state(work)["results"][node]["verdict"] == report["verdict"]
-        return target
-
-    c09 = audited("C09_SEMANTIC@A2-A3", {
-        "source.audit": {"coverage": index["coverage"], "sourceBlocks": index["blocks"], "candidate": ir},
-        "novice.audit": {"ir": ir}}, "implemented-visible", "semantics", "A", {
-        "reasoning_review": integration["designBinding"]["submission"]["reports"]["design"]["rationale"],
-        "prose_figure_review": audit["reports"]["semantics"]["summary"],
-        "choice_review": "The 13 question decisions, feedback, correct values, explanation order and resume were checked.",
-        "case_dispositions": cases["case_dispositions"], "unknowns": [],
+    assert args.hosted and args.authorization
+    archive = args.authorization
+    assert sha(archive.read_bytes()) == args.authorization_hash
+    with zipfile.ZipFile(archive) as package:
+        raw = package.read("a2-combined-ledger-delta.tar.gz")
+        assert sha(raw) == package.read("a2-combined-ledger-delta.sha256").decode().split()[0]
+        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tar:
+            authorization = json.load(tar.extractfile("./registration.json"))
+    assert authorization["priorHead"] == g2["head"] and authorization["operation"] == operation
+    assert authorization["requestHash"] == request and authorization["publisher"] == args.publisher
+    assert authorization["run"] == args.run and authorization["candidate"] == source
+    restore_registration(archive, {"head": authorization["head"], "archiveSha256": sha(archive.read_bytes())}, args.store)
+    state = rt.state(work)
+    assert rt.store.head == authorization["head"]
+    pending = state["external"][operation]
+    assert pending["operation"] == "DEPLOY" and pending["release_unit"] == unit and not pending.get("outcome")
+    assert pending["request_hash"] == request
+    assert live["sourceSHA"] == live["source_sha"] == source and live["workflowSHA"] == args.publisher
+    assert live["geometryA2"] == metadata and live["a1"]["sourceSHA"] == baseline
+    hosted = read(args.hosted)
+    url = release["site"] + route
+    assert hosted["url"] == url and hosted["authWall"] is False and hosted["progressIsolated"] is True
+    assert hosted["widths"] == [320, 390, 430, 1440] and hosted["directWidths"] == [320, 1440]
+    assert hosted["a2Tests"] == 6 and hosted["existingEntryTests"] >= 1 and hosted["a1Tests"] >= 5
+    ref = rt.evidence(work, "app", {"release_unit": unit, "source_sha": source, "manifest_sha": source,
+        "url": url, "reachable": True, "auth_wall": False,
+        "mobile": {"method": "Chromium viewport and touch emulation", "widths": [320, 390, 430]},
+        "desktop": {"method": "Chromium browser", "width": 1440}, "progress_isolated": True,
+        "hostedRun": args.run, "hostedManifestHash": sha(args.manifest.read_bytes()),
+    }, source_ref=run_url, verification_level="tool_result_transcribed")
+    rt.external_outcome(work, operation, "SUCCESS", ref)
+    stage = run_stage(rt, work, {"release.verify": {"appEvidence": ref}})
+    assert stage["node"] == "G3_HOST@" + unit
+    rt.production_result(work, stage["node"], stage["claimToken"], {
+        "verdict": "PASS", "sourceSHA": source, "evidence_refs": [ref], "capability_receipts": stage["receipts"],
     })
-    semantic_verdict = rt.state(work)["results"]["C09_SEMANTIC@A2-A3"]["verdict"]
-    if semantic_verdict != "PASS":
-        following = rt.next(work)
-        assert following["status"] == "FAILED" and following["node"] == "C09_SEMANTIC@A2-A3"
-        assert "G2_AUDIT@acute-trig-9-13" not in rt.state(work)["results"]
-        assert not rt.state(work)["external"]
-        return {"work": work, "candidate": source, "priorHead": previous["head"], "head": rt.store.head,
-                "stages": {"C09_SEMANTIC": semantic_verdict, "G2_AUDIT": "PENDING_C09"},
-                "semanticTarget": c09, "next": following}
-    rows = [
-        {"artifact": index_path, "surface": "Source coverage, all 13 IDs and special-angle, table and measurement decisions"},
-        {"artifact": "Learner reading sequence", "surface": "Phase-specific figure, answer-dependent hints and feedback, and screen 12 alternate"},
-        {"artifact": "Current public integration", "surface": "Exact active bridge baseline and 12 scoped paths; already published content retained"},
-        {"artifact": "Existing learning progress", "surface": "11 synthetic histories restored; A1 remains viewable and independent resets exercised"},
-        {"artifact": "Build and controls", "surface": "Three same-version screen captures, 246 exact build files, 946 shared and 36 operation tests"},
-    ]
-    for row in rows:
-        row.update(block_id="A2-A3", version=source, status="PASS", evidence_refs=proofs)
-    integration_report = audit["reports"]["integration"]
-    if integration_report["verdict"] != "PASS":
-        rows.append({"artifact": "Integration reviewer finding", "block_id": "A2-A3", "version": source,
-                     "surface": integration_report["summary"], "status": "FAIL", "evidence_refs": proofs})
-    g2 = audited("G2_AUDIT@acute-trig-9-13", {"protected.verify": {}, "impact.inventory": {}},
-        "integrated-release", "integration", "B", {
-        "audit_rows": rows, "release_readiness": "READY" if integration_report["verdict"] == "PASS" else "BLOCKED",
-        "impact_sweep_completion": "COMPLETE" if integration_report["verdict"] == "PASS" else "BLOCKED",
-        "audit_method": {"method": "Independent review of the live baseline, exact source, build evidence and retained progress.",
-                         "reviewer": integration_report["agent"], "independent": True,
-                         "independence_evidence": integration_report["firstPass"]},
-        "unknowns": [],
-    })
-    following = rt.next(work)
-    if integration_report["verdict"] == "PASS":
-        assert following["task"]["node"]["id"] == "G3_HOST@acute-trig-9-13"
-    else:
-        assert following["status"] == "FAILED" and following["node"] == "G2_AUDIT@acute-trig-9-13"
-    assert not rt.state(work)["external"]
-    return {"work": work, "candidate": source, "priorHead": previous["head"], "head": rt.store.head,
-            "stages": {"C09_SEMANTIC": "PASS", "G2_AUDIT": integration_report["verdict"]},
-            "semanticTarget": c09, "auditTarget": g2, "next": following}
+    next_step = rt.next(work)
+    assert next_step["status"] == "WAITING" and next_step["task"]["node"]["id"] == "G3_FINAL@" + unit
+    return {"work": work, "priorHead": g2["head"], "authorizationHead": authorization["head"],
+            "head": rt.store.head, "sourceSHA": source, "url": url, "appEvidence": ref,
+            "releaseUnit": unit, "hostedRun": args.run, "next": next_step}
 
 def main():
     cli = argparse.ArgumentParser()
@@ -305,11 +218,17 @@ def main():
     cli.add_argument("--verify-only", action="store_true")
     cli.add_argument("--evidence", type=Path)
     cli.add_argument("--history-only", action="store_true")
+    cli.add_argument("--phase", required=True, choices=("check", "authorize", "verify"))
+    for name in ("manifest", "authorization", "hosted"):
+        cli.add_argument("--" + name, type=Path)
+    cli.add_argument("--authorization-hash")
+    cli.add_argument("--publisher")
+    cli.add_argument("--run", type=int)
     cli.add_argument("--newer", type=Path, required=True)
     cli.add_argument("--screen9", type=Path, required=True)
     cli.add_argument("--design", type=Path, required=True)
     cli.add_argument("--bound", type=Path, required=True)
-    for name in ("implemented", "public", "comparison"):
+    for name in ("implemented", "g2"):
         cli.add_argument("--" + name, type=Path, required=True)
     args = cli.parse_args()
     root = args.root.resolve()
@@ -394,7 +313,17 @@ def main():
         write_identical(root / folder / name, data)
     old_files = {p.relative_to(args.store) for group in ("events", "artifacts")
                  for p in (args.store / group).glob("*.json")}
-    output = confirm_readiness(rt, plan, args, previous)
+    audited = integration["publication"]["ledger"]
+    proof_report = restore_registration(args.g2, audited, args.store)
+    assert len(rt.store.events()) == audited["events"]
+    with zipfile.ZipFile(args.evidence) as package:
+        for name, digest in review["images"].items():
+            image = package.read(name)
+            assert sha(image) == digest
+            write_identical(root / "a2-screen9-review" / name, image)
+    old_files = {p.relative_to(args.store) for group in ("events", "artifacts")
+                 for p in (args.store / group).glob("*.json")}
+    output = finish_release(rt, plan, args, proof_report)
     args.out.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for group in ("events", "artifacts"):
         for file in (args.store / group).glob("*.json"):

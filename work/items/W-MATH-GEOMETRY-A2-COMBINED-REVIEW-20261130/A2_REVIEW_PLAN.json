@@ -380,6 +380,51 @@
       },
       "answer": "C05\u304c\u5408\u683c\u3059\u308c\u3070C06\u301cC08\u3092\u627f\u8a8d\u3059\u308b",
       "reference": "request_user_input_async/call_cafb88981fa5412fb510205b8f60060d/question/0"
+    },
+    "readinessAudit": {
+      "ledger": {
+        "head": "ba898231eed266cd8fb58a48516d0468a76f6cc1549bd4986db30777240c4a79",
+        "run": 46368758812,
+        "artifact": 15353059011,
+        "events": 548,
+        "archiveSha256": "8c69d5c2119e53802f41aa4fc3bb1cf2ffb7609e33aa537e649b01e214b13611"
+      },
+      "approval": {
+        "answer": "3\u30d5\u30a1\u30a4\u30eb\u306e\u66f4\u65b0\u3068C09\u30fbG2\u306e\u6b63\u5f0f\u5be9\u67fb\u3092\u627f\u8a8d\u3059\u308b",
+        "reference": "request_user_input_async/call_8af2c260f5534916bb50100b26c60961/question/0"
+      },
+      "reports": {
+        "semantics": {
+          "agent": "/root/a2_fcc5_c09_visible",
+          "verdict": "FAIL",
+          "firstPass": "Checked guide print pages 133\u2013135 before the approved P-004 copy and the fcc5d0bf build. The exact 246-file build contains all 13 approved decisions in order; independently exercised all 26 incorrect choices before their correct answers at 390px.",
+          "summary": "After the screen 9B answer, selecting the 30-degree opposite side makes the accessible name call length 1 both the base and the opposite side. By the A1 definition, relative to 30 degrees the adjacent non-hypotenuse is the vertical side of length sqrt(3). The visual highlighting is correct. The other thematic sequence, values, screen 12 alternative, resume and return to the materials list conformed in the walkthrough.",
+          "limits": "Used Chromium at 390px and the browser accessibility information. Actual assistive audio and first-hand four-width checking were outside this independent walkthrough.",
+          "instruction": "Independently walk the 13 approved decisions on the exact candidate, starting with source and approved copy and then checking the learner-visible sequence, feedback, figures, resume and next entry.",
+          "sources": [
+            "Guide print pp. 133\u2013135",
+            "Approved P-004 copy and P003 display specification",
+            "A1 adjacent-side definition and candidate screen 9B"
+          ],
+          "candidate": "fcc5d0bf2c37386ba25d8bfa6bdcd082e293755e",
+          "taskRef": "a2_fcc5_c09_visible"
+        },
+        "integration": {
+          "agent": "/root/a2_fcc5_g2_integration",
+          "verdict": "PASS",
+          "firstPass": "No-cache live release lookup, common ancestor comparison and official GitHub build, exact artifact ZIP and 246-file manifest checks before author rationale.",
+          "summary": "Active baseline 6c89d5f1; 12 scoped changed paths. At 390px the existing 25 list links and representative published material matched. The candidate live-style build restored synthetic learning histories from A1, sets, C01, eight Counting lessons, and a separate N07 attempt. This is preliminary integration evidence; G2 remains pending because C09 identified a defect.",
+          "limits": "Shared test suite excludes the existing two files; Playwright has 12 expected skips. Existing histories and routes are representative, and the candidate has not been deployed.",
+          "instruction": "Independently confirm the exact live baseline, supported existing routes and retained learning records, and compare the reviewed candidate with official CI and artifact before author rationale.",
+          "sources": [
+            "https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json",
+            "https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/46365303602"
+          ],
+          "candidate": "fcc5d0bf2c37386ba25d8bfa6bdcd082e293755e",
+          "taskRef": "a2_fcc5_g2_integration"
+        }
+      },
+      "storageKey": "kyotsu-step-gate3-math-20261023"
     }
   }
 }

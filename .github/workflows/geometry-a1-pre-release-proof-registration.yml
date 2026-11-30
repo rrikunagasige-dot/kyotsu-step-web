@@ -258,7 +258,7 @@ jobs:
               'e2e/acute-trig-a1.spec.ts','src/components/textbook/AcuteTrigA1ReadingFlow.tsx','src/stores/useAppStore.ts'])
           assert total == expected
           c01 = git('../test-repair','diff','--name-only',baseline+'^',baseline).splitlines()
-          assert len(c01)==19 and not set(c01).intersection(total)
+          assert len(c01)==20 and '.github/workflows/c01-browser-evidence.yml' in c01 and not set(c01).intersection(total), (c01, total)
           for path in c01:
               assert git('../test-repair','rev-parse',baseline+':'+path)==git('../test-repair','rev-parse',desired+':'+path)
           progress = temp/'integrated-progress'

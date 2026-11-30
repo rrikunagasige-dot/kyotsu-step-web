@@ -269,7 +269,7 @@ jobs:
           assert after['candidate_sha'] == before['candidate_sha']
           assert after['results'] == before['results'] and after['external'] == before['external']
           for event in rt.store.events()[len(original):]:
-              file = f"{event['seq']:08d}-{event['event_id']}.json"
+              file = f"{event['seq']:08d}-{event['id']}.json"
               copyfile(store/'events'/file,out/'events'/file)
           for path in (store/'artifacts').glob('*.json'):
               if path.name not in artifacts_before:

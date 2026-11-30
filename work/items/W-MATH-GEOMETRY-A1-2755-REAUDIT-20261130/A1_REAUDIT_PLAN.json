@@ -1,0 +1,336 @@
+{
+  "work_id": "W-MATH-GEOMETRY-A1-2755-REAUDIT-20261130",
+  "parent_work": "W-MATH-GEOMETRY-A1-CORRECTED-REVIEW-20261130",
+  "profile": "material",
+  "subject": "math",
+  "mode": "textbook",
+  "command": "CMD-WORK-002",
+  "workflow_version": "production/2",
+  "source_sha": "b0b237f1250fa07b60af75536341f16c3d28aab0",
+  "rules": {
+    "AGENTS.md": "9934f0d14004a1eba95712e801630f1302f549f6a5e212151e127e64d772e459",
+    "governance/COMMAND_WORDS.md": "df12ca870ceefe169ad22960467b7f1b2c176f252abe5e5a965bf4a5634b7e1c",
+    "governance/CONSTITUTION.md": "35be8052dc18879f916769e7c7b3870f8b9b0ae0cf9398c1cc0ca8ec4f27b774",
+    "governance/INSTRUCTION_DICTIONARY.md": "ed3085ee25f56c367a9f081406432b9bff6dc4b0c6859986db90847686bf1997",
+    "governance/REVIEW_POLICY.json": "a71148f007a79b124385c7645e6bc01564bfa02b12152174883543f31f6ce72d",
+    "governance/TEAM_POLICY.json": "9f5ad8e24143e543741197ebaab6d4947fde48ab6d0d891b9a2eacc4f6f952f2",
+    "governance/WORK_SYSTEM.md": "37b0b0e0fecc79d7c067e17ec8dbeb53d53863f04369171d65ef652a176eb093",
+    "subjects/mathematics/textbook/SPEC.md": "a36959ae6f951e855c3e60d280d02a0f20c6e23185d9eb90b17ffbc889c63277"
+  },
+  "proposal": {
+    "contentDesignHash": "14deb7a46617074dd80ac17ddd859836e628a204dc4eb51337beeff38b1f2321",
+    "hash": "81eb8c2f59ecba8785b462a9fcf9e08d279ce84e7b463b86dd9228e10469eb31",
+    "id": "P-005-A1-FIGURE-SPACING",
+    "patch_hash": "4b8b4fffc67c5757608f8dafed824252e87555e79e5c5535f40285f8d3d3277d",
+    "reviewCandidate": "b0b237f1250fa07b60af75536341f16c3d28aab0"
+  },
+  "scope": {
+    "paths": [
+      "src/pages/LearningSetupPage.tsx",
+      "src/pages/TextbookUnitPage.tsx",
+      "src/data/textbook/math/mathCatalog.ts",
+      "src/data/textbook/math/index.ts",
+      "src/data/textbook/math/geometry/acuteTrigA1Lesson.ts",
+      "src/components/textbook/AcuteTrigA1ReadingFlow.tsx",
+      "src/components/textbook/acute-trig-a1-reading.css",
+      "e2e/acute-trig-a1.spec.ts",
+      "src/stores/useAppStore.ts"
+    ],
+    "preserve": [
+      "AGENTS.md",
+      "governance/COMMAND_WORDS.md",
+      "governance/CONSTITUTION.md",
+      "governance/INSTRUCTION_DICTIONARY.md",
+      "governance/REVIEW_POLICY.json",
+      "governance/TEAM_POLICY.json",
+      "governance/WORK_SYSTEM.md",
+      "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_SOURCE_COVERAGE.json",
+      "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md",
+      "subjects/mathematics/textbook/SPEC.md",
+      "src/data/textbook/math/mathReviewIntegrity.test.ts",
+      "src/domain/textbook.test.ts"
+    ]
+  },
+  "source_manifest": {
+    "e2e/acute-trig-a1.spec.ts": "4efa136ad85fad0f79d1488b79cbb53f75c240e19ea91b1baca18565f86187e0",
+    "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_SOURCE_COVERAGE.json": "1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2",
+    "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md": "d4df229fd6c2c122be21c9cbab8d4699ecadf1d54c4ee47d27fabf9157800770",
+    "src/components/textbook/AcuteTrigA1ReadingFlow.tsx": "fea838976aa8a1a8eb2b38d48f44a5af0c79cd6ba286bff7c838a4c8a77876d6",
+    "src/components/textbook/acute-trig-a1-reading.css": "9c6c37ab9a50f3a63aa8621a78d11a4aa3250039c3db9c2254c54f945be32ade",
+    "src/data/textbook/math/geometry/acuteTrigA1Lesson.ts": "4b7f9209a05d5fa3921b77c0d2f0d1019034469a6d3c9c3722e2d43a0d508205",
+    "src/data/textbook/math/index.ts": "ab5120da1ec6c4ef87ac5303c3d5099ea0c5ef97253dbda9415367ec33953f7e",
+    "src/data/textbook/math/mathCatalog.ts": "0fa74f5b9c072bc9c6852e214e6ce08dc9928917c5df9a938aa3e5ab1e95f7b3",
+    "src/pages/LearningSetupPage.tsx": "00a489c2f538b882603d858870c0a616e3ddf8c34ed6264fea375d56fdb067c4",
+    "src/pages/TextbookUnitPage.tsx": "1beff1d5918a2e29fb50fd001e80d3bcd3755fcf6b293646f739b347db6c4332",
+    "src/stores/useAppStore.ts": "c8d29aa3bb95b5cfd484e18f1cbcee7a246ff48061634380d4c62a8a2ebbfc3d"
+  },
+  "protected_manifest": {
+    "AGENTS.md": "9934f0d14004a1eba95712e801630f1302f549f6a5e212151e127e64d772e459",
+    "governance/COMMAND_WORDS.md": "df12ca870ceefe169ad22960467b7f1b2c176f252abe5e5a965bf4a5634b7e1c",
+    "governance/CONSTITUTION.md": "35be8052dc18879f916769e7c7b3870f8b9b0ae0cf9398c1cc0ca8ec4f27b774",
+    "governance/INSTRUCTION_DICTIONARY.md": "ed3085ee25f56c367a9f081406432b9bff6dc4b0c6859986db90847686bf1997",
+    "governance/REVIEW_POLICY.json": "a71148f007a79b124385c7645e6bc01564bfa02b12152174883543f31f6ce72d",
+    "governance/TEAM_POLICY.json": "9f5ad8e24143e543741197ebaab6d4947fde48ab6d0d891b9a2eacc4f6f952f2",
+    "governance/WORK_SYSTEM.md": "37b0b0e0fecc79d7c067e17ec8dbeb53d53863f04369171d65ef652a176eb093",
+    "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_SOURCE_COVERAGE.json": "1032b28f1a63137d652cb9d2491569254c198eb2bb3b5d2e1ef571a60ce3eef2",
+    "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/PROPOSAL.md": "d4df229fd6c2c122be21c9cbab8d4699ecadf1d54c4ee47d27fabf9157800770",
+    "subjects/mathematics/textbook/SPEC.md": "a36959ae6f951e855c3e60d280d02a0f20c6e23185d9eb90b17ffbc889c63277",
+    "src/data/textbook/math/mathReviewIntegrity.test.ts": "119a258cb5c13fcf4eef57275e3c5bd36d484cb5d7091e6f5738117d020a1780",
+    "src/domain/textbook.test.ts": "9e1d15d33265aebb862645c36a62f0f406e4dbb07252b3bb12ea7f94a69a4fd4"
+  },
+  "agent_team": {
+    "allow_grandchildren": false,
+    "max_active_subagents": 2,
+    "required_scopes": [
+      {
+        "claimRef": "teaching",
+        "facet": "design",
+        "firstPass": true,
+        "independent": true,
+        "reviewKind": "source-review",
+        "sourceFirst": true,
+        "stage_kind": "C05_DESIGN"
+      },
+      {
+        "claimRef": "layout",
+        "facet": "render",
+        "firstPass": true,
+        "independent": true,
+        "reviewKind": "learner-visible-review",
+        "sourceFirst": true,
+        "stage_kind": "C05_DESIGN"
+      },
+      {
+        "claimRef": "teaching",
+        "facet": "design",
+        "firstPass": true,
+        "independent": true,
+        "reviewKind": "source-review",
+        "sourceFirst": true,
+        "stage_kind": "R04_PROPOSAL"
+      },
+      {
+        "claimRef": "layout",
+        "facet": "render",
+        "firstPass": true,
+        "independent": true,
+        "reviewKind": "learner-visible-review",
+        "sourceFirst": true,
+        "stage_kind": "R04_PROPOSAL"
+      },
+      {
+        "claimRef": "implemented-visible",
+        "facet": "render",
+        "firstPass": true,
+        "independent": true,
+        "reviewKind": "learner-visible-review",
+        "sourceFirst": true,
+        "stage_kind": "C09_SEMANTIC"
+      },
+      {
+        "claimRef": "implemented-visible",
+        "facet": "render",
+        "firstPass": true,
+        "independent": true,
+        "reviewKind": "learner-visible-review",
+        "sourceFirst": true,
+        "stage_kind": "R07_SEMANTIC"
+      },
+      {
+        "claimRef": "integrated-release",
+        "facet": "render",
+        "firstPass": true,
+        "independent": true,
+        "reviewKind": "learner-visible-review",
+        "sourceFirst": true,
+        "stage_kind": "G2_AUDIT"
+      }
+    ],
+    "root_agent_ref": "/root",
+    "schema_version": "team/1",
+    "store_writer": "M"
+  },
+  "blocks": [
+    {
+      "change_facets": [
+        "math",
+        "design",
+        "render"
+      ],
+      "depends_on_blocks": [],
+      "fact_dependencies": [],
+      "id": "A1",
+      "node_refs": [
+        "A1-01",
+        "A1-02",
+        "A1-03",
+        "A1-04",
+        "A1-05",
+        "A1-06",
+        "A1-07",
+        "A1-08"
+      ],
+      "patch_hash": "4b8b4fffc67c5757608f8dafed824252e87555e79e5c5535f40285f8d3d3277d",
+      "release_unit": "acute-trig-a1",
+      "sources": [
+        "math-geometry-guide-work/work/items/W-MATH-GEOMETRY-20261129-geometry-measurement/A1_SOURCE_COVERAGE.json"
+      ]
+    }
+  ],
+  "approval_bundles": [
+    {
+      "block_ids": [
+        "A1"
+      ],
+      "content_hash": "14deb7a46617074dd80ac17ddd859836e628a204dc4eb51337beeff38b1f2321",
+      "id": "proposal",
+      "proposal_hash": "81eb8c2f59ecba8785b462a9fcf9e08d279ce84e7b463b86dd9228e10469eb31"
+    }
+  ],
+  "release_units": [
+    {
+      "block_ids": [
+        "A1"
+      ],
+      "id": "acute-trig-a1",
+      "published_baseline": "27557afb8272c133dfb0f80a43eafcbe7a907a38",
+      "review_route": "#/learning/textbook/math-geometry-acute-trig-a1"
+    }
+  ],
+  "releaseIntegration": {
+    "historicalHead": "68900044be8e2241d92f2b9ca62919b073240dd7f4f2740248d68efa669775f6",
+    "servedBase": "27557afb8272c133dfb0f80a43eafcbe7a907a38",
+    "source": "b0b237f1250fa07b60af75536341f16c3d28aab0",
+    "captureRun": 46339095849,
+    "publishedCountingChangesRetained": 31,
+    "historyArchives": [
+      {
+        "run": 46286840440,
+        "id": 15320515860,
+        "name": "geometry-a1-release-final-review-46286840440",
+        "sha256": "bfebd8edc7ee3d555139609e9047cca91b1bc1a844cd7e1e0d9c3c5380d00d75",
+        "expired": false
+      },
+      {
+        "run": 46287581388,
+        "id": 15321035625,
+        "name": "geometry-a1-corrected-formal-registration-delta",
+        "sha256": "2a99fff754681a818af1302f43b9f9176b36db85f4bf8817f10ae3a1db2b3554",
+        "expired": false
+      },
+      {
+        "run": 46288172963,
+        "id": 15321122340,
+        "name": "geometry-a1-corrected-source-recheck-delta",
+        "sha256": "a7b5d07f15e1f4d59ee8c9a87c8a0b685d2b830c046ac198a74d793ff5e1b423",
+        "expired": false
+      },
+      {
+        "run": 46288578806,
+        "id": 15321495873,
+        "name": "geometry-a1-corrected-design-targets-delta",
+        "sha256": "dc84c7dcc5b0616a4b1ce4d5b6bca5b31c6d456c25628f69bba3bcac93db415f",
+        "expired": false
+      },
+      {
+        "run": 46289412870,
+        "id": 15321403324,
+        "name": "geometry-a1-corrected-design-result-delta",
+        "sha256": "7828787bd6b65dc5050818d2d2cd457c50d66bbce1fe78b60b2b4370d2357bb1",
+        "expired": false
+      },
+      {
+        "run": 46289623205,
+        "id": 15320624075,
+        "name": "geometry-a1-corrected-implementation-verification-delta",
+        "sha256": "082a17b2bc7dd06d81d880cc95c7ca706bbdcccce6035c56e317f0dfd1c53aca",
+        "expired": false
+      },
+      {
+        "run": 46290650947,
+        "id": 15322036555,
+        "name": "geometry-a1-corrected-semantic-failure-delta",
+        "sha256": "eba5fc11bb17bd7b0c5e489d7f6494f60382c3cffefeb62421b2fbc3f1804cf1",
+        "expired": false
+      },
+      {
+        "run": 46291118098,
+        "id": 15322062360,
+        "name": "geometry-a1-figure-revision-registration-delta",
+        "sha256": "1d1923a4c5071db29317bfc52e3e061c6b6b8cc12d63a08e03cd60031b2fd9c6",
+        "expired": false
+      },
+      {
+        "run": 46291682073,
+        "id": 15322138018,
+        "name": "geometry-a1-figure-revision-design-failure-delta",
+        "sha256": "770ada31117b2b2fb8b4ba7b96120d0a520b585ba5bc051615c8cfef7ceef628",
+        "expired": false
+      },
+      {
+        "run": 46292054200,
+        "id": 15322102540,
+        "name": "geometry-a1-figure-spacing-registration-delta",
+        "sha256": "64b1436b7f49e3aba2a5fd2dde56c5fcf0196d2a0bf3a4068b3c08dc94fc308d",
+        "expired": false
+      },
+      {
+        "run": 46292574403,
+        "id": 15322683015,
+        "name": "geometry-a1-figure-spacing-design-bind-delta",
+        "sha256": "e1d53d3399a29efaf216b3f6b4e5db5a88e166e901c1e2b76ec1cd9bfbbab644",
+        "expired": false
+      },
+      {
+        "run": 46293157957,
+        "id": 15323420092,
+        "name": "geometry-a1-figure-spacing-bound-verification-delta",
+        "sha256": "e9b4048fe545c108dcf90a425858132b240d9033464618b6de79c59bb29a7dc8",
+        "expired": false
+      },
+      {
+        "run": 46293601930,
+        "id": 15323092854,
+        "name": "geometry-a1-figure-spacing-semantic-and-audit-target-delta",
+        "sha256": "969e168c61675f70df0039a76ef77d43532611ecf38642aee58adbe0a540fa8e",
+        "expired": false
+      },
+      {
+        "run": 46294293651,
+        "id": 15323113887,
+        "name": "geometry-a1-figure-spacing-audit-finding-delta",
+        "sha256": "9d02fc268e607765fabbcc24eaa32b72c7ae7b97fdd094f7a2e70114bf9f14e5",
+        "expired": false
+      },
+      {
+        "run": 46335049304,
+        "id": 15338794581,
+        "name": "geometry-a1-shared-test-finding-delta",
+        "sha256": "fb69fc029503352c5bfa06e6543f2477f3e2003b918c31f7a90e9f8e73844bff",
+        "expired": false
+      }
+    ],
+    "capture": {
+      "run": 46339095849,
+      "artifact": 15341214396,
+      "archiveSha256": "0f663c1d09a8fe836617c0965430ec5fd2d1acad8c8bc3c9eeb5c6d52446e915",
+      "source": "b0b237f1250fa07b60af75536341f16c3d28aab0",
+      "images": {
+        "a1-03-before-320.png": "5ddc566c151a2c10122dc8afa0ad8f78670f007ee326b031ef5effd82ac0c6c6",
+        "a1-03-after-320.png": "fb575ceaab2ca949cee79be1fc3635d80fa36826745ff411a045ceb601f36c80"
+      },
+      "dist": "f78870111eab959d9846e10c08ebca31bffe54eb3a9b57d468bcbded8c75b7c8",
+      "counts": {
+        "shared-vitest.log": 931,
+        "a1-browser.log": 6,
+        "c01-browser.log": 4,
+        "counting-followons-browser.log": 4,
+        "existing-learning-entry.log": 1
+      }
+    },
+    "registrationApproval": {
+      "answer": "3ファイルの掲載と関連Workへの正式登録を承認する",
+      "reference": "request_user_input_async/call_80b81964f854433c8df47f2968b483a7/question/0"
+    }
+  }
+}

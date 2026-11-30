@@ -1,0 +1,69 @@
+name: Register the reviewed A1 candidate and exact evidence
+on:
+  push:
+    branches: [work/geometry-a1-2755-ledger-20261130]
+    paths: [.github/workflows/math-geometry-a1-2755-ledger.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: math-geometry-a1-2755-ledger
+  cancel-in-progress: false
+jobs:
+  register-a1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CANDIDATE: b0b237f1250fa07b60af75536341f16c3d28aab0
+      PYTHONUTF8: '1'
+      RECORDS: work/items/W-MATH-GEOMETRY-A1-2755-REAUDIT-20261130
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+          path: runner
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          persist-credentials: false
+          path: source
+      - name: Restore the prior ledger and register the exact reviewed source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1391122224
+          test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$CANDIDATE"
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-a1-2755-ledger.yml "$RECORDS/A1_REAUDIT_PLAN.json" "$RECORDS/A1_REGISTER.py" | sort) <(git -C runner diff --name-only "$CANDIDATE" HEAD | sort)
+          workspace="$(mktemp -d "$RUNNER_TEMP/a1-ledger.XXXXXX")"
+          mkdir -p "$workspace/archives" "$workspace/delta"
+          python3 - "runner/$RECORDS/A1_REAUDIT_PLAN.json" <<'ARTIFACTS' > "$workspace/ids.txt"
+          import json
+          from pathlib import Path
+          import sys
+          record = json.loads(Path(sys.argv[1]).read_bytes())["releaseIntegration"]
+          for artifact in [*(item["id"] for item in record["historyArchives"]), record["capture"]["artifact"]]:
+              if type(artifact) is not int or artifact <= 0:
+                  raise ValueError("invalid artifact id")
+              print(artifact)
+          ARTIFACTS
+          while read -r id; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 40 \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o "$workspace/archives/$id.zip"
+          done < "$workspace/ids.txt"
+          python3 -B "runner/$RECORDS/A1_REGISTER.py" --root source --archives "$workspace/archives" \
+            --store "$workspace/store" --plan "runner/$RECORDS/A1_REAUDIT_PLAN.json" \
+            --out "$workspace/delta/registration.json" --delta "$workspace/delta"
+          tar -C "$workspace/delta" -czf "$RUNNER_TEMP/a1-2755-ledger-delta.tar.gz" .
+          (cd "$RUNNER_TEMP" && sha256sum a1-2755-ledger-delta.tar.gz > a1-2755-ledger-delta.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry-a1-2755-ledger-delta
+          path: |
+            ${{ runner.temp }}/a1-2755-ledger-delta.tar.gz
+            ${{ runner.temp }}/a1-2755-ledger-delta.sha256
+          if-no-files-found: error

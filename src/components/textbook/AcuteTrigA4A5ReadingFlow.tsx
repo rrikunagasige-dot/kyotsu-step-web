@@ -219,7 +219,7 @@ export function AcuteTrigA4A5ReadingFlow({ unit, progress }: { unit: TextbookUni
       <h2 id="p005-heading" data-testid="p005-question" ref={heading} tabIndex={-1}>{decision.title}</h2>
       {introductions[decision.screen] && <p><MathText text={introductions[decision.screen]} /></p>}
       <p id="p005-prompt"><MathText text={decision.prompt} /></p>
-      {['17B', '17C', '17D'].includes(decision.id) && <p>0°以上45°以下の角を使って表そう。</p>
+      {['17B', '17C', '17D'].includes(decision.id) && <p>0°以上45°以下の角を使って表そう。</p>}
       {priorFacts[decision.id] && <p><MathText text={priorFacts[decision.id]}/></p>}
       {decision.screen===21 && <button type="button" aria-expanded={alternate} onClick={()=>setAlternate(!alternate)}>補助図</button>}
       <Diagram screen={decision.screen} id={decision.id} solved={solved} alternate={alternate}/>

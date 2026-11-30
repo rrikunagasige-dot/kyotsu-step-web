@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 25
     env:
       VITE_BASE_PATH: /kyotsu-step-web/
-      VITE_STORAGE_NAMESPACE: kyotsu-step-store
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
       P005_BROWSER_GRADING: '1'
       GEOMETRY_BASE_URL: http://127.0.0.1:4173
       P005_EVIDENCE: .p005-evidence

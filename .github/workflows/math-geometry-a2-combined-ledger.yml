@@ -1,4 +1,4 @@
-name: Recheck the combined geometry candidate through C04
+name: Register the geometry display correction and confirm source review
 on:
   push:
     branches: [work/geometry-a2-combined-ledger-20261130]
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      CANDIDATE: 1e16115a9c6c4f2120b17527b835c67d6894e84b
+      CANDIDATE: 2c313cf3080f5b1288b4b8a79eb8862c4c941858
       PYTHONUTF8: '1'
       RECORDS: work/items/W-MATH-GEOMETRY-A2-COMBINED-REVIEW-20261130
     steps:
@@ -45,20 +45,20 @@ jobs:
           test "$GITHUB_REPOSITORY_ID" = 1391122224
           test "$(git -C runner rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C source rev-parse HEAD)" = "$CANDIDATE"
-          git -C runner fetch --no-tags --depth=1 origin "$CANDIDATE"
-          diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-combined-ledger.yml "$RECORDS/A2_REVIEW_PLAN.json" "$RECORDS/A2_REGISTER.py" | sort) <(git -C runner diff --name-only "$CANDIDATE" HEAD | sort)
-          test "$(git -C source rev-parse 'HEAD^{tree}')" = 8058c7476e0ede0be055657ee5ef17b3a919f1e8
+          test "$(git -C runner rev-parse HEAD^)" = 86637aa65d4b15cfa0c6fd5a41a01718f9006498
+          diff -u <(printf '%s\n' .github/workflows/math-geometry-a2-combined-ledger.yml "$RECORDS/A2_REVIEW_PLAN.json" "$RECORDS/A2_REGISTER.py" | sort) <(git -C runner diff --name-only HEAD^ HEAD | sort)
+          test "$(git -C source rev-parse 'HEAD^{tree}')" = dc657b221f3e9973999564c64464be69017802e2
           (cd source && pnpm install --frozen-lockfile --ignore-scripts)
           workspace="$(mktemp -d "$RUNNER_TEMP/a2-ledger.XXXXXX")"
           mkdir -p "$workspace/delta"
-          for artifact in 15321489661 15346487661 15346622985; do
+          for artifact in 15321489661 15346622985 15346709490 15349376675; do
             curl --fail --silent --show-error --location --retry 2 --max-time 40 \
               -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
               "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" -o "$workspace/$artifact.zip"
           done
           python3 -B "runner/$RECORDS/A2_REGISTER.py" --root source --store "$workspace/store" \
             --plan "runner/$RECORDS/A2_REVIEW_PLAN.json" --previous "$workspace/15321489661.zip" \
-            --evidence "$workspace/15346487661.zip" --registered "$workspace/15346622985.zip" \
+            --evidence "$workspace/15349376675.zip" --registered "$workspace/15346622985.zip" --accepted "$workspace/15346709490.zip" \
             --out "$workspace/delta/registration.json" --delta "$workspace/delta"
           tar -C "$workspace/delta" -czf "$RUNNER_TEMP/a2-combined-ledger-delta.tar.gz" .
           (cd "$RUNNER_TEMP" && sha256sum a2-combined-ledger-delta.tar.gz > a2-combined-ledger-delta.sha256)

@@ -1,4 +1,4 @@
-"""Register the exact, combined geometry review candidate on a related Work."""
+"""Register the exact geometry display correction and reconcile its source review."""
 import argparse
 import hashlib
 import io
@@ -55,6 +55,13 @@ def capture(path, info):
         manifest = package.read("dist-sha256.txt")
         assert len(manifest.splitlines()) == info["distFiles"] and sha(manifest) == info["distSHA256"]
 
+        images = {}
+        for row in package.read("display-screens-sha256.txt").decode().splitlines():
+            digest, name = row.split()
+            assert name in info["images"] and sha(package.read(name)) == digest
+            images[name] = digest
+        assert images == info["images"] and len(images) == 3
+
 
 def restore_registration(path, info, store):
     assert sha(path.read_bytes()) == info["archiveSha256"]
@@ -102,7 +109,7 @@ def rereview(rt, plan, previous, root, out):
     assert {row["id"] for row in audit["issues"]} == {f"N07-USER-F{i:02d}" for i in range(1, 7)}
     rt.user(work, "priority_override", approval["answer"], plan["proposal"]["hash"],
             approval["reference"], release_unit=block["release_unit"],
-            event_id="A2-COMBINED-PARALLEL-REREVIEW-20261130")
+            event_id="A2-DISPLAY-PARALLEL-REREVIEW-20261130")
     for node in ("S00_RECOVER", "S01_ROUTE"):
         assert rt.next(work)["task"]["node"]["id"] == node
         rt.execute(work, node)
@@ -216,9 +223,10 @@ def rereview(rt, plan, previous, root, out):
     return passed
 
 
+
 def main():
     cli = argparse.ArgumentParser()
-    for name in ("root", "store", "plan", "previous", "evidence", "registered", "out", "delta"):
+    for name in ("root", "store", "plan", "previous", "registered", "accepted", "evidence", "out", "delta"):
         cli.add_argument("--" + name, type=Path, required=True)
     cli.add_argument("--verify-only", action="store_true")
     args = cli.parse_args()
@@ -229,50 +237,72 @@ def main():
 
     plan = read(args.plan)
     integration = plan["releaseIntegration"]
-    history, review = integration["parentLedger"], integration["review"]
-    restore(args.previous, history, args.store)
+    initial, registered, accepted = (integration[key] for key in ("parentLedger", "registered", "accepted"))
+    review = integration["review"]
+    restore(args.previous, initial, args.store)
+    restore_registration(args.registered, registered, args.store)
+    restore_registration(args.accepted, accepted, args.store)
     capture(args.evidence, review)
-    resume = integration["resumption"]
-    restore_registration(args.registered, resume, args.store)
     rt = Runtime(args.store, root)
-    assert rt.store.head == resume["head"] and len(rt.store.events()) == resume["events"]
-    assert rt.store.events()[history["events"] - 1]["hash"] == history["head"]
-    old = plan["parent_work"]
-    state = rt.state(old)
-    assert state["results"]["C05_DESIGN@A2-A3"]["verdict"] == "PASS"
-    if args.verify_only:
-        verify_measurement()
-        print(rt.store.head, len(rt.store.events()), review["shared"], review["browser"])
-        return
-
-    opening = next(e for e in rt.store.events() if e["work"] == old and e["kind"] == "opened")
+    events = rt.store.events()
+    assert len(events) == accepted["events"] and rt.store.head == accepted["head"]
+    for checkpoint in (initial, registered, accepted):
+        assert events[checkpoint["events"] - 1]["hash"] == checkpoint["head"]
+    legacy = "W-MATH-GEOMETRY-A2-A3-20261130"
+    legacy_state = rt.state(legacy)
+    assert legacy_state["results"]["C05_DESIGN@A2-A3"]["verdict"] == "PASS"
+    previous = plan["parent_work"]
+    state = rt.state(previous)
+    verify_measurement()
+    for stage in ("C01_SOURCE", "C02_CONCEPT", "C03_PATTERN", "C04_SOLUTION"):
+        assert state["results"][stage + "@A2-A3"]["verdict"] == "PASS"
+    opening = next(e for e in events if e["work"] == previous and e["kind"] == "opened")
     snapshot = rt.store.get(opening["payload"]["original_snapshot"])["files_hex"]
     for rel, digest in plan["source_manifest"].items():
         data = bytes.fromhex(snapshot[rel])
         assert sha(data) == digest, rel
-        write_identical(root / rel, data)
+        if not args.verify_only:
+            write_identical(root / rel, data)
+    assert manifest(root, integration["candidateFiles"]) == integration["candidateFiles"]
+    protected = {path: digest for path, digest in plan["protected_manifest"].items()
+                 if path not in plan["source_manifest"]}
+    assert manifest(root, protected) == protected
+    if args.verify_only:
+        print(rt.store.head, len(events), review["shared"], review["browser"])
+        return
+
     assert manifest(root, plan["source_manifest"]) == plan["source_manifest"]
     assert manifest(root, plan["protected_manifest"]) == plan["protected_manifest"]
-    assert manifest(root, integration["candidateFiles"]) == integration["candidateFiles"]
-    write_identical(root / "a2-candidate-review/build-proof.json",
-                    json.dumps(review, sort_keys=True).encode() + b"\n")
 
-    prior = {p.relative_to(args.store) for group in ("events", "artifacts")
-             for p in (args.store / group).glob("*.json")}
+    old_files = {p.relative_to(args.store) for group in ("events", "artifacts")
+                 for p in (args.store / group).glob("*.json")}
     work = plan["work_id"]
+    rt.open(plan)
+    approval = integration["resumption"]
+    rt.user(work, "continue", approval["answer"], plan["proposal"]["hash"], approval["reference"],
+            release_unit="acute-trig-9-13", event_id="A2-DISPLAY-REGISTER-20261130")
+    url = f"https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/{review['run']}"
+    ci = rt.evidence(work, "ci", {"id": review["run"], "status": "completed", "conclusion": "success",
+        "head_sha": plan["source_sha"], "html_url": url}, source_ref=url)
+    proof_path = "a2-display-review/build-proof.json"
+    proof = json.dumps(review, sort_keys=True).encode() + b"\n"
+    write_identical(root / proof_path, proof)
+    proof_ref = rt.evidence(work, "file", {"path": proof_path, "sha256": sha(proof)},
+                            source_ref=f"{url}/artifacts/{review['artifact']}", verification_level="local_execution")
+
     stages = rereview(rt, plan, state, root, args.out)
+    assert rt.state(legacy) == legacy_state and rt.state(previous) == state
     assert not rt.state(work)["external"]
-    assert rt.state(old) == state
     following = rt.next(work)
     assert following["status"] == "READY" and following["task"]["node"]["id"] == "C05_DESIGN@A2-A3"
-    output = {"work": work, "candidate": plan["source_sha"], "priorHead": resume["head"],
-        "head": rt.store.head, "stages": stages, "priorDesign": "PASS", "next": following}
+    output = {"work": work, "candidate": plan["source_sha"], "priorHead": accepted["head"],
+              "head": rt.store.head, "ci": ci, "proof": proof_ref, "stages": stages, "next": following}
     args.out.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for group in ("events", "artifacts"):
-        for path in (args.store / group).glob("*.json"):
-            relative = path.relative_to(args.store)
-            if relative not in prior:
-                write_identical(args.delta / relative, path.read_bytes())
+        for file in (args.store / group).glob("*.json"):
+            rel = file.relative_to(args.store)
+            if rel not in old_files:
+                write_identical(args.delta / rel, file.read_bytes())
 
 
 if __name__ == "__main__":

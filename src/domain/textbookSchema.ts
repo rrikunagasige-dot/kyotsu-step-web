@@ -65,7 +65,7 @@ export const TextbookReadingPartSchema = z.discriminatedUnion('type', [
 ])
 
 export const TextbookReadingBlockSchema = z.discriminatedUnion('type', [
-  z.object({ id: IdSchema, type: z.literal('heading'), text: z.string().min(1) }),
+  z.object({ id: IdSchema, type: z.literal('heading'), text: z.string().min(1), exampleFrameId: IdSchema.optional() }),
   z.object({
     id: IdSchema,
     type: z.literal('marker'),
@@ -78,9 +78,17 @@ export const TextbookReadingBlockSchema = z.discriminatedUnion('type', [
     speaker: z.enum(['hanako', 'taro', 'teacher']),
     text: z.string().min(1),
   }),
-  z.object({ id: IdSchema, type: z.literal('paragraph'), parts: z.array(TextbookReadingPartSchema).min(1), derivationId: IdSchema.optional(), hideAfterItemId: IdSchema.optional() }),
-  z.object({ id: IdSchema, type: z.literal('formula'), parts: z.array(TextbookReadingPartSchema).min(1), derivationId: IdSchema.optional() }),
-  z.object({ id: IdSchema, type: z.literal('figure'), figureId: IdSchema, hideAfterItemId: IdSchema.optional() }),
+  z.object({ id: IdSchema, type: z.literal('paragraph'), parts: z.array(TextbookReadingPartSchema).min(1), derivationId: IdSchema.optional(), hideAfterItemId: IdSchema.optional(), exampleFrameId: IdSchema.optional() }),
+  z.object({
+    id: IdSchema,
+    type: z.literal('formula'),
+    parts: z.array(TextbookReadingPartSchema).min(1),
+    derivationId: IdSchema.optional(),
+    hideAfterItemId: IdSchema.optional(),
+    equationNumber: z.number().int().positive().optional(),
+    denominatorChoiceId: IdSchema.optional(),
+  }),
+  z.object({ id: IdSchema, type: z.literal('figure'), figureId: IdSchema, hideAfterItemId: IdSchema.optional(), exampleFrameId: IdSchema.optional() }),
   z.object({ id: IdSchema, type: z.literal('note'), text: z.string().min(1), derivationId: IdSchema.optional() }),
 ])
 
@@ -221,12 +229,21 @@ export const TextbookUnitSchema = TextbookUnitBaseSchema.superRefine((unit, cont
         context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, 'figureId'], message: `存在しない figure 参照: ${block.figureId}` })
       }
 
-      if ((block.type === 'paragraph' || block.type === 'figure') && block.hideAfterItemId) {
-        const containsInteraction = block.type === 'paragraph'
+      if ('hideAfterItemId' in block && block.hideAfterItemId) {
+        const containsInteraction = block.type === 'paragraph' || block.type === 'formula'
           ? block.parts.some(part => part.type === 'choice')
           : section.figures.some(figure => figure.id === block.figureId && figure.overlays.length > 0)
-        if (!sectionItemIds.has(block.hideAfterItemId) || containsInteraction) {
+        const replacesDenominator = block.type === 'formula'
+          && block.hideAfterItemId === block.denominatorChoiceId
+          && block.parts.every(part => part.type !== 'choice' || part.itemId === block.denominatorChoiceId)
+        if (!sectionItemIds.has(block.hideAfterItemId) || (containsInteraction && !replacesDenominator)) {
           context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, 'hideAfterItemId'], message: '表示条件には同じ節の設問を指定し、回答操作を含まないブロックに付けてください' })
+        }
+      }
+      if (block.type === 'formula' && block.denominatorChoiceId) {
+        const slots = block.parts.filter(part => part.type === 'choice')
+        if (block.parts[0]?.type !== 'math' || slots.length !== 1 || slots[0].itemId !== block.denominatorChoiceId) {
+          context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, 'denominatorChoiceId'], message: '先頭の分子と、指定した分母の穴が必要です' })
         }
       }
       if (block.type === 'paragraph' || block.type === 'formula') {

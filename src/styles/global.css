@@ -384,6 +384,7 @@ button.reading-inline-blank:hover { background: var(--color-section); }
 .reading-inline-blank > strong { font-size: .86rem; }
 .reading-inline-blank--wrong { border-color: var(--color-error); color: var(--color-error); background: #fff8f6; }
 .reading-inline-answer { display: inline; min-height: 0; margin: 0 .08rem; padding: 0; border: 0; background: transparent; color: inherit; line-height: inherit; }
+.reading-inline-answer--quantity { white-space: nowrap; }
 .reading-inline-answer strong { font-size: inherit; font-weight: inherit; }
 
 .reading-choice-panel { display: grid; gap: .65rem; margin: .1rem 0 .25rem; padding: .8rem; border: 2px solid var(--color-primary); background: var(--color-section); }
@@ -938,6 +939,52 @@ button.math-theme-link {
 
 .reading-derivation-step {
   min-width: 0;
+}
+
+.reading-da01-example-frame {
+  min-width: 0;
+  display: grid;
+  gap: .55rem;
+  padding: clamp(.4rem, 2vw, .85rem);
+  border: 2px solid var(--color-border);
+  background: var(--color-paper);
+}
+
+.reading-da01-example-frame .reading-role-marker,
+.reading-da01-example-frame .reading-paragraph,
+.reading-da01-example-frame .reading-figure {
+  margin: 0;
+}
+
+.reading-da01-example-frame .reading-figure {
+  border: 0;
+  padding: 0;
+}
+
+.reading-da01-axis.reading-formula-line {
+  white-space: normal;
+}
+
+.reading-da01-axis .reading-da01-fraction {
+  display: inline-grid;
+  grid-template-rows: auto auto;
+  justify-items: stretch;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.reading-da01-axis .reading-da01-fraction > span + span {
+  border-top: 1px solid currentColor;
+}
+
+.reading-da01-axis .reading-da01-denominator-slot,
+.reading-da01-axis .reading-da01-denominator-slot .axis-slot {
+  display: block;
+  min-height: 44px;
+}
+
+.reading-da01-axis .reading-da01-denominator-slot .axis-slot-hit {
+  top: 0;
 }
 
 .reading-derivation-chain .reading-block-with-choice {

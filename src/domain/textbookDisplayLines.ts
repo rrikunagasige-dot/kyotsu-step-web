@@ -1,10 +1,27 @@
 import { n12CostDisplayLines } from './n12CostDisplay'
 
+const dataAnalysisRatioDisplay = new Map([
+  ['(3+5)/10', '\\dfrac{3+5}{10}'],
+  ['(3+5)/12', '\\dfrac{3+5}{12}'],
+  ['5/12', '\\dfrac{5}{12}'],
+  ['12/(3+5)', '\\dfrac{12}{3+5}'],
+])
+
+const estimateWeightedNumerator = String.raw`\begin{gathered}12.5\times2+17.5\times3\\{}+22.5\times5+27.5\times2\end{gathered}`
+const da02AverageDisplay = new Map([
+  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷12', String.raw`\dfrac{${estimateWeightedNumerator}}{12}`],
+  ['(12.5＋17.5＋22.5＋27.5)÷4', String.raw`\dfrac{12.5+17.5+22.5+27.5}{4}`],
+  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷4', String.raw`\dfrac{${estimateWeightedNumerator}}{4}`],
+  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷5', String.raw`\dfrac{${estimateWeightedNumerator}}{5}`],
+])
+
 /**
  * Display-only row layout for approved staged math derivations.
  * Canonical answers, comparison signs and grading strings never change.
  */
 export function textbookDisplayLines(itemId: string, value: string): string[] {
+  if (itemId === 'da01-06') return [dataAnalysisRatioDisplay.get(value) ?? value]
+  if (itemId === 'da02-07') return [da02AverageDisplay.get(value) ?? value]
   // P-004-R3: one specific long original-source choice, three independent facts.
   // Visual line breaks only; grading, stored answer and other items are unchanged.
   if (itemId === 'n07-09') return value.split(',\\;')

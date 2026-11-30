@@ -1,13 +1,49 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { mathDataAnalysisDa01Unit } from '../src/data/textbook/math/data-analysis/da01Lesson'
+import { answerTextbookItem, type TextbookUnitProgress } from '../src/domain/textbook'
 
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da01'
 const items = mathDataAnalysisDa01Unit.sections[0].items
 
+test('DA01 resumes the guided example without hiding its source figure', async ({ page }) => {
+  const oldItems = items.filter(item => !item.id.startsWith('da01-r004-'))
+  const oldUnit = {
+    ...mathDataAnalysisDa01Unit,
+    revision: 1,
+    sections: [{ ...mathDataAnalysisDa01Unit.sections[0], items: oldItems }],
+  }
+  const previous = oldItems.reduce<TextbookUnitProgress | undefined>(
+    (progress, item, index) => answerTextbookItem(progress, oldUnit, item, item.answer, 100 + index),
+    undefined,
+  )
+  await page.goto(route)
+  await page.evaluate(({ id, previous }) => {
+    localStorage.setItem('kyotsu-step-store', JSON.stringify({ state: { textbookProgress: { [id]: previous } }, version: 1 }))
+  }, { id: oldUnit.unitId, previous })
+  await page.reload()
+
+  const first = page.getByTestId('textbook-item-da01-r004-b-first')
+  await expect(first).toBeFocused()
+  await expect(page.getByTestId('da01-example-b').locator('img[src$="/histogram-b.svg"]')).toBeVisible()
+  await expect(page.getByTestId('da01-example-a')).toHaveCount(0)
+  await expect(page.getByTestId('resolved-da01-05')).toHaveCount(0)
+  await expect(page.getByTestId('da01-guided-progress')).toContainText('0/7')
+
+  await first.click()
+  await page.getByTestId('inline-choice-panel-da01-r004-b-first').getByRole('button', { name: '3', exact: true }).click()
+  await page.reload()
+  await expect(page.getByTestId('resolved-da01-r004-b-first')).toBeVisible()
+  await expect(page.getByTestId('textbook-item-da01-r004-b-second')).toBeFocused()
+  await expect(page.getByTestId('da01-guided-progress')).toContainText('1/7')
+})
+
 for (const firstWrongIndex of [0, 1, 2]) {
   test(`DA01 first distractor ${firstWrongIndex + 1}, retry, staged figures and progress`, async ({ page, isMobile }, testInfo) => {
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
-    const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
+    const item = (id: string) => {
+      const container = page.getByTestId(`textbook-item-${id}`)
+      return id === 'da01-r004-b-total' ? container.getByRole('button') : container
+    }
     const activate = async (target: Locator) => {
       if (isMobile) await target.tap()
       else if (firstWrongIndex === 0) await target.press('Enter')
@@ -34,12 +70,26 @@ for (const firstWrongIndex of [0, 1, 2]) {
       const [wrong, specificHint] = wrongOptions[firstWrongIndex]
       await expect(item(question.id)).toBeVisible()
       if (future) await expect(item(future.id)).toHaveCount(0)
+      if (question.id === 'da01-r004-a-first') {
+        await expect(page.getByTestId('da01-example-a').locator('img[src$="/table-a-frequency.svg"]')).toBeVisible()
+        await expect(page.getByText(/最初のクラスでは同じ範囲に8人いた/)).toHaveCount(0)
+      }
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(4)
       await expect(hint).toHaveCount(0)
+      if (question.id === 'da01-r004-b-total') {
+        await expect(item(question.id)).toHaveAttribute('aria-expanded', 'true')
+        const bounds = await item(question.id).boundingBox()
+        expect(bounds?.width ?? 0).toBeGreaterThanOrEqual(44)
+        expect(bounds?.height ?? 0).toBeGreaterThanOrEqual(44)
+        await expect(page.locator('[data-equation-number="1"]')).toHaveCount(1)
+      }
+      if (question.id === 'da01-06') {
+        await expect(panel.locator('.katex-html .mfrac')).toHaveCount(4)
+      }
 
-      if (firstWrongIndex === 0 && [0, 2, 4].includes(index)) {
-        const visualAnchor = index === 0 ? panel : figure(index === 2 ? 'histogram-a-start' : 'histogram-b')
+      if (firstWrongIndex === 0 && ['da01-01', 'da01-03', 'da01-r004-b-first'].includes(question.id)) {
+        const visualAnchor = question.id === 'da01-01' ? panel : figure(question.id === 'da01-03' ? 'histogram-a-start' : 'histogram-b')
         await expect(visualAnchor).toBeVisible()
         await visualAnchor.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`before-${question.id}.png`) })
@@ -70,13 +120,24 @@ for (const firstWrongIndex of [0, 1, 2]) {
         await expect(page.getByText(/20、22、24、20、21/)).toHaveCount(0)
       }
       if (question.id === 'da01-05') {
-        await expect(figure('histogram-b')).toHaveCount(0)
+        await expect(page.getByTestId('da01-example-b').locator('img')).toBeVisible()
         await expect(figure('histogram-b-highlighted')).toBeVisible()
+        await expect(page.getByTestId('textbook-formula-da01-b-rate-percent').locator('[data-axis-status="VERIFIED"]')).toBeVisible()
+        await expect(page.locator('[data-equation-number="1"]')).toHaveCount(1)
+      }
+      if (question.id === 'da01-06') {
+        await expect(page.getByTestId('resolved-da01-06').locator('.katex-html .mfrac')).toHaveCount(1)
+        await expect(page.getByTestId('textbook-formula-da01-06-first-rate').locator('[data-axis-status="VERIFIED"]')).toBeVisible()
+        await expect(page.locator('[data-equation-number="2"]')).toHaveCount(1)
       }
 
-      if (firstWrongIndex === 0 && [2, 4, 6].includes(index)) {
-        const names = { 2: 'histogram-a-complete', 4: 'histogram-b-highlighted', 6: 'table-a-cumulative' } as const
-        const anchor = figure(names[index as keyof typeof names])
+      const names: Record<string, string> = {
+        'da01-03': 'histogram-a-complete',
+        'da01-05': 'histogram-b-highlighted',
+        'da01-07': 'table-a-cumulative',
+      }
+      if (firstWrongIndex === 0 && names[question.id]) {
+        const anchor = figure(names[question.id])
         await expect(anchor).toBeVisible()
         await anchor.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`after-${question.id}.png`) })

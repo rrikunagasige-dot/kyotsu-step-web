@@ -6,7 +6,7 @@ import { TextbookFigure } from '../components/textbook/TextbookFigure'
 import { TextbookFormula } from '../components/textbook/TextbookFormula'
 import { ErrorState, ProgressBar, RaisedButton, StatusBadge } from '../components/ui/Primitives'
 import { textbookRepository } from '../repositories/textbookRepository'
-import { effectiveTextbookProgress, getTextbookChoices, isTextbookItemResolved, normalizeTextbookAnswer, textbookSectionProgress, textbookUnitProgress, type TextbookAnswerRecord, type TextbookUnitProgress } from '../domain/textbook'
+import { dataAnalysisGuidedProgress, effectiveTextbookProgress, getTextbookChoices, isDataAnalysisGuidedItem, isTextbookItemResolved, normalizeTextbookAnswer, textbookSectionProgress, textbookUnitProgress, type TextbookAnswerRecord, type TextbookUnitProgress } from '../domain/textbook'
 import type { TextbookItem, TextbookReadingBlock, TextbookReadingPart, TextbookSection, TextbookUnit } from '../domain/textbookSchema'
 import { useAppStore } from '../stores/useAppStore'
 import { useI18n } from '../i18n/runtime'
@@ -17,6 +17,9 @@ import { mathTextbookNextUnitId, mathTextbookTopicForUnit } from '../data/textbo
 import { partitionMathSetReadingFlow, requiredMathSetContext } from '../data/textbook/math/presentation'
 
 function interactionPrompt(item: TextbookItem, text: (ja: string, zh: string) => string, subject: TextbookUnit['subject']) {
+  if (item.id === 'da01-r004-b-first' || item.id === 'da01-r004-b-second') {
+    return text('横軸の階級と縦軸の人数を対応させよう。', '将横轴的组距与纵轴的人数对应起来。')
+  }
   switch (item.purpose) {
     case 'concept-formation': return text('図や本文から意味を考えよう。', '根据图和正文思考含义。')
     case 'representation-link': return text('図・言葉・式のつながりを考えよう。', '思考图、文字和公式之间的联系。')
@@ -64,17 +67,26 @@ function groupReadingFlow(blocks: TextbookReadingBlock[]) {
   return groups
 }
 
+function usesMathChoiceDisplay(item: TextbookItem): boolean {
+  return item.answerType === 'formula' || item.id === 'da02-07'
+}
+
+function normalizeChoiceDisplay(item: TextbookItem, latex: string): string {
+  return item.id === 'da02-07' ? latex : normalizeTextbookMath(latex)
+}
+
 function renderResolvedChoice(item: TextbookItem, record: TextbookAnswerRecord) {
   return (
-    <span className="reading-inline-answer" data-testid={`resolved-${item.id}`}>
-      {item.answerType === 'formula'
+    <span className={`reading-inline-answer${item.id === 'da01-05' ? ' reading-inline-answer--quantity' : ''}`}
+      data-testid={`resolved-${item.id}`}>
+      {usesMathChoiceDisplay(item)
         ? (() => {
           const lines = textbookDisplayLines(item.id, record.value)
           return lines.length > 1
             ? <span className="reading-formula-n12-answer-lines">
                 {lines.map((line, i) => <span key={i}><InlineMath math={normalizeTextbookMath(line)} /></span>)}
               </span>
-            : <InlineMath math={normalizeTextbookMath(record.value)} />
+            : <InlineMath math={normalizeChoiceDisplay(item, item.id === 'da01-06' || item.id === 'da02-07' ? lines[0] ?? record.value : record.value)} />
         })()
         : <>{record.value}</>}
     </span>
@@ -134,6 +146,7 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
   const [activeItemId, setActiveItemId] = useState<string | null>(null)
   const groups = useMemo(() => groupReadingFlow(section.readingFlow), [section.readingFlow])
   const currentProgress = progress?.unitRevision === unit.revision ? progress : undefined
+  const resumedUnit = useRef<string | null>(null)
 
   const firstIncompleteGroup = groups.findIndex((group) => {
     const itemIds = readingGroupItemIds(group, section)
@@ -144,6 +157,26 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
   })
   const visibleGroupCount = firstIncompleteGroup === -1 ? groups.length : firstIncompleteGroup + 1
   const visibleGroups = groups.slice(0, visibleGroupCount)
+
+  useEffect(() => {
+    if (resumedUnit.current === unit.unitId) return
+    if (onReviewAnswer || !dataAnalysisGuidedProgress(unit, currentProgress)) return
+    const answers = currentProgress?.answers
+    if (!answers || Object.keys(answers).length === 0) {
+      resumedUnit.current = unit.unitId
+      return
+    }
+    const first = section.items.find(item => !isTextbookItemResolved(item, answers[item.id]))
+    const frame = window.requestAnimationFrame(() => {
+      resumedUnit.current = unit.unitId
+      if (!first || !isDataAnalysisGuidedItem(unit, first.id)) return
+      const target = document.querySelector<HTMLElement>(`[data-testid="textbook-item-${first.id}"]`)
+      const control = target?.matches('button') ? target : target?.querySelector('button')
+      control?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'center' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [unit, section, currentProgress, onReviewAnswer])
 
 
   // The published math-sets lesson alone uses explicitly authored presentation stages.
@@ -216,7 +249,7 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
   // Wide mathematical alternatives must not be forced into two narrow cards.
   // This is a presentation-only decision; original answer/choice strings are preserved.
   const wideMathChoices = unit.subject === 'math-1a'
-    && activeItem?.answerType === 'formula'
+    && activeItem !== undefined && usesMathChoiceDisplay(activeItem)
     && activeChoices.some(choice => choice.length > 27 || choice.includes('\\quad'))
   let activeHint: string | undefined
   if (activeItem && activeRecord && !isTextbookItemResolved(activeItem, activeRecord) && activeRecord.attemptCount > 0) {
@@ -264,7 +297,7 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
   const renderInlineChoicePanel = (block: TextbookReadingBlock) => {
     if (!activeItem || !blockContainsActiveItem(block)) return null
     return (
-      <div className="reading-inline-choice-panel" data-testid={`inline-choice-panel-${activeItem.id}`}>
+      <div className="reading-inline-choice-panel" id={`inline-choice-panel-${activeItem.id}`} data-testid={`inline-choice-panel-${activeItem.id}`}>
         <div className="reading-inline-choice-panel__head">
           <span>{interactionPrompt(activeItem, text, unit.subject)}</span>
         </div>
@@ -296,12 +329,12 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
             >
               <span>{index + 1}</span>
               <strong>
-                {activeItem.answerType === 'formula'
+                {usesMathChoiceDisplay(activeItem)
                   ? (
                     <span className="reading-choice-formula-lines">
                       {textbookDisplayLines(activeItem.id, choice).flatMap(value => value.split('\\quad')).map((line, lineIndex) => (
                         <span className="reading-choice-formula-line" key={lineIndex}>
-                          <InlineMath math={normalizeTextbookMath(line.trim())} />
+                          <InlineMath math={normalizeChoiceDisplay(activeItem, line.trim())} />
                         </span>
                       ))}
                     </span>
@@ -357,9 +390,11 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
     }
 
     if (block.type === 'formula') {
+      const settledDenominator = unit.unitId === 'math-data-analysis-da01'
+        && block.equationNumber === 1 && !block.denominatorChoiceId
       return (
-        <div className="reading-block-with-choice" key={block.id}>
-          <TextbookFormula block={block} section={section} progress={currentProgress} onOpen={setActiveItemId} />
+        <div className="reading-block-with-choice" data-testid={settledDenominator ? 'resolved-da01-r004-b-total' : undefined} key={block.id}>
+          <TextbookFormula block={block} section={section} progress={currentProgress} onOpen={setActiveItemId} activeItemId={activeItemId} />
           {renderInlineChoicePanel(block)}
         </div>
       )
@@ -382,7 +417,19 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
   const renderBlockWithReviewMark = (block: TextbookReadingBlock) => {
     if ((block.type === 'paragraph' || block.type === 'figure') && block.hideAfterItemId) {
       const item = section.items.find(candidate => candidate.id === block.hideAfterItemId)
-      if (item && isTextbookItemResolved(item, currentProgress?.answers[item.id])) return null
+      if (item && isTextbookItemResolved(item, currentProgress?.answers[item.id])) {
+        const legacyAnswer = currentProgress?.archivedRevisions?.['1']?.answers[item.id]
+        const da03FenceItem = block.type === 'figure' && unit.unitId === 'math-data-analysis-da03'
+          ? section.items.find(candidate => candidate.id === 'da03-r005-fence-distance')
+          : undefined
+        const useLegacyFenceFigures = da03FenceItem && isTextbookItemResolved(item, legacyAnswer)
+          && currentProgress?.answers[item.id]?.firstAnsweredAt === legacyAnswer?.firstAnsweredAt
+        const distanceResolved = da03FenceItem
+          && isTextbookItemResolved(da03FenceItem, currentProgress?.answers[da03FenceItem.id])
+        const showLegacyFigure = useLegacyFenceFigures
+          && ((block.id === 'full-box' && !distanceResolved) || (block.id === 'outlier-fences' && distanceResolved))
+        if (!showLegacyFigure) return null
+      }
     }
     const mark = reviewMarks?.[block.id]
     if (!mark) return renderBlock(block)
@@ -396,12 +443,34 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
     )
   }
 
-  const renderVisibleBlocks = (blocks: TextbookReadingBlock[]) => {
+  const renderVisibleBlocks = (stagedBlocks: TextbookReadingBlock[]) => {
+    const blocks = stagedBlocks.filter((block) => {
+      if (block.type !== 'formula' || !block.hideAfterItemId) return true
+      const item = section.items.find(candidate => candidate.id === block.hideAfterItemId)
+      return !item || !isTextbookItemResolved(item, currentProgress?.answers[item.id])
+    })
     const rendered: ReactNode[] = []
     let index = 0
 
     while (index < blocks.length) {
       const block = blocks[index]
+      if ('exampleFrameId' in block && block.exampleFrameId) {
+        const frameId = block.exampleFrameId
+        const frame: TextbookReadingBlock[] = []
+        while (index < blocks.length) {
+          const candidate = blocks[index]
+          if (!('exampleFrameId' in candidate) || candidate.exampleFrameId !== frameId) break
+          frame.push(candidate)
+          index += 1
+        }
+        rendered.push(
+          <div className="reading-da01-example-frame" data-testid={frameId} role="group"
+            aria-label={block.type === 'heading' ? block.text : undefined} key={frameId}>
+            {frame.map(renderBlockWithReviewMark)}
+          </div>,
+        )
+        continue
+      }
       const derivationId =
         block.type === 'paragraph' || block.type === 'formula' || block.type === 'note'
           ? block.derivationId
@@ -649,6 +718,7 @@ export function TextbookUnitPage() {
   if (!unit) return <ErrorState title={text('教材が見つかりません', '找不到教材')} body={text('この教材は削除されたか、まだ公開されていません。', '该教材可能已被删除或尚未发布。')} action={<Link className="raised-link" to="/learning/setup">{text('学習設定へ戻る', '返回学习设置')}</Link>} />
 
   const summary = textbookUnitProgress(unit, progress)
+  const guidedProgress = dataAnalysisGuidedProgress(unit, progress)
   const continuousLesson = unit.sections.length === 1 && unit.sections[0]?.id === 'lesson'
   const unitCode = unit.chapter?.unitCode
   const legacyPrefix = unitCode?.slice(-1)
@@ -726,7 +796,13 @@ export function TextbookUnitPage() {
         {!continuousLesson && <StatusBadge>{text(`第 ${unit.revision} 版`, `第 ${unit.revision} 版`)}</StatusBadge>}
       </header>
 
-      <ProgressBar label={text('単元の進み具合', '单元进度')} value={summary.completed} max={summary.total} />
+      <ProgressBar label={text('単元の進み具合', '单元进度')}
+        value={guidedProgress?.original.completed ?? summary.completed} max={guidedProgress?.original.total ?? summary.total} />
+      {guidedProgress && (
+        <p className="n12-progress-upgrade-note" data-testid="da01-guided-progress">
+          {text(`例題の途中段階 ${guidedProgress.guided.completed}/${guidedProgress.guided.total}`, `例题步骤 ${guidedProgress.guided.completed}/${guidedProgress.guided.total}`)}
+        </p>
+      )}
       {unit.unitId === 'math-numbers-expressions-n12' && (
         <button type="button" className="n12-restart-top" data-testid="n12-restart-top" onClick={restartFromBeginning}>
           <RotateCcw size={15} aria-hidden="true" /> {text('この単元を最初から', '本单元重新开始')}

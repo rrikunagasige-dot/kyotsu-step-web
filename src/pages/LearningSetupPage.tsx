@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { NumberedSection, RaisedButton } from '../components/ui/Primitives'
 import type { LearningVariant, Question } from '../domain/questionSchema'
-import { textbookUnitProgress } from '../domain/textbook'
+import { dataAnalysisGuidedProgress, textbookUnitProgress } from '../domain/textbook'
 import type { TextbookUnit } from '../domain/textbookSchema'
 import { textbookRepository } from '../repositories/textbookRepository'
 import { physicsTextbookParts } from '../data/textbook/chapterCatalog'
@@ -400,16 +400,20 @@ export function LearningSetupPage() {
                           )
                         }
 
-                        const summaries = topicUnits.map((unit) =>
-                          textbookUnitProgress(unit, textbookProgress[unit.unitId]),
-                        )
-                        const completed = summaries.reduce((sum, summary) => sum + summary.completed, 0)
-                        const total = summaries.reduce((sum, summary) => sum + summary.total, 0)
+                        const summaries = topicUnits.map((unit) => {
+                          const progress = textbookProgress[unit.unitId]
+                          const full = textbookUnitProgress(unit, progress)
+                          const stages = dataAnalysisGuidedProgress(unit, progress)
+                          return { unit, full, original: stages?.original ?? full, guided: stages?.guided }
+                        })
+                        const completed = summaries.reduce((sum, summary) => sum + summary.original.completed, 0)
+                        const total = summaries.reduce((sum, summary) => sum + summary.original.total, 0)
                         const percent = total > 0 ? Math.round((completed / total) * 100) : 0
-                        const resumeUnit = topicUnits.find((unit) => {
-                          const summary = textbookUnitProgress(unit, textbookProgress[unit.unitId])
-                          return summary.completed < summary.total
-                        }) ?? topicUnits[0]
+                        const resumeUnit = summaries.find(({ full }) => full.completed < full.total)?.unit ?? topicUnits[0]
+                        const guided = summaries.reduce((sum, summary) => ({
+                          completed: sum.completed + (summary.guided?.completed ?? 0),
+                          total: sum.total + (summary.guided?.total ?? 0),
+                        }), { completed: 0, total: 0 })
 
                         return (
                           <Link
@@ -425,6 +429,11 @@ export function LearningSetupPage() {
                                 <small>{text('レビュー公開中', '公开试用中')}</small>
                               )}
                               <small>{text(`${completed}/${total} 完了`, `已完成 ${completed}/${total}`)}</small>
+                              {guided.total > 0 && (
+                                <small data-testid="data-analysis-guided-progress">
+                                  {text(`例題の途中段階 ${guided.completed}/${guided.total}`, `例题步骤 ${guided.completed}/${guided.total}`)}
+                                </small>
+                              )}
                             </div>
                             <span className="textbook-unit-percent">{percent}%</span>
                           </Link>

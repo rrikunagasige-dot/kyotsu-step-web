@@ -42,10 +42,19 @@ for (const distractor of [0, 1, 2]) {
         for (const name of transition.before) await expect(figure(name)).toBeVisible()
         await expect(figure(transition.after)).toHaveCount(0)
       }
+      if (question.id === 'da03-r005-fence-distance') {
+        await expect(page.getByTestId('da03-example-outlier-fences').locator('img[src$="/full-box.svg"]')).toBeVisible()
+        await expect(page.getByTestId('textbook-formula-da03-06-fence-inputs')).toHaveCount(0)
+        await expect(figure('outlier-fences')).toHaveCount(0)
+      }
+      if (question.id === 'da03-06') {
+        await expect(page.getByTestId('textbook-formula-da03-06-fence-inputs')).toBeVisible()
+        await expect(page.getByTestId('textbook-formula-da03-06-fences')).toHaveCount(0)
+      }
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
-      if (distractor === 0 && (index === 1 || index === 7)) {
-        const anchor = figure(index === 1 ? 'halves' : 'outlier-fences')
+      if (distractor === 0 && ['da03-02', 'da03-r005-fence-distance', 'da03-08'].includes(question.id)) {
+        const anchor = figure(question.id === 'da03-02' ? 'halves' : question.id === 'da03-08' ? 'outlier-fences' : 'full-box')
         await anchor.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`before-${question.id}.png`) })
       }

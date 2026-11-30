@@ -9,7 +9,7 @@ describe('DA01 data analysis pilot', () => {
   const section = unit.sections[0]
   const svg = (name: string) => readFileSync(resolve(process.cwd(), 'public/assets/math/textbook/data-analysis/da01', name + '.svg'), 'utf8')
 
-  it('registers the seven approved choices and distractor sets in the reading order', () => {
+  it('preserves the seven original choice sets and sequences the seven new steps', () => {
     const approvedChoices = [
       ['10分以上15分未満', '15分以上20分未満', '両方の区間', 'どちらの区間にも入らない'],
       ['4', '5', '6', '3'],
@@ -19,16 +19,69 @@ describe('DA01 data analysis pilot', () => {
       ['(3+5)/10', '(3+5)/12', '5/12', '12/(3+5)'],
       ['3+5', '2+3', '2+3+5', '2+3+5+2'],
     ]
-    expect(section.items.map(item => item.choices)).toEqual(approvedChoices)
-    expect(section.items.map((item, index) => approvedChoices[index].indexOf(item.answer))).toEqual([1, 1, 0, 0, 2, 1, 2])
-    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph'
+    const originalItems = section.items.filter(item => /^da01-0[1-7]$/.test(item.id))
+    expect(originalItems.map(item => item.choices)).toEqual(approvedChoices)
+    expect(originalItems.map((item, index) => approvedChoices[index].indexOf(item.answer))).toEqual([1, 1, 0, 0, 2, 1, 2])
+    expect(unit.revision).toBe(2)
+    const intermediateItems = section.items.filter(item => item.id.startsWith('da01-r004-'))
+    expect(intermediateItems.map(({ id, answerType, answer, choices }) => [id, answerType, answer, choices])).toEqual([
+      ['da01-r004-b-first', 'number', '3', ['2', '3', '4', '1']],
+      ['da01-r004-b-second', 'number', '4', ['2', '3', '4', '1']],
+      ['da01-r004-b-sum', 'number', '7', ['3', '4', '7', '8']],
+      ['da01-r004-b-total', 'number', '10', ['7', '10', '12', '4']],
+      ['da01-r004-a-first', 'number', '3', ['2', '3', '5', '12']],
+      ['da01-r004-a-second', 'number', '5', ['2', '3', '5', '12']],
+      ['da01-r004-a-sum', 'number', '8', ['3', '5', '8', '10']],
+    ])
+    const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
-    expect(readingIds).toEqual(section.items.map(item => item.id))
+    expect(readingIds).toEqual([
+      'da01-01', 'da01-02', 'da01-03', 'da01-04',
+      'da01-r004-b-first', 'da01-r004-b-second', 'da01-r004-b-sum', 'da01-r004-b-total', 'da01-05',
+      'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum', 'da01-06', 'da01-07',
+    ])
+    expect(section.items.map(item => item.id)).toEqual(readingIds)
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(item.choices?.filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
     }
+  })
+
+  it('places each source inside its example before asking, and reveals numbered equations in stages', () => {
+    const flow = section.readingFlow
+    const block = (id: string) => flow.find(candidate => candidate.id === id)
+    const index = (id: string) => flow.findIndex(candidate => candidate.id === id)
+
+    for (const [header, description, source, frameId] of [
+      ['compare-groups', 'after-da01-04-2', 'second-histogram', 'da01-example-b'],
+      ['da01-a-example-heading', 'da01-a-example-problem', 'frequency-table-compare', 'da01-example-a'],
+    ]) {
+      expect(flow.slice(index(header), index(header) + 3).map(({ id }) => id)).toEqual([header, description, source])
+      for (const id of [header, description, source]) {
+        expect(block(id)).toMatchObject({ exampleFrameId: frameId })
+      }
+    }
+    expect(block('second-histogram')).not.toHaveProperty('hideAfterItemId')
+    expect(index('frequency-table-compare')).toBeLessThan(index('da01-a-first'))
+    expect(index('highlighted-histogram')).toBeGreaterThan(index('ask-da01-05'))
+
+    expect(block('da01-b-rate-fraction')).toMatchObject({
+      equationNumber: 1,
+      hideAfterItemId: 'da01-r004-b-total',
+      denominatorChoiceId: 'da01-r004-b-total',
+      parts: [
+        { type: 'math', latex: '7' },
+        { type: 'choice', itemId: 'da01-r004-b-total' },
+      ],
+    })
+    expect(block('da01-b-rate-decimal')).toMatchObject({ equationNumber: 1, hideAfterItemId: 'da01-05' })
+    expect(index('da01-b-rate-decimal')).toBeLessThan(index('ask-da01-05'))
+    expect(block('da01-b-rate-percent')).toMatchObject({ equationNumber: 1 })
+    expect(index('da01-b-rate-percent')).toBeGreaterThan(index('ask-da01-05'))
+    expect(block('da01-06-first-rate')).toMatchObject({ equationNumber: 2 })
+    expect(index('da01-06-first-rate')).toBeGreaterThan(index('ask-da01-06'))
+    expect(index('da01-a-compare-check')).toBeLessThan(index('da01-06-result'))
   })
 
   it('rejects a missing wrong-choice hint or a visibility rule on the question itself', () => {

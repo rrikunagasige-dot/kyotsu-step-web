@@ -1,3 +1,4 @@
+import { isDataAnalysisGuidedItem } from '../../../domain/textbook'
 import { describe, expect, it, vi } from 'vitest'
 import { mathSetUnit } from './set/setLesson'
 import { mathNumbersReviewUnitIds, mathTextbookNextUnitId, mathTextbookTopicForUnit, mathTextbookTopicHasAllUnits, mathTextbookTopics } from './mathCatalog'
@@ -220,7 +221,15 @@ describe('math textbook catalog', () => {
       expect(catalog.mathDataAnalysisReviewEnabled).toBe(true)
       expect(topics.map(topic => topic.unitIds)).toEqual([ids.slice(0, 11), [ids[11]], [ids[12]]])
       expect(catalog.mathDataAnalysisReviewUnitIds).toEqual(ids)
-      expect(chapterUnits.flatMap(unit => unit.sections.flatMap(section => section.items))).toHaveLength(90)
+      const chapterItems = chapterUnits.flatMap(unit => unit.sections.flatMap(section =>
+        section.items.map(item => ({ item, guided: isDataAnalysisGuidedItem(unit, item.id) }))))
+      const guidedItems = chapterItems.filter(({ guided }) => guided)
+      expect(chapterItems.filter(({ guided }) => !guided)).toHaveLength(90)
+      expect(guidedItems.map(({ item }) => item.id)).toEqual([
+        'da01-r004-b-first', 'da01-r004-b-second', 'da01-r004-b-sum', 'da01-r004-b-total',
+        'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum',
+        'da02-r005-first-frequency', 'da03-r005-fence-distance',
+      ])
       for (let index = 0; index < ids.length; index += 1) {
         expect(catalog.mathTextbookNextUnitId(ids[index])).toBe(index < 10 ? ids[index + 1] : undefined)
       }

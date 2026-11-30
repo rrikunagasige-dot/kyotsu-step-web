@@ -35,7 +35,7 @@ function ComplementaryRules() {
   return <p data-testid="p005-complementary-rules"><MathText text={'\\(\\sin(90^\\circ-A)=\\cos A\\)、\\(\\cos(90^\\circ-A)=\\sin A\\)。鋭角なので \\(\\tan A>0\\) で、\\(\\tan(90^\\circ-A)=1/\\tan A\\) です。'} /></p>
 }
 
-const alternateExplanation = '\\(1+\\tan^2 A=9/4\\) から \\(\\tan A=\\sqrt5/2\\)。余弦を掛けると正弦です。'
+const alternateExplanation = "\\(1+\\tan^2 A=9/4\\) から \\(\\tan A=\\sqrt5/2\\)。そこに \\(\\cos A=2/3\\) を掛けると \\(\\sin A=\\sqrt5/3\\)。"
 
 function Diagram({ screen, id, solved, alternate, history = false }: {
   screen: number; id: string; solved: boolean; alternate: boolean; history?: boolean
@@ -125,12 +125,12 @@ function Diagram({ screen, id, solved, alternate, history = false }: {
 }
 
 const introductions: Record<number,string> = {
-  14: 'Cが直角の三角形です。鋭角Aの対辺を \\(a\\)、底辺を \\(b\\)、斜辺を \\(c\\) とします。',
-  17: 'Cが直角なので、Aの角を \\(A\\) とすると、Bの角は \\(90^\\circ-A\\) です。',
-  18: '地面にA、D、Cがこの順に並び、BはCの真上です。\\(AD=6, BC=x\\)。角BACの正接は1/5、角BDCの正接は2/3です。',
-  19: 'Cが直角で、斜辺 \\(AB=c\\) です。CからABへ下ろした垂線の足をDとします。',
-  20: '塔の根元をA、頂点をB、Bの真下をCとします。塔に沿った長さは58.4 m、頂点の高さは58.2 mです。',
-  21: 'Aは鋭角で \\(\\cos A=1/3\\) です。',
+  14: "Cが直角の三角形です。鋭角Aの対辺の長さを \\(a\\)、底辺の長さを \\(b\\)、斜辺の長さを \\(c\\) とします。",
+  17: "Cが直角なので、Aの角を \\(A\\) とすると、Bの角は \\(90^\\circ-A\\) です。",
+  18: "地面の直線上にA、D、Cがこの順に並びます。Cの真上にBがあり、BCと地面は直角です。\\(BC=x\\)、\\(AD=6\\)、\\(\\tan\\angle BAC=1/5\\)、\\(\\tan\\angle BDC=2/3\\) です。",
+  19: "Cが直角の三角形ABCで、\\(AB=c\\) です。CからABに垂線を下ろし、足をDとします。角BACを \\(A\\) とし、任意の鋭角 \\(A\\) で成り立つ式を選ぼう。",
+  20: "塔の根元をA、頂点をB、Bの真下の地面の点をCとします。塔に沿った長さは58.4 m、頂点の地面からの高さは58.2 mです。塔と地面がつくる鋭角BACを求めます。",
+  21: "Aは鋭角で \\(\\cos A=1/3\\) です。 \\(\\sin A\\)、\\(\\tan A\\)、\\(\\cos(90^\\circ-A)\\)、\\(\\tan(90^\\circ-A)\\) を求めます。",
 }
 
 const priorFacts: Record<string,string> = {

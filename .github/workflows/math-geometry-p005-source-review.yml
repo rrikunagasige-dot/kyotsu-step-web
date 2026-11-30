@@ -4,6 +4,7 @@ on:
     branches: [work/geometry-p005-design-review-20261130]
     paths:
       - .github/workflows/math-geometry-p005-source-review.yml
+      - work/items/W-MATH-GEOMETRY-P005-20261130/P005_REGISTER.py
 permissions:
   contents: read
   actions: read

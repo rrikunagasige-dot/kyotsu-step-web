@@ -63,8 +63,20 @@ def main():
     rt.user(WORK, "continue", "画面14〜21を正式な設計審査に進めることを承認",
             proposal["hash"], "request_user_input_async/call_48289234a34e4139945c18a8d8b3a673/question/0",
             release_unit=UNIT, event_id="P005-DESIGN-REVIEW-20261130")
+    from requests import pending
+    queue = {row["id"] for row in pending(rt, rt.state(WORK))}
+    known = {f"N07-USER-F{i:02d}" for i in range(1, 7)}
+    assert queue <= known, sorted(queue - known)
+    if queue:
+        rt.user(WORK, "priority_override",
+                "仕事フローで見ればわかるかもしれないけど、作業が他のものをやっている時、並列にやることだってあるはずで、そっちやればいいよ",
+                proposal["hash"],
+                "request_user_input_async/call_48289234a34e4139945c18a8d8b3a673/question/0",
+                release_unit=UNIT, event_id="P005-SOURCE-REGISTRATION-PARALLEL-20261130")
     for node in ("S00_RECOVER", "S01_ROUTE"):
-        assert rt.next(WORK)["task"]["node"]["id"] == node
+        next_task = rt.next(WORK)
+        assert next_task["status"] == "READY", next_task
+        assert next_task["task"]["node"]["id"] == node
         rt.execute(WORK, node)
 
     refs = [rt.evidence(WORK, "file", {"path": path, "sha256": source_manifest[path]},

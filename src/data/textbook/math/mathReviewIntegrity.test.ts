@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getTextbookChoices } from '../../../domain/textbook'
 import { mathTextbookUnits } from './index'
 import { acuteTrigA1UnitId, acuteTrigScreens } from './geometry/acuteTrigA1Lesson'
+import { acuteTrigA2A3UnitId, acuteTrigDecisions } from './geometry/acuteTrigA2A3Lesson'
 import n09Compiled from './numbers/n09ConstructionCompiled.json'
 import n10Compiled from './numbers/n10ConstructionCompiled.json'
 const nestedFor = (id: string) => id === n09Compiled.unitId ? n09Compiled : id === n10Compiled.unitId ? n10Compiled : undefined
@@ -96,6 +97,27 @@ describe('math textbook review integrity', () => {
             const screen = acuteTrigScreens[index]
             expect(item.answer, item.id).toBe(screen.answer)
             expect(item.choices, item.id).toEqual(screen.choices.map((choice) => choice.value))
+          }
+          continue
+        }
+
+        if (unit.unitId === acuteTrigA2A3UnitId && unit.revision === 1) {
+          const expectedOrder = [
+            [9, 'a2-09a'], [9, 'a2-09b'],
+            [10, 'a2-10a'], [10, 'a2-10b'], [10, 'a2-10c'],
+            [10, 'a2-10d'], [10, 'a2-10e'], [10, 'a2-10f'],
+            [11, 'a3-11a'],
+            [12, 'a3-12a'], [12, 'a3-12b'],
+            [13, 'a3-13a'], [13, 'a3-13b'],
+          ]
+          expect(unit.sections).toHaveLength(1)
+          expect(counts.size, 'A2–A3 decisions belong to the dedicated screen flow').toBe(0)
+          expect(acuteTrigDecisions.map(({ screen, id }) => [screen, id])).toEqual(expectedOrder)
+          expect(section.items.map((item) => item.id)).toEqual(expectedOrder.map(([, id]) => id))
+          for (const [index, item] of section.items.entries()) {
+            const decision = acuteTrigDecisions[index]
+            expect(item.answer, item.id).toBe(decision.answer)
+            expect(item.choices, item.id).toEqual(decision.choices.map((choice) => choice.value))
           }
           continue
         }

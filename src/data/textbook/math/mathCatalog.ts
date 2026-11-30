@@ -1,4 +1,5 @@
 import { acuteTrigA1ChapterId, acuteTrigA1UnitId } from './geometry/acuteTrigA1Lesson'
+import { acuteTrigA2A3UnitId } from './geometry/acuteTrigA2A3Lesson'
 
 export type MathTextbookPracticeLink = {
   topicId: string
@@ -32,6 +33,15 @@ export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
     flow: { ja: '辺の比が変わらない理由 → 三角比の定義 → 三つの例題', zh: '边长比保持不变的理由 → 三角比的定义 → 三道例题' },
     practiceLinks: [],
     unitIds: [acuteTrigA1UnitId],
+    learnerHeadings: [],
+  },
+  {
+    id: 'acute-trig-9-13',
+    chapterId: acuteTrigA1ChapterId,
+    label: { ja: '特殊角・三角比表・測量', zh: '特殊角、三角比表与测量' },
+    flow: { ja: '特殊角 → 三角比表 → 測量', zh: '特殊角 → 三角比表 → 测量' },
+    practiceLinks: [],
+    unitIds: [acuteTrigA2A3UnitId],
     learnerHeadings: [],
   },
   {

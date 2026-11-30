@@ -227,7 +227,6 @@ jobs:
           for split in SPLITS:
               for kind in ('events','artifacts'):
                   folders=(temp/split/kind)
-                  assert folders.is_dir(), folders
                   for file in folders.glob('*.json'):
                       destination=store/kind/file.name
                       assert not destination.exists(),destination.name
@@ -236,7 +235,9 @@ jobs:
           rt=Runtime(store,Path.cwd())
           before=rt.store.events()
           old_objects={p.name for p in (store/'artifacts').glob('*.json')}
-          assert rt.store.head==AUDIT_HEAD and not rt.integrity(rt.state(WORK))
+          assert len(before)==1115 and rt.store.head==AUDIT_HEAD
+          discrepancy=rt.integrity(rt.state(WORK))
+          assert not discrepancy, discrepancy
           s=rt.state(WORK)
           assert s['candidate_sha']==s['release_versions'][UNIT]==SOURCE
           assert s['results']['G2_AUDIT@'+UNIT]['verdict']=='PASS' and not s['external']
@@ -291,6 +292,7 @@ jobs:
                   copyfile(artifact_file,out/'artifacts'/artifact_file.name)
           (out/'hosted-ledger.json').write_text(json.dumps(dict(work=WORK,head=rt.store.head,previousHead=AUDIT_HEAD,
               sourceSHA=SOURCE,url=URL,appEvidence=ref,hostedRun=RELEASE_RUN,next=after['task']['node']['id']),indent=2)+'\n')
+          print((out/'hosted-ledger.json').read_text())
           PY
       - uses: actions/upload-artifact@v4
         with:

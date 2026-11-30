@@ -315,13 +315,15 @@ jobs:
               ('render','/root/figure_spacing_audit','B','layout','learner-visible-review','renderer',
                ['At 320 px the three exact-source PNGs independently match the recorded SHA-256 and the former approved-layout PNGs.',
                 'AB and AD are legible above the slope and clear of the vertices. A1-03 shows DE only after the correct answer, and A1-04 shows that value with the ratio still blank.',
-                'Chromium verified all eight encounters and reset behavior at four widths, focus after a correct answer and intact Japanese status nodes.'],
+                'Chromium verified all eight encounters and reset behavior at four widths and intact Japanese status nodes. Exact A1-03 and A1-04 clear the slope by at least four SVG coordinate units.'],
                ['Only 320 px screenshots were inspected visually. Assistive-technology audio was not captured.']),
           ]
+          old_layout=read(temp/'revision-failure/design-failure.json')
+          prior_layout=('A1-C05-SLOPE-LABEL-CLEARANCE',old_layout['reviewOutputs'][1])
           refs=[]; results=[]; witnesses=[]
           for facet,agent,logical,claim,kind,key,observations,limits in reviews:
               reg,output,_,native=record_review(node,target_data['targets'][facet]['targetManifestRef'],agent,logical,claim,kind,key,
-                                              templates[facet],observations,limits)
+                                              templates[facet],observations,limits,prior=prior_layout if facet=='render' else None)
               refs.append(reg); results.append(output); witnesses.extend(native)
           claimed=rt.claim(work,node,'geometry-106d-design-collector')
           req=ai_request(rt,work,node)

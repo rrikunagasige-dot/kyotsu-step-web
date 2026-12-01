@@ -382,6 +382,18 @@ export function validateRevision3HelpDOM(evidence,rules,{helpOpen,solvedIds}){
  assert.deepEqual(evidence.map(r=>r.blockId),rules.map(r=>r.blockId),'R3_HELP_COMPLETE_CANONICAL_DOM_SCOPE');const solved=new Set(solvedIds);
  for(const [i,r]of rules.entries()){const gate=r.visibleWhen,expected=gate.allSolved.every(id=>solved.has(id))&&(helpOpen||solved.has(gate.helpOrSolvedFor));assert.equal(evidence[i].visibleCount>0,expected,'R3_CANONICAL_HELP_DOM_VISIBILITY:'+r.blockId);}return true;
 }
+export async function restoreRevision3CaptureViewport(page, viewport) {
+  let restored;
+  // Full-page capture can temporarily shift the document's scroll range.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.evaluate(({scrollX:x,scrollY:y}) => scrollTo(x,y), viewport);
+    restored = await page.evaluate(() => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve({scrollX,scrollY})))));
+    if (Math.abs(restored.scrollX-viewport.scrollX)<1 && Math.abs(restored.scrollY-viewport.scrollY)<1) return;
+  }
+  assert.fail('R3_CAPTURE_RESTORES_LEARNER_VIEWPORT expected '+JSON.stringify(viewport)+' observed '+JSON.stringify(restored));
+}
+
 export async function runRevision3AssertionBody({sourceRoot,appURL,width,out,binding}) {
   assert.ok(['R3_NORMAL_PRODUCTION_QA','DRAFT_DESIGN_PREVIEW_ONLY'].includes(binding.phase),'EXPLICIT_R3_CAPTURE_PHASE');
   const unit=json(path.join(sourceRoot,'src/data/textbook/math/quadratic/qf01Unit.json'));
@@ -407,7 +419,7 @@ export async function runRevision3AssertionBody({sourceRoot,appURL,width,out,bin
     const file=directory+'/'+stem+'.png',viewportBytes=await p.screenshot({fullPage:false});fs.writeFileSync(path.join(out,file),viewportBytes);
     let fullPageImage;
     try{await p.evaluate(()=>scrollTo(0,0));await settle();const top=await p.evaluate(()=>({scrollX,scrollY,width:innerWidth,height:innerHeight}));assert.equal(top.scrollX,0);assert.equal(top.scrollY,0);const fullFile='fullpage/'+stem+'.png',fullBytes=await p.screenshot({fullPage:true});fs.writeFileSync(path.join(out,fullFile),fullBytes);fullPageImage={file:fullFile,phase:binding.phase,sha256:hash(fullBytes),fullPage:true,captureOrigin:'top-after-two-animation-frames',captureViewport:top};}
-    finally{await p.evaluate(v=>scrollTo(v.scrollX,v.scrollY),captureViewport);await settle();const restored=await p.evaluate(()=>({scrollX,scrollY}));assert.ok(Math.abs(restored.scrollX-captureViewport.scrollX)<1&&Math.abs(restored.scrollY-captureViewport.scrollY)<1,'R3_CAPTURE_RESTORES_LEARNER_VIEWPORT');}
+    finally{await restoreRevision3CaptureViewport(p,captureViewport);}
     return{file,phase:binding.phase,sha256:hash(viewportBytes),sourceSHA:binding.sourceSHA,width,fullPage:false,captureOrigin:'learner-viewport-after-two-animation-frames',captureViewport,fullPageImage};
   }
   async function r3Viewport(p,{targetId=null,requireLesson=false,requireHint=false,requireTarget=false}={}){
@@ -569,7 +581,7 @@ export async function runRevision3BoundedInputAudits({sourceRoot,appURL,width,ou
 export function revision3AssertionBodySHA256(){
  const code=fs.readFileSync(THIS_FILE,'utf8'),start=code.indexOf('export function revision3CaptureLabels('),end=code.indexOf('\nexport function revision3AssertionBodySHA256(',start);assert.ok(start>=0&&end>start,'R3_ASSERTION_BODY_BOUNDARIES');const actual=hash(code.slice(start,end));assert.equal(actual,REVISION3_ASSERTION_BODY_SHA256,'R3_ACTUAL_SOURCE_ASSERTION_BODY_PIN');return actual;
 }
-export const REVISION3_ASSERTION_BODY_SHA256='fde4ad1eedd60e4a0df4b57c44af5b79a3db71bb13ead157e9078b22173d91bf';
+export const REVISION3_ASSERTION_BODY_SHA256='31aa21411f3d6205aeb3f17ea45ee7142ab92ae35c954073f8e3790b3389fbb7';
 export function verifyRevision3AssertionBody(expected){assert.match(expected,/^[a-f0-9]{64}$/);assert.equal(revision3AssertionBodySHA256(),expected,'EXACT_R3_ASSERTION_BODY');return expected;}
 export const DRAFT_DESIGN_BRANCH='work/qf01-p046-r3-design-preview-20261116';
 export function validateDraftDesignPreviewConfiguration(env=process.env){

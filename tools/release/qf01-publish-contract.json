@@ -2,7 +2,7 @@
   "schemaVersion": "qf01-publisher/1",
   "sourceSHA": "3b4434ae6c51f0f9da21b8847a255938b764333f",
   "baselineSHA": "1ac9f31ec205424f393a488f0d17cb3bb8bc75fd",
-  "publisherBaseSHA": "c8b4506e2eb1bbade2f193313d7600e873ff7c69",
+  "publisherBaseSHA": "bea70412247476123a865ecd817c958af9e426d6",
   "publicBase": "https://rrikunagasige-dot.github.io/kyotsu-step-web/",
   "basePath": "/kyotsu-step-web/",
   "storageKey": "kyotsu-step-gate3-math-20261023",
@@ -1322,8 +1322,8 @@
     "releaseUnit": "qf01-p035",
     "sourceSHA": "3b4434ae6c51f0f9da21b8847a255938b764333f",
     "anchor": {
-      "events": 15383,
-      "head": "1b57f2b5325c63540645377f68a89d2b1d68c53c3c41dd8c64424d4e72fbc9c7"
+      "events": 15403,
+      "head": "de6d290a389b05dfefde43962600599a0609ba229ab90242c615b00632e99271"
     },
     "baseStateSHA256": "b42e2c353240039ad05d9ceeffdda7f8d25b9dd7ceb3db0e9e8349dbe9626f56",
     "nodesSHA256": "ef75121487346fe0cc24d9903d096082d98facc2c23472b3dc98d816cbeb110c",
@@ -1422,11 +1422,11 @@
       "schemaVersion": "qf01-checkpoint-build-authority-blob-ref/1",
       "repository": "rrikunagasige-dot/kyotsu-step-web",
       "encoding": "gzip-base64",
-      "blobSHA": "488f932fcafe3d1983aa0e180f2e7e0ee8fa195a",
-      "blobSHA256": "0c34b55a554a58ed58c9c8ab948cbb6f7affb13fcf35ce5f5fdfe9f43d55a25d",
-      "blobBytes": 32448468,
-      "expandedSHA256": "3eb8fea1a66e395e6667793b3651d6c6d18b9295ac68b8e9c70fbe10fcfaa94f",
-      "expandedBytes": 117827819
+      "blobSHA": "04d88d2ebfce74048f9c8acfe65e2d30d7503092",
+      "blobSHA256": "579cb31f291c2b300804053eb6a1b0a4de041b9998a10296f55ea8817fde1e59",
+      "blobBytes": 36459476,
+      "expandedSHA256": "1a91dfd444d89b571641d7330021dfd98ba275f74a034d86c0f9fa2be886d3e0",
+      "expandedBytes": 126581082
     },
     "globalQueueCoverage": "UNKNOWN",
     "fullHistoricalPrefixRecovered": false,
@@ -1434,12 +1434,12 @@
   },
   "publisherBeforeFiles": {
     ".github/workflows/qf01-publisher-g3.yml": "31c186ad4ee2dfa10474d306693f00d589950dbc23e72e932478ecbd88d279cb",
-    "tools/release/qf01-publish-contract.json": "bd9b8a4c427da4adec42734d1303429caf7a88280215ab15f789b78ddf469ae1",
-    "tools/release/qf01-publish-check.mjs": "c2290177312cd018f3a5613405b45608c17eb7a143e28c3958b5364228bad6ce",
+    "tools/release/qf01-publish-contract.json": "3d01540455b75ec300e7e3aa6774b5e76e1180d126bd1818bb601afad431d490",
+    "tools/release/qf01-publish-check.mjs": "6aa47b6bb6aa9c2b68e5c5f06491f127c58ffb8727cc630da4451459ee10ccee",
     "tools/release/qf01-retained-adapters.mjs": "1829aebe63757e8109a2e7536a2e91ea845bd94e999bbcd3537f3921d67deb48",
     "tools/release/qf01-browser.mjs": "0e112979733d410be854edc46dd0fbfb504dd79bb37eedcfffa73794df405120",
     "tools/release/qf01-publish-check.test.mjs": "bca32badb8fb4e70475435863cedca08edeccff6bc4923fbbd64403bd4d9a19a",
-    "tools/release/qf01-retained-adapters.test.mjs": "a9a7ae6b456db0c1ac6ce93c00268554925eff56d84eb7922bd98cd51d587ba3"
+    "tools/release/qf01-retained-adapters.test.mjs": "bc6bb38b87afd314eb65b61099b75e8fb54e62812359cc9a7a77dafae8cf038f"
   },
   "knownOpenMaterialRisks": {
     "releaseBlockedUntilActualNewSourceQA": true,
@@ -1461,7 +1461,7 @@
       "status": "OPEN_REQUIRES_SEPARATE_DISPOSITION"
     }
   },
-  "producerBaseSHA": "c8b4506e2eb1bbade2f193313d7600e873ff7c69",
+  "producerBaseSHA": "bea70412247476123a865ecd817c958af9e426d6",
   "mainExpectedSHA": "494b6b0322f68a2447feb14a1d3acf550793f296",
   "technicalPaths": [
     ".github/workflows/qf01-publisher-g3.yml",
@@ -1474,12 +1474,12 @@
   ],
   "technicalBeforeFiles": {
     ".github/workflows/qf01-publisher-g3.yml": "31c186ad4ee2dfa10474d306693f00d589950dbc23e72e932478ecbd88d279cb",
-    "tools/release/qf01-publish-contract.json": "bd9b8a4c427da4adec42734d1303429caf7a88280215ab15f789b78ddf469ae1",
-    "tools/release/qf01-publish-check.mjs": "c2290177312cd018f3a5613405b45608c17eb7a143e28c3958b5364228bad6ce",
+    "tools/release/qf01-publish-contract.json": "3d01540455b75ec300e7e3aa6774b5e76e1180d126bd1818bb601afad431d490",
+    "tools/release/qf01-publish-check.mjs": "6aa47b6bb6aa9c2b68e5c5f06491f127c58ffb8727cc630da4451459ee10ccee",
     "tools/release/qf01-retained-adapters.mjs": "1829aebe63757e8109a2e7536a2e91ea845bd94e999bbcd3537f3921d67deb48",
     "tools/release/qf01-browser.mjs": "0e112979733d410be854edc46dd0fbfb504dd79bb37eedcfffa73794df405120",
     "tools/release/qf01-publish-check.test.mjs": "bca32badb8fb4e70475435863cedca08edeccff6bc4923fbbd64403bd4d9a19a",
-    "tools/release/qf01-retained-adapters.test.mjs": "a9a7ae6b456db0c1ac6ce93c00268554925eff56d84eb7922bd98cd51d587ba3"
+    "tools/release/qf01-retained-adapters.test.mjs": "bc6bb38b87afd314eb65b61099b75e8fb54e62812359cc9a7a77dafae8cf038f"
   },
   "fontOverlay": {
     "schema": "qf01-one-css-font-overlay/1",
@@ -1786,7 +1786,7 @@
       "sha256": "7f51d87b9b34130d752be5d7420e96c85047ec75b6b760fd49576a0c63d26cb6"
     }
   },
-  "r3AssertionBodySHA256": "fde4ad1eedd60e4a0df4b57c44af5b79a3db71bb13ead157e9078b22173d91bf",
+  "r3AssertionBodySHA256": "31aa21411f3d6205aeb3f17ea45ee7142ab92ae35c954073f8e3790b3389fbb7",
   "r3Authorization": {
     "originalR3UserEvent": {
       "schemaVersion": "qf01-r3-original-user-event-reference/1",
@@ -3526,20 +3526,20 @@
     "currentExport": {
       "schemaVersion": "qf01-checkpoint-post-r06-export/1",
       "anchor": {
-        "events": 15383,
-        "head": "1b57f2b5325c63540645377f68a89d2b1d68c53c3c41dd8c64424d4e72fbc9c7"
+        "events": 15403,
+        "head": "de6d290a389b05dfefde43962600599a0609ba229ab90242c615b00632e99271"
       },
       "stateSHA256": "b42e2c353240039ad05d9ceeffdda7f8d25b9dd7ceb3db0e9e8349dbe9626f56",
-      "objectsSHA256": "31df0010df83a816c7fad45e773264a9e0d54f50160553afd42c24247a3b09d1",
+      "objectsSHA256": "f84ae21f459b0e2331b3e6f5b75fa9a6ec8002c2eb634df663b7f6a5d7fe9d4f",
       "descriptor": {
         "schemaVersion": "qf01-checkpoint-build-authority-blob-ref/1",
         "repository": "rrikunagasige-dot/kyotsu-step-web",
         "encoding": "gzip-base64",
-        "blobSHA": "488f932fcafe3d1983aa0e180f2e7e0ee8fa195a",
-        "blobSHA256": "0c34b55a554a58ed58c9c8ab948cbb6f7affb13fcf35ce5f5fdfe9f43d55a25d",
-        "blobBytes": 32448468,
-        "expandedSHA256": "3eb8fea1a66e395e6667793b3651d6c6d18b9295ac68b8e9c70fbe10fcfaa94f",
-        "expandedBytes": 117827819
+        "blobSHA": "04d88d2ebfce74048f9c8acfe65e2d30d7503092",
+        "blobSHA256": "579cb31f291c2b300804053eb6a1b0a4de041b9998a10296f55ea8817fde1e59",
+        "blobBytes": 36459476,
+        "expandedSHA256": "1a91dfd444d89b571641d7330021dfd98ba275f74a034d86c0f9fa2be886d3e0",
+        "expandedBytes": 126581082
       }
     }
   }

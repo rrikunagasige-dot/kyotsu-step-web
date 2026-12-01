@@ -1078,6 +1078,7 @@ const cpProductionD07Fixed={
  targetRuntimeSHA256:'4eeb8106c713ce9626249d4915535bd6f6354379fc282d5a0b6a8b84ab60c7b5',
  checkpointJobSHA256:'4ff6748a0261b5c41dcb8b446bb2c05c824ce07379fbe26b7036d99ce1621bd1',
  codeLiteralSHA256:'a8ff130f682bf01d2a49b08ef5b27cb732f379f4faad6d8656085bc3c8df52ea',
+ successorBuildSHA256:'5a90bff9ebc3f3095cb32e24f1c154a2b5ae3f51a69afec01711870fa8ae7f1a',
 };
 function cpAssertProduction650Linux(text,fixed=cpProduction650Fixed){const {jobs}=cpProductionWorkflowSections(text),job=jobs.checkpoint_linux;assert.equal(createHash('sha256').update(job).digest('hex'),fixed.checkpointJobSHA256,'PRODUCTION650_INDEPENDENT_LINUX_JOB');for(const [key,value]of [['CHECKPOINT_CORE_SHA',fixed.sourceSHA],['CHECKPOINT_CURRENT_TEST_COUNT',String(fixed.count)],['CHECKPOINT_TARGET_TEST_RUNTIME_SHA256',fixed.targetRuntimeSHA256]]){const rows=[...job.matchAll(new RegExp('^      '+key+': ([^\\r\\n]+)\\r?$','gm'))];assert.equal(rows.length,1);assert.equal(rows[0][1],value);}const rows=[...job.matchAll(/expected_code=json.loads\(r'''([^']+)'''\)/g)];assert.equal(rows.length,1);assert.equal(createHash('sha256').update(rows[0][1]).digest('hex'),fixed.codeLiteralSHA256,'PRODUCTION650_INDEPENDENT_CODE_PINSET');return true;}
 function cpAssertProductionWorkflowSource(text,expected=cpProductionWorkflowContext()){
@@ -1099,7 +1100,8 @@ function cpAssertPreservedWorkflow(text,expected=cpProductionWorkflowContext()){
  assert.deepEqual(Object.keys(jobs).sort(),['checkpoint_linux',...Object.keys(frozen.jobs)].sort());
  for(const [name,wanted]of Object.entries(frozen.jobs)){
   const comparable=d07?jobs[name].replaceAll(cpProductionD07Fixed.sourceSHA,cpProduction391Fixed.sourceSHA):jobs[name];
-  assert.equal(digest(comparable),wanted,'CHECKPOINT_PRESERVED_NONCHECKPOINT_JOB '+name);
+  const approved=d07&&name==='build'?cpProductionD07Fixed.successorBuildSHA256:wanted;
+  assert.equal(digest(comparable),approved,'CHECKPOINT_PRESERVED_NONCHECKPOINT_JOB '+name);
  }
  // The changed checkpoint_linux section is checked against current independent
  // inputs above. It is not required to retain a historical whole-job hash.

@@ -1,14 +1,168 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import {isDeepStrictEqual} from 'node:util';
-import {gunzipSync} from 'node:zlib';
+import {brotliCompressSync,brotliDecompressSync,constants as zlib,gunzipSync} from 'node:zlib';
 import {REVISION3_BOUNDED_REQUIRED_IDS,REVISION3_BOUNDED_ACTIONS,ACTIVE_IDS,BOUNDED_AUDIT_MODULE_HASHES,CURRENT_ASSERTION_BODY_SHA256,verifyCurrentAssertionBody,checkFullCoverage,validateViewportEvidence,checkRevision3Coverage,validateRevision3ViewportEvidence,verifyRevision3AssertionBody,REVISION3_READING_FIGURE,validateRevision3FigureSource,validateRevision3FigureHTTP,validateRevision3FigureBox} from './qf01-browser.mjs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash,randomBytes} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {prepareRetainedAdapters,runRetained,verifyProjectedSource} from './qf01-retained-adapters.mjs';
 import {CHECKPOINT_BROWSER_ADAPTER_SHA256,checkpointBrowserAdapterSHA256} from './qf01-browser.mjs';
+
+const ORIGIN_PUBLISHER_SHA='55d844f20c0de3390ad6718ee8d01968ebbb8676';
+const ORIGIN_R3_BODY_SHA256='fde4ad1eedd60e4a0df4b57c44af5b79a3db71bb13ead157e9078b22173d91bf';
+const ORIGIN_BROWSER_BLOB='73a4d04d395eca89c00e822e929b3132e65df1e0';
+
+const t04JobNames=['attest','build','qa (1440)','qa (320)','qa (390)','qa (430)'];
+const t04JobFields=['conclusion','head_sha','id','run_attempt','run_id','status'];
+
+function validateAtomicT04Evidence(state,policy,refs){
+ assert.ok(Array.isArray(refs)&&refs.length===1,'PUB_T04_ONE_CI_EVIDENCE_REQUIRED');
+ const evidence=state.evidence[refs[0]],data=evidence?.data;
+ assert.ok(evidence?.kind==='ci'&&['tool_result_transcribed','local_execution'].includes(evidence.verification_level)
+  &&publisherNativeInteger(data,'id')&&publisherNativeInteger(data,'run_attempt')&&data.run_attempt===1
+  &&data.head_sha===state.candidate_sha&&data.status==='completed'&&data.conclusion==='success'&&data.event==='push'
+  &&data.path===policy.workflow&&data.head_branch===policy.branch
+  &&evidence.source_ref===`https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/${data.id}`,'PUB_T04_SAME_CANDIDATE_CI_REQUIRED');
+ validateAtomicT04Jobs(data.t04Jobs,data);
+}
+
+function validateAtomicT04Jobs(jobs,run){
+ assert.ok(cpPlain(jobs),'PUB_T04_FOUR_WIDTH_JOBS_REQUIRED');
+ assert.deepEqual(Object.keys(jobs).sort(),t04JobNames,'PUB_T04_FOUR_WIDTH_JOBS_REQUIRED');
+ const ids=new Set();
+ for(const job of Object.values(jobs)){
+  assert.ok(cpPlain(job),'PUB_T04_SAME_RUN_JOB_REQUIRED');
+  assert.deepEqual(Object.keys(job).sort(),t04JobFields,'PUB_T04_SAME_RUN_JOB_REQUIRED');
+  assert.ok(publisherNativeInteger(job,'id')&&!ids.has(job.id)&&publisherNativeInteger(job,'run_id')&&job.run_id===run.id
+   &&publisherNativeInteger(job,'run_attempt')&&job.run_attempt===1&&job.head_sha===run.head_sha
+   &&job.status==='completed'&&job.conclusion==='success','PUB_T04_SAME_RUN_JOB_REQUIRED');
+  ids.add(job.id);
+ }
+}
+
+export function publisherT04Progress({candidateSHA,run,jobs,jobLogs={},ledgerError}){
+ assert.match(candidateSHA,/^[a-f0-9]{40}$/);
+ assert.equal(run.head_sha,candidateSHA,'T04_RUN_CANDIDATE_CHANGED');
+ assert.ok(Number.isSafeInteger(run.id)&&run.id>0&&run.run_attempt===1&&run.event==='push');
+ assert.equal(run.head_branch,'work/qf01-p046-r3-publisher-20261116');
+ assert.equal(run.path,'.github/workflows/qf01-publisher-g3.yml');
+ const widths=[320,390,430,1440];
+ const passedWidths=[];
+ const failures=[];
+ const seen=new Set();
+ const successful=new Set();
+ for(const job of jobs){
+  assert.equal(job.head_sha,candidateSHA,'T04_JOB_CANDIDATE_CHANGED');
+  assert.equal(job.run_id,run.id);
+  assert.equal(job.run_attempt,run.run_attempt);
+  assert.ok(!seen.has(job.name),'T04_DUPLICATE_JOB');seen.add(job.name);
+  const width=widths.find(value=>job.name===`qa (${value})`);
+  if(job.conclusion==='success'){
+   successful.add(job.name);
+   if(width)passedWidths.push(width);
+  }
+  if(job.conclusion!=='failure')continue;
+  const failedSteps=job.steps.filter(step=>step.conclusion==='failure').map(step=>step.name);
+  const log=jobLogs[job.id]??'';
+  let cause='UNCLASSIFIED_CI_FAILURE';
+  if(failedSteps.includes('Test successor refusal guards')||/R3_CAPTURE_RESTORES_LEARNER_VIEWPORT/.test(log))cause='VERIFICATION_TOOL_FAILURE';
+  else if(/\bCURRENT_MATH_FONT_18\b/.test(log))cause='CONTENT_CHECK_FAILURE';
+  failures.push({jobID:job.id,job:job.name,width:width??null,failedSteps,cause});
+ }
+ passedWidths.sort((a,b)=>a-b);
+ const success=run.status==='completed'&&run.conclusion==='success';
+ let t04Jobs;
+ if(success){
+  assert.deepEqual(passedWidths,widths,'T04_SUCCESS_REQUIRES_FOUR_WIDTHS');
+  assert.ok(successful.has('build')&&successful.has('attest'),'T04_SUCCESS_REQUIRES_BUILD_AND_ATTEST');
+  assert.deepEqual(failures,[]);
+  t04Jobs=Object.fromEntries(jobs.filter(job=>t04JobNames.includes(job.name))
+   .map(job=>[job.name,Object.fromEntries(t04JobFields.map(key=>[key,job[key]]))]));
+  validateAtomicT04Jobs(t04Jobs,run);
+ }
+ assert.ok(!ledgerError||success,'T04_LEDGER_RETRY_REQUIRES_SUCCESS');
+ return {candidateSHA,runID:run.id,attempt:run.run_attempt,passedWidths,failures,...(t04Jobs?{t04Jobs}:{}),
+  state:ledgerError?'LEDGER_WRITE_FAILURE':success?'READY_FOR_LEDGER':run.status==='completed'?'CI_FAILED':'CI_PENDING'};
+}
+
+function verifyR3ContractAssertionBody(expected){
+ const fixture=process.env.NODE_TEST_CONTEXT&&process.env.QF01_ORIGIN_REGRESSION_BROWSER;
+ if(!fixture||expected!==ORIGIN_R3_BODY_SHA256)return verifyRevision3AssertionBody(expected);
+ const bytes=fs.readFileSync(fixture);
+ assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),ORIGIN_BROWSER_BLOB,'R3_REGRESSION_ORIGINAL_BROWSER_OBJECT');
+ const code=bytes.toString('utf8');
+ const start=code.indexOf('export function revision3CaptureLabels(');
+ const end=code.indexOf('\nexport function revision3AssertionBodySHA256(',start);
+ assert.ok(start>=0&&end>start,'R3_REGRESSION_ORIGINAL_ASSERTION_BOUNDARIES');
+ assert.equal(sha(code.slice(start,end)),expected,'R3_REGRESSION_ORIGINAL_ASSERTION_BODY');
+ return expected;
+}
+
+async function runSuccessorRegression(publisherRoot){
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'qf01-origin-regression-'));
+ try{
+  const readOriginal=name=>execFileSync('git',['-C',publisherRoot,'show',`${ORIGIN_PUBLISHER_SHA}:tools/release/${name}`],{maxBuffer:8*1024*1024});
+  for(const name of ['qf01-browser.mjs','qf01-publish-check.mjs','qf01-retained-adapters.mjs']){
+   fs.writeFileSync(path.join(directory,name),readOriginal(name),{flag:'wx'});
+  }
+  const contractPath=path.join(directory,'publisher-contract.json');
+  const contract=readOriginal('qf01-publish-contract.json');
+  assert.equal(sha(contract),CHECKPOINT_ORIGIN_CONTRACT_SHA256);
+  fs.writeFileSync(contractPath,contract,{flag:'wx'});
+  const cacheFile=path.join(directory,'BUILD_AUTHORITY.blob');
+  const original=await import(pathToFileURL(path.join(directory,'qf01-publish-check.mjs')).href);
+  if(process.env.QF01_ORIGIN_REGRESSION_CACHE){
+   fs.copyFileSync(process.env.QF01_ORIGIN_REGRESSION_CACHE,cacheFile,fs.constants.COPYFILE_EXCL);
+   fs.chmodSync(cacheFile,0o400);
+   original.assertContract(JSON.parse(contract));
+  }else{
+   await original.hydrateBuildAuthority(JSON.parse(contract),{cacheFile});
+  }
+  const blob=fs.readFileSync(cacheFile);
+  assert.equal(blob.length,2927624);
+  assert.equal(sha(blob),'14586a74f6465dab9051c766cbed26e1f3a1b0cbcef657c8e9fae8fdc42a63c6');
+  const seed=gunzipSync(Buffer.from(blob.toString('ascii'),'base64'),{maxOutputLength:20*1024*1024});
+  assert.equal(sha(seed),'6ef587967d4761c27741c540d3320200dd64adb1c2ed3479bd1e2a9092aaad1e');
+  const seedPath=path.join(directory,'APPROVED_MATERIAL_SEED.json');
+  fs.writeFileSync(seedPath,seed,{flag:'wx',mode:0o400});
+  const release=path.join(publisherRoot,'tools','release');
+  const pattern=process.env.QF01_REGRESSION_TEST_PATTERN;
+  assert.ok(!process.env.GITHUB_ACTIONS||!pattern,'FORMAL_CI_REQUIRES_FULL_REGRESSION');
+  const args=['--test'];
+  if(pattern)args.push('--test-name-pattern',pattern);
+  args.push(path.join(release,'qf01-publish-check.test.mjs'),path.join(release,'qf01-retained-adapters.test.mjs'));
+  execFileSync(process.execPath,args,{
+   stdio:'inherit',env:{...process.env,BUILD_AUTHORITY_CACHE:cacheFile,QF01_CHECKPOINT_ORIGIN_CONTRACT:contractPath,
+    QF01_CHECKPOINT_ORIGIN_SEED:seedPath,QF01_ORIGIN_REGRESSION_BROWSER:path.join(directory,'qf01-browser.mjs'),
+    QF01_CONTRACT:process.env.QF01_CONTRACT??path.join(release,'qf01-publish-contract.json')},
+  });
+ }finally{
+  for(const entry of fs.readdirSync(directory))fs.chmodSync(path.join(directory,entry),0o600);
+  fs.rmSync(directory,{recursive:true,force:true});
+ }
+}
+
+export async function prepareLegacyR2Regression(contract){
+ assert.ok(process.env.NODE_TEST_CONTEXT,'R2_REGRESSION_TEST_ONLY');
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'qf01-legacy-r2-authority-'));
+ const cacheFile=path.join(directory,'OLD_BUILD_AUTHORITY.blob');
+ const previous=process.env.BUILD_AUTHORITY_CACHE;
+ process.env.BUILD_AUTHORITY_CACHE=cacheFile;
+ process.once('exit',()=>{
+  if(process.platform==='win32'&&fs.existsSync(cacheFile))fs.chmodSync(cacheFile,0o600);
+  fs.rmSync(directory,{recursive:true,force:true});
+  if(previous===undefined)delete process.env.BUILD_AUTHORITY_CACHE;
+  else process.env.BUILD_AUTHORITY_CACHE=previous;
+ });
+ if(process.env.QF01_ORIGIN_R2_REGRESSION_CACHE){
+  fs.copyFileSync(process.env.QF01_ORIGIN_R2_REGRESSION_CACHE,cacheFile,fs.constants.COPYFILE_EXCL);
+  fs.chmodSync(cacheFile,0o400);
+ }
+ await hydrateBuildAuthority(contract);
+}
 
 // Private candidate: preserve only canonical, safe integer-valued Python floats.
 // Other JSON numbers retain the existing JSON.stringify compatibility boundary.
@@ -332,11 +486,16 @@ export function publisherRevisionFrames(rows,get,origin,epoch,nodes){
     }
     case'candidate':assert.ok(frame.patchApplied&&frame.t03ResultEvent&&!frame.bindEvent&&frame.patchApplied.seq<frame.t03ResultEvent.seq&&frame.t03ResultEvent.seq<event.seq&&typeof payload.sha==='string'&&/^[0-9a-f]{40}$/.test(payload.sha)&&payload.sha!==policy.publisherBeforeSHA&&policy.buildArtifactName==='qf01-build-'+payload.sha+'-1'&&policy.qaArtifactName==='qf01-reports-'+payload.sha+'-1','PUB_REVISION_BIND_ONLY_AFTER_ACTUAL_T03');assert.deepEqual(payload.manifest,state.candidate_manifest,'PUB_REVISION_BIND_ONLY_AFTER_ACTUAL_T03');assert.deepEqual(payload.manifest,policy.ownerAfterManifest,'PUB_REVISION_BIND_ONLY_AFTER_ACTUAL_T03');state.candidate_sha=payload.sha;frame.bindEvent=nativeJSONClone(event);break;
     case'result':{
-     const node=nodes[payload.node];assert.ok(node,'PUB_REVISION_ONLY_NORMAL_TECHNICAL_NODES');assert.notEqual(state.results[payload.node]?.input_hash,payload.input_hash,'PUB_REVISION_DUPLICATE_CURRENT_RESULT');if(['AI','AUDITOR','TOOL'].includes(node.actor)){const claim=state.claims[payload.node],actualClaim=frame.claimEvents[payload.node];assert.ok(claim&&actualClaim&&actualClaim.seq<event.seq&&isDeepStrictEqual(actualClaim.payload,claim)&&claim.node===payload.node&&claim.input_hash===payload.input_hash&&claim.actor===payload.actor,'PUB_REVISION_RESULT_REQUIRES_CURRENT_CLAIM');}assert.equal(state.definition_hash,context.core.definitionHash,'PUB_REVISION_RESULT_CURRENT_CORE_DEFINITION');const out=get(payload.artifact);assert.equal(nativeDigest(out),payload.artifact,'PUB_REVISION_REAL_RESULT_ARTIFACT');assert.equal(out.verdict,payload.verdict,'PUB_REVISION_REAL_RESULT_ARTIFACT');assert.equal(payload.input_hash,publisherRevisionInput(state,node),'PUB_REVISION_RESULT_ACTUAL_REVISION_INPUT');
+     const node=nodes[payload.node];assert.ok(node,'PUB_REVISION_ONLY_NORMAL_TECHNICAL_NODES');assert.notEqual(state.results[payload.node]?.input_hash,payload.input_hash,'PUB_REVISION_DUPLICATE_CURRENT_RESULT');if(Object.hasOwn(payload,'atomicVerification')){
+      assert.deepEqual(Object.keys(payload).sort(),['actor','artifact','atomicVerification','input_hash','node','verdict']);
+      assert.ok(payload.node==='T04_VERIFY'&&node.actor==='TOOL'&&payload.verdict==='PASS'&&frame.ordinal&&!state.paused&&!Object.keys(state.claims).length&&typeof payload.actor==='string'&&payload.actor.trim(),'PUB_T04_ATOMIC_FENCE');
+      assert.deepEqual(payload.atomicVerification,{candidate:state.candidate_sha,head:event.previous,t03:state.results.T03_BUILD?.artifact},'PUB_T04_ATOMIC_FENCE');
+     }else if(['AI','AUDITOR','TOOL'].includes(node.actor)){const claim=state.claims[payload.node],actualClaim=frame.claimEvents[payload.node];assert.ok(claim&&actualClaim&&actualClaim.seq<event.seq&&isDeepStrictEqual(actualClaim.payload,claim)&&claim.node===payload.node&&claim.input_hash===payload.input_hash&&claim.actor===payload.actor,'PUB_REVISION_RESULT_REQUIRES_CURRENT_CLAIM');}assert.equal(state.definition_hash,context.core.definitionHash,'PUB_REVISION_RESULT_CURRENT_CORE_DEFINITION');const out=get(payload.artifact);assert.equal(nativeDigest(out),payload.artifact,'PUB_REVISION_REAL_RESULT_ARTIFACT');assert.equal(out.verdict,payload.verdict,'PUB_REVISION_REAL_RESULT_ARTIFACT');assert.equal(payload.input_hash,publisherRevisionInput(state,node),'PUB_REVISION_RESULT_ACTUAL_REVISION_INPUT');
      if(payload.verdict==='PASS'){
       assert.ok(node.depends_on.every(name=>state.results[name]?.verdict==='PASS'&&state.results[name].input_hash===publisherRevisionInput(state,nodes[name])),'PUB_REVISION_FRESH_NORMAL_DEPENDENCIES');assert.equal(state.definition_hash,policy.definitionHash,'PUB_REVISION_CURRENT_DEFINITION_BEFORE_RESULTS');
       if(payload.node==='T02_APPROVAL'){const approval=frame.ordinal?publisherRevisionApproval(frame):publisherLegacyApproval(frame);assert.ok(approval&&out.user_event===approval.id&&approval.candidate_sha===policy.publisherBeforeSHA&&approval.quote===INLINE_LAYOUT_QUOTE&&approval.source_ref===INLINE_LAYOUT_CALL,'PUB_REVISION_CURRENT_FRESH_T02_USER');}
       if(payload.node==='T03_BUILD'){assert.ok(frame.patchApplied&&frame.patchApplied.seq<event.seq,'PUB_REVISION_T03_AFTER_ONE_ACTUAL_PATCH');assert.ok((out.evidence_refs??[]).some(ref=>{const e=state.evidence[ref];return(frame.evidenceEvents[ref]?.seq??0)>frame.patchApplied.seq&&e?.kind==='file'&&e.source_ref===frame.patchIntent.id&&Object.hasOwn(frame.patchApplied.payload.after_manifest,e.data.path)&&e.data.sha256===state.candidate_manifest[e.data.path];}),'PUB_REVISION_T03_CURRENT_ACTUAL_FILE_EVIDENCE');frame.t03ResultEvent=nativeJSONClone(event);}
+      if(payload.node==='T04_VERIFY'&&Object.hasOwn(payload,'atomicVerification'))validateAtomicT04Evidence(state,policy,out.evidence_refs);
       if(payload.node==='T04_VERIFY')assert.ok(frame.bindEvent&&(out.evidence_refs??[]).some(ref=>{const e=state.evidence[ref],d=e?.data;return e?.kind==='ci'&&e.verification_level!=='simulation'&&publisherNativeInteger(d,'id')&&publisherNativeInteger(d,'run_attempt')&&d.run_attempt===1&&d.head_sha===state.candidate_sha&&d.status==='completed'&&d.conclusion==='success'&&d.event==='push'&&d.path===policy.workflow&&d.head_branch===policy.branch;}),'PUB_REVISION_T04_ACTUAL_SUCCESS_CI_ONLY');
       if(payload.node==='L01_LEARNING')assert.deepEqual(out.unresolved,[],'PUB_REVISION_LEARNING_UNRESOLVED_REMAINS');
      }
@@ -408,7 +567,7 @@ export function deriveCheckpointPins(options){
  const c=options.contract;return {schemaVersion:'qf01-checkpoint-publisher-pins/1',contractSHA256:nativeDigest(c),checkpointAuthoritySHA256:nativeDigest(c.checkpointAuthority),currentAuthoritySHA256:nativeDigest(c.currentNativeAuthority)};
 }
 
-export const CHECKPOINT_PINS=Object.freeze({"schemaVersion":"qf01-checkpoint-publisher-pins/1","contractSHA256":"352f6b748869bd442aff8f7748efa9f4186216d090b948b96340dd88620bc688","checkpointAuthoritySHA256":"ca6d02114587d51aa5e7f653a97e0f77742b5d9d1bc1a20bcc80dee03c7709f9","currentAuthoritySHA256":"d11834a468d44c0157493beeb3d16bb75ea40da82377a55f7fef81dc19a90df8"});
+export const CHECKPOINT_PINS=Object.freeze({"schemaVersion":"qf01-checkpoint-publisher-pins/1","contractSHA256":"0c7fbc63a1fbc2ee222f7a20b914cf2096672bdcd34f663498d8f84c5803b30d","checkpointAuthoritySHA256":"dde46ad5c08e82d6a697d5159a9396d90951b62a0a622f25de948689051f8ede","currentAuthoritySHA256":"88ad0628b0438b1d0b6cfa80a1d762ef8af71e678ae5dbd61d23fbd3c5a80938"});
 export const CHECKPOINT_VARIANT='qf01-checkpoint-recovery/1';
 export const CHECKPOINT_SOURCE='abe5ff1385cb141bb2d01e34f6512eb50e9ca9da';
 // A is immutable bootstrap history. Current B is supplied only by frozen actual pins.
@@ -500,7 +659,7 @@ function assertRevision3Contract(c){
  assert.equal(c.technicalWork,R3_PUBLISHER_WORK);assert.equal(c.mainExpectedSHA,'494b6b0322f68a2447feb14a1d3acf550793f296');assert.equal(c.publisherBaseSHA,c.mainExpectedSHA);assert.equal(c.producerBaseSHA,c.mainExpectedSHA);assert.equal(c.producerBranch,'work/qf01-p046-r3-publisher-20261116');
  assert.equal(c.publicBase,'https://rrikunagasige-dot.github.io/kyotsu-step-web/');assert.equal(c.basePath,'/kyotsu-step-web/');assert.equal(c.storageKey,'kyotsu-step-gate3-math-20261023');assert.deepEqual(c.expectedWidths,[320,390,430,1440]);
  const paths=['.github/workflows/qf01-publisher-g3.yml','tools/release/qf01-publish-contract.json','tools/release/qf01-publish-check.mjs','tools/release/qf01-publish-check.test.mjs','tools/release/qf01-retained-adapters.mjs','tools/release/qf01-retained-adapters.test.mjs','tools/release/qf01-browser.mjs'];assert.deepEqual([...c.newPublisherPaths].sort(),paths.sort());assert.deepEqual([...c.technicalPaths].sort(),paths);assert.equal(c.newPublisherPaths.length,7);c.newPublisherPaths.forEach(relative);assert.deepEqual(c.technicalBeforeFiles,c.publisherBeforeFiles);pinHash(c.publisherBeforeFiles,p.publisherBeforeFilesSHA256,'R3_FIXED_SEVEN_BEFORE');
- pinHash(c.currentNativeAuthority,p.currentAuthoritySHA256,'R3_FIXED_ACTUAL_NATIVE_AUTHORITY');pinHash(c.coreExecutionBinding,p.coreReferenceSHA256,'R3_FIXED_COMPLETE_RUNTIME_REFERENCE');pinHash(c.r3Authorization,p.authorizationSHA256,'R3_ACTUAL_AUTHORIZATION_ORIGIN');assert.equal(c.r3AssertionBodySHA256,p.r3AssertionBodySHA256);verifyRevision3AssertionBody(c.r3AssertionBodySHA256);
+ pinHash(c.currentNativeAuthority,p.currentAuthoritySHA256,'R3_FIXED_ACTUAL_NATIVE_AUTHORITY');pinHash(c.coreExecutionBinding,p.coreReferenceSHA256,'R3_FIXED_COMPLETE_RUNTIME_REFERENCE');pinHash(c.r3Authorization,p.authorizationSHA256,'R3_ACTUAL_AUTHORIZATION_ORIGIN');assert.equal(c.r3AssertionBodySHA256,p.r3AssertionBodySHA256);verifyR3ContractAssertionBody(c.r3AssertionBodySHA256);
  assert.equal(c.r3Authorization.originalR3UserEvent.kind,'user');assert.equal(c.r3Authorization.originalR3UserEvent.work,CURRENT_WORK);assert.equal(c.r3Authorization.originalR3UserEvent.payload.id,'P046-R3-ACTUAL-USER-APPROVAL-20261116');assert.equal(c.r3Authorization.originalR3UserEvent.payload.quote,'承認');assert.equal(c.r3Authorization.originalR3UserEvent.payload.intent,'approve_proposal');assert.equal(c.r3Authorization.originalR3UserEvent.payload.candidate_sha,SOURCE);assert.ok(['conversation_transcribed','authenticated_connector'].includes(c.r3Authorization.originalR3UserEvent.payload.verification_level));const originalBody=nativeJSONClone(c.r3Authorization.originalR3UserEvent);delete originalBody.hash;assert.equal(nativeDigest(originalBody),c.r3Authorization.originalR3UserEvent.hash);
  assert.equal(c.currentNativeAuthority.sourceSHA,R3_MATERIAL_SOURCE);assert.equal(c.currentNativeAuthority.definitionHash,'85589dd71f2e3a9b50f409eccefa8c9bd34f01a13d5a5bd2c995431a86dfa9c3');assert.equal(c.currentNativeAuthority.compiledIRHash,R3_COMPILED_IR);assert.equal(c.currentNativeAuthority.compiledPresentationHash,R3_COMPILED_PRESENTATION);assert.equal(c.currentNativeAuthority.implementationHash,p.implementationHashAfterApp);assert.deepEqual(c.currentNativeAuthority.anchor,p.nativeAnchor);assert.equal(c.currentNativeAuthority.unchangedMaterialPlan.planSHA256,p.materialPlanSHA256);assert.equal(c.currentNativeAuthority.buildAuthority.expandedSHA256,p.buildAuthorityExpandedSHA256);return c;
 }
@@ -510,7 +669,7 @@ export function deriveRevision3Pins({contract:c,seed}){
  c=normalizeRevision3Contract(c);
  assert.notEqual(c.phase,'DRAFT_DESIGN_PREVIEW_ONLY','DRAFT_PREVIEW_CANNOT_FREEZE_PRODUCTION_PINS');assert.equal(c.designPreviewOnly??false,false);assert.equal(c.qf01.revision,3);assert.equal(seed.schemaVersion,'qf01-approved-material-seed/1');const s=seed.baseState,a=decodeAuthorityPayload(c.currentNativeAuthority);currentObjects(seed.objects);assert.equal(s.plan.work_id,CURRENT_WORK);assert.equal(s.plan.source_sha,'1f10ecbcd088ca8636932c8df4c7b85293777efc');assert.equal(s.candidate_sha,R3_MATERIAL_SOURCE);assert.equal(s.release_versions[CURRENT_UNIT],R3_MATERIAL_SOURCE);assert.equal(s.definition_hash,'85589dd71f2e3a9b50f409eccefa8c9bd34f01a13d5a5bd2c995431a86dfa9c3');assert.equal(a.definitionHash,s.definition_hash);assert.equal(a.compiledIRHash,R3_COMPILED_IR);assert.equal(a.compiledPresentationHash,R3_COMPILED_PRESENTATION);assert.match(a.implementationHash,/^[a-f0-9]{64}$/);assert.equal(Object.keys(s.claims).length,0);assert.equal(s.paused,false);assert.equal(nativeDigest(s),a.baseStateSHA256);assert.deepEqual(s.candidate_manifest,a.candidateManifest);assert.equal(nativeDigest(s.plan),a.unchangedMaterialPlan.planSHA256);assert.equal(a.anchor.head.length,64);assert.ok(Number.isSafeInteger(a.anchor.events)&&a.anchor.events>13004);r3ApprovalMigration(a,s);
  const get=currentObjects(seed.objects);for(const prefix of ['R01_CAPTURE','R02_CAUSE','R03_IMPACT','R04_PROPOSAL','R05_APPROVAL','R06_PATCH'])currentGate(s,prefix+'@'+CURRENT_BLOCK,a,get,{seedMode:true});assertBuildBeforeCurrentR07({state:s,authority:a,inputHash:nativeInputHash,digest:nativeDigest});
- const ref=c.coreExecutionBinding;assert.equal(ref.fixed.coreCandidateSHA,R3_CORE_SOURCE);assert.equal(ref.fixed.runtimeAuthoritySnapshotSHA,R3_RUNTIME_SNAPSHOT);assert.equal(ref.fixed.materialSourceSHA,R3_MATERIAL_SOURCE);assert.equal(ref.fixed.definitionHash,a.definitionHash);assert.equal(ref.fixed.implementationHash,a.implementationHash);assert.match(ref.fullSpecSHA256,/^[a-f0-9]{64}$/);assert.equal(c.technicalWork,R3_PUBLISHER_WORK);assert.equal(c.r3Authorization.originalR3UserEvent.payload.id,'P046-R3-ACTUAL-USER-APPROVAL-20261116');verifyRevision3AssertionBody(c.r3AssertionBodySHA256);
+ const ref=c.coreExecutionBinding;assert.equal(ref.fixed.coreCandidateSHA,R3_CORE_SOURCE);assert.equal(ref.fixed.runtimeAuthoritySnapshotSHA,R3_RUNTIME_SNAPSHOT);assert.equal(ref.fixed.materialSourceSHA,R3_MATERIAL_SOURCE);assert.equal(ref.fixed.definitionHash,a.definitionHash);assert.equal(ref.fixed.implementationHash,a.implementationHash);assert.match(ref.fullSpecSHA256,/^[a-f0-9]{64}$/);assert.equal(c.technicalWork,R3_PUBLISHER_WORK);assert.equal(c.r3Authorization.originalR3UserEvent.payload.id,'P046-R3-ACTUAL-USER-APPROVAL-20261116');verifyR3ContractAssertionBody(c.r3AssertionBodySHA256);
  return{schemaVersion:'qf01-r3-publisher-pins/1',diagnosticDerivationOnly:true,publicationOrUserAcceptance:false,contractSHA256:nativeDigest(c),materialSourceSHA:R3_MATERIAL_SOURCE,coreSourceSHA:R3_CORE_SOURCE,runtimeSnapshotSHA:R3_RUNTIME_SNAPSHOT,currentAuthoritySHA256:nativeDigest(c.currentNativeAuthority),coreReferenceSHA256:nativeDigest(ref),coreFullSpecSHA256:ref.fullSpecSHA256,implementationHashAfterApp:a.implementationHash,materialPlanSHA256:nativeDigest(s.plan),buildAuthorityExpandedSHA256:sha(canonical(seed)),r3AssertionBodySHA256:c.r3AssertionBodySHA256,publisherBeforeFilesSHA256:nativeDigest(c.publisherBeforeFiles),authorizationSHA256:nativeDigest(c.r3Authorization),nativeAnchor:a.anchor};
 }
 
@@ -2039,12 +2198,13 @@ function checkRef(r){
 }
 function cachePath(p){
  assert.equal(typeof p,'string','BUILD_AUTHORITY_CACHE_REQUIRED');assert.ok(path.isAbsolute(p)&&path.normalize(p)===p,'ABSOLUTE_NORMALIZED_CACHE');
- const parts=p.split(path.sep).filter(Boolean);let current=path.parse(p).root;
- for(const part of parts.slice(0,-1)){current=path.join(current,part);const s=fs.lstatSync(current);assert.ok(s.isDirectory()&&!s.isSymbolicLink(),'CACHE_PARENT');}
+ let current=path.parse(p).root;
+ const parents=path.relative(current,path.dirname(p)).split(path.sep).filter(Boolean);
+ for(const part of parents){current=path.join(current,part);const s=fs.lstatSync(current);assert.ok(s.isDirectory()&&!s.isSymbolicLink(),'CACHE_PARENT');}
  return p;
 }
 function readCache(p){
- const before=fs.lstatSync(p);assert.ok(before.isFile()&&!before.isSymbolicLink()&&before.size>0&&before.size<=LIMITS.blob,'CACHE_FILE');assert.equal(before.mode&0o777,0o400,'CACHE_READ_ONLY');
+ const before=fs.lstatSync(p);assert.ok(before.isFile()&&!before.isSymbolicLink()&&before.size>0&&before.size<=LIMITS.blob,'CACHE_FILE');assert.equal(before.mode&0o777,process.platform==='win32'?0o444:0o400,'CACHE_READ_ONLY');
  const fd=fs.openSync(p,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
  try{const first=fs.fstatSync(fd);assert.equal(first.ino,before.ino);assert.equal(first.dev,before.dev);const out=Buffer.alloc(first.size);let n=0;while(n<out.length){const got=fs.readSync(fd,out,n,out.length-n,n);assert.ok(got>0,'CACHE_SHORT_READ');n+=got;}assert.equal(fs.readSync(fd,Buffer.alloc(1),0,1,n),0,'CACHE_GREW');const last=fs.fstatSync(fd),name=fs.lstatSync(p);for(const s of [last,name]){assert.equal(s.ino,first.ino);assert.equal(s.dev,first.dev);assert.equal(s.size,first.size);assert.equal(s.mtimeMs,first.mtimeMs);assert.equal(s.ctimeMs,first.ctimeMs);}return out;}finally{fs.closeSync(fd);}
 }
@@ -2087,6 +2247,132 @@ export async function hydrateBuildAuthority(c,options){if(checkpointRequested(c)
 
 const checkpointInputCache=new WeakMap();
 const CHECKPOINT_DEFAULT_BLOB_BYTES=32*1024*1024;
+const CHECKPOINT_EXPANDED_BYTES=128*1024*1024;
+// V2 has two independent budgets. The decompressor is still limited to 128 MiB.
+// Replaying references can add at most one further budget of JSON-encoded strings.
+const CHECKPOINT_BUNDLE_REPLAY_BYTES=CHECKPOINT_EXPANDED_BYTES*2;
+const CHECKPOINT_BUNDLE_V2='qf01-checkpoint-build-authority-blob-ref/2';
+const CHECKPOINT_BUNDLE_ENCODING='brotli-content-addressed-json';
+const CHECKPOINT_BUNDLE_REF='\x00qf01:';
+const CHECKPOINT_BUNDLE_HEX_REF='\x00qf01-hex:';
+
+function assertCheckpointBundleEncoding(descriptor){
+ assert.equal(descriptor.repository,'rrikunagasige-dot/kyotsu-step-web');
+ if(descriptor.schemaVersion===CHECKPOINT_BUNDLE_V2){
+  assert.equal(descriptor.encoding,CHECKPOINT_BUNDLE_ENCODING);
+ }else{
+  assert.equal(descriptor.schemaVersion,'qf01-checkpoint-build-authority-blob-ref/1');
+  assert.equal(descriptor.encoding,'gzip-base64');
+ }
+}
+
+function checkpointExpandedLimit(descriptor){
+ return descriptor.schemaVersion===CHECKPOINT_BUNDLE_V2?CHECKPOINT_BUNDLE_REPLAY_BYTES:CHECKPOINT_EXPANDED_BYTES;
+}
+
+function visitBundleStrings(value,replace){
+ for(const key of Object.keys(value)){
+  const child=value[key];
+  if(typeof child==='string')value[key]=replace(child);
+  else if(child!==null&&typeof child==='object')visitBundleStrings(child,replace);
+ }
+}
+
+function compactCheckpointBundle(input){
+ const compact=nativeJSONClone(input);
+ const counts=new Map(),hexBodies=new Map();
+ visitBundleStrings(compact,text=>{
+  if(text.length<4096)return text;
+  let body=hexBodies.get(text)??text;
+  if(body===text&&text.length>=8192&&text.length%2===0&&!/[^a-f0-9]/.test(text)){
+   const raw=Buffer.from(text,'hex');
+   const decoded=raw.toString('utf8');
+   if(decoded.length>=4096&&Buffer.from(decoded).equals(raw)){
+    body=decoded;
+    hexBodies.set(text,body);
+   }
+  }
+  counts.set(body,(counts.get(body)??0)+1);
+  return text;
+ });
+ const objects=Object.create(null),references=new Map();
+ visitBundleStrings(compact,text=>{
+  const hexBody=hexBodies.get(text),body=hexBody??text;
+  if((counts.get(body)??0)<2)return text.startsWith('\x00')?'\x00'+text:text;
+  let ref=references.get(body);
+  if(ref===undefined){
+   ref=sha(body);
+   assert.ok(!Object.hasOwn(objects,ref),'CHECKPOINT_BUNDLE_HASH_COLLISION');
+   references.set(body,ref);
+   objects[ref]=body;
+  }
+  return (hexBody?CHECKPOINT_BUNDLE_HEX_REF:CHECKPOINT_BUNDLE_REF)+ref;
+ });
+ return {input:compact,objects};
+}
+
+function restoreCheckpointBundle(bytes){
+ const raw=brotliDecompressSync(bytes,{maxOutputLength:CHECKPOINT_EXPANDED_BYTES});
+ const text=raw.toString('utf8');
+ assert.ok(Buffer.from(text).equals(raw),'CHECKPOINT_BUNDLE_UTF8');
+ const bundle=parseNativeJSON(text);
+ assert.deepEqual(Object.keys(bundle).sort(),['input','objects']);
+ cpData(bundle.input);cpData(bundle.objects);
+ assert.equal(canonical(bundle),text,'CHECKPOINT_BUNDLE_CANONICAL');
+ const usage=new Map(),encodedSizes=new Map(),hexSizes=new Map(),encodedHex=new Map();
+ for(const [ref,value] of Object.entries(bundle.objects)){
+  cpHash(ref);
+  assert.ok(typeof value==='string'&&value.length>=4096);
+  assert.equal(sha(value),ref,'CHECKPOINT_BUNDLE_OBJECT_HASH');
+  encodedSizes.set(ref,Buffer.byteLength(JSON.stringify(value)));
+  hexSizes.set(ref,2*Buffer.byteLength(value)+2);
+ }
+ let restoredStringBytes=0;
+ visitBundleStrings(bundle.input,value=>{
+  if(!value.startsWith('\x00'))return value;
+  if(value.startsWith('\x00\x00'))return value.slice(1);
+  const hex=value.startsWith(CHECKPOINT_BUNDLE_HEX_REF);
+  assert.ok(hex||value.startsWith(CHECKPOINT_BUNDLE_REF),'CHECKPOINT_BUNDLE_REFERENCE_SYNTAX');
+  const ref=value.slice((hex?CHECKPOINT_BUNDLE_HEX_REF:CHECKPOINT_BUNDLE_REF).length);
+  assert.ok(Object.hasOwn(bundle.objects,ref),'CHECKPOINT_BUNDLE_MISSING_OBJECT');
+  const body=bundle.objects[ref];
+  restoredStringBytes+=(hex?hexSizes:encodedSizes).get(ref);
+  assert.ok(restoredStringBytes<=CHECKPOINT_EXPANDED_BYTES,'CHECKPOINT_BUNDLE_EXPANSION_CAP');
+  usage.set(ref,(usage.get(ref)??0)+1);
+  if(!hex)return body;
+  if(!encodedHex.has(ref))encodedHex.set(ref,Buffer.from(body).toString('hex'));
+  return encodedHex.get(ref);
+ });
+ for(const ref of Object.keys(bundle.objects))assert.ok((usage.get(ref)??0)>=2,'CHECKPOINT_BUNDLE_UNUSED_OBJECT');
+ return bundle.input;
+}
+
+export function packCheckpointBundle(raw){
+ assert.ok(Buffer.isBuffer(raw)&&raw.length>0&&raw.length<=CHECKPOINT_BUNDLE_REPLAY_BYTES,'CHECKPOINT_BUNDLE_REPLAY_LIMIT');
+ const input=parseNativeJSON(raw.toString('utf8'));
+ assert.ok(Buffer.from(canonical(input)).equals(raw),'CHECKPOINT_CANONICAL_INPUT');
+ validateCheckpointInputData(input);
+ const compact=Buffer.from(canonical(compactCheckpointBundle(input)));
+ assert.ok(compact.length<=CHECKPOINT_EXPANDED_BYTES,'CHECKPOINT_BUNDLE_COMPACT_LIMIT');
+ const blob=brotliCompressSync(compact,{params:{[zlib.BROTLI_PARAM_QUALITY]:5,[zlib.BROTLI_PARAM_LGWIN]:24}});
+ assert.ok(blob.length<=CHECKPOINT_DEFAULT_BLOB_BYTES,'CHECKPOINT_BUNDLE_TRANSPORT_LIMIT');
+ const descriptor={schemaVersion:CHECKPOINT_BUNDLE_V2,repository:'rrikunagasige-dot/kyotsu-step-web',encoding:CHECKPOINT_BUNDLE_ENCODING,
+  blobSHA:createHash('sha1').update(`blob ${blob.length}\0`).update(blob).digest('hex'),blobSHA256:sha(blob),blobBytes:blob.length,
+  expandedSHA256:sha(raw),expandedBytes:raw.length};
+ return {blob,descriptor,compactBytes:compact.length};
+}
+
+function packCheckpointBundleFiles(inputPath,outputDirectory){
+ assert.ok(inputPath&&outputDirectory,'PACK_REQUIRES_INPUT_AND_NEW_OUTPUT_DIRECTORY');
+ const input=fs.statSync(inputPath);
+ assert.ok(input.isFile()&&input.size>0&&input.size<=CHECKPOINT_BUNDLE_REPLAY_BYTES,'CHECKPOINT_BUNDLE_REPLAY_LIMIT');
+ const {blob,descriptor,compactBytes}=packCheckpointBundle(fs.readFileSync(inputPath));
+ unpackCheckpointInput(blob,descriptor);
+ fs.mkdirSync(outputDirectory);
+ fs.writeFileSync(path.join(outputDirectory,'CHECKPOINT_BUILD_AUTHORITY.blob'),blob,{flag:'wx'});
+ fs.writeFileSync(path.join(outputDirectory,'CHECKPOINT_BUILD_AUTHORITY_DESCRIPTOR.json'),canonical(descriptor)+'\n',{flag:'wx'});
+ console.log(JSON.stringify({descriptor,compactBytes}));
+}
 // One approved D07 capture retry export. This allowance is bound to the exact bytes and expansion.
 function checkpointBlobLimit(descriptor){
  const approved=descriptor?.blobBytes===36459476
@@ -2097,9 +2383,16 @@ function checkpointBlobLimit(descriptor){
  return approved?descriptor.blobBytes:CHECKPOINT_DEFAULT_BLOB_BYTES;
 }
 function checkpointBase64(text){assert.equal(typeof text,'string');assert.ok(text.length>0&&text.length%4===0,'CHECKPOINT_BASE64_LENGTH');const at=text.indexOf('='),body=at<0?text:text.slice(0,at),padding=at<0?'':text.slice(at);assert.ok(!/[^A-Za-z0-9+/]/.test(body)&&(padding===''||padding==='='||padding==='=='),'CHECKPOINT_BASE64_ALPHABET');const decoded=Buffer.from(text,'base64');assert.equal(decoded.toString('base64'),text,'CHECKPOINT_BASE64_CANONICAL');return decoded;}
-function checkpointDescriptor(c){assertCheckpointContract(c);const d=c.checkpointAuthority.currentExport.descriptor;assert.deepEqual(d,c.currentNativeAuthority.buildAuthority);assert.equal(d.schemaVersion,'qf01-checkpoint-build-authority-blob-ref/1');assert.equal(d.repository,'rrikunagasige-dot/kyotsu-step-web');assert.equal(d.encoding,'gzip-base64');assert.match(d.blobSHA??'',/^[a-f0-9]{40}$/);cpHash(d.blobSHA256);cpHash(d.expandedSHA256);assert.ok(Number.isSafeInteger(d.blobBytes)&&d.blobBytes>0&&d.blobBytes<=checkpointBlobLimit(d));assert.ok(Number.isSafeInteger(d.expandedBytes)&&d.expandedBytes>0&&d.expandedBytes<=128*1024*1024);return d;}
+function checkpointDescriptor(c){assertCheckpointContract(c);const d=c.checkpointAuthority.currentExport.descriptor;assert.deepEqual(d,c.currentNativeAuthority.buildAuthority);assertCheckpointBundleEncoding(d);assert.match(d.blobSHA??'',/^[a-f0-9]{40}$/);cpHash(d.blobSHA256);cpHash(d.expandedSHA256);assert.ok(Number.isSafeInteger(d.blobBytes)&&d.blobBytes>0&&d.blobBytes<=checkpointBlobLimit(d));assert.ok(Number.isSafeInteger(d.expandedBytes)&&d.expandedBytes>0&&d.expandedBytes<=checkpointExpandedLimit(d));return d;}
 export function unpackCheckpointInput(blob,descriptor){
- const d=descriptor;assert.equal(d.schemaVersion,'qf01-checkpoint-build-authority-blob-ref/1');assert.equal(d.repository,'rrikunagasige-dot/kyotsu-step-web');assert.equal(d.encoding,'gzip-base64');assert.ok(Buffer.isBuffer(blob)&&blob.length>0&&blob.length<=checkpointBlobLimit(d));assert.equal(blob.length,d.blobBytes);assert.equal(sha(blob),d.blobSHA256);assert.equal(createHash('sha1').update(Buffer.concat([Buffer.from('blob '+blob.length+'\0'),blob])).digest('hex'),d.blobSHA);
+ const d=descriptor;assertCheckpointBundleEncoding(d);assert.ok(Buffer.isBuffer(blob)&&blob.length>0&&blob.length<=checkpointBlobLimit(d));assert.equal(blob.length,d.blobBytes);assert.equal(sha(blob),d.blobSHA256);assert.equal(createHash('sha1').update(Buffer.concat([Buffer.from('blob '+blob.length+'\0'),blob])).digest('hex'),d.blobSHA);
+ if(d.schemaVersion===CHECKPOINT_BUNDLE_V2){
+  assert.ok(Number.isSafeInteger(d.expandedBytes)&&d.expandedBytes>0&&d.expandedBytes<=checkpointExpandedLimit(d),'CHECKPOINT_BUNDLE_REPLAY_LIMIT');
+  const input=restoreCheckpointBundle(blob),raw=Buffer.from(canonical(input));
+  assert.equal(raw.length,d.expandedBytes);assert.equal(sha(raw),d.expandedSHA256);
+  validateCheckpointInputData(input);
+  return input;
+ }
  const encoded=blob.toString('ascii');assert.ok(blob.equals(Buffer.from(encoded,'ascii')));const compressed=checkpointBase64(encoded);assert.ok(Number.isSafeInteger(d.expandedBytes)&&d.expandedBytes>0&&d.expandedBytes<=128*1024*1024);const raw=gunzipSync(compressed,{maxOutputLength:128*1024*1024});assert.equal(raw.length,d.expandedBytes);assert.equal(sha(raw),d.expandedSHA256);const text=raw.toString('utf8');assert.ok(Buffer.from(text,'utf8').equals(raw),'CHECKPOINT_EXACT_UTF8');const input=parseNativeJSON(text);assert.equal(canonical(input),text,'CHECKPOINT_CANONICAL_INPUT');validateCheckpointInputData(input);return input;
 }
 function readCheckpointCache(file,descriptor){assert.ok(typeof file==='string'&&path.isAbsolute(file),'CHECKPOINT_ABSOLUTE_CACHE_REQUIRED');for(let p=file;;p=path.dirname(p)){assert.ok(!fs.lstatSync(p).isSymbolicLink(),'CHECKPOINT_CACHE_SYMLINK');if(path.dirname(p)===p)break;}const before=fs.lstatSync(file);assert.ok(before.isFile()&&before.size>0&&before.size<=checkpointBlobLimit(descriptor));const raw=fs.readFileSync(file),after=fs.lstatSync(file);for(const k of ['dev','ino','size','mtimeMs','ctimeMs'])assert.equal(before[k],after[k],'CHECKPOINT_CACHE_CHANGED');assert.equal(raw.length,before.size);return raw;}
@@ -2342,4 +2635,16 @@ async function main(mode){if(process.env.GITHUB_ACTIONS){assert.equal(process.en
  if(mode==='host'){const wanted=manifest.files['qf01-release.json'];let ready=false;for(let i=0;i<60;i++){const response=await fetch(new URL('qf01-release.json',c.publicBase),{cache:'no-store',signal:AbortSignal.timeout(30000)}).catch(()=>null);if(response?.ok&&sha(Buffer.from(await response.arrayBuffer()))===wanted){ready=true;break;}await new Promise(r=>setTimeout(r,2000));}assert.ok(ready,'PUBLIC_SOURCE_PROPAGATION');write(path.join(e.out,'ACTUAL_HOST_BYTES.json'),await verifyHost({...args,base:process.env.APP_URL}));return;}
  assert.fail('UNKNOWN_MODE '+mode);
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))main(process.argv[2]).catch(e=>{console.error(e);process.exitCode=1;});
+async function command([mode,...args]){
+ if(mode==='pack-build-authority')return packCheckpointBundleFiles(...args);
+ if(mode==='test-successor')return runSuccessorRegression(env().publisherRoot);
+ if(mode==='preflight-candidate'){
+  await main('prepare-build-authority');
+  return runSuccessorRegression(env().publisherRoot);
+ }
+ return main(mode);
+}
+
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ command(process.argv.slice(2)).catch(error=>{console.error(error);process.exitCode=1;});
+}

@@ -18,9 +18,8 @@ const activeContractPath=publishedContract.authorityVariant?process.env.QF01_CHE
 if(publishedContract.authorityVariant){assert.ok(activeContractPath,'EXPLICIT_ORIGINAL_R3_REGRESSION_CONTRACT_REQUIRED');assert.equal(sha(fs.readFileSync(activeContractPath)),'b5f49f53b3895a8169f817a91efd376b4e73b17526d5b08bcb77e2b7fa4aee30');}
 const activeContract=JSON.parse(fs.readFileSync(activeContractPath));
 const frozenContract=activeContract.qf01.revision===3?JSON.parse(brotliDecompressSync(Buffer.from(LEGACY_R2_CONTRACT_BROTLI_BASE64,'base64'))):activeContract;
-// R3 CI still verifies the unchanged P045 fixtures with their original cache.
-// This is separate test input, never a substitute for current R3 authority.
-if(activeContract.qf01.revision===3){const folder=fs.mkdtempSync(path.join(os.tmpdir(),'qf01-legacy-r2-authority-'));const originalCache=process.env.BUILD_AUTHORITY_CACHE;process.env.BUILD_AUTHORITY_CACHE=path.join(folder,'OLD_BUILD_AUTHORITY.blob');await hydrateBuildAuthority(frozenContract);process.once('exit',()=>{fs.rmSync(folder,{recursive:true,force:true});if(originalCache===undefined)delete process.env.BUILD_AUTHORITY_CACHE;else process.env.BUILD_AUTHORITY_CACHE=originalCache;});}
+import {prepareLegacyR2Regression} from './qf01-publish-check.mjs';
+if(activeContract.qf01.revision===3)await prepareLegacyR2Regression(frozenContract);
 import {checkpointPublisherChangedPaths,validateCheckpointPublisherPatch,validateCheckpointPinHashes,deriveCheckpointPins,sha as cpSHA} from './qf01-publish-check.mjs';
 import {hasSubstantiveReviewRationale} from './qf01-publish-check.mjs';
 import {validateVerifiedFullIRResult,actualR06Compilation} from './qf01-publish-check.mjs';

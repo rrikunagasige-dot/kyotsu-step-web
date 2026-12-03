@@ -1961,8 +1961,8 @@ export function releasePlanRevision(plan,seed,a){
 }
 function currentPlan(plan,seed,a){releasePlanRevision(plan,seed,a);assert.equal(plan.release_units.find(u=>u.id===CURRENT_UNIT)?.review_route,'#/learning/textbook/math-quadratic-qf01');}
 function publicationUser(user,c){c=normalizeRevision3Contract(c);if(checkpointRequested(c)){assertCheckpointContract(c);assert.ok(['conversation_transcribed','authenticated_connector'].includes(user.verification_level));const bridge=normalizeRevision3ReferenceValue(c.currentNativeAuthority.approvalCoverageMigration,'approvalCoverageMigration');if(user.id===bridge.originalUserEvent.payload.id){assert.equal(user.quote,bridge.originalUserEvent.payload.quote);assert.equal(user.source_ref,bridge.originalUserEvent.payload.source_ref);}else{assert.equal(user.quote,c.publicationDirection.quote);assert.ok(user.source_ref.startsWith(c.publicationDirection.source));}return;}if(r3(c)){assert.ok(['conversation_transcribed','authenticated_connector'].includes(user.verification_level));const a=c.currentNativeAuthority,original=a.approvalCoverageMigration.originalUserEvent.payload;if(user.id===original.id){assert.equal(user.quote,original.quote);assert.equal(user.source_ref,original.source_ref);}else{assert.equal(user.quote,'承認');assert.ok(user.source_ref.includes(c.r3Authorization.originalR3UserEvent.payload.id),'R3_DERIVED_AUTHORIZATION_MUST_REFERENCE_ACTUAL_ORIGINAL_APPROVAL');}return;}assert.equal(user.quote,c.publicationDirection.quote,'ACTUAL_FULL_PUBLICATION_QUOTE');assert.ok(user.source_ref.startsWith(c.publicationDirection.source),'ACTUAL_FULL_PUBLICATION_PROVENANCE');assert.ok(['conversation_transcribed','authenticated_connector'].includes(user.verification_level));}
-export function validateMergeCAS({evidence,operation,contract:c,publisherSHA,technicalProposalHash,producerRunID,producerAttempt,distManifestSHA256,publisherFiles}){c=normalizeRevision3Contract(c);const SOURCE=sourceFor(c);
- assert.equal(operation.operation,'MERGE');assert.equal(operation.release_unit,c.currentNativeAuthority.releaseUnit);assert.equal(operation.request_hash,c.currentNativeAuthority.proposalSHA256);assert.equal(operation.outcome,'SUCCESS','ACTUAL_MERGE_SUCCESS_REQUIRED');assert.ok(evidence&&evidence.kind==='check'&&evidence.verification_level!=='simulation');const d=evidence.data;assert.equal(d.status,'PASS');assert.equal(d.source_sha,SOURCE);const cas=d.mergeCAS;assert.ok(cas,'ACTUAL_MERGE_CAS_EVIDENCE_REQUIRED');assert.equal(cas.operationID,operation.id);assert.equal(cas.repository,'rrikunagasige-dot/kyotsu-step-web');assert.equal(cas.ref,'refs/heads/main');assert.equal(cas.expectedOldSHA,c.mainExpectedSHA);assert.equal(cas.requestedSHA,publisherSHA);assert.equal(cas.observedNewSHA,publisherSHA);assert.equal(cas.force,false);assert.equal(cas.materialProposalHash,c.currentNativeAuthority.proposalSHA256);assert.equal(cas.technicalProposalHash,technicalProposalHash);assert.equal(cas.publisherFilesSHA256,nativeDigest(publisherFiles));assert.equal(String(cas.producerRunID),String(producerRunID));assert.equal(Number(cas.producerAttempt),Number(producerAttempt));assert.match(distManifestSHA256??'',/^[a-f0-9]{64}$/);assert.equal(cas.distManifestSHA256,distManifestSHA256);return cas;
+export function validateMergeCAS({evidence,operation,contract:c,publisherSHA,technicalProposalHash,producerRunID,producerAttempt,distManifestSHA256,publisherFiles,expectedOldSHA=c.mainExpectedSHA}){c=normalizeRevision3Contract(c);const SOURCE=sourceFor(c);
+ assert.equal(operation.operation,'MERGE');assert.equal(operation.release_unit,c.currentNativeAuthority.releaseUnit);assert.equal(operation.request_hash,c.currentNativeAuthority.proposalSHA256);assert.equal(operation.outcome,'SUCCESS','ACTUAL_MERGE_SUCCESS_REQUIRED');assert.ok(evidence&&evidence.kind==='check'&&evidence.verification_level!=='simulation');const d=evidence.data;assert.equal(d.status,'PASS');assert.equal(d.source_sha,SOURCE);const cas=d.mergeCAS;assert.ok(cas,'ACTUAL_MERGE_CAS_EVIDENCE_REQUIRED');assert.equal(cas.operationID,operation.id);assert.equal(cas.repository,'rrikunagasige-dot/kyotsu-step-web');assert.equal(cas.ref,'refs/heads/main');assert.equal(cas.expectedOldSHA,expectedOldSHA);assert.equal(cas.requestedSHA,publisherSHA);assert.equal(cas.observedNewSHA,publisherSHA);assert.equal(cas.force,false);assert.equal(cas.materialProposalHash,c.currentNativeAuthority.proposalSHA256);assert.equal(cas.technicalProposalHash,technicalProposalHash);assert.equal(cas.publisherFilesSHA256,nativeDigest(publisherFiles));assert.equal(String(cas.producerRunID),String(producerRunID));assert.equal(Number(cas.producerAttempt),Number(producerAttempt));assert.match(distManifestSHA256??'',/^[a-f0-9]{64}$/);assert.equal(cas.distManifestSHA256,distManifestSHA256);return cas;
 }
 
 function currentUser(user,s,{approval=false,authority}={}){authority=normalizeRevision3AuthorityReference(authority);if(authority?.checkpointVariant===CHECKPOINT_VARIANT){assert.ok(user?.quote?.trim()&&user?.source_ref?.trim());assert.ok(['conversation_transcribed','authenticated_connector'].includes(user.verification_level));assert.equal(user.proposal_hash,s.plan.proposal.hash);assert.equal(user.reply_to,s.plan.proposal.hash);assert.deepEqual(user.scope,s.plan.scope);if(approval){assert.equal(user.intent,'approve_proposal');assert.deepEqual(user,r3ApprovalMigration({...authority,sourceSHA:R3_MATERIAL_SOURCE},s));}else assert.equal(user.candidate_sha,authority.sourceSHA);return;}if(authority?.sourceSHA===R3_MATERIAL_SOURCE){assert.ok(user&&user.quote?.trim()&&user.source_ref?.trim());assert.ok(['conversation_transcribed','authenticated_connector'].includes(user.verification_level));assert.equal(user.proposal_hash,s.plan.proposal.hash);assert.equal(user.reply_to,s.plan.proposal.hash);assert.deepEqual(user.scope,s.plan.scope);if(approval){assert.equal(user.intent,'approve_proposal');const original=authority.approvalCoverageMigration.originalUserEvent.payload;assert.equal(user.id,original.id);assert.equal(user.candidate_sha,SOURCE);r3ApprovalMigration(authority,s);}else assert.equal(user.candidate_sha,R3_MATERIAL_SOURCE);return;}assert.ok(user&&typeof user.quote==='string'&&user.quote.trim()&&typeof user.source_ref==='string'&&user.source_ref.trim());assert.ok(['conversation_transcribed','authenticated_connector'].includes(user.verification_level),'REAL_CURRENT_ACTION_SOURCE');assert.equal(user.proposal_hash,s.plan.proposal.hash);assert.equal(user.reply_to,s.plan.proposal.hash);assert.deepEqual(user.scope,s.plan.scope);assert.equal(user.candidate_sha,SOURCE);if(approval){assert.equal(user.intent,'approve_proposal');for(const bundle of s.plan.approval_bundles)assert.equal(user.approved_bundles?.[bundle.id],nativeBundleFingerprint(s,bundle),'EXACT_CURRENT_APPROVAL_BUNDLE');}else assert.equal(user.candidate_sha,SOURCE);}
@@ -2069,6 +2069,10 @@ function validateCheckpointBuildAuthority(c){
  return{sourceSHA:a.sourceSHA,work:CP_PRIMARY,releaseUnit:CURRENT_UNIT,proposalHash:r.state.plan.proposal.hash,baseStateSHA256:a.baseStateSHA256,anchor:r.anchor,gatesValidated:r.gatesValidated,authorityVariant:CHECKPOINT_VARIANT,historicalPrefixCoverage:'MISSING',globalQueueCoverage:'UNKNOWN',finalReleaseAuthorized:false};
 }
 const G3_MAIN = 'b106707dcd07f8fab5916a1edca402cc10688247';
+const G3_PREDEPLOY_MAIN = 'e9319c4f29654564446142690c00b9c9e2099aa6';
+const G3_PREDEPLOY_TREE = '9f981eebf1feae7faf9355b36b2c0c3a64c52aa5';
+const G3_PREDEPLOY_FILES = '6940e6f9abf7451e6d0f702eeac9b2414cac4e09bea3d0080536d8c50bd4c382';
+const G3_CHECKER = 'tools/release/qf01-publish-check.mjs';
 const G3_PRODUCER = 'ca0657fcdd14378b3018be33215ea5c786ab6ec4';
 const G3_PRODUCER_RUN = '46589271025';
 const G3_CONSUMER_CHANGES = [
@@ -2115,7 +2119,7 @@ export function validateG3TechnicalOrder({t04Seq,learningSeq,closeSeq,r07Seq,g2S
 
 export function validateCheckpointReleaseRecords(input, contract, {deployment}={}) {
  if(deployment){
-  assert.equal(deployment.baseSHA,G3_MAIN,'G3_RELEASE_EXPECTED_MAIN');
+  assert.ok([G3_MAIN,G3_PREDEPLOY_MAIN].includes(deployment.baseSHA),'G3_RELEASE_EXPECTED_MAIN');
   assert.equal(deployment.publisherSHA,G3_PRODUCER,'G3_RELEASE_EXPECTED_PRODUCER');
  }
  return validateCheckpointMaterialState({input,authority:currentAuthority(contract),
@@ -2123,11 +2127,16 @@ export function validateCheckpointReleaseRecords(input, contract, {deployment}={
 }
 
 export function validateG3DeploymentFacts(facts) {
- assert.equal(facts.baseSHA, G3_MAIN, 'G3_PINNED_MAIN_BASE');
+ assert.ok([G3_MAIN,G3_PREDEPLOY_MAIN].includes(facts.baseSHA),'G3_PINNED_MAIN_BASE');
  assert.equal(facts.producerSHA, G3_PRODUCER, 'G3_PINNED_PRODUCER');
  assert.match(facts.deploymentSHA, /^[0-9a-f]{40}$/);
  assert.notEqual(facts.deploymentSHA, facts.producerSHA, 'G3_SEPARATE_DEPLOYMENT_COMMIT');
  assert.deepEqual(facts.parents, [facts.baseSHA], 'G3_RETAIN_MAIN_HISTORY');
+ if(facts.baseSHA===G3_PREDEPLOY_MAIN) {
+  assert.deepEqual(facts.predeployParents,[G3_MAIN],'G3_RETAIN_PREDEPLOY_HISTORY');
+  assert.equal(facts.predeployTree,G3_PREDEPLOY_TREE,'G3_RETAIN_PREDEPLOY_TREE');
+  assert.deepEqual(facts.correctionPaths,[G3_CHECKER],'G3_ONE_CHECKER_CORRECTION');
+ }
  assert.deepEqual([...facts.changed].sort(), CP_TECHNICAL_PATHS, 'G3_EXACT_SEVEN_MAIN_PATHS');
  assert.deepEqual(Object.keys(facts.publisherFiles).sort(), CP_TECHNICAL_PATHS, 'G3_EXACT_PRODUCER_FILES');
  assert.deepEqual(Object.keys(facts.deploymentFiles).sort(), CP_TECHNICAL_PATHS, 'G3_EXACT_DEPLOYMENT_FILES');
@@ -2164,8 +2173,15 @@ export function verifyG3DeploymentCheckout({deploymentRoot, deploymentSHA, publi
  git('merge-base', '--is-ancestor', contract.mainExpectedSHA, G3_MAIN);
  const list = value => value ? value.split('\n').filter(Boolean) : [];
  const deploymentFiles=Object.fromEntries(CP_TECHNICAL_PATHS.map(p => [p,sha(coreGitBytes(deploymentRoot,head,p))]));
- const binding=validateG3DeploymentFacts({baseSHA:G3_MAIN, producerSHA:producer, deploymentSHA:head,
-  parents:git('rev-list', '--parents', '-n', '1', head).split(' ').slice(1),
+ const parents=git('rev-list', '--parents', '-n', '1', head).split(' ').slice(1);
+ const baseSHA=parents[0];
+ const correction=baseSHA===G3_PREDEPLOY_MAIN?{
+  predeployParents:git('rev-list','--parents','-n','1',baseSHA).split(' ').slice(1),
+  predeployTree:git('rev-parse',baseSHA+'^{tree}'),
+  correctionPaths:list(git('diff','--name-only','--no-renames',baseSHA,head)),
+ }:{};
+ const binding=validateG3DeploymentFacts({baseSHA, producerSHA:producer, deploymentSHA:head,
+  parents,...correction,
   changed:list(git('diff', '--name-only', '--no-renames', G3_MAIN, head)),
   publisherFiles:publisherFiles(publisherRoot, contract),
   deploymentFiles,
@@ -2195,13 +2211,31 @@ export function validateG3MergeBinding({deployment, producer, runID, attempt, ma
  assert.equal(producer, G3_PRODUCER, 'G3_PINNED_PRODUCER');
  assert.equal(String(runID), G3_PRODUCER_RUN, 'G3_PINNED_PRODUCER_RUN');
  assert.equal(Number(attempt), 1, 'G3_PINNED_PRODUCER_ATTEMPT');
- assert.equal(deployment.baseSHA, G3_MAIN, 'G3_PINNED_MAIN_BASE');
- const proof = validateMergeCAS({evidence,operation,contract:{...contract,mainExpectedSHA:deployment.baseSHA},
+ assert.ok([G3_MAIN,G3_PREDEPLOY_MAIN].includes(deployment.baseSHA),'G3_PINNED_MAIN_BASE');
+ const proof = validateMergeCAS({evidence,operation,contract,expectedOldSHA:deployment.baseSHA,
   publisherSHA:deployment.deploymentSHA,technicalProposalHash,producerRunID:runID,producerAttempt:attempt,
   distManifestSHA256:manifestSHA256,publisherFiles});
  assert.equal(proof.producerSHA, producer, 'G3_MERGE_PRODUCER_SHA');
  assert.equal(proof.deploymentFilesSHA256, deployment.deploymentFilesSHA256, 'G3_MERGE_DEPLOYMENT_FILES');
  return {...deployment, runID:String(runID), attempt:Number(attempt), distManifestSHA256:manifestSHA256};
+}
+
+export function selectG3DeploymentMerge({deployment,merges,external,evidence,validatePrevious}) {
+ if(deployment?.baseSHA!==G3_PREDEPLOY_MAIN) {
+  assert.equal(merges.length,1,'ONE_ACTUAL_CURRENT_MERGE');
+  return merges[0];
+ }
+ assert.equal(merges.length,2,'G3_EXACT_PREDEPLOY_AND_CORRECTED_MERGES');
+ const previous=merges.find(operation=>evidence[operation.outcomeEvidence]?.data.mergeCAS?.requestedSHA===G3_PREDEPLOY_MAIN);
+ const current=merges.find(operation=>evidence[operation.outcomeEvidence]?.data.mergeCAS?.requestedSHA===deployment.deploymentSHA);
+ assert.ok(previous&&current&&previous!==current,'G3_EXACT_SUCCESSOR_MERGE_CUSTODY');
+ const priorDeploy=external['qf01-g3-deploy-'+G3_PREDEPLOY_MAIN];
+ assert.equal(priorDeploy?.operation,'DEPLOY','G3_PRIOR_PENDING_DEPLOY_INTENT');
+ assert.equal(priorDeploy.outcome,'NOT_EXECUTED','G3_PRIOR_DEPLOY_WAS_NOT_EXECUTED');
+ assert.ok(previous.outcomeSeq<priorDeploy.intentSeq&&priorDeploy.intentSeq<priorDeploy.outcomeSeq&&priorDeploy.outcomeSeq<current.intentSeq,'G3_RECONCILE_PRIOR_DEPLOY_BEFORE_CORRECTION');
+ validatePrevious({operation:previous,priorDeploy,deployment:{baseSHA:G3_MAIN,
+  publisherSHA:deployment.publisherSHA,deploymentSHA:G3_PREDEPLOY_MAIN,deploymentFilesSHA256:G3_PREDEPLOY_FILES}});
+ return current;
 }
 
 export function validateCheckpointReleaseProducer(r,c,{publisherSHA,publisherFiles,producerRunID,producerAttempt,distManifestSHA256,sourceCIProducer}){
@@ -2226,14 +2260,25 @@ function validateCheckpointNativeIntent(envelope,c,{publisherSHA,publisherFiles,
  assert.equal(envelope.schemaVersion,'qf01-checkpoint-native-authority/1');assert.deepEqual(Object.keys(envelope).sort(),['input','schemaVersion']);const build=decodeCheckpointBuildAuthority(c).checkpointInput,input=envelope.input;assert.deepEqual(input.originSeed,build.originSeed);assert.equal(input.originContractRaw,build.originContractRaw);const base=build.exportEnvelope,tail=input.exportEnvelope;assert.deepEqual(tail.events.slice(0,base.events.length),base.events,'CHECKPOINT_PRESERVE_ACTUAL_POST_R06_EVENTS');for(const[ref,value]of Object.entries(base.objects))assert.deepEqual(tail.objects[ref],value,'CHECKPOINT_PRESERVE_ACTUAL_POST_R06_OBJECTS');assert.ok(tail.events.length>base.events.length);
  const r=validateCheckpointReleaseRecords(input,c,{deployment}),a=r.authority,s=r.state;
  const {technical,tech}=validateCheckpointReleaseProducer(r,c,{publisherSHA,publisherFiles,producerRunID,producerAttempt,distManifestSHA256,sourceCIProducer});
- const external={...s.external};for(const[id,operation]of r.operations)external[id]=operation;const merges=currentMergeOperations(external,a.anchor);assert.equal(merges.length,1,'ONE_ACTUAL_CURRENT_MERGE');const merge=merges[0];assert.ok(merge.intentSeq>r.lastGateSeq&&merge.outcomeSeq>merge.intentSeq);
+ const external={...s.external};for(const[id,operation]of r.operations)external[id]=operation;
+ const merges=currentMergeOperations(external,a.anchor);
+ const validateActions=(binding,mergeIntentSeq,deployIntentSeq)=>validateG3PublicationActions({
+  events:r.events.filter(event=>event.work===CP_PRIMARY),gateSeq:r.fresh.get(CP_PRIMARY+'|G2_AUDIT@'+CURRENT_UNIT),
+  mergeIntentSeq,deployIntentSeq,binding,validateUser:user=>currentUser(user,s,{authority:r.authority})});
+ const validateMerge=(actualDeployment,operation)=>validateG3MergeBinding({deployment:actualDeployment,
+  producer:publisherSHA,runID:producerRunID,attempt:producerAttempt,manifestSHA256:distManifestSHA256,
+  evidence:s.evidence[operation.outcomeEvidence],operation,contract:c,publisherFiles,technicalProposalHash:tech.proposalHash});
+ const merge=selectG3DeploymentMerge({deployment,merges,external,evidence:s.evidence,validatePrevious:({operation,priorDeploy,deployment:actualDeployment})=>{
+  assert.ok(operation.intentSeq>r.lastGateSeq&&operation.outcomeSeq>operation.intentSeq);
+  validateActions(validateMerge(actualDeployment,operation),operation.intentSeq,priorDeploy.intentSeq);
+ }});
+ assert.ok(merge.intentSeq>r.lastGateSeq&&merge.outcomeSeq>merge.intentSeq);
  const e=r.events.at(-1);assert.equal(e.work,CP_PRIMARY);assert.equal(e.kind,'external_intent');assert.equal(e.payload.operation,'DEPLOY');assert.equal(e.payload.release_unit,CURRENT_UNIT);assert.equal(e.payload.request_hash,s.plan.proposal.hash);assert.ok(e.seq>merge.outcomeSeq&&e.payload.id&&!s.external[e.payload.id].outcome);for(const[id,op]of Object.entries(s.external))assert.ok(id===e.payload.id||op.outcome,'CHECKPOINT_UNRESOLVED_EXTERNAL_OPERATION');
  if(deployment){
   validateG3TechnicalOrder({t04Seq:technical.t04Seq,learningSeq:technical.learningSeq,closeSeq:technical.closeSeq,
    r07Seq:r.fresh.get(CP_PRIMARY+'|R07_VERIFY@'+CURRENT_BLOCK),
    g2Seq:r.fresh.get(CP_PRIMARY+'|G2_AUDIT@'+CURRENT_UNIT),mergeSeq:merge.intentSeq});
-  const binding=validateG3MergeBinding({deployment,producer:publisherSHA,runID:producerRunID,attempt:producerAttempt,manifestSHA256:distManifestSHA256,evidence:s.evidence[merge.outcomeEvidence],operation:merge,contract:c,publisherFiles,technicalProposalHash:tech.proposalHash});
-  validateG3PublicationActions({events:r.events.filter(event=>event.work===CP_PRIMARY),gateSeq:r.fresh.get(CP_PRIMARY+'|G2_AUDIT@'+CURRENT_UNIT),mergeIntentSeq:merge.intentSeq,deployIntentSeq:e.seq,binding,validateUser:user=>currentUser(user,s,{authority:r.authority})});
+  validateActions(validateMerge(deployment,merge),merge.intentSeq,e.seq);
  }else{
   assert.ok(technical.closeSeq<r.fresh.get(CP_PRIMARY+'|R07_VERIFY@'+CURRENT_BLOCK),'CHECKPOINT_PUBLISHER_CLOSED_BEFORE_CURRENT_QA');
   const actions={};for(const event of r.events){if(event.work!==CP_PRIMARY||event.kind!=='user'||!['authorize_merge','authorize_deploy'].includes(event.payload.intent))continue;assert.ok(event.seq>a.anchor.events);currentUser(event.payload,s,{authority:r.authority});publicationUser(event.payload,c);actions[event.payload.intent]=event.seq;assert.ok(event.seq>technical.approvalSeq&&event.seq<r.fresh.get(CP_PRIMARY+'|G2_AUDIT@'+CURRENT_UNIT));}for(const kind of ['authorize_merge','authorize_deploy'])assert.ok(actions[kind],'CHECKPOINT_ACTUAL_CURRENT_ACTION_REQUIRED');

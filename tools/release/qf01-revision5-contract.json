@@ -68,7 +68,7 @@
     1440
   ],
   "input": {
-    "sourceSnapshotSHA256": "ee9852b4ccc286a02cd938c7900c35287a47f46f64cf3215cd0c82af5f102178",
+    "sourceSnapshotSHA256": "b8a68d886c06615e118ba8820888b80586b89e70767f14b37681360e5857c086",
     "appFiles": [
       {
         "path": "docs/physics-ch01/prototypes/CH1_INTERACTION_METADATA.tsv",
@@ -422,8 +422,8 @@
       },
       {
         "path": "src/components/textbook/GuidedMathReadingFlow.tsx",
-        "bytes": 192600,
-        "sha256": "1c24d23be054da8b6f6bfc640a4326ec89031989f35c7bc3759748fb1a8d6a30"
+        "bytes": 192594,
+        "sha256": "dac0b2a39e65bbe9c0755014b3019016c5117610a9c2d526e563a96922f6c844"
       },
       {
         "path": "src/components/textbook/MathAxisSlot.test.tsx",

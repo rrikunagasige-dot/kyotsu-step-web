@@ -1728,7 +1728,7 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
         const latex = step.after?.at(-1) ?? completedRepairLatex(step, template)
         if (latex) {
           const number = resultNumber(blockId)
-          content = number === undefined ? extraFormula(latex, key)
+          content = number == null ? extraFormula(latex, key)
             : <R3NumberedEquation number={displayNumber(blockId, number)}>{extraFormula(latex, key)}</R3NumberedEquation>
         }
       }

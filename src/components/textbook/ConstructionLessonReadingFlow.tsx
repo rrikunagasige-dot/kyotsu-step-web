@@ -193,7 +193,7 @@ function BoundConstructionLesson({ compiled, ledger, onAnswer, lesson }: Constru
   const known = stage ? [...new Set(stageItems.flatMap(n => nodeMeta(n.node.nodeId).requiredResultRefs))].map(id => view.visible.find(n => n.resolved && n.node.stageId !== currentStage && n.node.resultId === id)).filter((n): n is typeof view.visible[number] => !!n) : []
   return <div ref={flow} tabIndex={-1} className="textbook-reading-flow construction-lesson-reading" data-testid="textbook-reading-flow" style={tokenStyle} data-compiled-hash={compiled.compiledHash} data-current-stage={currentStage}>
     {view.staleLedger && <p role="status">別の版の記録は、この教材の回答として使いません。</p>}
-    <div className="math-textbook-reading-controls"><span>今の段階 {stageIndex + 1} / {compiled.stages.length}</span>{stageIndex > 0 && <button type="button" onClick={() => setHistory(v => !v)} aria-expanded={history}>{history ? '履歴を閉じる' : '前の段階を見る'}</button>}</div>
+    <div className="math-textbook-reading-controls">{stageIndex > 0 && <button type="button" onClick={() => setHistory(v => !v)} aria-expanded={history}>{history ? '履歴を閉じる' : '前の段階を見る'}</button>}</div>
     {history && <div className="construction-lesson-history" data-readonly-history="true">{compiled.stages.slice(0, stageIndex).map(previous => <details key={previous.id}><summary>{previous.title}</summary>{view.visible.filter(n => n.resolved && n.node.stageId === previous.id).map(item => renderNode(item, true))}</details>)}</div>}
     {stage && <section data-stage-id={stage.id} className="construction-lesson-stage math-textbook-stage math-textbook-stage--current">
       <header className="math-textbook-stage-active-title"><strong>{stage.title}</strong><small>{stageIndex + 1} / {compiled.stages.length}</small></header>

@@ -5,7 +5,7 @@ import { normalizeTextbookMath } from '../../domain/textbookMath'
 import { typesettingGroup } from '../../data/textbook/math/typesetting'
 import { typesetRows, type TypesetPlan } from './typesetRows'
 
-type Props = { source: string; sourceId: string; unitId: string; parts?: readonly ReactNode[]; itemIds?: Readonly<Record<number, string>> }
+type Props = { source: string; sourceId: string; unitId: string; parts?: readonly ReactNode[]; itemIds?: Readonly<Record<number, string>>; alignmentGroup?: string }
 type Dimensions = { left: number; right: number; relation: number; widest: number; width: number }
 const noItems: Readonly<Record<number, string>> = {}
 const noParts: readonly ReactNode[] = []
@@ -36,12 +36,12 @@ function alignGroup(root: HTMLElement) {
 
 /** Source pieces and existing React controls stay intact. The hidden probe only
  * measures already visible mathematics/controls; it never receives future keys. */
-export function TypesetFormula({ source, sourceId, unitId, parts = noParts, itemIds = noItems }: Props) {
+export function TypesetFormula({ source, sourceId, unitId, parts = noParts, itemIds = noItems, alignmentGroup }: Props) {
   const root = useRef<HTMLSpanElement>(null)
   const initial = useMemo(() => typesetRows(source, Infinity, s => s.length), [source])
   const [layout, setLayout] = useState<{ source: string; plan: TypesetPlan } | undefined>()
   const plan = layout?.source === source ? layout.plan : initial
-  const group = typesettingGroup(unitId, sourceId)
+  const group = alignmentGroup ?? typesettingGroup(unitId, sourceId)
   const snapshot = useRef('')
   useLayoutEffect(() => {
     const node = root.current

@@ -1,0 +1,72 @@
+name: QF01 revision 5 candidate preflight
+'on':
+  push:
+    branches:
+    - work/qf01-p010-preflight-20261205
+  workflow_dispatch:
+    inputs:
+      revision5_source_sha:
+        type: string
+        required: true
+        description: Exact edition 5 candidate commit SHA.
+permissions:
+  contents: read
+jobs:
+  revision5_preflight:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      QF01_CANDIDATE_SHA: ${{ github.event_name == 'push' && github.sha || inputs.revision5_source_sha }}
+      QF01_SOURCE_ROOT: ${{ github.workspace }}/current-core
+      QF01_DIST_ROOT: ${{ github.workspace }}/current-core/dist
+      QF01_EVIDENCE_DIR: ${{ github.workspace }}/revision5-evidence
+      QF01_RELEASE_PAYLOAD_ROOT: ${{ github.workspace }}/revision5-release-payload
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+    steps:
+    - name: Require an exact source commit
+      run: node -e "if (!/^[a-f0-9]{40}$/.test(process.env.QF01_CANDIDATE_SHA)) process.exit(1)"
+    - name: Checkout the pinned publisher
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - name: Checkout the exact candidate
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.event_name == 'push' && github.sha || inputs.revision5_source_sha }}
+        path: current-core
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - uses: pnpm/action-setup@v4
+      with:
+        package_json_file: current-core/package.json
+    - name: Install the locked dependencies
+      working-directory: current-core
+      run: pnpm install --frozen-lockfile
+    - name: Check contract and evidence rejection cases
+      run: node --test tools/release/qf01-revision5-binding.test.mjs tools/release/qf01-revision5-browser.test.mjs tools/release/qf01-revision5-release-payload.test.mjs
+    - name: Build the edition 5 candidate
+      working-directory: current-core
+      run: pnpm build
+    - name: Install Chromium for local QA
+      working-directory: current-core
+      run: pnpm exec playwright install --with-deps chromium
+    - name: Check candidate inputs, exact build and four-width browser evidence
+      run: node tools/release/qf01-revision5-preflight.mjs
+    - name: Upload edition 5 preflight evidence
+      uses: actions/upload-artifact@v4
+      with:
+        name: qf01-revision5-preflight
+        path: revision5-evidence/
+        if-no-files-found: error
+    - name: Store the application files from the verified build
+      uses: actions/upload-artifact@v4
+      with:
+        name: qf01-revision5-release-payload
+        path: revision5-release-payload/
+        include-hidden-files: true
+        if-no-files-found: error

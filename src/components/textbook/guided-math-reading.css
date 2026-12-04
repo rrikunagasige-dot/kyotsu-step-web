@@ -74,3 +74,52 @@
 .qf01-full-reading .transformation-reading-group--stacked .transformation-equation {
   grid-template-columns: var(--transformation-relation) max(var(--transformation-right), calc(var(--transformation-left) - var(--transformation-relation) - .35rem));
 }
+
+/* P046-R3: same role hierarchy as Numbers, own exact unit/revision scope. */
+:is([data-qf01-revision="3"],[data-qf01-revised]).textbook-reading-flow { min-width:0; font-size:18px; line-height:1.8; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .reading-paragraph { font-size:18px; line-height:1.8; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .reading-paragraph .katex,
+:is([data-qf01-revision="3"],[data-qf01-revised]) .reading-choice-option .katex { font-size:1em; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) button { min-width:48px; min-height:48px; box-sizing:border-box; font:inherit; touch-action:manipulation; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .reading-inline-blank { min-width:48px; min-height:48px; font-size:18px; vertical-align:middle; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .reading-choice-option { width:100%; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .reading-choice-option .typeset-inline-math { max-width:100%; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .reading-formula-line { margin:0; padding:0; border:0; background:transparent; font-size:18px; line-height:1.8; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .reading-figure { padding:0; border:0; background:transparent; max-width:100%; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .textbook-figure-stage--qf01-reading { width:min(100%,320px); }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .textbook-figure-stage--qf01-reading > img { width:100%; max-width:100%; height:auto; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .math-textbook-stage-references { font-size:18px; line-height:1.8; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .reading-role-marker--example { display:table; width:fit-content; font-size:.8rem; line-height:1.4; padding:.15rem .45rem; border:1px solid #b7c4cc; border-radius:.15rem; white-space:nowrap; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .qf01-nearby-references { margin-block:12px; border-inline-start:3px solid #7c929a; padding-inline-start:12px; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .guided-history { min-width:0; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .guided-history section { margin-block:12px; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .r3-neutral-probe { position:fixed; left:-100000px; top:0; visibility:hidden; pointer-events:none; white-space:nowrap; font-size:18px; line-height:1.4; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .r3-neutral-probe .katex { font-size:1em; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .r3-fixed-formula .typeset-line--equation { grid-template-columns:var(--typeset-left) var(--r3-fixed-relation) var(--typeset-right); }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .r3-fixed-target { display:inline-block; text-align:center; vertical-align:baseline; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .r3-fixed-target > button.reading-inline-blank { margin-inline:0; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .r3-inline-baseline { display:inline-block; width:0; height:0; margin:0; padding:0; border:0; vertical-align:baseline; line-height:0; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .numbered-equation.r3-exact-number > .numbered-equation-label { transform:none; }
+/* Keep the approved 8px clearance when a formula number needs its own row.
+ * The logical absolute fallback reserves the translated label's full height;
+ * the guided static fallback already participates in normal document flow. */
+:is([data-qf01-revision="3"],[data-qf01-revised]) .numbered-equation--below { padding-bottom:calc(1.5rem + 8px); }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .numbered-equation--below > .numbered-equation-label { transform:translateY(8px); }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .guided-number-below .numbered-equation { padding-bottom:0; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .guided-number-below .numbered-equation-label { margin-top:8px; transform:none; }
+:is([data-qf01-revision="3"],[data-qf01-revised]) .reading-inline-choice-panel { scroll-margin-top:var(--qf01-header-clearance, 80px); min-width:0; }
+@media(max-width:430px) { :is([data-qf01-revision="3"],[data-qf01-revised]).textbook-reading-flow { padding:8px; } }
+[data-qf01-revised] .math-textbook-stage-active-title h2 { margin:0; font-size:1rem; }
+[data-qf01-revised] .qf01-choice-slot { min-width:44px; min-height:44px; padding-inline:6px; line-height:1.2; }
+[data-qf01-revised] .qf01-choice-panel .reading-choice-options { grid-template-columns:minmax(0,1fr); gap:12px; }
+[data-qf01-revised] .qf01-choice-panel .reading-choice-option { display:grid; grid-template-columns:30px minmax(0,1fr); min-height:55px; padding:10px 12px; column-gap:12px; align-items:center; }
+[data-qf01-revised] .qf01-choice-panel :is(.reading-inline-choice-panel__head > span,.reading-choice-hint > span,.reading-choice-option > strong) { min-width:0; font-size:18px; line-height:1.8; }
+[data-qf01-revised] .qf01-choice-panel :is(.reading-inline-choice-panel__head,.reading-choice-hint) > span span { font-size:inherit; }
+[data-qf01-revised] .qf01-choice-panel .reading-choice-hint { font-size:.84rem; line-height:1.55; }
+[data-qf01-revised] .qf01-choice-panel .reading-choice-hint > strong { font-size:.72rem; }
+[data-qf01-revised] .qf01-choice-panel .reading-choice-option > strong { font-weight:500; }
+[data-qf01-revised] .qf01-choice-panel .reading-choice-option--formula > strong { text-align:center; }
+[data-qf01-revised] .qf01-result-source { display:block; font-size:.8rem; }
+[data-qf01-revised] .qf01-feedback-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+[data-qf01-revision="5"] .qf01-exponent-slot { position:relative; inset-block-start:-.25em; margin-inline-start:2px; vertical-align:baseline; }
+[data-qf01-revision="5"] .qf01-linked-slot { display:inline-flex; align-items:center; opacity:.75; font-size:.8em; pointer-events:none; }

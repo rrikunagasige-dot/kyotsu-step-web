@@ -7,7 +7,7 @@ export const mathWithoutMarkers = (s: string) => s.replace(/§(?:a|z)\d+§/g, ''
 
 const endsFactor = (source: string) => /(?:\)|\^(?:\{[^{}]*\}|[A-Za-z0-9]))$/.test(mathWithoutMarkers(source).trim())
 
-function split(source: string, kind: 'equals' | 'terms', inner = false): string[] {
+function split(source: string, kind: 'equals' | 'terms' | 'addends', inner = false): string[] {
   const parts: string[] = []
   let start = 0, braces = 0, parentheses = 0
   for (let i = 0; i < source.length; i++) {
@@ -27,7 +27,7 @@ function split(source: string, kind: 'equals' | 'terms', inner = false): string[
     if (c === '(') parentheses++
     if (c === ')') parentheses--
     if (kind === 'equals' && c === '=' && !parentheses) { parts.push(source.slice(start, i)); start = i + 1 }
-    if (kind === 'terms' && parentheses <= (inner ? 1 : 0) && i > start && (c === '+' || c === '-')) { parts.push(source.slice(start, i)); start = i }
+    if (kind !== 'equals' && parentheses <= (inner ? 1 : 0) && i > start && (c === '+' || c === '-')) { parts.push(source.slice(start, i)); start = i }
   }
   parts.push(source.slice(start))
   return kind === 'equals' ? parts : parts.filter(p => p.trim())
@@ -55,7 +55,7 @@ function wrap(source: string, width: number, measure: MathMeasure): string[] {
   return terms.flatMap(term => measure(term) <= width || split(term, 'terms', true).length === 1 ? [term] : wrap(term, width, measure))
 }
 
-export function typesetRows(source: string, width: number, measure: MathMeasure): TypesetPlan {
+export function typesetRows(source: string, width: number, measure: MathMeasure, keepEquationStart = false): TypesetPlan {
   if (source.includes('\\begin{array}')) {
     const content = source.replace(/\\begin\{array\}\{[^}]+\}|\\end\{array\}|\\hline/g, '')
     return { rows: [], independent: true, table: content.split('\\\\').filter(Boolean).map(row => row.split('&')) }
@@ -73,8 +73,13 @@ export function typesetRows(source: string, width: number, measure: MathMeasure)
     const terms = split(source.trim(), 'equals')
     if (terms.length === 1) { addExpression(terms[0], group); return }
     const [lhs, rhs, ...rest] = terms
-    if (measure(lhs) + measure('=') + measure(rhs) + 8 <= width) rows.push({ lhs, rhs, latex: lhs + '=' + rhs, kind: 'equation', group })
-    else {
+    const startWidth = measure(lhs) + measure('=') + 8
+    if (startWidth + measure(rhs) <= width) rows.push({ lhs, rhs, latex: lhs + '=' + rhs, kind: 'equation', group })
+    else if (keepEquationStart && lhs && split(rhs, 'addends').every((term, index) => measure(term) <= width - (index === 0 ? startWidth : 18))) {
+      const [first, ...addends] = split(rhs, 'addends')
+      rows.push({ lhs, rhs: first, latex: lhs + '=' + first, kind: 'equation', group })
+      for (const latex of addends) rows.push({ latex, kind: 'continuation', group })
+    } else {
       addExpression(lhs, group)
       const lines = wrap(rhs, width - measure('=') - 8, measure)
       lines.forEach((latex, i) => rows.push(i ? { latex, kind: 'continuation', group } : { lhs: '', rhs: latex, latex: '=' + latex, kind: 'equation', group }))

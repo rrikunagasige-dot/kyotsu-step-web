@@ -33,6 +33,14 @@ describe('approved logical mathematical rows', () => {
     expect(plan.rows.slice(1).every(row => row.product)).toBe(true)
     expect(plan.rows.map(row => row.latex).join('')).toBe(source)
   })
+  it('keeps the first equality and complete factors together for the square expansion', () => {
+    const source = '(a-1)^2=a(a-1)+(§0§)(a-1)'
+    const rows = typesetRows(source, 145, measure, true).rows
+    expect(rows.map(row => [row.kind, row.latex])).toEqual([
+      ['equation', '(a-1)^2=a(a-1)'],
+      ['continuation', '+(§0§)(a-1)'],
+    ])
+  })
   it('retains the columns and order of a source table', () => {
     const p = typesetRows('\\begin{array}{c|r}種類&結果\\\\\\hline 二次&-2x^2\\end{array}', 280, measure)
     expect(p.table).toEqual([['種類', '結果'], [' 二次', '-2x^2']])

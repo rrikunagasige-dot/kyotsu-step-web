@@ -25,11 +25,13 @@ export const qf01Revision5ResultSources: readonly (readonly ResultReference[])[]
   ],
   [
     { blockId: 'qf01-r3-c3-s09-f03' },
+    { blockId: 'qf01-r3-c3-s09-p08' },
+    { blockId: 'qf01-r3-c3-s09-f05' },
     { blockId: 'qf01-r3-c3-s09-p09' },
   ],
 ]
 
-export const qf01Revision5EndpointConclusion = 'どちらの場合も一辺が0になるので、0と20は定義域に含めません。'
+export const qf01Revision5EndpointConclusion = 'x=0では縦の長さが0、x=20では横の長さが0になります。縦も横も正でなければならないので、0と20は定義域に含めません。'
 export const qf01Revision5FinalConclusion = 'qf01-r3-c3-s09-p09'
 
 export function qf01Revision5DisplayedNumber(blockId: string, number: number) {

@@ -68,7 +68,7 @@
     1440
   ],
   "input": {
-    "sourceSnapshotSHA256": "e5cba0043ed2372313bb45826bdb1c959e3e1c1eebf654e782bdc67c320e0e0f",
+    "sourceSnapshotSHA256": "a803746983d723871d33fd517ff4a8bc046322984f9997720d725fd7f0e2c605",
     "appFiles": [
       {
         "path": "docs/physics-ch01/prototypes/CH1_INTERACTION_METADATA.tsv",
@@ -1087,8 +1087,8 @@
       },
       {
         "path": "src/components/textbook/GuidedMathReadingFlow.tsx",
-        "bytes": 192609,
-        "sha256": "1471e524ca0d01b22ed5295a5b3bf8466f82c565f1c1cddce3f92bf8b0e32598"
+        "bytes": 192856,
+        "sha256": "c271653074f1d197956381a859e6b811f8c9960a4fed2fdc1c8b44693ac94b0c"
       },
       {
         "path": "src/components/textbook/MathAxisSlot.test.tsx",
@@ -1232,8 +1232,8 @@
       },
       {
         "path": "src/components/textbook/TypesetFormula.tsx",
-        "bytes": 11618,
-        "sha256": "0569d08b1da50c299697aba266bc79bcce32d79384bbda02e1ee964d7bf19157"
+        "bytes": 11712,
+        "sha256": "999a0a1f10b30b949c739cc8dbddf421758d332250d86f6dd571d3cea9018aa0"
       },
       {
         "path": "src/components/textbook/acute-trig-a1-reading.css",
@@ -1297,8 +1297,8 @@
       },
       {
         "path": "src/components/textbook/guided-math-reading.css",
-        "bytes": 12272,
-        "sha256": "2ccb2de183444b11dc35b4b24b9d7037b87dcc8a3d437b0b18d40156d1372595"
+        "bytes": 12627,
+        "sha256": "c77160c0853d3798ac6e75ca64fb8474cf46d5f16f76e85802dc1d7d0e1923c8"
       },
       {
         "path": "src/components/textbook/guidedMathDisplayPolicy.ts",
@@ -1372,13 +1372,13 @@
       },
       {
         "path": "src/components/textbook/typesetRows.test.ts",
-        "bytes": 2290,
-        "sha256": "0ee2cdb6137612277ea4bb6a4ada27eee95eb0ae68cca2428bf22c44ec8258a3"
+        "bytes": 2649,
+        "sha256": "dad13dbdd1cb360a9685031444dcc7f93e50a9eb40d05886400e2267c99d4aac"
       },
       {
         "path": "src/components/textbook/typesetRows.ts",
-        "bytes": 5508,
-        "sha256": "d82a54ea7dbc2c5159f15b9622d5c3701e3cd85fb324f7f0a42e2c89f185a1ad"
+        "bytes": 5960,
+        "sha256": "f803a83fadbcfc177056115c7e7a55b17ccde712be0b7bbcf52125f547cb7dcd"
       },
       {
         "path": "src/components/ui/Primitives.tsx",
@@ -2312,28 +2312,28 @@
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Revision5Design.ts",
-        "bytes": 13230,
-        "sha256": "6e139be1468d7129b9527026410d12498833d3cbc441e7ad7f5679e980bc9b5e"
+        "bytes": 13432,
+        "sha256": "090742f12b772d48c314b4e8505ef5ec3229ccbcb068749d110fbecdee9e8226"
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Revision5Prompts.test.ts",
-        "bytes": 1182,
-        "sha256": "c4e4a02701bd940ce182c3114b824308232c159e82bef1f2c07497b0d3b2d717"
+        "bytes": 1929,
+        "sha256": "2d477547cbf042965fd9a3a41448a48707d2713d8c34037ee61e5952259b9840"
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Revision5Prompts.ts",
-        "bytes": 3235,
-        "sha256": "21019eaaadfefe34be88482bdae9767b64d21b9cdad687dad2f304f657d6e7bf"
+        "bytes": 3267,
+        "sha256": "4707d3ee66fb8e42ae6dd988f823810b80938a0e45998e06230611321a1b8142"
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Revision5Results.test.ts",
-        "bytes": 1723,
-        "sha256": "64d1114d093d57a5831770b4719450d79bdade3828fbcda0e1bacb0c01b4ccb2"
+        "bytes": 2145,
+        "sha256": "d79d79791ab21487b0c0e0c7faa3e0c9eeb1671e8a74a5881254030b7807db62"
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Revision5Results.ts",
-        "bytes": 1492,
-        "sha256": "5683b82162c0ed1b6bfb61b828efa70c12f993185f81582ff0fc5d2564b4a214"
+        "bytes": 1644,
+        "sha256": "c0c06a604365de7da623e15f026a5064e83edebf9fbbf83c523079e579e16668"
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Unit.json",

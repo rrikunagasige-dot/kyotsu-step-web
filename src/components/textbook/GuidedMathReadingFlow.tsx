@@ -1573,7 +1573,7 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
     if (key.includes('qf01-r3-c1-s01')) return (key.startsWith('history-full-') ? 'history-full-' : '') + 'qf01-stage-1-calculation'
     return key.match(/^(?:history-full-)?qf01-r3-c1-s0[23]/)?.[0]
   }
-  const extraFormula = (latex: string, key: string) => <div key={key} className="transformation-equation"><TypesetFormula source={latex} sourceId={key} unitId={unit.unitId} alignmentGroup={alignmentForRepair(key)} /></div>
+  const extraFormula = (latex: string, key: string) => <div key={key} className="transformation-equation"><TypesetFormula source={latex} sourceId={key} unitId={unit.unitId} alignmentGroup={alignmentForRepair(key)} keepEquationStart={derivationRevision} /></div>
   const completedRepairLatex = (step: QF01RepairStep, template = step.template) => {
     const value = current?.answers[step.item.id]?.value
     return template && value !== undefined && revisedSolved.has(step.item.id)
@@ -1595,7 +1595,7 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
     return <div key={key} data-qf01-repair-step={item.id} data-testid={done && !recorded ? 'resolved-' + item.id : undefined}>
       {(step.before ?? []).map((latex, index) => extraFormula(latex, key + '-before-' + index))}
       {completedFormula ? extraFormula(completedFormula, key + '-filled')
-        : template ? <div className="transformation-equation"><TypesetFormula source={openTemplate?.source ?? template} sourceId={key} unitId={unit.unitId} alignmentGroup={alignmentForRepair(key)} parts={targetParts} itemIds={{ 0: item.id }} /></div>
+        : template ? <div className="transformation-equation"><TypesetFormula source={openTemplate?.source ?? template} sourceId={key} unitId={unit.unitId} alignmentGroup={alignmentForRepair(key)} parts={targetParts} itemIds={{ 0: item.id }} keepEquationStart={derivationRevision} /></div>
         : <p className="reading-paragraph"><R3FeedbackMath text={step.prompt.replaceAll('＋', '+').replaceAll('＝', '=')} sourceId={key + '-prompt'} unitId={unit.unitId} /> {target}</p>}
       {done && item.id === 'qf01-r4-n08-square-negative-input-answer' && <p className="reading-paragraph">負号も入力の一部なので、負号を含めて括弧の中に入れます。平方を求めてから、括弧の外の1を引きます。</p>}
       {done && (step.after ?? []).map((latex, index) => extraFormula(latex, key + '-after-' + index))}
@@ -1669,6 +1669,8 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
       content = extraFormula('2x+2(20-x)=2x+40-2x=40', key + '-check')
     } else if (revised && id === 'qf01-r3-c3-s09-f05') {
       content = extraFormula('20-(20-y)=20-20+y=y', key + '-check')
+    } else if (derivationRevision && viewPrefix === 'top-' && id === 'qf01-r3-c3-s07-f07') {
+      content = extraFormula(formulaRecipes.get(id)!.canonicalFormula, key)
     } else if (b.type === 'formula') {
       const recipe = formulaRecipes.get(id)!
       content = <div className="transformation-equation">{recipe.template.includes('\\begin{array}')

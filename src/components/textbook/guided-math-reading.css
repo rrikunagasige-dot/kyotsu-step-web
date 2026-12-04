@@ -121,5 +121,9 @@
 [data-qf01-revised] .qf01-choice-panel .reading-choice-option--formula > strong { text-align:center; }
 [data-qf01-revised] .qf01-result-source { display:block; font-size:.8rem; }
 [data-qf01-revised] .qf01-feedback-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-[data-qf01-revision="5"] .qf01-exponent-slot { position:relative; inset-block-start:-.25em; margin-inline-start:2px; vertical-align:baseline; }
+[data-qf01-revision="5"] .typeset-cell-content .qf01-choice-slot { margin-inline:2px; }
+[data-qf01-revision="5"] .qf01-choice-slot:is(:hover,:focus-visible) { outline-offset:-3px; }
+[data-qf01-revision="5"] .transformation-equation + .transformation-equation { margin-block-start:6px; }
+[data-qf01-revision="5"] .typeset-line:has(.qf01-exponent-slot) { padding-block-start:14px; }
+[data-qf01-revision="5"] .qf01-exponent-slot { position:relative; inset-block-start:-14px; margin-inline-start:2px; }
 [data-qf01-revision="5"] .qf01-linked-slot { display:inline-flex; align-items:center; opacity:.75; font-size:.8em; pointer-events:none; }

@@ -5,7 +5,7 @@ import { normalizeTextbookMath } from '../../domain/textbookMath'
 import { typesettingGroup } from '../../data/textbook/math/typesetting'
 import { typesetRows, type TypesetPlan } from './typesetRows'
 
-type Props = { source: string; sourceId: string; unitId: string; parts?: readonly ReactNode[]; itemIds?: Readonly<Record<number, string>>; alignmentGroup?: string }
+type Props = { source: string; sourceId: string; unitId: string; parts?: readonly ReactNode[]; itemIds?: Readonly<Record<number, string>>; alignmentGroup?: string; keepEquationStart?: boolean }
 type Dimensions = { left: number; right: number; relation: number; widest: number; width: number }
 const noItems: Readonly<Record<number, string>> = {}
 const noParts: readonly ReactNode[] = []
@@ -36,7 +36,7 @@ function alignGroup(root: HTMLElement) {
 
 /** Source pieces and existing React controls stay intact. The hidden probe only
  * measures already visible mathematics/controls; it never receives future keys. */
-export function TypesetFormula({ source, sourceId, unitId, parts = noParts, itemIds = noItems, alignmentGroup }: Props) {
+export function TypesetFormula({ source, sourceId, unitId, parts = noParts, itemIds = noItems, alignmentGroup, keepEquationStart = false }: Props) {
   const root = useRef<HTMLSpanElement>(null)
   const initial = useMemo(() => typesetRows(source, Infinity, s => s.length), [source])
   const [layout, setLayout] = useState<{ source: string; plan: TypesetPlan } | undefined>()
@@ -78,7 +78,7 @@ export function TypesetFormula({ source, sourceId, unitId, parts = noParts, item
         probe.remove(); cache.set(source, size)
         return size
       }
-      const next = typesetRows(source, width - 1, measure)
+      const next = typesetRows(source, width - 1, measure, keepEquationStart)
       const eq = next.rows.filter(row => row.kind === 'equation')
       dimensions.set(node, { width, left: Math.max(0, ...eq.map(row => measure(row.lhs ?? ''))), right: Math.max(0, ...eq.map(row => measure(row.rhs ?? ''))), relation: measure('='), widest: Math.max(0, ...next.rows.map(row => measure(row.latex) + (row.kind === 'continuation' ? 18 : 0))) })
       const serialized = JSON.stringify({ source, plan: next })
@@ -97,7 +97,7 @@ export function TypesetFormula({ source, sourceId, unitId, parts = noParts, item
     observer?.observe(node)
     void document.fonts?.ready.then(update)
     return () => { alive = false; observer?.disconnect(); if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame); dimensions.delete(node) }
-  }, [source, sourceId, itemIds])
+  }, [source, sourceId, itemIds, keepEquationStart])
   useLayoutEffect(() => { if (root.current) alignGroup(root.current) }, [layout])
 
   let answerIndex: number | undefined

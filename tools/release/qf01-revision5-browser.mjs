@@ -175,8 +175,32 @@ function snapshot(root) {
 const HISTORY_SOURCES = [
   ['qf01-r3-c1-s01-p06'], ['qf01-r3-c1-s02-p01', 'qf01-r3-c1-s02-f01', 'qf01-r3-c1-s02-f03'],
   ['qf01-r3-c1-s03-f03'], ['qf01-r3-c2-s04-p01', 'qf01-r3-c2-s04-f04'], ['qf01-r3-c2-s05-f04'],
-  ['qf01-r3-c2-s06-f09'], ['qf01-r3-c3-s07-f07'], ['qf01-r3-c3-s08-f04', 'qf01-r3-c3-s08-p07'], ['qf01-r3-c3-s09-f03', 'qf01-r3-c3-s09-p09'],
+  ['qf01-r3-c2-s06-f09'], ['qf01-r3-c3-s07-f07'], ['qf01-r3-c3-s08-f04', 'qf01-r3-c3-s08-p07'],
+  ['qf01-r3-c3-s09-f03', 'qf01-r3-c3-s09-p08', 'qf01-r3-c3-s09-f05', 'qf01-r3-c3-s09-p09'],
 ];
+const EXPONENT_SLOTS = new Set(['qf01-r5-n10-square-exponent-answer', 'qf01-r5-n12b-square-exponent-answer']);
+const CHECKED_SLOTS = new Set([...EXPONENT_SLOTS, 'qf01-r4-n03-negative-input-answer', 'qf01-r4-n05-expression-input-answer',
+  'qf01-r4-n08-square-negative-input-answer', 'qf01-r4-n11-square-expression-input-answer',
+  'qf01-r4-n15-divided-perimeter-answer', 'qf01-r5-n21-upper-bound-relation-answer']);
+
+async function measureSlot(slot, exponent) {
+  return slot.evaluate((button, exponent) => {
+    const bounds = button.getBoundingClientRect();
+    const row = button.closest('.typeset-line');
+    const previous = row?.closest('.transformation-equation')?.previousElementSibling?.querySelector('.typeset-line:last-child');
+    const ink = [...(previous?.querySelectorAll('.katex-html') ?? [])].map(el => el.getBoundingClientRect());
+    const anchor = button.closest('.qf01-exponent-slot')?.parentElement?.previousElementSibling?.querySelector('.katex-html');
+    const style = getComputedStyle(button);
+    const outline = button.matches(':focus-visible, :hover') && style.outlineStyle !== 'none'
+      ? Math.max(0, parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)) : 0;
+    const near = [...(row?.querySelectorAll('.katex-html') ?? [])].map(el => el.getBoundingClientRect());
+    const overlaps = near.some(box => box.width && box.height && bounds.left - outline < box.right - .5
+      && bounds.right + outline > box.left + .5 && bounds.top - outline < box.bottom && bounds.bottom + outline > box.top);
+    return { width: bounds.width, height: bounds.height, overlaps,
+      rise: exponent && anchor ? anchor.getBoundingClientRect().bottom - bounds.bottom : null,
+      previousGap: ink.length ? bounds.top - outline - Math.max(...ink.map(box => box.bottom)) : null };
+  }, exponent);
+}
 const canon = value => value.replace(/^\{\}(?=[+\-=])/, '').replaceAll('−', '-').replaceAll('×', '\\times').replace(/\s+/g, '');
 function checkView(view) {
   assert.equal(view.headings.length, 1, 'ONE_STAGE_HEADING'); assert.equal(view.resultPanels, 0, 'RESULT_PANEL_REMOVED');
@@ -227,7 +251,7 @@ export async function runQF01Revision5Browser(options) {
     disclosures: { reviewer: '/root/axis_review', priorCreationContributions: true, rationalePreviouslyRead: true, independent: false, sourceFirst: false, firstPass: false },
     coverage: { correctIds: [], wrongIds: [], stageIds: [], historyStageIds: [] },
     checks: { version: false, formulas: false, resultPanelAbsent: false, history: false, keyboard: false, reload: false, archive: false, sourcePins: false, imageManifest: false },
-    stages: [], judgments: [], history: [], images: [], expectedImageKeys: expectedImageKeys(), failures: [], pageErrors: [],
+    stages: [], judgments: [], history: [], slotLayout: [], images: [], expectedImageKeys: expectedImageKeys(), failures: [], pageErrors: [],
     limits: ['Fresh isolated Chromium contexts; never real learner storage.', 'Fixture/raw storage values are not exported. Hashes describe test-only preservation.', 'Viewport screenshots and DOM/math checks are finite technical evidence, not independent teaching review or user acceptance.', 'A four-width aggregate requires four genuine width reports; this report covers one width only.'],
   };
   let browser, context, archiveContext, activePage, position = 'launch';
@@ -243,6 +267,15 @@ export async function runQF01Revision5Browser(options) {
     report.images.push({ key, path: relative, bytes: raw.length, sha256: sha(raw), ...metadata });
   };
   const press = async locator => { await locator.focus(); await locator.press('Enter'); await settle(activePage); };
+  const checkSlot = async (slot, id, state) => {
+    if (!CHECKED_SLOTS.has(id)) return;
+    const exponent = EXPONENT_SLOTS.has(id), result = await measureSlot(slot, exponent);
+    report.slotLayout.push({ id, state, ...result });
+    assert(result.width >= 44 && result.height >= 44, 'CHOICE_TOUCH_TARGET_' + id);
+    assert(!result.overlaps, 'CHOICE_OVERLAPS_FORMULA_' + id);
+    assert(result.previousGap === null || result.previousGap >= 1, 'CHOICE_OVERLAPS_PREVIOUS_FORMULA_' + id);
+    if (exponent) assert(result.rise >= 3, 'EXPONENT_POSITION_' + id);
+  };
   const focusIs = async (page, expected) => page.waitForFunction(expected => {
     const el = document.activeElement;
     return expected === 'NEXT' ? el?.getAttribute('data-testid') === 'math-textbook-next-stage' : expected === 'FINAL' ? el?.getAttribute('data-source-block') === 'qf01-r3-c3-s09-p09' : el?.getAttribute('data-testid') === 'textbook-item-' + expected;
@@ -265,6 +298,7 @@ export async function runQF01Revision5Browser(options) {
         const slot = flow.getByTestId('textbook-item-' + id); await slot.waitFor({ state: 'visible' }); assert.equal(await slot.count(), 1, 'ONE_ACTIVE_SLOT');
         const pre = await flow.evaluate(snapshot); checkView(pre); assert.equal(pre.stageId, stageId); assert.equal(pre.nextEnabled, 0);
         const before = await stored(page); assert.equal(resolvedCount(before), offset, 'BEFORE_RESOLVED_COUNT');
+        if (CHECKED_SLOTS.has(id)) { await slot.focus(); await settle(page); await checkSlot(slot, id, 'unanswered'); }
         await press(slot); const panel = flow.getByTestId('inline-choice-panel-' + id); await panel.waitFor({ state: 'visible' });
         const choiceValues = await panel.locator('button[data-testid^="textbook-choice-"]').evaluateAll(els => els.map(el => ({ id: el.dataset.testid, value: el.getAttribute('aria-label')?.replace(/^候補\d+、/, '') })));
         assert.deepEqual(choiceValues.map(c => c.value).sort(), [...item.choices].sort(), 'ACTUAL_CHOICE_SET');
@@ -273,6 +307,7 @@ export async function runQF01Revision5Browser(options) {
         await press(panel.getByTestId(wrong.id)); await focusIs(page, id); assert.equal(resolvedCount(await stored(page)), offset, 'WRONG_MUST_NOT_ADVANCE');
         await press(slot); const hint = flow.getByTestId('textbook-hint-' + id); await hint.waitFor({ state: 'visible' });
         const feedback = (await hint.innerText()).trim(); assert(feedback.length > 2, 'WRONG_REASON_REQUIRED'); const afterWrong = await flow.evaluate(snapshot); checkView(afterWrong);
+        await checkSlot(slot, id, 'wrong');
         report.coverage.wrongIds.push(id);
         if (local === 0) await shot(`stage-${stageNumber}-wrong`, { role: 'stage-representative-wrong', state: 'wrong', stageId, judgmentId: id });
         await press(panel.getByTestId(correct[0].id));
@@ -280,6 +315,11 @@ export async function runQF01Revision5Browser(options) {
         const atEnd = local === STAGE_COUNTS[index] - 1, focus = atEnd ? index < 8 ? 'NEXT' : 'FINAL' : REQUIRED_IDS[offset + 1]; await focusIs(page, focus);
         const after = await stored(page); assert.equal(resolvedCount(after), offset + 1, 'CORRECT_ONE_ADVANCE');
         const post = await flow.evaluate(snapshot); checkView(post); report.coverage.correctIds.push(id); stage.judgmentIds.push(id);
+        if (id === 'qf01-n17-answer' || id === 'qf01-r5-n18-add-x-answer') {
+          const reference = flow.locator('.math-textbook-stage-reference-content [data-source-block="qf01-r3-c3-s07-f07"]');
+          assert.equal(await reference.locator('.typeset-line').count(), 1, 'SHORT_REFERENCE_ONE_LINE');
+          assert.equal((await reference.locator('annotation').allTextContents()).join(''), 'y=20-x', 'SHORT_REFERENCE_SOURCE');
+        }
         report.judgments.push({ id, stageId, wrongChoice: wrong.value, feedback, beforeResolved: offset, afterWrongResolved: offset, afterCorrectResolved: offset + 1, focusAfterCorrect: focus, keyboard: true, post });
         await shot('judgment-' + id + '-correct', { role: 'judgment', state: 'correct', stageId, judgmentId: id });
         if (offset === 1) {
@@ -304,7 +344,10 @@ export async function runQF01Revision5Browser(options) {
       await section.scrollIntoViewIfNeeded(); await shot('history-stage-' + (i + 1), { role: 'history', state: 'collapsed', stageId: STAGE_IDS[i] });
     }
     assert(report.history[1].formulas.join('').includes('f(x)=4x-6')); assert(report.history[3].formulas.join('').includes('f(x)=x^2-1'));
-    assert(report.history[7].text.includes('定義域に含めません')); assert(report.history[8].text.includes('どの値も実現'));
+    assert.match(report.history[7].text, /縦.*横.*定義域に含めません/s);
+    assert(report.history[8].text.includes('どの値も実現'));
+    assert(report.history[8].formulas.join('').includes('x=20-y'), 'HISTORY_CONSTRUCTED_INPUT');
+    assert(report.history[8].formulas.join('').includes('20-(20-y)'), 'HISTORY_SUBSTITUTION');
     await press(sections.nth(1).getByRole('button', { name: '全文を見る', exact: true }));
     assert.equal(await sections.nth(1).locator('button[data-testid^="textbook-item-"]:enabled').count(), 0);
     await shot('history-full', { role: 'history', state: 'expanded', stageId: STAGE_IDS[1] });

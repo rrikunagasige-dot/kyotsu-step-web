@@ -116,6 +116,13 @@ export const qf01Revision5Replacements: Record<string, QF01RepairStep[]> = {
     ),
   ],
 
+  'qf01-n12a-answer': [
+    retained('qf01-n12a-answer', 0, {
+      before: ['(a-1)^2=(a-1)(a-1)'],
+      template: '(a-1)^2=a(a-1)+(§0§)(a-1)',
+    }),
+  ],
+
   'qf01-n12b-answer': [
     step(
       'qf01-r5-n12b-square-exponent-answer',
@@ -130,7 +137,7 @@ export const qf01Revision5Replacements: Record<string, QF01RepairStep[]> = {
         template: 'a\\times a=a^{§0§}',
       },
     ),
-    retained('qf01-n12b-answer', 0, { before: [] }),
+    retained('qf01-n12b-answer', 0, { before: [], after: [] }),
   ],
 
   'qf01-n12c-answer': [
@@ -148,7 +155,7 @@ export const qf01Revision5Replacements: Record<string, QF01RepairStep[]> = {
         after: ['(-1)(a-1)=-a+(-1)\\times(-1)'],
       },
     ),
-    retained('qf01-n12c-answer', 0, { before: [] }),
+    retained('qf01-n12c-answer', 0, { before: [], after: ['(a-1)^2=a^2-a-a+1'] }),
   ],
 
   'qf01-r3-n14-perimeter-expression-answer': [

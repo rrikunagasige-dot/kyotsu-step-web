@@ -1,0 +1,31 @@
+name: QF01 ordinary technical registration rehearsal
+'on':
+  push:
+    branches:
+      - work/qf01-p012-linux-rehearsal-20261205
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ordinary_registration:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 7b748b90fe59d70a58fbf8c031152d4f3c6952b5
+          path: fixed-candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47367002709'
+          name: qf01-revision5-preflight
+          path: public-evidence
+      - name: Test ordinary registration with the native Linux writer lock
+        run: python tools/release/qf01-ordinary-linux-rehearsal.py fixed-candidate public-evidence

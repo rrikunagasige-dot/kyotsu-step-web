@@ -68,7 +68,7 @@
     1440
   ],
   "input": {
-    "sourceSnapshotSHA256": "6ac9a6d9719e5a67fa59a03495817de5b2d90a81520f85fb0767073cb848c4e6",
+    "sourceSnapshotSHA256": "e5cba0043ed2372313bb45826bdb1c959e3e1c1eebf654e782bdc67c320e0e0f",
     "appFiles": [
       {
         "path": "docs/physics-ch01/prototypes/CH1_INTERACTION_METADATA.tsv",
@@ -1087,8 +1087,8 @@
       },
       {
         "path": "src/components/textbook/GuidedMathReadingFlow.tsx",
-        "bytes": 192612,
-        "sha256": "78417aca6be3bc07aa07b168fadde14330543f929e7564c2e465c41fdaa3bd25"
+        "bytes": 192609,
+        "sha256": "1471e524ca0d01b22ed5295a5b3bf8466f82c565f1c1cddce3f92bf8b0e32598"
       },
       {
         "path": "src/components/textbook/MathAxisSlot.test.tsx",
@@ -2577,8 +2577,8 @@
       },
       {
         "path": "src/domain/readingSourceViews.ts",
-        "bytes": 3423,
-        "sha256": "c838baec61ffad59a53d2fe3fcb334e2697239a9a3fb8b648f9ab5f866926a52"
+        "bytes": 24260,
+        "sha256": "60327b1e4660a5689497dac2d50619d02c63c28ddcf98b34f54dc33ad1e00667"
       },
       {
         "path": "src/domain/recommendation.test.ts",
@@ -2662,8 +2662,8 @@
       },
       {
         "path": "src/domain/transformationReading.ts",
-        "bytes": 25626,
-        "sha256": "3f81a3852d477b9da6d34f18f79442dbfcebbe1b4561e6b83af64e4669957774"
+        "bytes": 4654,
+        "sha256": "cef85083f53be999048af1297be180648ae0c1557586f9222a4dc3c9747d7741"
       },
       {
         "path": "src/i18n/labels.ts",

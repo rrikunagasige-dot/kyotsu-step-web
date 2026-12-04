@@ -387,8 +387,13 @@ const acceptedProseChanges: Record<string, { previous: string; current: string }
 }
 const proseText = (parts: Extract<TextbookReadingBlock, { type: 'paragraph' }>['parts']) => parts.filter(p => p.type !== 'choice').map(p => p.type === 'math' ? p.latex : p.text).join('')
 
+const acceptedSequenceCorrections: Record<string, string> = {
+  'ne01-bridge-explain-ne01-04-after': '中央ではa²bが2個と1個、ab²が1個と2個に分かれている。同類項を集めると、係数3がどこから現れるかが分かります。',
+  'ne01-lead-09': 'ここまでの計算でa³+b³=(a+b)³−3ab(a+b)が得られました。三乗を積へ戻して、両項に共通するa+bを一度だけ取り出します。',
+}
+
 describe('P-003 first section: active derivation and retained results', () => {
-  it('implements every approved decision once, preserving original prose or its exact accepted W050/W051 replacement', () => {
+  it('implements every approved decision once, preserving original prose or its exact accepted replacement', () => {
     expect(ledger).toHaveLength(46)
     expect(Object.keys(acceptedInlineMath)).toHaveLength(288)
     expect(Object.keys(acceptedProseChanges)).toHaveLength(19)
@@ -402,7 +407,10 @@ describe('P-003 first section: active derivation and retained results', () => {
       for (const block of old.readingFlow.filter(b => b.type === 'paragraph')) {
         const current = plan.readingFlow.find(b => b.id === block.id)
         expect(current?.type, block.id).toBe('paragraph')
-        if (Object.hasOwn(acceptedInlineMath, block.id)) {
+        const sequenceCorrection = acceptedSequenceCorrections[block.id]
+        if (sequenceCorrection) {
+          expect(current?.type === 'paragraph' && current.parts, block.id).toEqual([{ type: 'text', text: sequenceCorrection }])
+        } else if (Object.hasOwn(acceptedInlineMath, block.id)) {
           expect(current?.type).toBe('paragraph')
           if (current?.type !== 'paragraph') throw new Error('Missing accepted paragraph: ' + block.id)
           const wording = acceptedProseChanges[block.id]

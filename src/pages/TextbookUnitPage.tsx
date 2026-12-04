@@ -1,4 +1,5 @@
 import { QF01Revision2Archive } from '../components/textbook/QF01Revision2Archive'
+import { QF01Revision3Archive } from '../components/textbook/QF01Revision3Archive'
 import { parseReadingLayoutProfiles, readingLayoutBlockAttributes, readingLayoutChainAttributes, type ReadingLayoutProfile } from '../components/textbook/readingLayoutPolicy'
 import { recordedReadingSourceView } from '../domain/readingSourceViews'
 import { ReadingStageFrame } from '../components/textbook/ReadingStageFrame'
@@ -38,7 +39,7 @@ import { TextbookFormula } from '../components/textbook/TextbookFormula'
 import { N0106SemanticText, isN0106DisplayUnit } from '../components/textbook/N0106SemanticText'
 import { ErrorState, ProgressBar, RaisedButton, StatusBadge } from '../components/ui/Primitives'
 import { textbookRepository } from '../repositories/textbookRepository'
-import { effectiveTextbookProgress, getTextbookChoices, isTextbookItemResolved, normalizeTextbookAnswer, textbookSectionProgress, textbookUnitProgress, type TextbookAnswerRecord, type TextbookUnitProgress } from '../domain/textbook'
+import { effectiveTextbookProgress, getTextbookChoices, isTextbookItemResolved, normalizeTextbookAnswer, QF01ProgressError, textbookSectionProgress, textbookUnitProgress, type TextbookAnswerRecord, type TextbookUnitProgress } from '../domain/textbook'
 import type { TextbookItem, TextbookReadingBlock, TextbookReadingPart, TextbookSection, TextbookUnit } from '../domain/textbookSchema'
 import { useAppStore } from '../stores/useAppStore'
 import { useI18n } from '../i18n/runtime'
@@ -196,7 +197,7 @@ function readingLayoutProfile(unit: TextbookUnit, stageId: string): ReadingLayou
 }
 
 export function TextbookReadingFlow(props: ReadingFlowProps) {
-  if (props.unit.unitId === 'math-quadratic-qf01' && props.unit.revision === 3) return <GuidedMathReadingFlow key={props.unit.unitId + ':r3'} {...props} presentation={qf01GuidedPresentation} readingPresentation={qf01ReadingPresentation} storageScope="qf01-v3" />
+  if (props.unit.unitId === 'math-quadratic-qf01' && [3, 4, 5].includes(props.unit.revision)) return <GuidedMathReadingFlow key={props.unit.unitId + ':r' + props.unit.revision} {...props} presentation={qf01GuidedPresentation} readingPresentation={qf01ReadingPresentation} storageScope={'qf01-v' + props.unit.revision} />
   if (props.unit.unitId === 'math-quadratic-qf01' && (props.unit.revision === 1 || props.unit.revision === 2)) return <GuidedMathReadingFlow key={props.unit.unitId + ':r' + props.unit.revision} {...props} presentation={props.unit.revision === 2 ? qf01Revision2GuidedPresentation : qf01GuidedPresentation} transformationPresentation={props.unit.revision === 2 ? qf01TransformationPresentation : qf01PilotTransformationPresentation} storageScope={props.unit.revision === 2 ? 'qf01-v2' : 'qf01-v1'} />
   return props.unit.unitId === 'math-numbers-expressions-n07' && props.unit.revision === 4
     ? <N07ReadingFlow {...props} />
@@ -332,6 +333,7 @@ function LegacyTextbookReadingFlow({ unit, section, progress, onSummaryReached, 
   const selectChoice = (choice: string) => {
     if (!activeItem || isTextbookItemResolved(activeItem, activeRecord)) return
     const selectedFlow = readingFlowRef.current
+    const blankTestId = 'textbook-item-' + activeItem.id
     const formulaTestId = w048Contract
       ? selectedFlow?.querySelector<HTMLElement>(`[data-testid="textbook-item-${activeItem.id}"]`)
         ?.closest<HTMLElement>('[data-testid^="textbook-formula-"]')?.dataset.testid
@@ -339,6 +341,17 @@ function LegacyTextbookReadingFlow({ unit, section, progress, onSummaryReached, 
     if (onReviewAnswer) onReviewAnswer(activeItem, choice)
     else answerTextbook(unit, activeItem.id, choice)
     setActiveItemId(null)
+    if (isFirstThemeUnit(unit.unitId)) {
+      window.requestAnimationFrame(() => {
+        if (readingFlowRef.current !== selectedFlow || !selectedFlow?.isConnected || document.activeElement !== document.body) return
+        const currentStage = selectedFlow.querySelector('.math-textbook-stage--current')
+        const target = currentStage?.querySelector<HTMLElement>('button[data-testid="' + blankTestId + '"]:enabled')
+          ?? currentStage?.querySelector<HTMLElement>('button[data-testid^="textbook-item-"]:enabled')
+          ?? currentStage?.querySelector<HTMLElement>('.math-textbook-next-stage:enabled')
+          ?? currentStage?.querySelector<HTMLElement>('.first-theme-recorded-results--current')
+        target?.focus({ preventScroll: true })
+      })
+    }
     if (formulaTestId) {
       window.requestAnimationFrame(() => {
         if (readingFlowRef.current !== selectedFlow || !selectedFlow?.isConnected || !selectedFlow.classList.contains('w048-reading-flow')) return
@@ -710,7 +723,7 @@ function LegacyTextbookReadingFlow({ unit, section, progress, onSummaryReached, 
                     )}</>}
                       conclusion={<>
                     {stageAnswered && resultIds.length > 0 && (
-                      <aside className="first-theme-recorded-results first-theme-recorded-results--current" data-testid={'recorded-results-' + stage.id}>
+                      <aside className="first-theme-recorded-results first-theme-recorded-results--current" tabIndex={-1} data-testid={'recorded-results-' + stage.id}>
                         <strong>{text('この段階で確かめたこと', '本阶段确认的内容')}</strong>
                         {renderRecordedResults(resultIds)}
                       </aside>
@@ -767,6 +780,8 @@ export function TextbookUnitPage() {
   const location = useLocation()
   const params = new URLSearchParams(location.search)
   if (unitId === 'math-quadratic-qf01' && params.get('archive') === 'qf01-r2') return <QF01Revision2Archive />
+  if (unitId === 'math-quadratic-qf01' && params.get('archive') === 'qf01-r3') return <QF01Revision3Archive />
+  if (unitId === 'math-quadratic-qf01' && params.get('archive') === 'qf01-r4') return <QF01Revision3Archive revision={4} />
   if (unitId === 'math-numbers-expressions-n09' || unitId === 'math-numbers-expressions-n10') {
     const code = unitId.endsWith('n09') ? 'n09' : 'n10', oldRevision = code === 'n09' ? '3' : '2'
     if (params.get('version') === oldRevision) return <N0910ArchivePage code={code} />
@@ -798,12 +813,13 @@ function ActiveTextbookUnitPage() {
   const [visibleThroughIndex, setVisibleThroughIndex] = useState(0)
   const [mathSummaryReached, setMathSummaryReached] = useState(false)
   const [restartEpoch, setRestartEpoch] = useState(0)
+  const [restartError, setRestartError] = useState(false)
   const initializedUnitRef = useRef<string | null>(null)
   const savedProgress = useAppStore((state) => state.textbookProgress[unitId])
   const progressState = useMemo(() => {
     try { return { progress: unit ? effectiveTextbookProgress(unit, savedProgress) : savedProgress, error: false } }
     catch (error) {
-      if (unit?.unitId !== 'math-quadratic-qf01' || ![2, 3].includes(unit.revision)) throw error
+      if (unit?.unitId !== 'math-quadratic-qf01' || ![2, 3, 4, 5].includes(unit.revision)) throw error
       return { progress: undefined, error: true }
     }
   }, [unit, savedProgress])
@@ -859,17 +875,27 @@ function ActiveTextbookUnitPage() {
   const setupReturnPath = unit.subject === 'math-1a' ? '/learning/setup?subject=math-1a' : '/learning/setup'
   const subjectEyebrow = unit.subject === 'math-1a' ? 'MATH I+A' : 'PHYSICS'
   const qf01Revision2 = unit.unitId === 'math-quadratic-qf01' && unit.revision === 2
+  const qf01Revised = unit.unitId === 'math-quadratic-qf01' && unit.revision >= 4
   const priorQF01AnswersOnly = qf01Revision2 && Boolean(progress && 'qf01Revision1Snapshot' in progress) && progress?.completedAt === undefined
   const unitComplete = summary.completed === summary.total
   const canOpen = (index: number) => unitComplete || index <= firstIncompleteIndex
 
   const restartFromBeginning = () => {
+    if (progressState.error) return
     if (!window.confirm(text('この単元の進捗を最初からやり直しますか？', '确定要清空本单元进度并重新开始吗？'))) return
-    resetTextbookUnit(unit.unitId, unit)
+    try {
+      resetTextbookUnit(unit.unitId, unit)
+    } catch (error) {
+      if (!qf01Revised || !(error instanceof QF01ProgressError)) throw error
+      setRestartError(true)
+      return
+    }
+    setRestartError(false)
     initializedUnitRef.current = null
     setSelectedSectionIndex(0)
     setVisibleThroughIndex(0)
     window.localStorage.removeItem('math-textbook-compact-v1:' + unit.unitId + ':r' + unit.revision)
+    if (qf01Revised) window.localStorage.removeItem('math-textbook-compact-v1:' + unit.unitId + ':r' + unit.revision + ':scope:qf01-v' + unit.revision)
     setRestartEpoch(epoch => epoch + 1)
     window.requestAnimationFrame(() => {
         const first = document.querySelector<HTMLElement>('[data-testid="textbook-reading-flow"]')
@@ -920,10 +946,12 @@ function ActiveTextbookUnitPage() {
       </header>
 
       {unit.unitId === 'math-quadratic-qf01' && unit.revision === 3 && <p><Link to="/learning/textbook/math-quadratic-qf01?archive=qf01-r2">以前の記録を見る</Link></p>}
+      {qf01Revised && <p><Link to={'/learning/textbook/math-quadratic-qf01?archive=qf01-r' + (unit.revision - 1)}>以前の教材と記録を見る</Link></p>}
       {progressState.error && <p role="alert" data-testid="qf01-progress-preserved-error">保存記録の対応を確認してください。以前の記録は変更していません。</p>}
+      {qf01Revised && restartError && <p role="alert">学習記録を更新できませんでした。以前の記録は保持されています。</p>}
       <ProgressBar label={qf01Revision2 ? text('公開中の内容：解答の記録', '已公开内容：答题记录') : text('単元の進み具合', '单元进度')} value={summary.completed} max={summary.total} />
-      {(unit.unitId === 'math-numbers-expressions-n12' || isFirstThemeUnit(unit.unitId) || unit.unitId === 'math-quadratic-qf01' && unit.revision === 3) && (
-        <button type="button" className="n12-restart-top" data-testid={unit.unitId === 'math-numbers-expressions-n12' ? 'n12-restart-top' : 'first-theme-restart-top'} onClick={restartFromBeginning}>
+      {(unit.unitId === 'math-numbers-expressions-n12' || isFirstThemeUnit(unit.unitId) || unit.unitId === 'math-quadratic-qf01' && [3, 4, 5].includes(unit.revision)) && (
+        <button type="button" className="n12-restart-top" data-testid={unit.unitId === 'math-numbers-expressions-n12' ? 'n12-restart-top' : 'first-theme-restart-top'} disabled={progressState.error} onClick={restartFromBeginning}>
           <RotateCcw size={15} aria-hidden="true" /> {text('この単元を最初から', '本单元重新开始')}
         </button>
       )}
@@ -1012,19 +1040,19 @@ function ActiveTextbookUnitPage() {
           )
         })}
 
-        {unitComplete && !priorQF01AnswersOnly && ((unit.unitId !== 'math-sets' && !isFirstThemeUnit(unit.unitId)) || mathSummaryReached) && (
+        {unitComplete && !priorQF01AnswersOnly && ((!qf01Revised && unit.unitId !== 'math-sets' && !isFirstThemeUnit(unit.unitId)) || mathSummaryReached) && (
           <div className="textbook-complete-panel" data-testid="textbook-unit-complete">
             <Check size={28} aria-hidden="true" />
             <div>
               <strong>
-                {qf01Revision2 ? text('ここまでの解答を記録しました', '已记录这里的答案') : unit.subject === 'math-1a'
+                {qf01Revised ? 'この単元の解答を記録しました' : qf01Revision2 ? text('ここまでの解答を記録しました', '已记录这里的答案') : unit.subject === 'math-1a'
                   ? text('ここまで完了', '已完成这一部分')
                   : nextChapter1Unit
                     ? text('ここまで完了', '已完成这一部分')
                     : text('第1章完了', '第1章完成')}
               </strong>
               <p>
-                {qf01Revision2 ? text('公開中の解答の記録です。説明は前の段階から読み直せます。', '这是已公开内容的答题记录。可以从前面的阶段重读说明。') : unit.subject === 'math-1a'
+                {qf01Revised ? 'まとめや前の段階の説明を読み直せます。' : qf01Revision2 ? text('公開中の解答の記録です。説明は前の段階から読み直せます。', '这是已公开内容的答题记录。可以从前面的阶段重读说明。') : unit.subject === 'math-1a'
                   ? unit.unitId === 'math-sets'
                     ? text('集合の表し方から、共通部分・和集合・部分集合・補集合・ド・モルガンの法則・数直線まで確認しました。', '已经学习了集合的表示、交集与并集、子集、补集、德摩根定律，以及数轴上的集合。')
                     : text('この教材の内容を最後まで確認しました。学習設定へ戻ると、次に学ぶ内容を選べます。', '已经完成本教材。返回学习设置后可以选择下一项学习内容。')
@@ -1042,7 +1070,7 @@ function ActiveTextbookUnitPage() {
         )}
       </div>
 
-      <button type="button" className="text-button textbook-reset" onClick={restartFromBeginning}>
+      <button type="button" className="text-button textbook-reset" disabled={progressState.error} onClick={restartFromBeginning}>
         <RotateCcw size={15} aria-hidden="true" /> {text('この単元を最初から', '本单元重新开始')}
       </button>
     </div>

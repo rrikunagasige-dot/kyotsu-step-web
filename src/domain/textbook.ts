@@ -1,4 +1,7 @@
 import qf01Revision2Archive from '../data/textbook/math/quadratic/qf01Revision2Archive.json'
+import { mathQuadraticQF01Unit } from '../data/textbook/math/quadratic/qf01Lesson'
+import { mathQuadraticQF01Revision4Unit } from '../data/textbook/math/quadratic/qf01Revision4'
+import { mathQuadraticQF01Revision5Unit } from '../data/textbook/math/quadratic/qf01Revision5'
 import * as w048N13Module from '../data/textbook/math/numbers/n13Lesson'
 import * as w048N14Module from '../data/textbook/math/numbers/n14Lesson'
 import type { NestedLedger } from './nestedLesson'
@@ -57,6 +60,11 @@ export type TextbookUnitProgress = {
   qf01Revision1Snapshot?: { schemaVersion: 'qf01-revision1-snapshot/1'; sourceSHA: '384021f539967038a20fd98bd146e0e499f0df65'; serializedProgress: string }
   qf01Revision2Snapshot?: { schemaVersion: 'qf01-revision2-snapshot/1'; sourceSHA: '9e6d6798ac40624373db0a87e53e7d8938fb317a'; serializedProgress: string }
   qf01Revision3ResetSnapshots?: Array<{ schemaVersion: 'qf01-revision3-reset-snapshot/1'; priorResetCount: number; serializedProgressWithoutResetSnapshots: string }>
+  qf01PreviousProgress?: string
+  qf01Revision4ResetSnapshots?: string[]
+  /** Exact revision 4 payload, including its older migrations and restart history. */
+  qf01Revision4Snapshot?: string
+  qf01Revision5ResetSnapshots?: string[]
   qf01ResetSnapshots?: Array<{ schemaVersion: 'qf01-reset-snapshot/1'; priorResetCount: number; hadResetSnapshots: boolean; serializedProgressWithoutResetSnapshots: string }>
   /** Full old revision records remain recoverable after an approved restart. */
   archivedRevisions?: Record<string, TextbookRevisionArchive>
@@ -204,7 +212,12 @@ function migrateN09ToRevision2(progress: TextbookUnitProgress): TextbookUnitProg
 // P017: only this source-bound QF01 revision uses this lossless migration.
 const qf01Grading = [{"id":"qf01-n01-answer","answer":"4×2","acceptedAnswers":[],"choices":["4×2","4+2","2−4"]},{"id":"qf01-n02-answer","answer":"2","acceptedAnswers":[],"choices":["2","14","−2"]},{"id":"qf01-n03-answer","answer":"4×(−1)−6","acceptedAnswers":[],"choices":["4×(−1)−6","4−1−6","4×(−1−6)"]},{"id":"qf01-n04-answer","answer":"−10","acceptedAnswers":[],"choices":["−10","2","10"]},{"id":"qf01-n05-answer","answer":"4(a−1)−6","acceptedAnswers":[],"choices":["4(a−1)−6","4a−1−6","4(a−1−6)"]},{"id":"qf01-n06-answer","answer":"4a−4","acceptedAnswers":[],"choices":["4a−4","4a−1","4a+4"]},{"id":"qf01-n07-answer","answer":"4a−10","acceptedAnswers":[],"choices":["4a−10","4a+2","4a−2"]},{"id":"qf01-n08-answer","answer":"(−1)²−1","acceptedAnswers":[],"choices":["(−1)²−1","−1²−1","(−1−1)²"]},{"id":"qf01-n09-answer","answer":"0","acceptedAnswers":[],"choices":["0","−2","1"]},{"id":"qf01-n10-answer","answer":"3","acceptedAnswers":[],"choices":["3","1","−3"]},{"id":"qf01-n11-answer","answer":"(a−1)²−1","acceptedAnswers":[],"choices":["(a−1)²−1","a²−1−1","(a−1)²"]},{"id":"qf01-n12a-answer","answer":"−1(a−1)","acceptedAnswers":[],"choices":["−1(a−1)","+(a−1)","−1(a+1)"]},{"id":"qf01-n12b-answer","answer":"a²−a","acceptedAnswers":[],"choices":["a²−a","a²−1","a²+a"]},{"id":"qf01-n12c-answer","answer":"−a+1","acceptedAnswers":[],"choices":["−a+1","−a−1","a−1"]},{"id":"qf01-n12-answer","answer":"−2","acceptedAnswers":[],"choices":["−2","−1","2"]},{"id":"qf01-n13-answer","answer":"a²−2a","acceptedAnswers":[],"choices":["a²−2a","a²−2a+2","a²−1"]},{"id":"qf01-n14-answer","answer":"2x+2y=40","acceptedAnswers":[],"choices":["2x+2y=40","xy=40","x+y=40"]},{"id":"qf01-n15-answer","answer":"x+y=20","acceptedAnswers":[],"choices":["x+y=20","x+y=40","x+y=80"]},{"id":"qf01-n16-answer","answer":"y=20−x","acceptedAnswers":[],"choices":["y=20−x","y=x−20","y=20+x"]},{"id":"qf01-n17-answer","answer":"x>0かつy>0","acceptedAnswers":[],"choices":["x>0かつy>0","x≥0かつy≥0","x>0だけでよい"]},{"id":"qf01-n18-answer","answer":"x<20","acceptedAnswers":[],"choices":["x<20","x>20","x≤20"]},{"id":"qf01-n19-answer","answer":"0<x<20","acceptedAnswers":[],"choices":["0<x<20","0≤x≤20","x<20だけ"]},{"id":"qf01-n21-answer","answer":"20より小さい","acceptedAnswers":[],"choices":["20より小さい","20に等しい","20より大きい"]},{"id":"qf01-n22-answer","answer":"0<y<20","acceptedAnswers":[],"choices":["0<y<20","0<x<20","0≤y≤20"]}]
 const qf01SourceSHA = '384021f539967038a20fd98bd146e0e499f0df65' as const
-function qf01Need(ok: unknown): asserts ok { if (!ok) throw new Error('QF01保存データを変更できません。元の記録を保持しています。') }
+export class QF01ProgressError extends Error {
+  constructor() {
+    super('QF01保存データを変更できません。元の記録を保持しています。')
+  }
+}
+function qf01Need(ok: unknown): asserts ok { if (!ok) throw new QF01ProgressError() }
 function qf01JSON(value: unknown, stack = new Set<object>()): void {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return
   if (typeof value === 'number') { qf01Need(Number.isFinite(value)); return }
@@ -341,8 +354,164 @@ function qf01Revision3Progress(unit: TextbookUnit, progress: TextbookUnitProgres
   }
 }
 
+export function qf01ArchivedProgress(saved: TextbookUnitProgress | undefined): TextbookUnitProgress | undefined {
+  if (saved?.unitRevision === 5) return qf01ArchivedProgress(qf01Revision4ArchivedProgress(saved))
+  if (!saved || saved.unitRevision < 4) return saved
+  if (saved.qf01PreviousProgress === undefined) return undefined
+  const previous = JSON.parse(saved.qf01PreviousProgress) as TextbookUnitProgress
+  qf01Need([1, 2, 3].includes(previous.unitRevision))
+  qf01Revision3Progress(mathQuadraticQF01Unit, previous)
+  return previous
+}
+
+export function qf01Revision4Solved(unit: TextbookUnit, answers: TextbookUnitProgress['answers'] | undefined) {
+  const solved = new Set<string>()
+  for (const id of unit.requiredInteractionRefs!) {
+    if (!answers?.[id]?.resolved) break
+    solved.add(id)
+  }
+  return solved
+}
+
+function qf01Revision4Progress(unit: TextbookUnit, progress: TextbookUnitProgress): TextbookUnitProgress {
+  qf01Need(unit === mathQuadraticQF01Revision4Unit || JSON.stringify(unit) === JSON.stringify(mathQuadraticQF01Revision4Unit))
+  qf01Object(progress)
+  qf01Need(progress.unitId === unit.unitId)
+  const items = new Map(unit.sections.flatMap(section => section.items).map(item => [item.id, item]))
+  if (progress.unitRevision !== 4) {
+    const old = qf01Revision3Progress(mathQuadraticQF01Unit, progress)
+    const answers = Object.fromEntries(Object.entries(old.answers).filter(([id, record]) => items.has(id) && record.resolved))
+    const previousRevisionCompletedAt = progress.completedAt ?? progress.previousRevisionCompletedAt
+    return {
+      unitId: unit.unitId, unitRevision: 4, startedAt: old.startedAt, updatedAt: old.updatedAt, answers,
+      migratedFromRevision: progress.unitRevision, qf01PreviousProgress: JSON.stringify(progress),
+      ...(previousRevisionCompletedAt !== undefined ? { previousRevisionCompletedAt } : {}),
+    }
+  }
+  qf01Need(Number.isFinite(progress.startedAt) && Number.isFinite(progress.updatedAt) && progress.startedAt <= progress.updatedAt)
+  qf01Object(progress.answers)
+  const old = qf01ArchivedProgress(progress)
+  let precedingResolved = true
+  for (const id of unit.requiredInteractionRefs!) {
+    const record = progress.answers[id]
+    if (record) {
+      qf01Need(qf01Record(items.get(id)!, record) && record.lastAnsweredAt <= progress.updatedAt)
+      qf01Need(precedingResolved || old?.unitRevision === 3 && record.resolved && JSON.stringify(record) === JSON.stringify(old.answers[id]))
+    }
+    precedingResolved = precedingResolved && Boolean(record?.resolved)
+  }
+  qf01Need(Object.keys(progress.answers).every(id => items.has(id)))
+  if (progress.completedAt !== undefined) qf01Need(precedingResolved && Number.isFinite(progress.completedAt) && progress.completedAt <= progress.updatedAt)
+  return progress
+}
+
+function qf01Revision5Contract(unit: TextbookUnit) {
+  qf01Need(unit === mathQuadraticQF01Revision5Unit || JSON.stringify(unit) === JSON.stringify(mathQuadraticQF01Revision5Unit))
+}
+
+function qf01Revision4ResetHistory(progress: TextbookUnitProgress) {
+  if (progress.qf01Revision4ResetSnapshots === undefined) return
+  qf01Need(Array.isArray(progress.qf01Revision4ResetSnapshots))
+  for (const snapshot of progress.qf01Revision4ResetSnapshots) {
+    qf01Need(typeof snapshot === 'string')
+    const previous: unknown = JSON.parse(snapshot)
+    qf01Object(previous)
+    qf01Need(previous.unitRevision === 4 && !Object.hasOwn(previous, 'qf01Revision4ResetSnapshots'))
+    // Edition 4 restarts stored the legacy origin once, alongside the reset array.
+    const restored = { ...previous, ...(progress.qf01PreviousProgress !== undefined && !Object.hasOwn(previous, 'qf01PreviousProgress') ? { qf01PreviousProgress: progress.qf01PreviousProgress } : {}) } as TextbookUnitProgress
+    qf01Revision4Progress(mathQuadraticQF01Revision4Unit, restored)
+    qf01Need(restored.updatedAt <= progress.updatedAt)
+  }
+}
+
+function qf01ReadRevision4Snapshot(progress: TextbookUnitProgress): TextbookUnitProgress | undefined {
+  if (progress.qf01Revision4Snapshot === undefined) return undefined
+  qf01Need(typeof progress.qf01Revision4Snapshot === 'string')
+  const previous: unknown = JSON.parse(progress.qf01Revision4Snapshot)
+  qf01Object(previous)
+  qf01Need(previous.unitRevision === 4)
+  const archive = qf01Revision4Progress(mathQuadraticQF01Revision4Unit, previous as TextbookUnitProgress)
+  qf01Revision4ResetHistory(archive)
+  return archive
+}
+
+/** Read-only edition 4; never reinterpret its saved judgments as edition 5 answers. */
+export function qf01Revision4ArchivedProgress(saved: TextbookUnitProgress | undefined): TextbookUnitProgress | undefined {
+  if (!saved) return undefined
+  if (saved.unitRevision === 4) return qf01Revision4Progress(mathQuadraticQF01Revision4Unit, saved)
+  if (saved.unitRevision !== 5) return undefined
+  // Recovery reading depends only on the old snapshot, even if active edition 5 data is damaged.
+  qf01Need(saved.unitId === mathQuadraticQF01Revision4Unit.unitId)
+  return qf01ReadRevision4Snapshot(saved)
+}
+
+function qf01Revision5Current(unit: TextbookUnit, progress: TextbookUnitProgress): TextbookUnitProgress {
+  qf01Object(progress)
+  qf01Need(progress.unitId === unit.unitId && progress.unitRevision === 5)
+  qf01Need(Number.isFinite(progress.startedAt) && Number.isFinite(progress.updatedAt) && progress.startedAt <= progress.updatedAt)
+  qf01Object(progress.answers)
+  const previous = qf01ReadRevision4Snapshot(progress)
+  if (progress.migratedFromRevision !== undefined) {
+    qf01Need([1, 2, 3, 4].includes(progress.migratedFromRevision) && previous !== undefined)
+  }
+  if (previous) qf01Need(progress.migratedFromRevision !== undefined)
+  const items = new Map(unit.sections.flatMap(section => section.items).map(item => [item.id, item]))
+  let precedingResolved = true
+  for (const id of unit.requiredInteractionRefs!) {
+    const record = progress.answers[id]
+    if (record !== undefined) qf01Need(precedingResolved && qf01Record(items.get(id)!, record) && record.lastAnsweredAt <= progress.updatedAt)
+    precedingResolved = precedingResolved && Boolean(record?.resolved)
+  }
+  qf01Need(Object.keys(progress.answers).every(id => items.has(id)))
+  if (progress.completedAt !== undefined) qf01Need(precedingResolved && Number.isFinite(progress.completedAt) && progress.completedAt <= progress.updatedAt)
+  if (progress.previousRevisionCompletedAt !== undefined) qf01Need(Number.isFinite(progress.previousRevisionCompletedAt) && progress.previousRevisionCompletedAt <= progress.updatedAt)
+  if (progress.qf01Revision5ResetSnapshots !== undefined) {
+    qf01Need(Array.isArray(progress.qf01Revision5ResetSnapshots))
+    for (const snapshot of progress.qf01Revision5ResetSnapshots) {
+      qf01Need(typeof snapshot === 'string')
+      const previous: unknown = JSON.parse(snapshot)
+      qf01Object(previous)
+      qf01Need(!Object.hasOwn(previous, 'qf01Revision5ResetSnapshots'))
+      qf01Revision5Current(unit, previous as TextbookUnitProgress)
+      qf01Need((previous as TextbookUnitProgress).updatedAt <= progress.updatedAt)
+      qf01Need((previous as TextbookUnitProgress).qf01Revision4Snapshot === progress.qf01Revision4Snapshot)
+    }
+  }
+  return progress
+}
+
+function qf01Revision5Progress(unit: TextbookUnit, progress: TextbookUnitProgress): TextbookUnitProgress {
+  qf01Revision5Contract(unit)
+  qf01Object(progress)
+  qf01Need(progress.unitId === unit.unitId)
+  if (progress.unitRevision === 5) return qf01Revision5Current(unit, progress)
+  qf01Need([1, 2, 3, 4].includes(progress.unitRevision))
+  // The real edition 4 migration keeps the full edition 1–3 payload and its archives.
+  const previous = qf01Revision4Progress(mathQuadraticQF01Revision4Unit, progress)
+  qf01Revision4ResetHistory(previous)
+  const oldItems = new Map(mathQuadraticQF01Revision4Unit.sections.flatMap(section => section.items).map(item => [item.id, item]))
+  const items = new Map(unit.sections.flatMap(section => section.items).map(item => [item.id, item]))
+  const answers: TextbookUnitProgress['answers'] = {}
+  for (const id of unit.requiredInteractionRefs!) {
+    const item = items.get(id)!, oldItem = oldItems.get(id), record = previous.answers[id]
+    // Only an identical judgment can cross the boundary; a new prerequisite stops the prefix.
+    if (!oldItem || JSON.stringify(oldItem) !== JSON.stringify(item) || !qf01Record(item, record)) break
+    answers[id] = { ...record }
+    if (!record.resolved) break
+  }
+  const previousRevisionCompletedAt = progress.completedAt ?? progress.previousRevisionCompletedAt
+  const migrated: TextbookUnitProgress = {
+    unitId: unit.unitId, unitRevision: 5, startedAt: previous.startedAt, updatedAt: previous.updatedAt, answers,
+    migratedFromRevision: progress.unitRevision, qf01Revision4Snapshot: JSON.stringify(previous),
+    ...(previousRevisionCompletedAt !== undefined ? { previousRevisionCompletedAt } : {}),
+  }
+  return qf01Revision5Current(unit, migrated)
+}
+
 export function effectiveTextbookProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined): TextbookUnitProgress | undefined {
   if (!progress) return undefined
+  if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 5) return qf01Revision5Progress(unit, progress)
+  if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 4) return qf01Revision4Progress(unit, progress)
   if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 3) return qf01Revision3Progress(unit, progress)
   if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 2) return qf01Progress(unit,progress)
   // N09/N10 constructor revisions are migrated only by the source-bound Store bridge.
@@ -1318,6 +1487,29 @@ export function effectiveTextbookProgress(unit: TextbookUnit, progress: Textbook
 
 /** N12 v3 reset keeps old archived revisions, but clears all v3 active answers. */
 export function resetTextbookUnitProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined, now: number): TextbookUnitProgress | undefined {
+  if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 5) {
+    qf01Revision5Contract(unit)
+    const current = progress ? qf01Revision5Progress(unit, progress) : undefined
+    qf01Need(Number.isFinite(now) && now >= (current?.updatedAt ?? 0))
+    const { qf01Revision5ResetSnapshots = [], completedAt, ...snapshot } = current ?? {}
+    const previousRevisionCompletedAt = completedAt ?? current?.previousRevisionCompletedAt
+    return {
+      ...snapshot, unitId: unit.unitId, unitRevision: 5, startedAt: now, updatedAt: now, answers: {},
+      qf01Revision5ResetSnapshots: current ? [...qf01Revision5ResetSnapshots, JSON.stringify({ ...snapshot, ...(completedAt !== undefined ? { completedAt } : {}) })] : [],
+      ...(previousRevisionCompletedAt !== undefined ? { previousRevisionCompletedAt } : {}),
+    }
+  }
+  if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 4) {
+    const current = progress ? qf01Revision4Progress(unit, progress) : undefined
+    qf01Need(Number.isFinite(now) && now >= (current?.updatedAt ?? 0))
+    const { qf01Revision4ResetSnapshots = [], qf01PreviousProgress, ...snapshot } = current ?? {}
+    const previousRevisionCompletedAt = current?.completedAt ?? current?.previousRevisionCompletedAt
+    return { unitId: unit.unitId, unitRevision: 4, startedAt: now, updatedAt: now, answers: {},
+      ...(qf01PreviousProgress !== undefined ? { qf01PreviousProgress } : {}),
+      qf01Revision4ResetSnapshots: current ? [...qf01Revision4ResetSnapshots, JSON.stringify(snapshot)] : [],
+      ...(previousRevisionCompletedAt !== undefined ? { previousRevisionCompletedAt } : {}),
+    }
+  }
   if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 3) {
     qf01Revision3Contract(unit); qf01Need(Number.isFinite(now) && now >= 0)
     const current = progress ? qf01Revision3Progress(unit, progress) : { unitId: unit.unitId, unitRevision: 3, startedAt: now, updatedAt: now, answers: {} } as TextbookUnitProgress
@@ -1375,11 +1567,14 @@ export function isTextbookItemResolved(item: TextbookItem, record: TextbookAnswe
 }
 
 export function answerTextbookItem(progress: TextbookUnitProgress | undefined, unit: TextbookUnit, item: TextbookItem, value: string, now: number): TextbookUnitProgress {
-  if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 3) {
-    qf01Revision3Contract(unit); qf01Need(Number.isFinite(now) && now >= 0)
+  if (unit.unitId === 'math-quadratic-qf01' && [3, 4, 5].includes(unit.revision)) {
+    if (unit.revision === 3) qf01Revision3Contract(unit)
+    else if (unit.revision === 5) qf01Revision5Contract(unit)
+    else qf01Need(unit === mathQuadraticQF01Revision4Unit || JSON.stringify(unit) === JSON.stringify(mathQuadraticQF01Revision4Unit))
+    qf01Need(Number.isFinite(now) && now >= 0)
     const items = unit.sections.flatMap(section => section.items), target = items.find(candidate => candidate.id === item.id)
     qf01Need(target && JSON.stringify(target) === JSON.stringify(item) && [item.answer, ...item.acceptedAnswers, ...item.choices ?? []].some(candidate => normalizeTextbookAnswer(candidate) === normalizeTextbookAnswer(value)))
-    const current = progress ? qf01Revision3Progress(unit, progress) : undefined
+    const current = effectiveTextbookProgress(unit, progress)
     qf01Need(now >= (current?.updatedAt ?? 0))
     const ids = unit.requiredInteractionRefs!, index = ids.indexOf(item.id)
     qf01Need(index >= 0 && ids.slice(0, index).every(id => current?.answers[id]?.resolved))
@@ -1387,7 +1582,7 @@ export function answerTextbookItem(progress: TextbookUnitProgress | undefined, u
     qf01Need(!previous?.resolved || correct)
     const record: TextbookAnswerRecord = { itemId: item.id, value, firstValue: previous?.firstValue ?? previous?.value ?? value, isFirstCorrect: previous?.isFirstCorrect ?? correct, resolved: correct, attemptCount: (previous?.attemptCount ?? 0) + 1, firstAnsweredAt: previous?.firstAnsweredAt ?? now, lastAnsweredAt: now }
     const answers = { ...current?.answers, [item.id]: record }, complete = ids.every(id => answers[id]?.resolved)
-    return { ...current, unitId: unit.unitId, unitRevision: 3, startedAt: current?.startedAt ?? now, updatedAt: now, answers, ...(complete ? { completedAt: current?.completedAt ?? now } : {}) }
+    return { ...current, unitId: unit.unitId, unitRevision: unit.revision, startedAt: current?.startedAt ?? now, updatedAt: now, answers, ...(complete ? { completedAt: current?.completedAt ?? now } : {}) }
   }
   const isQf01 = unit.unitId === 'math-quadratic-qf01' && unit.revision === 2
   if (isQf01) { qf01Contract(unit); qf01Need(Number.isFinite(now) && now >= 0 && unit.requiredInteractionRefs!.includes(item.id)); const target = unit.sections.flatMap(s => s.items).find(i => i.id === item.id); qf01Need(target && JSON.stringify(target) === JSON.stringify(item)); qf01Need([item.answer,...item.acceptedAnswers,...item.choices ?? []].some(v => normalizeTextbookAnswer(v) === normalizeTextbookAnswer(value))) }
@@ -1435,12 +1630,16 @@ export function textbookSectionProgress(unit: TextbookUnit, progress: TextbookUn
   let currentProgress: TextbookUnitProgress | undefined
   try { currentProgress = effectiveTextbookProgress(unit, progress) }
   catch (error) {
-    if (unit.unitId !== 'math-quadratic-qf01' || ![2, 3].includes(unit.revision)) throw error
-    const active = new Set(unit.revision === 3 ? unit.requiredInteractionRefs : qf01Grading.map(i => i.id))
+    if (unit.unitId !== 'math-quadratic-qf01' || ![2, 3, 4, 5].includes(unit.revision)) throw error
+    const active = new Set(unit.revision >= 3 ? unit.requiredInteractionRefs : qf01Grading.map(i => i.id))
     return {completed:0,total:unit.sections.find(s => s.id === sectionId)?.items.filter(i => active.has(i.id)).length ?? 0}
   }
   const section = unit.sections.find((candidate) => candidate.id === sectionId)
   if (!section) return { completed: 0, total: 0 }
+  if (unit.unitId === 'math-quadratic-qf01' && [4, 5].includes(unit.revision)) {
+    const solved = qf01Revision4Solved(unit, currentProgress?.answers)
+    return { completed: section.items.filter(item => solved.has(item.id)).length, total: section.items.length }
+  }
   if (unit.requiredInteractionRefs) {
     const ids = [...section.items.map(i => i.id), ...[...unit.constructionItems ?? [], ...unit.constructionItemsV2 ?? []].filter(i => i.sectionId === sectionId || !i.sectionId && unit.sections.length === 1).map(i => i.id), ...(unit.constructionLessonVersion === 'n0910/1' ? unit.nestedContract?.parents.filter(parent => parent.sectionId === sectionId).map(parent => parent.nodeId) ?? [] : [])]
     const activeIds = unit.unitId === 'math-quadratic-qf01' && unit.revision === 2 ? ids.filter(id => unit.requiredInteractionRefs!.includes(id)) : ids
@@ -1458,11 +1657,14 @@ export function textbookUnitProgress(unit: TextbookUnit, progress: TextbookUnitP
   catch (error) {
     // Menu summaries are read-only: keep invalid data durable and let the unit page
     // explain the blocked save. Answer/reset/effective reads still reject writes.
-    if (unit.unitId !== 'math-quadratic-qf01' || ![2, 3].includes(unit.revision)) throw error
-    return {completed:0,total:unit.revision === 3 ? unit.requiredInteractionRefs!.length : qf01Grading.length,percent:0}
+    if (unit.unitId !== 'math-quadratic-qf01' || ![2, 3, 4, 5].includes(unit.revision)) throw error
+    return {completed:0,total:unit.revision >= 3 ? unit.requiredInteractionRefs!.length : qf01Grading.length,percent:0}
   }
   if (unit.requiredInteractionRefs) {
-    const completed = unit.requiredInteractionRefs.filter(id => isTextbookInteractionResolved(unit, currentProgress, id)).length, total = unit.requiredInteractionRefs.length
+    const completed = unit.unitId === 'math-quadratic-qf01' && [4, 5].includes(unit.revision)
+      ? qf01Revision4Solved(unit, currentProgress?.answers).size
+      : unit.requiredInteractionRefs.filter(id => isTextbookInteractionResolved(unit, currentProgress, id)).length
+    const total = unit.requiredInteractionRefs.length
     return { completed, total, percent: total ? Math.round(completed / total * 100) : 0 }
   }
   const items = unit.sections.flatMap((section) => section.items)

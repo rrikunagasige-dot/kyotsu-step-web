@@ -1,0 +1,2458 @@
+{
+  "schemaVersion": "qf01-revision5-binding/1",
+  "sourceBaseSHA": "3b4434ae6c51f0f9da21b8847a255938b764333f",
+  "reviewHTMLSHA256": "fc9aeaa6c7839f79d68048e168c50bdb95e15321ad050c523bdb1c6740e2c5fe",
+  "basePath": "/kyotsu-step-web/",
+  "storageKey": "kyotsu-step-gate3-math-20261023",
+  "publicBase": "https://rrikunagasige-dot.github.io/kyotsu-step-web/",
+  "qf01": {
+    "unitId": "math-quadratic-qf01",
+    "revision": 5,
+    "decisions": 48,
+    "stages": 9,
+    "requiredIds": [
+      "qf01-n01-answer",
+      "qf01-r5-n01-product-value-answer",
+      "qf01-n02-answer",
+      "qf01-r4-n03-negative-input-answer",
+      "qf01-r5-n03-negative-product-sign-answer",
+      "qf01-n04-answer",
+      "qf01-r3-n04-value-meaning-answer",
+      "qf01-r4-n05-expression-input-answer",
+      "qf01-r3-n05-parenthesis-reason-answer",
+      "qf01-r4-n06-distribution-first-factor-answer",
+      "qf01-r4-n06-distribution-product-sign-answer",
+      "qf01-r5-n06-negative-product-magnitude-answer",
+      "qf01-r4-n07-combine-constants-answer",
+      "qf01-r4-n08-square-negative-input-answer",
+      "qf01-r5-n08-square-second-factor-answer",
+      "qf01-r4-n08-negative-square-product-answer",
+      "qf01-n09-answer",
+      "qf01-r5-n10-square-exponent-answer",
+      "qf01-r3-n10-square-value-answer",
+      "qf01-n10-answer",
+      "qf01-r4-n11-square-expression-input-answer",
+      "qf01-r4-n12a-second-distribution-factor-answer",
+      "qf01-r5-n12b-square-exponent-answer",
+      "qf01-r4-n12b-linear-product-sign-answer",
+      "qf01-r5-n12c-negative-linear-operand-answer",
+      "qf01-r4-n12c-constant-product-sign-answer",
+      "qf01-r3-n12c-constant-product-answer",
+      "qf01-n12-answer",
+      "qf01-r4-n13-final-constant-answer",
+      "qf01-r3-n14-boundary-answer",
+      "qf01-r5-n14-perimeter-x-coefficient-answer",
+      "qf01-r4-n14-perimeter-given-answer",
+      "qf01-r5-n15-common-divisor-answer",
+      "qf01-r4-n15-divided-perimeter-answer",
+      "qf01-r3-n16-target-answer",
+      "qf01-r5-n16-subtract-x-sign-answer",
+      "qf01-r5-n16-remaining-x-answer",
+      "qf01-n17-answer",
+      "qf01-r5-n18-add-x-answer",
+      "qf01-r4-n18-reverse-reading-relation-answer",
+      "qf01-n19-answer",
+      "qf01-r5-n19-zero-height-answer",
+      "qf01-r5-n19-zero-width-answer",
+      "qf01-r5-n21-upper-bound-relation-answer",
+      "qf01-n22-answer",
+      "qf01-r5-n22-remove-negative-x-sign-answer",
+      "qf01-r5-n22-subtract-y-answer",
+      "qf01-r5-n22-inverse-return-sign-answer"
+    ]
+  },
+  "widths": [
+    320,
+    390,
+    430,
+    1440
+  ],
+  "input": {
+    "sourceSnapshotSHA256": "ee9852b4ccc286a02cd938c7900c35287a47f46f64cf3215cd0c82af5f102178",
+    "appFiles": [
+      {
+        "path": "docs/physics-ch01/prototypes/CH1_INTERACTION_METADATA.tsv",
+        "bytes": 16648,
+        "sha256": "565239e1d533379f3116fc9806c6905218949f5fbeb5270d76e4bce234649851"
+      },
+      {
+        "path": "docs/physics-ch01/prototypes/CH1_LEARNING_TEXT.md",
+        "bytes": 56184,
+        "sha256": "e10ccbd40e1cbe7dcb7e9e5d38b642d5ca1afdfea5bc9e63b4459537e9022d8b"
+      },
+      {
+        "path": "index.html",
+        "bytes": 1981,
+        "sha256": "aebb09465da11195b186733650c9714ecf91b3a7e2780d5106392b684b0315a1"
+      },
+      {
+        "path": "package.json",
+        "bytes": 2017,
+        "sha256": "7e65e33d4a9679015258b7700320bd7b426648868ea60ca01f770e5b36d6858e"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "bytes": 100125,
+        "sha256": "ece56e44c910c8282e1ebd41b5cfe4402627721c3a48e56651e41e571b03d006"
+      },
+      {
+        "path": "public/assets/math/textbook/functions/rectangle-perimeter-40-reading.svg",
+        "bytes": 757,
+        "sha256": "f46a413649f88ef1abcd8960cd327df2cdd623e267d1aeebf4772cea1a279039"
+      },
+      {
+        "path": "public/assets/math/textbook/functions/rectangle-perimeter-40.svg",
+        "bytes": 699,
+        "sha256": "939b74a8e884ed827d10d0ad4d5b0dfd9ef03e89b1c9b8934c292348d1542ad2"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n03-f01.png",
+        "bytes": 6796,
+        "sha256": "1373f26fa3664dc39d29bd22f2fb063e2fb31c4495b5c8229498002084888e9b"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n04-f01.png",
+        "bytes": 6344,
+        "sha256": "30473a1bc46c5826264f1bfd69ffd66927b1041694bf2f9f2b8fbb81ab2e6f6e"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n05-f01.png",
+        "bytes": 22092,
+        "sha256": "0047c6f0a594d278d985fbeba0693e0ec6adff89330c55c86564e470cbcc5ea2"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n05-f02.png",
+        "bytes": 20935,
+        "sha256": "3d3340a879baf5b9cf7854e6caaf7b49479435be5a79b68b1552c634839a64bb"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n08-f01.png",
+        "bytes": 4858,
+        "sha256": "817ab6ad3afb71b009cc95796e267d0818a104ecf19864c55c2ba0afbf29da73"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n09-f01.png",
+        "bytes": 5112,
+        "sha256": "24dd29dcaacd371ddfab4c8fefbccd84933fd0f1a27ed5f167372f74ca4a9cfd"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n11-f01.png",
+        "bytes": 18330,
+        "sha256": "f0c384f8773369152c3f60dc1ab7aaa4504d7cfc8d2957df1b22bb9abe739d2e"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n11-f02.png",
+        "bytes": 13365,
+        "sha256": "13690a1f2f310049cd25125603b26923cc9bce0818ad720d35e77e07f58d1677"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n12-f01.png",
+        "bytes": 13079,
+        "sha256": "2e5c4463165bad864269c28bac6f9dd53d1366f9e81c550c7b404e5ecbd55a0f"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n12-f02.png",
+        "bytes": 13262,
+        "sha256": "5a04b024307022434f00ee370a117d2f25ada2b3ef1fc1ff2c02b4d23fb670a3"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n12-f03.png",
+        "bytes": 11956,
+        "sha256": "514b2950fb24deb86ad6bfac273912bc82b66084d85d5829cf5ae57ac68cd72f"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n13-f01.png",
+        "bytes": 10708,
+        "sha256": "1552aee535bfb4996da4a10c61927c466fc09f9b3b607ad9f0bd1efe42dbe3df"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n13-f02.png",
+        "bytes": 5740,
+        "sha256": "f6da628bb27b8214bb3c4492fa66de4775aadbcde2b7ea427536dde68272e8bc"
+      },
+      {
+        "path": "public/assets/math/textbook/numbers/n14-f01.png",
+        "bytes": 12500,
+        "sha256": "0f4423c1134a92824bb75226d3dd0307449871f45a4063fbfd5e23a0ba7f1195"
+      },
+      {
+        "path": "public/assets/math/textbook/propositions/equal-diagonals-quadrilateral.svg",
+        "bytes": 855,
+        "sha256": "f31603fe21796eb3092431b87d5bf624dac7c5ca2100043bdccb07c44b57fa04"
+      },
+      {
+        "path": "public/assets/math/textbook/propositions/implication-counterexample.svg",
+        "bytes": 920,
+        "sha256": "902a2766d2b1a2a3bc0e313fb8ab5d603d5d6311de0ebd5857fd33cf794ed4c8"
+      },
+      {
+        "path": "public/assets/math/textbook/propositions/implication-inclusion.svg",
+        "bytes": 793,
+        "sha256": "ee93977f19de30613755b07e576c6f7cbc646bb0861a7fbaec37d968c2dd7c05"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/complement-after.svg",
+        "bytes": 580,
+        "sha256": "48e88f8c6dd322a18fa9c0aa454529d7518be389b68c0a1b6d44cd9ffeffa4e5"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/demorgan-intersection-complement.svg",
+        "bytes": 1017,
+        "sha256": "6c8071c4ed4a41b532b9258128bb20025c0ece443cf7e59af24cfbcc9a031c1a"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/demorgan-union-complement.svg",
+        "bytes": 967,
+        "sha256": "a590701070a43ffd96b12d8f1de1493f7063c70be337da193562633eee895886"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/number-line-a.svg",
+        "bytes": 872,
+        "sha256": "8731c5656285aa0aa5a08a3f2e04717bba904b2fcc5fb0e14370f3ab22109a96"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/number-line-abar.svg",
+        "bytes": 981,
+        "sha256": "a122deaf73977b72df3e64a9a11a4b20eb636b9703afbc8f6d9d806a61fb4920"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/number-line-b.svg",
+        "bytes": 937,
+        "sha256": "d9fe85cb5c076190549b3e2906bc2617e405cfe354c4567eb462cfe498654a4a"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/number-line-bbar.svg",
+        "bytes": 892,
+        "sha256": "05b19e6b712958566ace0d701dd17802865d1354b96f16665c470f8043e26bb2"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/subset-after.png",
+        "bytes": 4515,
+        "sha256": "b5eccaf59bd44fc6ae2acea18573200d6cd848b60560ab284066a311e56a281a"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/subset-after.svg",
+        "bytes": 953,
+        "sha256": "349f346be8c7f23d2793112e35fa424ad2ccfa0fd1edaec493fc36cc73b530a8"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/venn-intersection.svg",
+        "bytes": 945,
+        "sha256": "fa84eb15fe090bc1ddaafe9e4a4b1d6aac7dbab098291b0deb1045be154f50dd"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/venn-two-blank.svg",
+        "bytes": 680,
+        "sha256": "ccef8f58338dd16f0c966ced5bf7eda8fc7f518c3d51dc6e7b15ce09da0b3d07"
+      },
+      {
+        "path": "public/assets/math/textbook/sets/venn-union.svg",
+        "bytes": 681,
+        "sha256": "837534b039cd8ffcbe276ba4068fa2aca2fd4d3c85bb7b4d574158a3c6395552"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1a/average-instantaneous-velocity.webp",
+        "bytes": 40098,
+        "sha256": "a205be9d442e5068b71554fde6a72fc3e128fc2124659d72433c4ee2f1b3092e"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1a/curve-velocity-directions.webp",
+        "bytes": 34454,
+        "sha256": "f883aefd29875516a89877f022c502a0f412477b59ed9db25826992910b6f311"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1a/displacement-components.webp",
+        "bytes": 40334,
+        "sha256": "b162fb205adb3e1cee5c67acc74422d320ca65273746c89ccd94ccd1e9a94a8b"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1a/position-vector-displacement.webp",
+        "bytes": 40268,
+        "sha256": "2641bc68806ecd7b298c01802b869ee4b58095b303d07c5e796a344d4a58b5a0"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1b/velocity-components.webp",
+        "bytes": 45220,
+        "sha256": "8a64aa28c8ed6e804e416816ef724d771206b3c294fced04a63335b3e3fabb1e"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1b/velocity-composition.webp",
+        "bytes": 62148,
+        "sha256": "7fc115f7b44bafa4afdf9071adc9aae0bc2c9b1c4048e8432046ec99850441db"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1c/relative-rain-bicycle.webp",
+        "bytes": 67632,
+        "sha256": "6913014ae8cc6e5a29f7299b7cf5a331403fae52b62f0f36698efe06bfe13557"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1c/relative-velocity-cars.webp",
+        "bytes": 72916,
+        "sha256": "6fe60bff95d49715a7680185d9ba83c1624a3fe5f8197c4a1da0a4ea97f5a539"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1d/acceleration-trajectory.webp",
+        "bytes": 34178,
+        "sha256": "6c18f8c80ba21ec46f46fdff7afc6de4a1d06c8f16cc0a514f2e468afc71006e"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1d/velocity-change-acceleration.webp",
+        "bytes": 46730,
+        "sha256": "a149cf9beebcae145a01bb1ce7906ed733629776e88d1b2d53636e1df664f0f0"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1d/vt-area-derivation.svg",
+        "bytes": 3545,
+        "sha256": "842cdf3049b63a6ccbd22d94ae75d945dff5f3f898544c2a9f0cc2f07f806626"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1e/horizontal-projectile-strobe.webp",
+        "bytes": 31666,
+        "sha256": "9d8f19b1d966fa6745dac12f17f58221dc4d155fb384f5035416ef1a7c4a87bf"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1e/horizontal-projectile-velocity.webp",
+        "bytes": 29612,
+        "sha256": "d366c657ddae247849a531bae15a61b07e3609c01da4fa55d67ba9066a1b44fb"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1f/oblique-projectile-components.webp",
+        "bytes": 35484,
+        "sha256": "ee126839f71ebffe2d273c10ed37d2a8432ca385bca2b6936e2670bf39b2ec3a"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1f/oblique-projectile-trajectory.webp",
+        "bytes": 31460,
+        "sha256": "dab4a49c7d9c9ea078f6417a25f01f4b219cbb0f185763ef430425f56b8921c7"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1g/drag-force-stages.webp",
+        "bytes": 53874,
+        "sha256": "db7b3f858724c4854d2e7281e60d680a28c698e9050bd4fb2d73f9c5ee3dfe3b"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1g/gravity-vs-air-resistance.webp",
+        "bytes": 36928,
+        "sha256": "d5f28b44ebacecfe3f3e038193e2b3f5d021e01991bb9b99de2b1444e9023067"
+      },
+      {
+        "path": "public/assets/physics/textbook/ch01/1g/terminal-velocity-graph.webp",
+        "bytes": 37512,
+        "sha256": "947a5e361729a4b488a0219ff4c9bf45c87ee0814f7ac542d6072c3a659ee798"
+      },
+      {
+        "path": "src/app/App.test.ts",
+        "bytes": 184,
+        "sha256": "25df1ab5740dacac3a616d934680e604829f9173a0b8eebbee4a8f8a918093ae"
+      },
+      {
+        "path": "src/app/App.tsx",
+        "bytes": 2839,
+        "sha256": "9d2f0a47d9aff9fc4fb60f6fed593af0f5cee1391b20717768808cdc66fb1d40"
+      },
+      {
+        "path": "src/app/ErrorBoundary.test.tsx",
+        "bytes": 771,
+        "sha256": "9e1286c4240f08f274022cfc04d25e30b8962fe25619d09ba2e46c0dbce3ad1e"
+      },
+      {
+        "path": "src/app/ErrorBoundary.tsx",
+        "bytes": 1129,
+        "sha256": "cbe1b4e0d0a7d6282e37b9ecd55e41d7021b285297134a48d9462a133556093d"
+      },
+      {
+        "path": "src/components/layout/AppShell.tsx",
+        "bytes": 5784,
+        "sha256": "bda24bf2520d84611307ae9107267af400dc3547b2cd40d4653e0a941800d0da"
+      },
+      {
+        "path": "src/components/learning/LearningFlowRenderer.tsx",
+        "bytes": 4708,
+        "sha256": "6acc8ab2f1dd957eafa6b6b880c8592f4aad74db4508cc0a48bf66c550c90905"
+      },
+      {
+        "path": "src/components/learning/MathPracticeFigure.tsx",
+        "bytes": 27178,
+        "sha256": "1db273487c982b13e7f3b57f000d3ad6723c2da8a23932f2b9346e8bed86e8cb"
+      },
+      {
+        "path": "src/components/learning/MathPracticeReadingFlow.tsx",
+        "bytes": 15036,
+        "sha256": "1b2cd9d7dd9acd609565a243e70d8c67499e01b510c6eaac10829bdce58adfa9"
+      },
+      {
+        "path": "src/components/learning/MathPracticeRichText.tsx",
+        "bytes": 1555,
+        "sha256": "06f4aef1ed86910c79dd5cb75959cf434aaa69dda066c42888bacaa2422bf69d"
+      },
+      {
+        "path": "src/components/question/ContentRenderer.tsx",
+        "bytes": 2393,
+        "sha256": "0df0a3051572177bc5313875e181d261a142c2a5b402f1a6d3ca46d931f7abd5"
+      },
+      {
+        "path": "src/components/textbook/ConstructionLessonReadingFlow.test.tsx",
+        "bytes": 16833,
+        "sha256": "a41f4de4bf842573581729389a7d594f0c0b57a7273ad6a2efcb3ec26d862c65"
+      },
+      {
+        "path": "src/components/textbook/ConstructionLessonReadingFlow.tsx",
+        "bytes": 21157,
+        "sha256": "7e2e4d7674d9e03e04e6cf16dd236977d188afb04561db77e643ab5228bef110"
+      },
+      {
+        "path": "src/components/textbook/ConstructionMathRow.tsx",
+        "bytes": 8504,
+        "sha256": "d9b047092af4831eb1cf1987e867d3b8b7f985c5aebb1dadafd9f9119ae91cc6"
+      },
+      {
+        "path": "src/components/textbook/ConstructionPanel.tsx",
+        "bytes": 1416,
+        "sha256": "5a27a40a47b34dcd7b7369fb145d993e5a96bb4b1a853fc4c0cdc8ee76b3ce20"
+      },
+      {
+        "path": "src/components/textbook/ConstructionSlot.tsx",
+        "bytes": 1104,
+        "sha256": "7505dc11de7e7d6241556295d67e08e36ea0ac9f3319307bf07914d1a934f61c"
+      },
+      {
+        "path": "src/components/textbook/FirstThemeChoiceFormula.tsx",
+        "bytes": 1283,
+        "sha256": "9d0ebfea0631d6120b7150eb8c691e3e9e9c1205510be105c107fdcb5360a488"
+      },
+      {
+        "path": "src/components/textbook/GuidedMathReadingFlow.tsx",
+        "bytes": 192600,
+        "sha256": "1c24d23be054da8b6f6bfc640a4326ec89031989f35c7bc3759748fb1a8d6a30"
+      },
+      {
+        "path": "src/components/textbook/MathAxisSlot.test.tsx",
+        "bytes": 3116,
+        "sha256": "840c089a0e223068097705d4bf9c93943ab6f001641aa7ca5ea59101241508e3"
+      },
+      {
+        "path": "src/components/textbook/MathAxisSlot.tsx",
+        "bytes": 2305,
+        "sha256": "ac9e864135e2649ca7b916dce8212a641efe2c3bf5fb53a3db7d5e33bd1b8e55"
+      },
+      {
+        "path": "src/components/textbook/N0106SemanticText.tsx",
+        "bytes": 1717,
+        "sha256": "b3ffc993aa22e9eb51f59a40db5e0a53189dc73dd44493f245362e8bac92fb61"
+      },
+      {
+        "path": "src/components/textbook/N07ReadingFlow.tsx",
+        "bytes": 13586,
+        "sha256": "7ee1bdb0c5b73230129bf5d4b65a79dd3e3c21acb64294f1014924a7d09a7d1c"
+      },
+      {
+        "path": "src/components/textbook/N08ConstructionReadingFlow.test.tsx",
+        "bytes": 9923,
+        "sha256": "955b6a7ff432fe87bd202979921ae0cbe2f7e9e2880969fecf7569ef4f37a521"
+      },
+      {
+        "path": "src/components/textbook/N08ConstructionReadingFlow.tsx",
+        "bytes": 28875,
+        "sha256": "9a17be29c43a050775a296febb6ac27da0bf3481d930361e45117bdc1d5d4b91"
+      },
+      {
+        "path": "src/components/textbook/N08ConstructionReadingFlowV7.test.tsx",
+        "bytes": 10201,
+        "sha256": "46923eb27bc0263d664f2c080aeb6b1807b8329976aadb80a7b08268bc5252d2"
+      },
+      {
+        "path": "src/components/textbook/N08ConstructionReadingFlowV7.tsx",
+        "bytes": 37149,
+        "sha256": "715ab4ce57f537b6a0bb5a47900b0e7aa3e6d48bf83bb73a0709c486a93b1698"
+      },
+      {
+        "path": "src/components/textbook/N08R7SaveAudit.test.ts",
+        "bytes": 3148,
+        "sha256": "1c11e215b880ef02db22432d9ce6c83b4a11f1cadf91239bd854ded91f49336a"
+      },
+      {
+        "path": "src/components/textbook/N08ReadingFlow.tsx",
+        "bytes": 13539,
+        "sha256": "56f9d2b75b8b34a28b8e4b53c6df5ac922fb2da6c57005b6f709db5abcf56cc6"
+      },
+      {
+        "path": "src/components/textbook/N08SolutionReadingFlow.tsx",
+        "bytes": 18588,
+        "sha256": "2d4938f8e72015b4c1d4bf8e6cb77f36be9ab221549f6695a29ae4c97b3fe353"
+      },
+      {
+        "path": "src/components/textbook/NestedConstructionMath.test.tsx",
+        "bytes": 2599,
+        "sha256": "0a7161096d055d8f4214084591e800749346f41776f93b019cd7890d38b0e2dc"
+      },
+      {
+        "path": "src/components/textbook/NestedConstructionMath.tsx",
+        "bytes": 10549,
+        "sha256": "1bd91a39e382fe73fffd67170fb3fc7be8beec4e36f53002f3f6f14baf6dce9e"
+      },
+      {
+        "path": "src/components/textbook/NumberedEquation.tsx",
+        "bytes": 3236,
+        "sha256": "334245a338070e6cb4ba9c910ebe586cca713c570ed1d0bff1e62715f402cbf6"
+      },
+      {
+        "path": "src/components/textbook/QF01ReadingRevision3.test.tsx",
+        "bytes": 68858,
+        "sha256": "e805b6aced78fb03fafc3657ab4513b73cc13003f8483a2fef08b253297bb350"
+      },
+      {
+        "path": "src/components/textbook/QF01Revision2Archive.tsx",
+        "bytes": 2891,
+        "sha256": "cb9173b87fd01b4092abe8535288b55b096f84af4332734ead1c2d13d1d37d2d"
+      },
+      {
+        "path": "src/components/textbook/QF01Revision3Archive.tsx",
+        "bytes": 2094,
+        "sha256": "a7dc2e8c1492c296e212389083fcd19c50416d9eab8e9985df30842bb1312fcd"
+      },
+      {
+        "path": "src/components/textbook/QF01Revision4Controls.tsx",
+        "bytes": 1261,
+        "sha256": "9391cc4bcc113d9a0cd24186527d8ab3c51fa6e7a66caac73b4bce51ff547696"
+      },
+      {
+        "path": "src/components/textbook/ReadingStageFrame.test.tsx",
+        "bytes": 842,
+        "sha256": "b9de8b97d9d653b91ebd825d941af051f7b133107c33a6cfe88d7197e044c74d"
+      },
+      {
+        "path": "src/components/textbook/ReadingStageFrame.tsx",
+        "bytes": 520,
+        "sha256": "89af1f8dee1c6d21a19b02ecc680a0db0573dc1f39e7dbd88664ca0f552de85c"
+      },
+      {
+        "path": "src/components/textbook/SemanticReading.test.tsx",
+        "bytes": 1161,
+        "sha256": "a88350e5fc5c276b349c87df0113feadcebe28e1c59988dc882e35f30d143e74"
+      },
+      {
+        "path": "src/components/textbook/SemanticReading.tsx",
+        "bytes": 1111,
+        "sha256": "43f29a9212cf3d9f59d2658dc542c7183caee2c3b999bdddb0f049a4905fe6d4"
+      },
+      {
+        "path": "src/components/textbook/SolutionQuadraticPlot.tsx",
+        "bytes": 1891,
+        "sha256": "bf973ae11cdea145a7c9824cf8303a721c2df03d3663a1d28bfe8e0015ad9ce0"
+      },
+      {
+        "path": "src/components/textbook/SolutionReadingFlow.tsx",
+        "bytes": 9316,
+        "sha256": "a4615528b2b3e7e971ea41cef66c88f8eead65893f8e9a3a3abcb553ef41c5b5"
+      },
+      {
+        "path": "src/components/textbook/SourceRegionChoice.tsx",
+        "bytes": 1636,
+        "sha256": "0c6ba07808235a1edf6f82ed72f89e877bef3a66e890baf4655e1575402f4d9c"
+      },
+      {
+        "path": "src/components/textbook/TextbookFigure.test.tsx",
+        "bytes": 3253,
+        "sha256": "db8f9ddfa36baa912bdb9e23493a329f0214594f71c11a1cfb2fe235cc3804c4"
+      },
+      {
+        "path": "src/components/textbook/TextbookFigure.tsx",
+        "bytes": 3653,
+        "sha256": "f604ae6c1e6aae41bdb61e4e0b6e3cae9a93a6e51d98be0be648c6b0847179f2"
+      },
+      {
+        "path": "src/components/textbook/TextbookFormula.test.tsx",
+        "bytes": 5784,
+        "sha256": "f317e284ff4dcc9cd44663906ca517d2f908c45987c76fd6776b15c1a5d6b0bc"
+      },
+      {
+        "path": "src/components/textbook/TextbookFormula.tsx",
+        "bytes": 15325,
+        "sha256": "3c5c3e9adcc9b0ffc7d74425ad983cc9ceaebd8e17b773f13bf86ce64e85e08c"
+      },
+      {
+        "path": "src/components/textbook/TransformationReadingGroup.tsx",
+        "bytes": 4544,
+        "sha256": "d750d9796c8b3bd0e018699de34f8c7955bbccd9c3176fb3ee723a7e113bb84a"
+      },
+      {
+        "path": "src/components/textbook/TypesetFormula.tsx",
+        "bytes": 11618,
+        "sha256": "0569d08b1da50c299697aba266bc79bcce32d79384bbda02e1ee964d7bf19157"
+      },
+      {
+        "path": "src/components/textbook/axisEnvelopePlan.ts",
+        "bytes": 1477,
+        "sha256": "3b290dbbe4ea73249f95bee2516444f22cc9b12a40aa90f1d0d13d3091ec895e"
+      },
+      {
+        "path": "src/components/textbook/axisGeometry.ts",
+        "bytes": 2623,
+        "sha256": "1390da7a474222d3e322e91cb537970dcb6b786fa2582f8131092aea321fb3e3"
+      },
+      {
+        "path": "src/components/textbook/construction-lesson-reading.css",
+        "bytes": 6888,
+        "sha256": "0e056d35bc72192258605ab5bbf7a69a14f53074dac20a0372c4a571c821b9d8"
+      },
+      {
+        "path": "src/components/textbook/construction-math-axis.css",
+        "bytes": 4785,
+        "sha256": "5cc1517d82fef5b4157d77602412b7600e215f39d8a73e3851a145710d49112e"
+      },
+      {
+        "path": "src/components/textbook/construction-reading.css",
+        "bytes": 7340,
+        "sha256": "601529233f0d185ae500b7973338380f50f7a899dce13fd261d00bbe97fd5f24"
+      },
+      {
+        "path": "src/components/textbook/firstThemeChoiceLayout.test.ts",
+        "bytes": 2430,
+        "sha256": "7c30a991ff08618307da27d65fc1118cdbb348450352ce46b47d7943883383ba"
+      },
+      {
+        "path": "src/components/textbook/firstThemeChoiceLayout.ts",
+        "bytes": 2557,
+        "sha256": "8fb926b075066b6b73a48f055f9e8974bcc919a4b3cabb3686c736aedcd38733"
+      },
+      {
+        "path": "src/components/textbook/formulaWrap.test.tsx",
+        "bytes": 2910,
+        "sha256": "a2506d50dd1dc39f3e2053fd0c4ceaf36c80a55e6a21a493b0db0936268e3793"
+      },
+      {
+        "path": "src/components/textbook/formulaWrap.ts",
+        "bytes": 6210,
+        "sha256": "e8158365dd98d70a13ce9a610db15a62c3226a5e411de4f29514d771b42b5584"
+      },
+      {
+        "path": "src/components/textbook/guided-math-reading.css",
+        "bytes": 12272,
+        "sha256": "2ccb2de183444b11dc35b4b24b9d7037b87dcc8a3d437b0b18d40156d1372595"
+      },
+      {
+        "path": "src/components/textbook/guidedMathDisplayPolicy.ts",
+        "bytes": 3796,
+        "sha256": "02b86f1551d39bb0cb3a4448b11d0ab3dfa02524412ea69c52f3a39ffb400f22"
+      },
+      {
+        "path": "src/components/textbook/n0106-reading-layout.css",
+        "bytes": 9791,
+        "sha256": "082fd6f85d94380c0bc9ab3a274af00d5eb8e4ec9ee834576b093380125dea59"
+      },
+      {
+        "path": "src/components/textbook/n04-sample-reading.css",
+        "bytes": 2377,
+        "sha256": "d43af2723cb4d4343663c41602f861bd95fff88f4a7ae27689ab3a5e1b2b8d09"
+      },
+      {
+        "path": "src/components/textbook/n07-reading.css",
+        "bytes": 2106,
+        "sha256": "b77d532abb5a2f14ba3be9c366c9d85351d1a6d2f800d7bf77a5f144277a01ad"
+      },
+      {
+        "path": "src/components/textbook/n08-reading.css",
+        "bytes": 2580,
+        "sha256": "c2c252e5467690b6b0897b5dcd99ddf18ae588cdb011b5d3c66e780a1175f949"
+      },
+      {
+        "path": "src/components/textbook/n08-solution-reading.css",
+        "bytes": 869,
+        "sha256": "de8a7aa9052d3bb6777a9a7190284cdb2d947856762d292eb94e6bf622b2ffd1"
+      },
+      {
+        "path": "src/components/textbook/nested-construction-math.css",
+        "bytes": 1654,
+        "sha256": "d294243686c120ae37e1c459b50e69f4852fa8baf6d7c687ea2dea3495316b3b"
+      },
+      {
+        "path": "src/components/textbook/nestedMathGeometry.ts",
+        "bytes": 17511,
+        "sha256": "bd1eab249c57ac8308327b1cacc27e928a94b2dcf29d56087d53de12c5c12256"
+      },
+      {
+        "path": "src/components/textbook/nestedMathTemplate.test.ts",
+        "bytes": 18867,
+        "sha256": "89c52bfb4eab341a2db262e5aa839b0725a6f739c01db365d79bf47a7fc72703"
+      },
+      {
+        "path": "src/components/textbook/nestedMathTemplate.ts",
+        "bytes": 23345,
+        "sha256": "446db868ff28c0036cb9c0ec1b3954c82fbe495510e418876f28693ab9042633"
+      },
+      {
+        "path": "src/components/textbook/readingLayoutPolicy.test.tsx",
+        "bytes": 1501,
+        "sha256": "0bf8c158ddb165e12a158776f46c357a60953241c075394e34ad8905871dfe1c"
+      },
+      {
+        "path": "src/components/textbook/readingLayoutPolicy.tsx",
+        "bytes": 3772,
+        "sha256": "0642c34c133c3d244d1b811076e5c554a8df4d8d068f7f649a2540fd73164941"
+      },
+      {
+        "path": "src/components/textbook/solution-reading.css",
+        "bytes": 2494,
+        "sha256": "0f0ce77a1079a3681f572dbc040cb1159ade1b56c5823373067599c3745d406b"
+      },
+      {
+        "path": "src/components/textbook/sourceRegion.ts",
+        "bytes": 374,
+        "sha256": "2c5f4a7b9abf3aff742017a58bdcc18388a14b3d36fda83be03925da2a08361b"
+      },
+      {
+        "path": "src/components/textbook/transformation-reading.css",
+        "bytes": 2175,
+        "sha256": "a77631fbf672b6700b2c4d8a02f2c3f6896737af9f8d3b6d97e46f713c22a243"
+      },
+      {
+        "path": "src/components/textbook/typesetRows.test.ts",
+        "bytes": 2290,
+        "sha256": "0ee2cdb6137612277ea4bb6a4ada27eee95eb0ae68cca2428bf22c44ec8258a3"
+      },
+      {
+        "path": "src/components/textbook/typesetRows.ts",
+        "bytes": 5508,
+        "sha256": "d82a54ea7dbc2c5159f15b9622d5c3701e3cd85fb324f7f0a42e2c89f185a1ad"
+      },
+      {
+        "path": "src/components/ui/Primitives.tsx",
+        "bytes": 5079,
+        "sha256": "1543aa75fb20908ead82cd0f7c922db0013a63d6444168ebcc230be2df052ed7"
+      },
+      {
+        "path": "src/data/mathPractice/adapter.test.ts",
+        "bytes": 39388,
+        "sha256": "04d53078626ea6786d8148340fd83254e1c85f9bf3095b4b646c20f76d974fd3"
+      },
+      {
+        "path": "src/data/mathPractice/adapter.ts",
+        "bytes": 8343,
+        "sha256": "c500a596c52a028facc400ffa253afb00960254c4b6d8b4b98457a42983bc943"
+      },
+      {
+        "path": "src/data/mathPractice/catalog.ts",
+        "bytes": 4341,
+        "sha256": "aac3296a9287421baf1c3369732b37fb60487532b122282acb9234cd1265edb4"
+      },
+      {
+        "path": "src/data/mathPractice/figures.test.ts",
+        "bytes": 4123,
+        "sha256": "75335fdc194af54321a1d985a733bbecbb7879427954b0e6597d88e7aa3ff3d2"
+      },
+      {
+        "path": "src/data/mathPractice/figures.ts",
+        "bytes": 4429,
+        "sha256": "c4bc120832bd0fefaa94898ddaf29a8c58577f30be3798ff4c62c20695d957e7"
+      },
+      {
+        "path": "src/data/mathPractice/functionsBatchD.ts",
+        "bytes": 31642,
+        "sha256": "694f07f8ce7b766335255e434343f68a2e77674002dcdd6e7e1be272cf9dffa6"
+      },
+      {
+        "path": "src/data/mathPractice/functionsBatchD.zh.ts",
+        "bytes": 29164,
+        "sha256": "4fc52a9f74b5a64f55375950ecc15312f029cb0c94ba22f4b332bacfffe1df4c"
+      },
+      {
+        "path": "src/data/mathPractice/pilot.ts",
+        "bytes": 22908,
+        "sha256": "a21fc72abcdc2c187d03a20bbc001964eac574a691e2e2598a3f8a5abd895656"
+      },
+      {
+        "path": "src/data/mathPractice/pilot.zh.ts",
+        "bytes": 14814,
+        "sha256": "8eb9d9aa902422c32a3eedebf7f582044d8f58a3121997562541054885419464"
+      },
+      {
+        "path": "src/data/mathPractice/presentation.test.ts",
+        "bytes": 16483,
+        "sha256": "941ff21fb81210b09eae4c721c16b6bf044c1a8b01a5fd28048cba88bf6dd74e"
+      },
+      {
+        "path": "src/data/mathPractice/presentation.ts",
+        "bytes": 70428,
+        "sha256": "e45092b14647043dfc9ad16345156c5a6d39fa89591446bbd04067d68a5f8e49"
+      },
+      {
+        "path": "src/data/mathPractice/proofsBatchC.ts",
+        "bytes": 86194,
+        "sha256": "a84c7cb27e7f5cad96b220681158f5d5e0fe4035d1111b32c8e8a8ca6a852479"
+      },
+      {
+        "path": "src/data/mathPractice/proofsBatchC.zh.ts",
+        "bytes": 79048,
+        "sha256": "61ac81c61a9cda6abcc552c8d137577da34cbc64f49bf2e0b49c53049908c7e8"
+      },
+      {
+        "path": "src/data/mathPractice/propositionsBatchB.ts",
+        "bytes": 155453,
+        "sha256": "f8d77db1c5e9aecf6d32a99e75971b5f17c53448f56775c1f14d0132e1f09fda"
+      },
+      {
+        "path": "src/data/mathPractice/propositionsBatchB.zh.ts",
+        "bytes": 141869,
+        "sha256": "dd51f35449c79b4463938aed13add041c7c1fbad264c183b2fd22dd00198fe80"
+      },
+      {
+        "path": "src/data/mathPractice/setsBatchA.ts",
+        "bytes": 54642,
+        "sha256": "9e255753d33605d3ed55015d19822ecaa269874e5bb826f930748b83c1f14a65"
+      },
+      {
+        "path": "src/data/mathPractice/setsBatchA.zh.ts",
+        "bytes": 35937,
+        "sha256": "267a7dd3877589be8a0adbd0f4ee62ed0cc75266a49ce53f2018ac9eeee27301"
+      },
+      {
+        "path": "src/data/mathPractice/source.ts",
+        "bytes": 1665,
+        "sha256": "276afe8af930b54dcf184de133308c364705b1f26d62f6f8bf6793ead8bc11c1"
+      },
+      {
+        "path": "src/data/mathPracticeTaxonomy.test.ts",
+        "bytes": 4193,
+        "sha256": "ab06874303dba018e4900afd28923801588a1695c7a481b1852811d72806f444"
+      },
+      {
+        "path": "src/data/mathPracticeTaxonomy.ts",
+        "bytes": 5813,
+        "sha256": "44a63f317e71726d046845893e8025a128f2729495edf6eff281751cb3e1c390"
+      },
+      {
+        "path": "src/data/physicsTaxonomy.test.ts",
+        "bytes": 1553,
+        "sha256": "3f6cb3ae6da3ca9f6ad1ec90af0206e9542c28b3fb67c4b1ae37c7f37b0059de"
+      },
+      {
+        "path": "src/data/physicsTaxonomy.ts",
+        "bytes": 5761,
+        "sha256": "eb0718f03950614b3054f9d1a4a23ae1e8a34ab740001bff50a475b78ab0e703"
+      },
+      {
+        "path": "src/data/questionCatalog.test.ts",
+        "bytes": 3238,
+        "sha256": "8d57c138865d8d724eaf24d76da40f13eb85ddd425f65d8288ba59284c1c77e7"
+      },
+      {
+        "path": "src/data/questionCatalog.zh.test.ts",
+        "bytes": 4116,
+        "sha256": "0fb13eac60433b186b3df239ca7f99ba65a09558626744dfb20817365080231c"
+      },
+      {
+        "path": "src/data/questions.ts",
+        "bytes": 39110,
+        "sha256": "94ca32bc8b118223f17648f785c33c2318349658e4aabacb750ddde6a9c303bb"
+      },
+      {
+        "path": "src/data/questions.zh.ts",
+        "bytes": 36204,
+        "sha256": "4c87d06eb2044e3be8203fda815183a70cd08dcf4497d9cc1d6109883160b64e"
+      },
+      {
+        "path": "src/data/textbook/ch01/chapter1Architecture.test.ts",
+        "bytes": 1685,
+        "sha256": "211809bbcc9fe36ece3f484af566fac2b55cf5f34e1bc6a3848eb9eb7a784c73"
+      },
+      {
+        "path": "src/data/textbook/ch01/chapter1Architecture.ts",
+        "bytes": 4169,
+        "sha256": "4718f7e9370fa156279849d1ea4b5fbac7c32a5a39134a416fc2ec7e24f553dc"
+      },
+      {
+        "path": "src/data/textbook/ch01/chapter1Continuous.ts",
+        "bytes": 15470,
+        "sha256": "fff2fd6b31a5aa6ebf37af3b34f89aa0b18d72d1223c5f085d5c0086a219464a"
+      },
+      {
+        "path": "src/data/textbook/chapterCatalog.test.ts",
+        "bytes": 1364,
+        "sha256": "3d1f30c87b3eb247abc9c453fb5579c0351df62ca2dea1e4109d320c38db967c"
+      },
+      {
+        "path": "src/data/textbook/chapterCatalog.ts",
+        "bytes": 3714,
+        "sha256": "624d6b9a4ce98d82d2562e62bea890e48f672e1ba6489330bfe4a5fc7992fd1b"
+      },
+      {
+        "path": "src/data/textbook/index.ts",
+        "bytes": 202,
+        "sha256": "ec62e0595fb68ead0da7d440b273ad185e28461ac0938dd83b7ddb5ce2b75df3"
+      },
+      {
+        "path": "src/data/textbook/math/function/functionConditionsLesson.test.ts",
+        "bytes": 5776,
+        "sha256": "fd411e01ce03fc0fd173ea0ee29539ef94cbe1753c5d540b81f6dd2d12ef3409"
+      },
+      {
+        "path": "src/data/textbook/math/function/functionConditionsLesson.ts",
+        "bytes": 14960,
+        "sha256": "cd060b7fb832ff7ce1d0b9fdbbba29cab21f89b9c25ed9e88c8c086ee84c03b5"
+      },
+      {
+        "path": "src/data/textbook/math/index.ts",
+        "bytes": 1987,
+        "sha256": "6ab6d6a6e18ac07a58fa94c1d4a35032d41fa9ffbe04a584f9ca8d2fbb799a03"
+      },
+      {
+        "path": "src/data/textbook/math/mathCatalog.test.ts",
+        "bytes": 11421,
+        "sha256": "3884d2c87120e7e43b88e64499a497926c04b96ff52fc37013c696aecc3294cb"
+      },
+      {
+        "path": "src/data/textbook/math/mathCatalog.ts",
+        "bytes": 7153,
+        "sha256": "3e89a3851bc8bfdf27d981307750f646f91724802e25af1a46d35beba46c48c6"
+      },
+      {
+        "path": "src/data/textbook/math/mathFigureAssets.test.ts",
+        "bytes": 2022,
+        "sha256": "1fa90e6b5268d5d830b8c02e727f770eb3178931034719936d65e5442ccd4fef"
+      },
+      {
+        "path": "src/data/textbook/math/mathFrontmatterLeak.test.ts",
+        "bytes": 1476,
+        "sha256": "1371d642866eb946d3f27cac1f66683e8ecd9cc6fa88d31516963eece01954ba"
+      },
+      {
+        "path": "src/data/textbook/math/mathReviewIntegrity.test.ts",
+        "bytes": 6585,
+        "sha256": "d9e5b036ab27dc2409964540242812d4eedcea5534f46f9de12712c9a9e73877"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/developmentFeedback.ts",
+        "bytes": 5662,
+        "sha256": "258ad73d0ed3887cbb032b9d3d281f7ce5358126ff1b09400ff84a0b3f74e8da"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/developmentLessons.test.ts",
+        "bytes": 5536,
+        "sha256": "570a4d9d74aec0b05fbd44410802935fe25ae2dd5ac6a22aa5f3ed35bbb17881"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/firstSectionRefinements.test.tsx",
+        "bytes": 32308,
+        "sha256": "0df3068e197a600360a995a75b8068c56074b71a4e05caa91591ad1a68efe902"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/firstSectionTeaching.json",
+        "bytes": 664820,
+        "sha256": "a447cb62b4640726efe61a773c7cecf1901516b32821d2ee1d8ee1d9fe3b5e70"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/firstSectionTeaching.test.tsx",
+        "bytes": 8449,
+        "sha256": "7365bca65f3c1a1c39064cbbe62108f6943675a9c4084126ad0a4e911faca8f9"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/firstSectionTeaching.ts",
+        "bytes": 2277,
+        "sha256": "49cf6a1a8e82d8546d17ed63478d81ee9739a225dce7b0b1e06094765de6d127"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/firstThemeDeepening.json",
+        "bytes": 13572,
+        "sha256": "b7ac32c2fb0cd257b860696ed92286df2ef35dfccbd7d27406f279c74d41c9cd"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/firstThemeDerivations.json",
+        "bytes": 22930,
+        "sha256": "f033273c9b9e3009f76201e194529e0ae80ccca75dd60a5d3fc64cdc63f05cc3"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/firstThemeR2.test.ts",
+        "bytes": 2605,
+        "sha256": "65859e7bfb072a94ca5bb9b1d36f28d43a3a2c6435f958d0d0017dd6c6fa12b6"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/firstThemeRepair.json",
+        "bytes": 69514,
+        "sha256": "377196cd30fe4b164a652fc6837a37ecd252118d516c25b6f86054d6a9955f91"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/firstThemeRepair.test.ts",
+        "bytes": 5111,
+        "sha256": "0a1c9a206b69c681b201ed4ba64a92857e9345dc53a8ebc345eab5ec02be83ed"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/firstThemeRepair.ts",
+        "bytes": 5510,
+        "sha256": "46ffb00ebab657c9d2435136e4d838b79a3eadfad45526d677d71e072bdd5a3d"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n0106ReadingLayout.json",
+        "bytes": 60245,
+        "sha256": "9873bce148e339c3a48e4ba9d5ca440cd834334c96890da9e839137a7248b7f7"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n0106SemanticDisplay.json",
+        "bytes": 117064,
+        "sha256": "a745bb1d8d4b5f3ecc404c8417a935a39a7358a01df8fc34f593f0aae4baf4cb"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n01Lesson.test.ts",
+        "bytes": 6922,
+        "sha256": "d8e243e904bd54b842648ca07576b233a178caf7bc044c0153fbfa01e7e59677"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n01Lesson.ts",
+        "bytes": 16481,
+        "sha256": "3528d887f4723f2413cb11fa77aac799023fbabd88784f5fb0f08c421a02ce4b"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n01Teaching.test.tsx",
+        "bytes": 5141,
+        "sha256": "4847548e620a93eadad115547a4a212acefb59c60533da0f2b70867594818a0d"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n01Teaching.ts",
+        "bytes": 11079,
+        "sha256": "929ffe363f81aa69c2328175ef338ab2c1529e61fb57a9ff26555e54d5d6ade5"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n02Lesson.ts",
+        "bytes": 12755,
+        "sha256": "92d6aeb00449e051d420f9b19a4cf2ae8c8f143dad8a8be81e9675f9fdbcacb8"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n02ZeroTerm.test.ts",
+        "bytes": 3770,
+        "sha256": "9dd2601fd05e6d51d5e0ce13a84b429e765596618dc9f9069397fab995c6b541"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n03Lesson.ts",
+        "bytes": 14304,
+        "sha256": "b53f67a90a44660146549dd647a5546a55af1927a160735b37e3cc074b948651"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n04BatchSupplement.ts",
+        "bytes": 10824,
+        "sha256": "436f1a4ce232be3f09be2f6e618f53b3d1f53d84381a216ba5a6443ad8f99752"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n04Lesson.test.ts",
+        "bytes": 4392,
+        "sha256": "59990923923a7ed3ac654ee579200d4658e9ebb0bd00c806a9d52b1eaa0eb173"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n04Lesson.ts",
+        "bytes": 6555,
+        "sha256": "f866b9ec89cf53200a6ebe0b1f6de83556717661e89a9ec467d1f1c7a68e6a96"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n05Lesson.ts",
+        "bytes": 12532,
+        "sha256": "5784b497b7c54ca3de64ded66b78126400b600e31c966d2c23466278fafa40cb"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n06Lesson.ts",
+        "bytes": 10221,
+        "sha256": "c29c10ab6e1e9b10a31777395bf0b84c1c940a2ebd49c3b9dc96c5ed7bb8d79b"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n07Authored.json",
+        "bytes": 564629,
+        "sha256": "8a8338889abc9df39d19283075c149ee0c4dc6308cb708d0e86fbef47f76b007"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n07Integration.test.ts",
+        "bytes": 3342,
+        "sha256": "accbee5a27ff534640a49ec5ca271a19e480dd709757a084c134346c7f6cebb0"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n07LegacyLesson.ts",
+        "bytes": 9864,
+        "sha256": "5e87d3e8b8cd751502da88976361eeea9a7fdf903402ece35e56f578ea12b9a9"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n07Lesson.ts",
+        "bytes": 672,
+        "sha256": "4f321c8efc3cd661d359d53e031a7be5fcc3e5a56dcda57e08e932132151ab8c"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08ActiveVersion.json",
+        "bytes": 20,
+        "sha256": "a5d754a9411eb3f7cb366ab37b2aed781b9ee786fc7d18a4a935b483312f7878"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08Authored.json",
+        "bytes": 383252,
+        "sha256": "80c917d3c2de34b9111e11f57fb02272d98ab02c0677a2fb30c5ae4dad60e142"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08Construction.json",
+        "bytes": 30896,
+        "sha256": "c29bc81b85878842b6031715201f07e3d73a260c6f2905ce2206fd78932fd298"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08ConstructionPresentation.json",
+        "bytes": 147944,
+        "sha256": "f4ed774410210eef2d8f2a58c9275528ed8bb3863ba4d0bf43f15cdda110a4e3"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08ConstructionPresentationR7.json",
+        "bytes": 448066,
+        "sha256": "a417e71181a6222a33eaf3ee3ec6b28a27b661983b3bc10fcd65db57738b7f34"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08ConstructionR7.json",
+        "bytes": 106199,
+        "sha256": "cff9d0ca0aff9784904094221b05feffc98d48c6ef108a995741143745ea107c"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08Layout.json",
+        "bytes": 19768,
+        "sha256": "d5741ef205507deb4558de4e8987877bad0a7b65a0c8d4584d75200c4f6e6ad8"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08LayoutR7.json",
+        "bytes": 74928,
+        "sha256": "093901deae13eced76148965d09b0662a416a2d043247822d4c6b11fd4c99f7f"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08Lesson.ts",
+        "bytes": 831,
+        "sha256": "4fbd4d0fea5bc88c8b30538bc3702c5910dd967b8eb2d99800299d68f85ac529"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08PresentationPolicy.json",
+        "bytes": 166,
+        "sha256": "9ac0392f72b24e3b2a11787475dacc99d097abb4d9473de7e9e01664c86063e5"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08Revision5.json",
+        "bytes": 426254,
+        "sha256": "2ff0e38d4d081a3dc9f1912cd6b6a0ebe395fd9cb8afd6bd8fab2f2778a862e5"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08Revision6.json",
+        "bytes": 464014,
+        "sha256": "0abf54fc442aaa80894f41c15210cd6e25d7ebc6038389574324894dbedd3ea6"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08Revision7.json",
+        "bytes": 533032,
+        "sha256": "affee5f8d482cca567e88c94e03b2c6746892131bdfb54354bb6c688e26d112c"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08Transformation.json",
+        "bytes": 38990,
+        "sha256": "1d919ff71018cdb8d65f1ad72097844cf4d795babfac966618137548dbf9d231"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n08TransformationR7.json",
+        "bytes": 294058,
+        "sha256": "3189092dec720125a43541dcf1c6d08725ff6b7619d4eb95312ac7ab8c64687c"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n0910CandidatePins.json",
+        "bytes": 1086,
+        "sha256": "0677fcfcaabde5b4efb55ec51945377dd8b76f0fdeb6e101330454036ac345a2"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n0910Ux05Migration.json",
+        "bytes": 5985,
+        "sha256": "87b845986a50202926dfe5ce94b08d17539df57809090dd6bce455282824034a"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n0910Ux06Migration.json",
+        "bytes": 8854,
+        "sha256": "07fb35c0a53b78dd7e922eb18eff2bf146e47b08e7f9d9ce5442fd24208677f9"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09Atomicity.test.ts",
+        "bytes": 5267,
+        "sha256": "a57bc05e865507c2e2a7b531d652a4f521d151e9a913c3e158455868d91c59af"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09Authored.json",
+        "bytes": 456633,
+        "sha256": "86733957a6b748b9e2d2609a0b95e1a3c765a8d82397dfbf27837d834539ad95"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09ConstructionCompiled.json",
+        "bytes": 654915,
+        "sha256": "62babe0c9bfc4e47d920fbd6abe09f55d7b0b9b5bd51afdfd9f8a0dd5e0a106d"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09ConstructionCompiledR4.json",
+        "bytes": 494385,
+        "sha256": "b36753fa12a5aca2523f510075918694db8b0afc1aa35bad646477f45f9015bb"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09ConstructionCompiledR5.json",
+        "bytes": 537828,
+        "sha256": "c9a881c4d4a27dfc9ebcd218fa25aeb094d02486d5cc4da3bcedae099f6fc05b"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09ConstructionCompiledR6.json",
+        "bytes": 586738,
+        "sha256": "5b9db2503a303bab5a1c230bafc23d5d133ce3e641cb85c1a93940d5a174e7b2"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09ConstructionCompiledR7.json",
+        "bytes": 565748,
+        "sha256": "3e5d6899e66522a039ee27247cd7771fda8e73d6101c613f17afa7b5bfb12b49"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09ConstructionCompiledR8.json",
+        "bytes": 568228,
+        "sha256": "d0820e4d7d795d9c16bde659fe1b58105f0cb364760d5352dd1e87f654a4dcb3"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09ConstructionCompiledR9.json",
+        "bytes": 613407,
+        "sha256": "02f91d500fe6dd11f4299f48da288027929eb6ee4ba9f2bc5d3bf57bd5d6d3b6"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09Lesson.ts",
+        "bytes": 616,
+        "sha256": "5bc12dd31704c8344bf34893f503848370e10885051aaf240d6b4d6c56568269"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09Revision10.json",
+        "bytes": 13809,
+        "sha256": "ea13f2216af7b7bf12160b1b3a06a21cd4e06067a19e1b8b6b978589c4db3cf1"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09Revision4.json",
+        "bytes": 10939,
+        "sha256": "23f39e6adf716a8d41c59781d9f6a7ace92d73ed4fd2db332eadeb29082299c5"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09Revision5.json",
+        "bytes": 12246,
+        "sha256": "d517c524d835149c504188228b3da6f898abc60e597828b42d2807a29b436fe8"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09Revision6.json",
+        "bytes": 12917,
+        "sha256": "3f67709cf8939d63aa806fb4559399d8b6083edfb4bbdc4e5c94099d70fc37ee"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09Revision7.json",
+        "bytes": 12522,
+        "sha256": "d815669d0e984afb4bddec119e007058736d0efc890f6ce4f1910172b280fdcf"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09Revision8.json",
+        "bytes": 12066,
+        "sha256": "e5c39dd71989ab5a3bf787ac60f508750084e8d9619ced3d54a0ba8bc9be2962"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n09Revision9.json",
+        "bytes": 12938,
+        "sha256": "5623ac05cad9902b7079a3295fa9e1c2a0369f252886b37ece35b3be6783b90a"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10Authored.json",
+        "bytes": 498108,
+        "sha256": "819cc0b981419e19381f7c8ab14b1501760a830be0d433ce8f1fe6cb3c619e62"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10ConstructionCompiled.json",
+        "bytes": 680663,
+        "sha256": "facd768ca7aa6df88ef98288838bb9e1e2e9b2eedc0a991a4c1a252ed9bc643b"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10ConstructionCompiledPilotR4.json",
+        "bytes": 535050,
+        "sha256": "0152153cf8f11d38ab099003b655527e151a0a403cb5e967138a51d73b1c9ecb"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10ConstructionCompiledR3.json",
+        "bytes": 518000,
+        "sha256": "b271f90586aa4c5e83dc9bcdc9e3752a5cb244c62a064d4aa2a713760293f94d"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10ConstructionCompiledR4.json",
+        "bytes": 604300,
+        "sha256": "969b3fe063f8ea21f35904812d06b1fd4842961912077811377bb384f92cd41e"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10ConstructionCompiledR5.json",
+        "bytes": 601852,
+        "sha256": "ec66a8247aeeab32684e92868db78a2fff346fb286669a974646c76c0ad75f71"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10Lesson.ts",
+        "bytes": 581,
+        "sha256": "18a455f909ba32c1ab201ec2948c5f9857149335e83a73dfe2af6b70030e83c0"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10Revision3.json",
+        "bytes": 12400,
+        "sha256": "94ccedea4eab1288f6ae0d29be55fe33c37bf4c67a2302c767b9417dfa545114"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10Revision4.json",
+        "bytes": 14682,
+        "sha256": "7b36a44d76ba627a192cdcbae3751715a6c628d6a1d2ba94d2bc87a6e7f1d9a2"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10Revision5.json",
+        "bytes": 14503,
+        "sha256": "29be27d2115894da8265b08c07b5ef46524b8856c17608c0b75055e8e0556487"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n10Revision6.json",
+        "bytes": 15777,
+        "sha256": "cb61a09fd27bfb877c0b85a99ae592860de448a3fe21aac37775de2a4429fba6"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n11Authored.json",
+        "bytes": 486012,
+        "sha256": "3465df01e4d764a6aae14742b370804494450055205c968685715c9157cb10fe"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n11Lesson.ts",
+        "bytes": 36628,
+        "sha256": "87113ee2c543ec3e6f566ed437bd2fc1898dd014aa8d2b791fea1fe0108f02f8"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n11Transformation.json",
+        "bytes": 18509,
+        "sha256": "906c4fef2e53a9a992fae5f82e7a7255a504215eeee19954f179d2fa902707a9"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n12Authored.json",
+        "bytes": 534992,
+        "sha256": "8ba070624e1e34804e836e652f049298a91625eadbf91881371fd354a5f74f7c"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n12DerivationIntegrity.test.ts",
+        "bytes": 9273,
+        "sha256": "3a02be7727323b89682bef0700b70ef91f263a36a5162cebbcebddbd547d761e"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n12Lesson.ts",
+        "bytes": 28149,
+        "sha256": "1995a7e611336f657e478d742eb0b7babaa32ea1f874c59b868dad5ba3437fd9"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n13Lesson.ts",
+        "bytes": 49606,
+        "sha256": "5d416e145f4f489709150aa539acb4eee8bfc33c404fa88b576626e82b7988e8"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/n14Lesson.ts",
+        "bytes": 114196,
+        "sha256": "e399e5547bebcc784e349b3e8d023d45617f99272bd1e5aad6005560de6abd2d"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/ne01Lesson.ts",
+        "bytes": 30303,
+        "sha256": "bc1fca4702bc0d47a81b437fa4209f1d192f6190bd1436a61fbed63b322afc06"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/ne02Authored.json",
+        "bytes": 342836,
+        "sha256": "cdd077c7d67a448f4341fdfca92c58f263f449caf80341ff5f77232a42755552"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/ne02Lesson.ts",
+        "bytes": 28039,
+        "sha256": "be1a77360bb18a86915f08460f56ed2a16be6c37cf139fc89119c4b4ced7ab39"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/newBatchCoverage.test.ts",
+        "bytes": 56251,
+        "sha256": "e5cac5c3bc9dc716c1720b4e4b263b6b4b1d0489999f92ae4b8ce9aa60997190"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/newBatchGuidedSteps.ts",
+        "bytes": 3607,
+        "sha256": "501efef29948458d78c7665695c59d707ca67291daab372fa16efb5d8f15ef72"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/numbersNextBatch.test.ts",
+        "bytes": 8830,
+        "sha256": "6f9e54a60f1bc821c8735e6aa4eafbc939c77353de91663500937fedf7c793e1"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/numbersPilots.test.ts",
+        "bytes": 11417,
+        "sha256": "6d51d62293023bcf718e572dd8b3d02b5c89997925a8f14d4bcbbc6ecdb3fa8c"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/r3LocalTokens.test.ts",
+        "bytes": 5883,
+        "sha256": "f9717f85f5fe56511f223b62eba840f62cf0ff0c63edfaa9393188c4af4641fc"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/reviewLessonHelpers.ts",
+        "bytes": 1405,
+        "sha256": "d731ae26a7cad1460e28ce5040be784534dcdcf7cf9b6b759210deff75f22b18"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath017P007.test.ts",
+        "bytes": 5282,
+        "sha256": "cb253f7f847e89c3e860f773f23a07a3f08925dc0d3f8cb4d374a98715d160ab"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath017P008.test.ts",
+        "bytes": 5402,
+        "sha256": "3782a3065a5f601b8a99b16ac970662820a036d0b467f9d66bfc280a4183de41"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath017ProseIntegration.test.ts",
+        "bytes": 6674,
+        "sha256": "5c200bb393955406cb83a897337c06597b6f5c7f4117f508648d611fd954b01d"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath018P001.test.ts",
+        "bytes": 5494,
+        "sha256": "c7ee88c4ca7fcd110cf00bdf8f01d7351be6b3da52a4c9c58f54b6c06df6d66c"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath019P001.test.ts",
+        "bytes": 5837,
+        "sha256": "bf0445b04e4a54c2703f9e3e2a091685d9a33097da75536a5f511679f758d3f3"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath020P001.test.ts",
+        "bytes": 6794,
+        "sha256": "93d76bc1079ac31431e1951d1f21224ea8402a240003d76f39df9827654150f8"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath022P001.test.ts",
+        "bytes": 7883,
+        "sha256": "cc2320006230d69518aaf96f10ff44670b3371742778a3b9bbe01ec04e12e5b2"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath023StageA.test.ts",
+        "bytes": 6214,
+        "sha256": "07bfa2d1927b54d92a211ff92818d4edc5c4c049ba6752394845e6dc7686c188"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath023StageB.test.ts",
+        "bytes": 9288,
+        "sha256": "a372cde6431b0f272330e87c7b39aa65335e34c715dc4e0537a96aa5a8a49105"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath024N05Q18.test.ts",
+        "bytes": 3340,
+        "sha256": "0e23f88b3a5e4a7a097b8c3a16ab84b027fee5d2305747550f0f8701329aef4f"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath025N05Q11.test.ts",
+        "bytes": 3047,
+        "sha256": "b44dc5149b43359f3eebeeda534c5dc5a61856378e88421b4bcd305237cef4e7"
+      },
+      {
+        "path": "src/data/textbook/math/numbers/wMath026N06Q12.test.ts",
+        "bytes": 4118,
+        "sha256": "bae0c5b99c3beb00025d0560a755b3d1e0ed0e902a931b53e45fdffc082245fc"
+      },
+      {
+        "path": "src/data/textbook/math/presentation.test.ts",
+        "bytes": 4959,
+        "sha256": "03bc9f9580f361c8bc7f8e3f4d192e853fe679782e1adaec347ad17ca40e76f8"
+      },
+      {
+        "path": "src/data/textbook/math/presentation.ts",
+        "bytes": 16121,
+        "sha256": "8a72d6e289cebdd7480a360043534dfa1e9ac91f9ad1c0ced0acbfd26495abd4"
+      },
+      {
+        "path": "src/data/textbook/math/proposition/propositionProofLesson.test.ts",
+        "bytes": 12039,
+        "sha256": "7e324a56c0a2fc0f6a733b965e2aab4bf2c238107e4c8affb80ff01254946125"
+      },
+      {
+        "path": "src/data/textbook/math/proposition/propositionProofLesson.ts",
+        "bytes": 31623,
+        "sha256": "cb3bc0126e410e6459b6a7fe77641cdd8bcc4700d9d93588de090c4d4d37ea42"
+      },
+      {
+        "path": "src/data/textbook/math/proposition/propositionReadingLesson.test.ts",
+        "bytes": 15436,
+        "sha256": "78744ac500ed6c937edcbabacbad4f3c1051e2a7e9b251b250b056111b010b30"
+      },
+      {
+        "path": "src/data/textbook/math/proposition/propositionReadingLesson.ts",
+        "bytes": 32277,
+        "sha256": "9932b6655ee187ec86f02cd5aa771993d2acb90b29d81eb81871a316119ec4ac"
+      },
+      {
+        "path": "src/data/textbook/math/proposition/quantifierLesson.test.ts",
+        "bytes": 11566,
+        "sha256": "3a773382f4d3d417b17b097ac736a1f8edd4b30782988caf4b6984528da62273"
+      },
+      {
+        "path": "src/data/textbook/math/proposition/quantifierLesson.ts",
+        "bytes": 18863,
+        "sha256": "03fc6598d2d163a5e59ad362a4ffb39acbd579975de6236d1e6213e6babe6537"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Lesson.test.tsx",
+        "bytes": 40637,
+        "sha256": "fed816b795617f3a7bbdf496bfd09234633eee049a5399eb0fe87d945e209af8"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Lesson.ts",
+        "bytes": 1712,
+        "sha256": "4b5acabff8ba18bfab170324809e796de7f988883a9957d29f6051974d0b978e"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Presentation.json",
+        "bytes": 26322,
+        "sha256": "11301e7ac492231bee0608d8c804fd194c377525fc68ca9aa030006e3632c1fc"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01ReadingPresentation.json",
+        "bytes": 832182,
+        "sha256": "1c0914d502cedbc3d5d543fdd9b01afa8fe8fcb3a46850ee0a7ae331a4af8349"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Revision2Archive.json",
+        "bytes": 575890,
+        "sha256": "23b1830e3161ca2130e1dfe538fbf28cc5f60b3f3898d0c7f2af2d42b0f92856"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Revision4.ts",
+        "bytes": 1881,
+        "sha256": "eb9e7ad4a70b03c7e83a0d393a822dc5084896d9a5754654e72eb8c38e04f1d5"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Revision4Design.ts",
+        "bytes": 13456,
+        "sha256": "218a4d81b5cf8c2bbde1ad8e6dcca8f153402ba73bd3989c7a3c16b35351deb5"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Revision5.ts",
+        "bytes": 2753,
+        "sha256": "516859675e03cb0fd93792e2c4d2f15bef2174bc5e9269abed536d97b3e9f755"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Revision5Design.ts",
+        "bytes": 13212,
+        "sha256": "ef9ea079ac35a99d35b59cd84ceb1a53da0f4787df53cbfd0553d248033fe3af"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Revision5Prompts.test.ts",
+        "bytes": 1182,
+        "sha256": "c4e4a02701bd940ce182c3114b824308232c159e82bef1f2c07497b0d3b2d717"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Revision5Prompts.ts",
+        "bytes": 3235,
+        "sha256": "21019eaaadfefe34be88482bdae9767b64d21b9cdad687dad2f304f657d6e7bf"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Revision5Results.test.ts",
+        "bytes": 1723,
+        "sha256": "64d1114d093d57a5831770b4719450d79bdade3828fbcda0e1bacb0c01b4ccb2"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Revision5Results.ts",
+        "bytes": 1492,
+        "sha256": "5683b82162c0ed1b6bfb61b828efa70c12f993185f81582ff0fc5d2564b4a214"
+      },
+      {
+        "path": "src/data/textbook/math/quadratic/qf01Unit.json",
+        "bytes": 93080,
+        "sha256": "36ecc2dca63b664f67337134b491b2377ad32d28b6f0c02b7500f4b7561d2e2e"
+      },
+      {
+        "path": "src/data/textbook/math/set/setLesson.test.ts",
+        "bytes": 18540,
+        "sha256": "c3240b7dcfb7a849e681bee6edcb1ad855d9430d330996d3a5b4292e443b5574"
+      },
+      {
+        "path": "src/data/textbook/math/set/setLesson.ts",
+        "bytes": 43613,
+        "sha256": "5e0d51509136a133b96996686e93a1b06b6339ea176a69af4d45c584ae51ed24"
+      },
+      {
+        "path": "src/data/textbook/math/set/setOutsideSlice.ts",
+        "bytes": 28609,
+        "sha256": "da86d0433b0180153222d674c577040b33692cc1f0d73fe19da6146c65896307"
+      },
+      {
+        "path": "src/data/textbook/math/set/setRealLineSlice.ts",
+        "bytes": 16020,
+        "sha256": "405ac320cec779ad2b5886f6d560ceaf91200b9033006e6b09d3061288e9562e"
+      },
+      {
+        "path": "src/data/textbook/math/typesetting.json",
+        "bytes": 12550,
+        "sha256": "88365d0c9148c3e4c4ac5628f5126c20c60a1584d035bbdd54156f1b4ca12067"
+      },
+      {
+        "path": "src/data/textbook/math/typesetting.ts",
+        "bytes": 799,
+        "sha256": "e1c38eb1c6fbf831ee0f4e6448a0962fc770a255606af80661cd2e7037c4e603"
+      },
+      {
+        "path": "src/data/textbookFigureAssets.test.ts",
+        "bytes": 6296,
+        "sha256": "86641f1b339d26849239cf974847d04cdf79ac92059e17b2ce7f396f7e67f0b3"
+      },
+      {
+        "path": "src/data/textbookPracticeQuestions.test.ts",
+        "bytes": 565,
+        "sha256": "cac75ef816fd0e0a917dd58fd079958a39e4f18a98b83c4b153a18759d3d44d4"
+      },
+      {
+        "path": "src/data/textbookPracticeQuestions.ts",
+        "bytes": 14313,
+        "sha256": "8017ee38563a42faf0c089a43a1fc6c400bda3fe8392981cdfa57be8c29c1c77"
+      },
+      {
+        "path": "src/data/textbookUnits.test.ts",
+        "bytes": 24225,
+        "sha256": "bd385b58b8740bbe88930e666cfa0c15486e3c0d702f0d75fbe1339d3979c2b3"
+      },
+      {
+        "path": "src/data/textbookUnits.ts",
+        "bytes": 156,
+        "sha256": "74910c3539941a10665babfaa93abca17b42525c758943de053fcdd797b4e3b2"
+      },
+      {
+        "path": "src/domain/analytics.test.ts",
+        "bytes": 2885,
+        "sha256": "6e9b425014aee521d0d9a026b05045ba1de3b327ed0c6a496b05dfc1f9b41f4c"
+      },
+      {
+        "path": "src/domain/analytics.ts",
+        "bytes": 8648,
+        "sha256": "dde09348c08c7eb643d4c3c50dbb967c993d46886e8cac3045283b5c881592c7"
+      },
+      {
+        "path": "src/domain/attempts.ts",
+        "bytes": 1861,
+        "sha256": "7a242076a1f39fed0a50887d88cd8c81e73b80b8ec640fb49291e6a80803a841"
+      },
+      {
+        "path": "src/domain/compiledNestedLesson.ts",
+        "bytes": 6789,
+        "sha256": "a2c64fef736e78e0f12df3c50fe2d8c710b83e0b9cfa96f6f1f8d819a453054d"
+      },
+      {
+        "path": "src/domain/constructionProgress.test.ts",
+        "bytes": 10806,
+        "sha256": "1492507645ff473b1a6395333197db61022296ed1c3b3f9a3ba3aba056f9506f"
+      },
+      {
+        "path": "src/domain/constructionProgress.ts",
+        "bytes": 3505,
+        "sha256": "f938fca381e2bbe3a0ce4e96ba9e98af26bd374edd89a2a7252a17f0329fe8d7"
+      },
+      {
+        "path": "src/domain/constructionProgressV2.test.ts",
+        "bytes": 4719,
+        "sha256": "e0882e93b35157a766d3140304d29f4b505da9cccdb6e38bef276e3e3f60f1c8"
+      },
+      {
+        "path": "src/domain/constructionProgressV2.ts",
+        "bytes": 1519,
+        "sha256": "ee6e2bd16a27fcacbdae1a7e0bfb392949281f55420f532dcf57a5608a185e9d"
+      },
+      {
+        "path": "src/domain/constructionReading.ts",
+        "bytes": 15329,
+        "sha256": "6bebc74adc0029106afa4d17e9be60b16bb6b0fd29a0e6c27fda1add16ea2e3d"
+      },
+      {
+        "path": "src/domain/constructionReadingV2.ts",
+        "bytes": 3067,
+        "sha256": "c77fbd23b7c2d94eb6fab96c421c5e4c04cd57c73772686e076a7b6b0ebc3874"
+      },
+      {
+        "path": "src/domain/learning.test.ts",
+        "bytes": 2702,
+        "sha256": "e50c768790ea771dc524383c07b4fa4e9797c271684ee0dbf5cdc1f40e4153bf"
+      },
+      {
+        "path": "src/domain/learning.ts",
+        "bytes": 4751,
+        "sha256": "50ea9c7933ae0fbdefa85395c8d2427c6fe25ca732da46d8cc5f69fc9b4178b4"
+      },
+      {
+        "path": "src/domain/mathFractionDisplay.ts",
+        "bytes": 548,
+        "sha256": "dd691d2f546a048a8425066925bf52e260bc7bcc77c26a07cc6e4c08736ee653"
+      },
+      {
+        "path": "src/domain/n12CostDisplay.ts",
+        "bytes": 674,
+        "sha256": "25e1acbad119fcd34ff551222d997ecfad952501ed36cf81a5667dead4f402c4"
+      },
+      {
+        "path": "src/domain/neDevelopmentDisplay.ts",
+        "bytes": 6185,
+        "sha256": "e4d15cad1218061f5cccc456e86462a644206fcc88c97ff86b19efaacb669616"
+      },
+      {
+        "path": "src/domain/nestedLesson.design.test.ts",
+        "bytes": 14573,
+        "sha256": "cf53a7761e3ab40017638f61ceb1f50590b6f240c4f3d49bb8861dffe6349062"
+      },
+      {
+        "path": "src/domain/nestedLesson.test.ts",
+        "bytes": 5648,
+        "sha256": "1960f4945166ddaa3ab1a85c5763808d24f74cd25b9ebae38439208b4f5d4caa"
+      },
+      {
+        "path": "src/domain/nestedLesson.ts",
+        "bytes": 12898,
+        "sha256": "090c6c7dd9a24173f5accb9aee48b8786e344933fc8555fe791494af5b919f09"
+      },
+      {
+        "path": "src/domain/nestedLesson.ux05.n10.test.ts",
+        "bytes": 4488,
+        "sha256": "95c04ce1e3684554aab716117298aa29c254e4557f615ded974052832e8cb471"
+      },
+      {
+        "path": "src/domain/nestedLesson.ux05.test.ts",
+        "bytes": 7751,
+        "sha256": "7a2cd7246502b86e63067e0a97f2e765be95845c1a28a80ce13cd1a6d7804a16"
+      },
+      {
+        "path": "src/domain/nestedLesson.ux05Full.test.ts",
+        "bytes": 10103,
+        "sha256": "30ee88133dce82d36a888c69f6034e58bfa78cd1c08ce793069bf065e4dd14a5"
+      },
+      {
+        "path": "src/domain/nestedLesson.ux06Pilot.test.ts",
+        "bytes": 4495,
+        "sha256": "fdbcc268abc7c3e4f6bdb416c3e17f66f0fada1c9782321b612091ef3cc0e8f3"
+      },
+      {
+        "path": "src/domain/nestedLessonStorage.test.ts",
+        "bytes": 4285,
+        "sha256": "51a70316fac1ca54f1533d2fb3c57adfb564de981f489ab0bf8018d877128443"
+      },
+      {
+        "path": "src/domain/nestedLessonStorage.ts",
+        "bytes": 4743,
+        "sha256": "892b205b7f3f47fbca1a3c13cff98fbd42aadb32fe844329708fbb46a21099cc"
+      },
+      {
+        "path": "src/domain/nestedMigration.test.ts",
+        "bytes": 19831,
+        "sha256": "792bef4033ed80806f5145f9c3deacf87d7d4ce4bf35cb68ecbf5fff63bd73bf"
+      },
+      {
+        "path": "src/domain/nestedMigration.ts",
+        "bytes": 19273,
+        "sha256": "724acc2a1dfce7e3c2372b316071f9e77aba6e107a7d1284344d7ac13d36c5f4"
+      },
+      {
+        "path": "src/domain/nestedMigration.ux05Full.test.ts",
+        "bytes": 3963,
+        "sha256": "55a5862203872d3987c5787e8a627a7249ec20a179c15c40d96c918e1a412852"
+      },
+      {
+        "path": "src/domain/nestedMigration.ux06Full.test.ts",
+        "bytes": 3999,
+        "sha256": "f34f881a7114814a06f93e41039318767d5a0a2a0c39d78710de669c29c946e7"
+      },
+      {
+        "path": "src/domain/qf01Revision3Progress.test.ts",
+        "bytes": 4408,
+        "sha256": "99cb71e78b55ff3b90fbc5d2a733320b1b80ea8057ff3f1fb839cc864834686a"
+      },
+      {
+        "path": "src/domain/qf01Revision4Progress.test.ts",
+        "bytes": 4630,
+        "sha256": "daf00eab9334244d93ebeaee38edb4c9f3075b51b95f37b3fd28ad2dbcff0457"
+      },
+      {
+        "path": "src/domain/qf01Revision5Progress.test.ts",
+        "bytes": 13088,
+        "sha256": "f2f2c108cb2b5a472a931f0febb72c8dc1242a16a986ee55cb38bdee92545394"
+      },
+      {
+        "path": "src/domain/questionSchema.test.ts",
+        "bytes": 1781,
+        "sha256": "908d8e265caa8d49cd026262cad18c5fc30de8c445f9d43636f1cac35ffedf21"
+      },
+      {
+        "path": "src/domain/questionSchema.ts",
+        "bytes": 12070,
+        "sha256": "e696cb7ee6a52664b7724e20388e56550b130fac859eec4ac680f56883931afa"
+      },
+      {
+        "path": "src/domain/ranking.test.ts",
+        "bytes": 1051,
+        "sha256": "41b129a3092741a54a30352e812c3e68ebcaa8819d6a15bb955d8c13b64e2063"
+      },
+      {
+        "path": "src/domain/ranking.ts",
+        "bytes": 1373,
+        "sha256": "9f195dd92786c9b36965c31346a45e26b9c72bfc6a39e6c8519bf048e69ed9dc"
+      },
+      {
+        "path": "src/domain/readingSourceViews.test.ts",
+        "bytes": 7022,
+        "sha256": "7a2916a7afc966e7bf6b2b79769e7f751931c0630140acfe547a9ade539b5b9c"
+      },
+      {
+        "path": "src/domain/readingSourceViews.ts",
+        "bytes": 3423,
+        "sha256": "c838baec61ffad59a53d2fe3fcb334e2697239a9a3fb8b648f9ab5f866926a52"
+      },
+      {
+        "path": "src/domain/recommendation.test.ts",
+        "bytes": 1273,
+        "sha256": "bea87f5fb906711f05269c448a87abad3020c873973e8d5b3d181f9b1feef320"
+      },
+      {
+        "path": "src/domain/recommendation.ts",
+        "bytes": 1843,
+        "sha256": "f77ae9e819ced79c9419671ec582ee39efca427ae578fa5d10c751562e1080e3"
+      },
+      {
+        "path": "src/domain/scoring.test.ts",
+        "bytes": 1756,
+        "sha256": "49379ae1d8ee1ca02b6f48caeac74ffa4b802d4db01f56423434b2fa352acda5"
+      },
+      {
+        "path": "src/domain/scoring.ts",
+        "bytes": 3399,
+        "sha256": "e4b5f3d77ba7eb6449db0759eb0f4d08550befc0689d4dc167cb3b6eb50ac108"
+      },
+      {
+        "path": "src/domain/simulation.ts",
+        "bytes": 2289,
+        "sha256": "ac0e38fe3fa3dc3f96c61b32fb8e2d59a1a84d14097cfbe10b76914b850dbe27"
+      },
+      {
+        "path": "src/domain/solutionReading.ts",
+        "bytes": 2530,
+        "sha256": "c728f1e93b4381ab211810cc91a2dc417b6ab3c85f0d6e013ad142ea24a58cea"
+      },
+      {
+        "path": "src/domain/textbook.test.ts",
+        "bytes": 27878,
+        "sha256": "faa92ea02828665c6c8631a0e8b5dfc6fb236df595d51f29c09d1ef4f6789cb5"
+      },
+      {
+        "path": "src/domain/textbook.ts",
+        "bytes": 107490,
+        "sha256": "a56e8125aeaece8aa466e161a43f7824422a4a22ff35b85fede208138a62d34a"
+      },
+      {
+        "path": "src/domain/textbookDisplayLines.ts",
+        "bytes": 1833,
+        "sha256": "2b71182e1411b7297a2f0107c63df2ae224773165b70565c29ef7e1d7c5971df"
+      },
+      {
+        "path": "src/domain/textbookFormula.test.ts",
+        "bytes": 4439,
+        "sha256": "a1e5b50cb49bd84bd12a7a9e723a2637d2e70cb457101452886dd79523334ab3"
+      },
+      {
+        "path": "src/domain/textbookFormula.ts",
+        "bytes": 1601,
+        "sha256": "7318805290b04d139842d823f1b9e0f83fc72887138957725da221363a1d4945"
+      },
+      {
+        "path": "src/domain/textbookMath.test.ts",
+        "bytes": 12334,
+        "sha256": "27546493ede233d42c6ff5316f7c90874a7524e3347d69f64d32fb08aaf85735"
+      },
+      {
+        "path": "src/domain/textbookMath.ts",
+        "bytes": 6368,
+        "sha256": "6b240512377d64d37954cc5ea657d3338d04069a8f41fc36dcbd9c7e7e5c4f59"
+      },
+      {
+        "path": "src/domain/textbookNestedContract.test.ts",
+        "bytes": 9850,
+        "sha256": "6607e24957033f655956c298bd4a8035e3107e5972b00a23b161b7349efc07a1"
+      },
+      {
+        "path": "src/domain/textbookSchema.test.ts",
+        "bytes": 6035,
+        "sha256": "eb166869bd7840a3b2d3a216be1ad853762e456e7df8bd5e5707ef34335e6dcd"
+      },
+      {
+        "path": "src/domain/textbookSchema.ts",
+        "bytes": 17602,
+        "sha256": "a97764f177a1d5e5f2bcf643e56abff8d2ec399f593de30033f8493ac6dd3af3"
+      },
+      {
+        "path": "src/domain/transformationReading.ts",
+        "bytes": 25626,
+        "sha256": "3f81a3852d477b9da6d34f18f79442dbfcebbe1b4561e6b83af64e4669957774"
+      },
+      {
+        "path": "src/i18n/labels.ts",
+        "bytes": 2443,
+        "sha256": "9325245d75debaa3430384c5602156522622216b9531dd238cb335601536c4ef"
+      },
+      {
+        "path": "src/i18n/runtime.ts",
+        "bytes": 627,
+        "sha256": "28088b1dfda5b4a50b21f973919f9d9d1488037b8973447fcf51a9b9839d8890"
+      },
+      {
+        "path": "src/i18n/types.ts",
+        "bytes": 271,
+        "sha256": "d5e459cd9929d50ead7a4cb70212f7665d195c825e8d50407bece5e841cf4e35"
+      },
+      {
+        "path": "src/main.tsx",
+        "bytes": 1280,
+        "sha256": "28c1127d12d4e314f74651bf552a6c81e95efcce638ea6649623ba49691bd0dd"
+      },
+      {
+        "path": "src/pages/AnalysisDetailPage.tsx",
+        "bytes": 3805,
+        "sha256": "7defa42eb74301b801a7bfc49161db8df2875f215b49ff4246ae54ec7d67dbae"
+      },
+      {
+        "path": "src/pages/AnalysisPage.tsx",
+        "bytes": 5154,
+        "sha256": "d3c3b33bab28a80483a743928650ac9ce23a0d3b350d78f6905cd78b2c8cdb34"
+      },
+      {
+        "path": "src/pages/CatalogPreviewPage.tsx",
+        "bytes": 9168,
+        "sha256": "72d9c172d215e24a7002c106d56c352692962e246fa0e17cb7e9d00c91599516"
+      },
+      {
+        "path": "src/pages/HistoryPage.tsx",
+        "bytes": 3651,
+        "sha256": "939f3025b9eafadb5c129dd579d448ea22b9f9452f7a04c349e38e044fcfbf5b"
+      },
+      {
+        "path": "src/pages/LearningResultPage.tsx",
+        "bytes": 5640,
+        "sha256": "9a3c0c4e2beb67ead597611ee77e2eb4a23841cd714147f585f3be99aea41c43"
+      },
+      {
+        "path": "src/pages/LearningSessionPage.tsx",
+        "bytes": 20659,
+        "sha256": "01c723ad65a98baa861de08218bd5ee4a98c02e36565aa818ae8a300cf937858"
+      },
+      {
+        "path": "src/pages/LearningSetupPage.tsx",
+        "bytes": 33347,
+        "sha256": "e6d9b80ed1c5c6fa4b11c8d2ab584796e3e6aa2e5e7c92b1e2b7f3f59e98d892"
+      },
+      {
+        "path": "src/pages/MistakesPage.tsx",
+        "bytes": 3459,
+        "sha256": "16d79df0fdee02b3a592fdeb08e8350785527272414af465274739cabc623316"
+      },
+      {
+        "path": "src/pages/N08ArchivePage.tsx",
+        "bytes": 1379,
+        "sha256": "57298c78309fa7fc4db2b6b62186638937390af3588e11cf7e56c4a77297b955"
+      },
+      {
+        "path": "src/pages/N08Revision5Page.tsx",
+        "bytes": 1487,
+        "sha256": "239036128fca8d810f401efd60bab44362631638baef3636f554a6c39c96f52f"
+      },
+      {
+        "path": "src/pages/N08Revision6Page.tsx",
+        "bytes": 1454,
+        "sha256": "415a18f4a2a5c3fbcc7cb3b00f3ed0c7d3654814f80b7fe9337d529f8b8f5365"
+      },
+      {
+        "path": "src/pages/N0910ArchivePage.test.tsx",
+        "bytes": 9769,
+        "sha256": "5caf70aa2d34f284e95296232a52e5349de23761224a8b35a2f58969af93913c"
+      },
+      {
+        "path": "src/pages/N0910ArchivePage.tsx",
+        "bytes": 6279,
+        "sha256": "321b2b864c22a96eb842ab5dd9fccd60ec2bbde1a52e341678aaf6669e331d61"
+      },
+      {
+        "path": "src/pages/N0910ArchiveReset.test.tsx",
+        "bytes": 3013,
+        "sha256": "21f5208909f5244e2ca0e4f26e471ce8e327d3b3af59773c696e86bd9e065e07"
+      },
+      {
+        "path": "src/pages/N0910RevisionPage.tsx",
+        "bytes": 15282,
+        "sha256": "6753ea46ed117c6229c69a1751f301c3096275e24c912b98cadb8e7aed98f8f8"
+      },
+      {
+        "path": "src/pages/NotFoundPage.tsx",
+        "bytes": 715,
+        "sha256": "d20ba771e98d27214f2587af33a6c1f7388fca57ed051ec1f81f29fff540c082"
+      },
+      {
+        "path": "src/pages/PlaceholderPage.tsx",
+        "bytes": 1521,
+        "sha256": "3e0d09b8d790f331e56ee4f1ccf9057da9654103bcf7230ad088cf3c8c943219"
+      },
+      {
+        "path": "src/pages/ProblemsPage.tsx",
+        "bytes": 3427,
+        "sha256": "eb56db809af6e7573a8598ea6b451cf5fa33bc922b2f95c8ec2586361d7b5752"
+      },
+      {
+        "path": "src/pages/ProfilePage.tsx",
+        "bytes": 5405,
+        "sha256": "18ad044647c104d10c1d16e4f634db6e4a89a0eb54b26c23ee10b6b9de9e7702"
+      },
+      {
+        "path": "src/pages/RankingPage.tsx",
+        "bytes": 2733,
+        "sha256": "415166e13ad9b3e5ebbc507a119654e8214d7a1ab4698140e113e208c7f6b942"
+      },
+      {
+        "path": "src/pages/SimulationResultPage.tsx",
+        "bytes": 5748,
+        "sha256": "dc2afd960249a549b4bc9a4a304aff4630969aab6aae364e5bce27fbf7f6a84e"
+      },
+      {
+        "path": "src/pages/SimulationSessionPage.tsx",
+        "bytes": 8649,
+        "sha256": "ce9e68f286f182317c217e5d6fb218f45976c407b9a31b4acb79b5eaa054867e"
+      },
+      {
+        "path": "src/pages/SimulationSetupPage.tsx",
+        "bytes": 7045,
+        "sha256": "8b3e370f7193eaa83148871ec153bcb7deb2ec2e1a7dd59d50f70e636d5b3c8d"
+      },
+      {
+        "path": "src/pages/TextbookUnitPage.tsx",
+        "bytes": 63373,
+        "sha256": "5d845060b6bae80a4c3870ed62c790791108ea2cf113834715947e4bbf766d10"
+      },
+      {
+        "path": "src/repositories/localQuestionRepository.ts",
+        "bytes": 868,
+        "sha256": "8713cd65ab54cc0670e739929187932aa63fbebab699b84a134f62f5653c4635"
+      },
+      {
+        "path": "src/repositories/questionRepository.ts",
+        "bytes": 349,
+        "sha256": "9dc76911408d721e39d8d6c8c7fcf158c45928c2a7ea32c189c4abaa7a667321"
+      },
+      {
+        "path": "src/repositories/textbookRepository.ts",
+        "bytes": 1200,
+        "sha256": "26782739e7cd47bf87d0d2112f0cb58b3ee5f43161d117ee0766bccc31ff3622"
+      },
+      {
+        "path": "src/review/ReviewTextbookPage.tsx",
+        "bytes": 5033,
+        "sha256": "deb0b04e5309c622c144314cf610615b5d0eb41a0a4dfde600b065747c852d7d"
+      },
+      {
+        "path": "src/review/review.css",
+        "bytes": 2546,
+        "sha256": "f915c70ee25f008a9621c90b3e0f8bd486043506b486b5e9215fd6cbdac1c368"
+      },
+      {
+        "path": "src/review/reviewTargets.test.ts",
+        "bytes": 18320,
+        "sha256": "b635a4cf6edaf34a70df84cd441db4f61628bef72e851f774597eb8367c869e1"
+      },
+      {
+        "path": "src/review/reviewTargets.ts",
+        "bytes": 24928,
+        "sha256": "8bc18a34625c36de6cfde371b9f7b1b2c40ae001fdee3af8f3738fac54e109ec"
+      },
+      {
+        "path": "src/stores/nestedProgressBridge.test.ts",
+        "bytes": 4629,
+        "sha256": "498d18839b48ba18d959c2b5122d58fe3a49840aacc23e87958820bd9e3e5c0a"
+      },
+      {
+        "path": "src/stores/useAppStore.ts",
+        "bytes": 13245,
+        "sha256": "d6e32cdeeed0f068496f654ce0086eb56c826c37484f97efe71e2311be06c000"
+      },
+      {
+        "path": "src/styles/global.css",
+        "bytes": 87632,
+        "sha256": "6a0ad5f6211cf7b263c70ef689f44741f7f267541b673484228f454298eecb1e"
+      },
+      {
+        "path": "src/styles/mobile.css",
+        "bytes": 6235,
+        "sha256": "ea0e43bc9edda73491269b45cbf8e7a3859b5358bd9dcf5fe4de9a3a9ea36563"
+      },
+      {
+        "path": "src/styles/tokens.css",
+        "bytes": 561,
+        "sha256": "505b877eb357e0745b8dbfb2e9499677b788b14de08eb5a62214a8e305bbb04a"
+      },
+      {
+        "path": "src/test/firstThemeBaseline.ts",
+        "bytes": 1975,
+        "sha256": "170ce224f2114852d9ad1676e09382441efeee57260e3cb20e222d0d4bfc5949"
+      },
+      {
+        "path": "src/test/n08Legacy.ts",
+        "bytes": 7844,
+        "sha256": "f07fdaeedd974a7318844e54dfa4b977764c61397a859b9f2a4a05db59fc8627"
+      },
+      {
+        "path": "src/test/n09Legacy.ts",
+        "bytes": 17570,
+        "sha256": "62c2561f5b3d465e98c2a96c25d2eced9351d7c7a96906d2bcdc3bf770efd1a4"
+      },
+      {
+        "path": "src/test/n10Legacy.ts",
+        "bytes": 17684,
+        "sha256": "70e5605050dd94449cf488e51440e67154fba25429b5b6dff8b9d8cf061e1445"
+      },
+      {
+        "path": "src/test/n1314Legacy.ts",
+        "bytes": 2115,
+        "sha256": "4a39d0c9f91e9506e3476e0b0b5fca4fddc498ea0d9b3391ec5f0c7d331d5f42"
+      },
+      {
+        "path": "src/types/react-katex.d.ts",
+        "bytes": 309,
+        "sha256": "88ec4f5c5d2210d69d6351c319eb22984a0e1a892bbf258a14d82d63d9344842"
+      },
+      {
+        "path": "src/vite-env.d.ts",
+        "bytes": 38,
+        "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+      },
+      {
+        "path": "tools/textbook/ai/solution-review.mjs",
+        "bytes": 6030,
+        "sha256": "86f6c02e6c74b3546d583bad01c05823a6c1bf496d793dd5dd7468e1df78b336"
+      },
+      {
+        "path": "tools/textbook/complete-solutions.mjs",
+        "bytes": 3426,
+        "sha256": "9d4b1a5f9156aadd5213c3c8a7b3885191109a6e5400b54dbae8c43e8b41942a"
+      },
+      {
+        "path": "tools/textbook/fixtures/solution-examples.mjs",
+        "bytes": 7289,
+        "sha256": "59f370efa11cb2dfc1887db0da9a10b69066091fa9369483eba6fecf3b276967"
+      },
+      {
+        "path": "tools/textbook/fixtures/transformation-examples.mjs",
+        "bytes": 7641,
+        "sha256": "67f141cb4b5fee6d6f0698dffd34fa4ffee1661c8bb27f0fac2fcf07027ea5ad"
+      },
+      {
+        "path": "tools/textbook/interaction/construction-v2-runtime.mjs",
+        "bytes": 11438,
+        "sha256": "ebd9655f15790dc8dda08b43e9da0da4425d4acbed0eb807c94cabedab3419f5"
+      },
+      {
+        "path": "tools/textbook/interaction/construction-v2.mjs",
+        "bytes": 3330,
+        "sha256": "ff0704719c8777de5fa0cacba32521faa1f091f3467d0a8227ef891e98558d58"
+      },
+      {
+        "path": "tools/textbook/interaction/construction.mjs",
+        "bytes": 20563,
+        "sha256": "9693342bff6d2069f6938b06364d399a19dc3eb8a44ebca8a76eccff9aeb7e62"
+      },
+      {
+        "path": "tools/textbook/interaction/index.mjs",
+        "bytes": 1692,
+        "sha256": "d623b513a593f8e1ad91d800aa246d947f68ed9b9686a6b572fb9e8bfe26a86f"
+      },
+      {
+        "path": "tools/textbook/interaction/math-template.mjs",
+        "bytes": 214,
+        "sha256": "f808a1325f3031f3d9f6bf250641bc0acd4e910b0fd4f9e243a367ed976dbe16"
+      },
+      {
+        "path": "tools/textbook/interaction/plan.mjs",
+        "bytes": 3657,
+        "sha256": "0abe35387e1f2119eaf3c04dc6883362aff101abb21035f90e7f61378c6241b4"
+      },
+      {
+        "path": "tools/textbook/ir/index.mjs",
+        "bytes": 11843,
+        "sha256": "f4dc507498c31c5135f4e7623916683b3b544513ca7105fbd45b895a86cd53f8"
+      },
+      {
+        "path": "tools/textbook/ir/v2.mjs",
+        "bytes": 12395,
+        "sha256": "c3835c6b8302ddeab7a5af050a4caeedd6150b9fb328125d05ab76ce3253828d"
+      },
+      {
+        "path": "tools/textbook/layout/axis-measurements.mjs",
+        "bytes": 5875,
+        "sha256": "03301e72a471a7ff3834c5ac5a71306470adcb3e016eee186503500215efd51c"
+      },
+      {
+        "path": "tools/textbook/layout/equation-tag-measurements.mjs",
+        "bytes": 1910,
+        "sha256": "188d00e6a6510c5f2e732f6706b4afe504f0c38c7726a84227ba46d3c40be088"
+      },
+      {
+        "path": "tools/textbook/layout/measurements.mjs",
+        "bytes": 4374,
+        "sha256": "f7e4485e493a7141d96643e77a597db900d4127526f13c28b095944d55631cb0"
+      },
+      {
+        "path": "tools/textbook/layout/nested-measurements.mjs",
+        "bytes": 4396,
+        "sha256": "d86d684ca81e1856e38b593ed7be76d06395f17bc8e02f782a137d7ee5bc3f05"
+      },
+      {
+        "path": "tools/textbook/layout/nested-run-measurements.mjs",
+        "bytes": 14673,
+        "sha256": "ab9fae2dec770a410dd82cf65e4e157a6174cfd2e227be20629aaed25af9e079"
+      },
+      {
+        "path": "tools/textbook/layout/plan-v2.mjs",
+        "bytes": 7795,
+        "sha256": "93ddacfe82a134f239e32d8fbe9847d2cfd742b7cac1b5ac9c83a11c2adebfa2"
+      },
+      {
+        "path": "tools/textbook/layout/plan.mjs",
+        "bytes": 6338,
+        "sha256": "b3f0fbfc35c4ea508e597816ecc3a81722ae901a701cb1a0b64fe219535d9ad1"
+      },
+      {
+        "path": "tools/textbook/n0910/validate-design.mjs",
+        "bytes": 7269,
+        "sha256": "3779952a36824cc160782a8be53cc181c737fa34f71f207926fecb05a0d36fa4"
+      },
+      {
+        "path": "tools/textbook/operations.mjs",
+        "bytes": 13494,
+        "sha256": "0cbfa327b348668f6f481313814b226b7df6c28bf03608ab642ad50b277c0e3b"
+      },
+      {
+        "path": "tools/textbook/planner/graph.mjs",
+        "bytes": 1603,
+        "sha256": "be874377718e0fe1506bef4d8158b084353e0dea0cd1c0aefeac491150277cb8"
+      },
+      {
+        "path": "tools/textbook/research/manifest.mjs",
+        "bytes": 2969,
+        "sha256": "a2727a73eaf69ef3c29b479807c3a6ee97701a46a9e345c07b52ce593ca98e78"
+      },
+      {
+        "path": "tools/textbook/research/patterns.mjs",
+        "bytes": 1710,
+        "sha256": "5aff1d7bd1bbbd915e7475e98cd960bd59bd00c403feba1579e09c007f6daac5"
+      },
+      {
+        "path": "tools/textbook/rules/n07.mjs",
+        "bytes": 5517,
+        "sha256": "a5adf74528f499bf2c7f8b9f81a72552a543ef1540218e5b8940e12102724eaa"
+      },
+      {
+        "path": "tools/textbook/solution/bundle.mjs",
+        "bytes": 3993,
+        "sha256": "f39addfacba772374ef28e42d6c541cc179c75a1e3ad02bee88b2900ee1c1679"
+      },
+      {
+        "path": "tools/textbook/solution/expression.mjs",
+        "bytes": 4749,
+        "sha256": "a0fa6e20d7127c2198e9bf26dee86af007f26b4769247fd169aa121832ae8e1d"
+      },
+      {
+        "path": "tools/textbook/solution/graph.mjs",
+        "bytes": 4269,
+        "sha256": "84bc025fe8cbf81653ac0e990d9ce87c30af30aff592a2f6919f39d9fa7a614d"
+      },
+      {
+        "path": "tools/textbook/solution/verify.mjs",
+        "bytes": 1210,
+        "sha256": "43fcf4d2fe43c10d222a874ec886d5c49b2fb1fb83e9d7d4627ee3cca03b5d9a"
+      },
+      {
+        "path": "tools/textbook/solver/n07.mjs",
+        "bytes": 998,
+        "sha256": "981eb8990da7dfe5e905d0db8a9c761b1591350d08e6d7c6aa988a8c00a384fc"
+      },
+      {
+        "path": "tools/textbook/source/coverage.mjs",
+        "bytes": 1560,
+        "sha256": "fb96bb04c5fb1b1ac27dfd9991b5bee1461be72c188d0e5ed98529e3034ddeab"
+      },
+      {
+        "path": "tools/textbook/tests/qf01-reading-bindings.test.mjs",
+        "bytes": 4793,
+        "sha256": "b5720f6c2f4dcbe35accc4bdb5aa875567edaebf2c1eac7a2f255f6c1515532f"
+      },
+      {
+        "path": "tools/textbook/tests/transformation.test.mjs",
+        "bytes": 6627,
+        "sha256": "d16e9b05bbb12ddbc32144228539be0f72b5efa9d879b9919cefddc0aa261436"
+      },
+      {
+        "path": "tools/textbook/transformation/compile.mjs",
+        "bytes": 5702,
+        "sha256": "9c9235c34177ae67d9bd440a56e940b0e398bcf4078f39fd000e3f6146875835"
+      },
+      {
+        "path": "tools/textbook/transformation/n08-r6.mjs",
+        "bytes": 11516,
+        "sha256": "cf2030556fc82982d3a219008d688bcde8a40eca759a0f88eda6923b29ea1e9e"
+      },
+      {
+        "path": "tools/textbook/transformation/n08-source-binding.mjs",
+        "bytes": 598,
+        "sha256": "ded38fd8a1d93120f7dd5beb306b4ba593e37053e81b040a6cd0bcb761cbbd9d"
+      },
+      {
+        "path": "tools/textbook/transformation/n08.mjs",
+        "bytes": 8501,
+        "sha256": "1dd705323c22e97d1afceba4ed26d3a01c83a02695d85f6b05a892fafbcbb7e4"
+      },
+      {
+        "path": "tools/textbook/transformation/n11-source-binding.mjs",
+        "bytes": 828,
+        "sha256": "723b9f4e6e583f7ba4802777704e1f16ef5158523109e349305018f8b9bd292a"
+      },
+      {
+        "path": "tools/textbook/transformation/n11.mjs",
+        "bytes": 8041,
+        "sha256": "a1fe2913e66a6cdc0ef0bdf91956e09aaa63fe44f4ef92c893652b537b3c1132"
+      },
+      {
+        "path": "tools/textbook/transformation/nested-lesson.mjs",
+        "bytes": 10686,
+        "sha256": "ce6207cd726e29edea8d4383e35a06386b07e0aeae3fd3ae37dbcf60bd6811d1"
+      },
+      {
+        "path": "tools/textbook/transformation/nested-snapshots.mjs",
+        "bytes": 2194,
+        "sha256": "e5266e19bdc0dc6031ac7e72e550bce9f0921266977830ca81a756fb2a5c5541"
+      },
+      {
+        "path": "tools/textbook/transformation/patterns.mjs",
+        "bytes": 1093,
+        "sha256": "e98f4a8608d0c93247cc7d20d492d361125132a3859882d78ec19750f7e6f512"
+      },
+      {
+        "path": "tools/textbook/transformation/plan.mjs",
+        "bytes": 3634,
+        "sha256": "f3f6d743410fa3c8c8b7fd41ecf215211c4615a2e48593cd2d5ed0eba1854cac"
+      },
+      {
+        "path": "tools/textbook/transformation/schema.mjs",
+        "bytes": 12662,
+        "sha256": "21ee2c47b135b6fcdb3505f1b6767e2f2b65b0942c86661624610f68db807f05"
+      },
+      {
+        "path": "tools/textbook/transformation/terminal-record.mjs",
+        "bytes": 1705,
+        "sha256": "40a068eaaf31cec2c44281ab2016bb7ee61736a7b76cc169b729b00ec20642de"
+      },
+      {
+        "path": "tools/textbook/transformation/v2.mjs",
+        "bytes": 11032,
+        "sha256": "383d04f26d86379646b2113f5b34f604a02135817ca0903b2d18e10a3ee6f4ac"
+      },
+      {
+        "path": "tools/textbook/transformation/v3.mjs",
+        "bytes": 10933,
+        "sha256": "c53561923bb24dd55a478e5e6853d48973a3c7ddd43fb907b463f9b550eb9f22"
+      },
+      {
+        "path": "tools/textbook/transformation/validate.mjs",
+        "bytes": 22351,
+        "sha256": "80011e6774200ebd14fbff7ce9ac353674ada3a572689e43ae515290972ccb5b"
+      },
+      {
+        "path": "tools/textbook/transformation/visible.mjs",
+        "bytes": 6360,
+        "sha256": "ae6b41a0e7a52da1534372eb8fb37beff45805f91fd91248b6a10fd019a7226a"
+      },
+      {
+        "path": "tools/textbook/util.mjs",
+        "bytes": 694,
+        "sha256": "6c5038369dd7f17e60caa4c321aab45875a4182a831f2ff2bf3e96dedbc32e7c"
+      },
+      {
+        "path": "tsconfig.app.json",
+        "bytes": 665,
+        "sha256": "033044cc549de17d57ade27c26e15257bcec11bb15717fee5d9894d3eb17fd45"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytes": 119,
+        "sha256": "770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808"
+      },
+      {
+        "path": "tsconfig.node.json",
+        "bytes": 494,
+        "sha256": "e0c147ffdeaa900811787b4daa0ebf5376a7a9a0848305970785591fe26ca482"
+      },
+      {
+        "path": "vite.config.ts",
+        "bytes": 1412,
+        "sha256": "30eb8bcca8630124cc5a8a315dc661ef27f9d143abd82b1cc949bfcd5629378d"
+      },
+      {
+        "path": "work/items/W-MATH-029-section-one-teaching/BASELINE.json",
+        "bytes": 500209,
+        "sha256": "4134e2be086497bdb4395902ad5f78c3ff0e500e3a819b77e35f497511f0e305"
+      },
+      {
+        "path": "work/items/W-MATH-043-n0910-restart/NODE_DESIGN.json",
+        "bytes": 9867640,
+        "sha256": "c96418c7aa41e30270ddce68e684fd98d1fed3224bf84a495ff9ff6a31fce1e4"
+      },
+      {
+        "path": "work/items/W-MATH-043-n0910-restart/evidence/migration-analysis.json",
+        "bytes": 686454,
+        "sha256": "78c2d505f14e15592e4e4bfb318f8f1fd6d3b6c73a88443ae50bfae56bcedbe0"
+      },
+      {
+        "path": "work/items/W-MATH-046-n0910-approved-nine-continuation/evidence/ux05-proposal/N09_DESIGN.json",
+        "bytes": 128219,
+        "sha256": "8be141bd7783666b782f2dbdb7ba076b5ef996e99ffabc3418bd2b420b80a912"
+      }
+    ],
+    "materialPaths": [
+      "public/assets/math/textbook/functions/rectangle-perimeter-40-reading.svg",
+      "src/components/textbook/GuidedMathReadingFlow.tsx",
+      "src/components/textbook/QF01ReadingRevision3.test.tsx",
+      "src/components/textbook/QF01Revision2Archive.tsx",
+      "src/components/textbook/QF01Revision3Archive.tsx",
+      "src/components/textbook/QF01Revision4Controls.tsx",
+      "src/components/textbook/ReadingStageFrame.test.tsx",
+      "src/components/textbook/ReadingStageFrame.tsx",
+      "src/components/textbook/SemanticReading.test.tsx",
+      "src/components/textbook/SemanticReading.tsx",
+      "src/components/textbook/TextbookFigure.test.tsx",
+      "src/components/textbook/TextbookFigure.tsx",
+      "src/components/textbook/TransformationReadingGroup.tsx",
+      "src/components/textbook/guided-math-reading.css",
+      "src/components/textbook/n0106-reading-layout.css",
+      "src/components/textbook/readingLayoutPolicy.test.tsx",
+      "src/components/textbook/readingLayoutPolicy.tsx",
+      "src/data/textbook/math/mathCatalog.test.ts",
+      "src/data/textbook/math/presentation.ts",
+      "src/data/textbook/math/quadratic/qf01Lesson.test.tsx",
+      "src/data/textbook/math/quadratic/qf01Lesson.ts",
+      "src/data/textbook/math/quadratic/qf01Presentation.json",
+      "src/data/textbook/math/quadratic/qf01ReadingPresentation.json",
+      "src/data/textbook/math/quadratic/qf01Revision2Archive.json",
+      "src/data/textbook/math/quadratic/qf01Revision4.ts",
+      "src/data/textbook/math/quadratic/qf01Revision4Design.ts",
+      "src/data/textbook/math/quadratic/qf01Revision5.ts",
+      "src/data/textbook/math/quadratic/qf01Revision5Design.ts",
+      "src/data/textbook/math/quadratic/qf01Revision5Prompts.test.ts",
+      "src/data/textbook/math/quadratic/qf01Revision5Prompts.ts",
+      "src/data/textbook/math/quadratic/qf01Revision5Results.test.ts",
+      "src/data/textbook/math/quadratic/qf01Revision5Results.ts",
+      "src/data/textbook/math/quadratic/qf01Unit.json",
+      "src/domain/qf01Revision3Progress.test.ts",
+      "src/domain/qf01Revision4Progress.test.ts",
+      "src/domain/qf01Revision5Progress.test.ts",
+      "src/domain/readingSourceViews.test.ts",
+      "src/domain/readingSourceViews.ts",
+      "src/domain/textbook.test.ts",
+      "src/domain/textbook.ts",
+      "src/domain/textbookMath.test.ts",
+      "src/domain/textbookSchema.test.ts",
+      "src/domain/transformationReading.ts",
+      "src/pages/TextbookUnitPage.tsx",
+      "tools/textbook/tests/qf01-reading-bindings.test.mjs",
+      "tools/textbook/tests/transformation.test.mjs"
+    ]
+  }
+}

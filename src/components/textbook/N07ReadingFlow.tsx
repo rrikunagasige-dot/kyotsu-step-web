@@ -142,7 +142,7 @@ export function N07ReadingFlow({ unit, section, progress, onSummaryReached, onRe
     </div>
   }
   return <div ref={flow} className="textbook-reading-flow n07-reading" data-typeset-theme="true" data-testid="textbook-reading-flow" tabIndex={-1}>
-    <div className="math-textbook-reading-controls"><span>{text('今の段階', '当前阶段')} {activeStage + 1} / {stages.length}</span>
+    <div className="math-textbook-reading-controls">
       {activeStage > 0 && <button type="button" onClick={() => setShowHistory(value => !value)} data-testid="n07-history-toggle">{showHistory ? text('履歴を閉じる', '收起记录') : text('前の段階を見る', '查看之前的阶段')}</button>}
     </div>
     {showHistory && <div className="n07-history"><button type="button" onClick={() => setExpandAll(value => !value)}>{expandAll ? text('全文を閉じる', '收起全文') : text('全文を開く', '展开全文')}</button>

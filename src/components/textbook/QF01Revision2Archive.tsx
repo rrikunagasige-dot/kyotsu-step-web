@@ -2,14 +2,15 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { GuidedMathReadingFlow } from './GuidedMathReadingFlow'
 import { useAppStore } from '../../stores/useAppStore'
-import { effectiveTextbookProgress, type TextbookUnitProgress } from '../../domain/textbook'
+import { effectiveTextbookProgress, qf01ArchivedProgress, type TextbookUnitProgress } from '../../domain/textbook'
 import { qf01Revision2Unit, qf01Revision2GuidedPresentation, qf01Revision2TransformationPresentation } from '../../data/textbook/math/quadratic/qf01Lesson'
 
 /** The original r2 record is read-only; archive navigation never connects to Store mutations. */
 export function QF01Revision2Archive() {
-  const saved = useAppStore(state => state.textbookProgress['math-quadratic-qf01'])
+  const stored = useAppStore(state => state.textbookProgress['math-quadratic-qf01'])
   const state = useMemo(() => {
     try {
+      const saved = qf01ArchivedProgress(stored)
       let original: TextbookUnitProgress | undefined
       if (saved?.unitRevision === 2) original = saved
       else if (saved?.unitRevision === 3 && saved.qf01Revision2Snapshot) {
@@ -21,7 +22,7 @@ export function QF01Revision2Archive() {
       return { progress: original ? effectiveTextbookProgress(qf01Revision2Unit, original) : undefined, error: false,
         onlyRevision1: saved?.unitRevision === 1 || saved?.unitRevision === 3 && !saved.qf01Revision2Snapshot && Boolean(saved.qf01Revision1Snapshot) }
     } catch { return { progress: undefined, error: true, onlyRevision1: false } }
-  }, [saved])
+  }, [stored])
   return <article className="textbook-unit-page" data-testid="qf01-revision2-archive">
     <header className="textbook-unit-heading"><div><h1>以前の教材と記録（第2版）</h1><p>解答とリセットを行わず、保存された記録を読み返せます。</p></div></header>
     <p><Link to="/learning/textbook/math-quadratic-qf01">現在の教材へ戻る</Link></p>

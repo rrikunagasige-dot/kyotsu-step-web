@@ -5,7 +5,13 @@ import { guidedMathDisplaySteps } from './guidedMathDisplayPolicy'
 import { SemanticReading } from './SemanticReading'
 import { TypesetFormula, TypesetInlineMath } from './TypesetFormula'
 import { NumberedEquation } from './NumberedEquation'
-import { effectiveTextbookProgress, getTextbookChoices, isTextbookItemResolved, normalizeTextbookAnswer, type TextbookUnitProgress } from '../../domain/textbook'
+import { effectiveTextbookProgress, getTextbookChoices, isTextbookItemResolved, normalizeTextbookAnswer, QF01ProgressError, qf01Revision4Solved, type TextbookUnitProgress } from '../../domain/textbook'
+import { mathQuadraticQF01Unit } from '../../data/textbook/math/quadratic/qf01Lesson'
+import { qf01Replacements, type QF01RepairStep } from '../../data/textbook/math/quadratic/qf01Revision4Design'
+import { qf01Revision5Replacements } from '../../data/textbook/math/quadratic/qf01Revision5Design'
+import { qf01Revision5AfterDivisorProse, qf01Revision5Prose, qf01Revision5Questions, qf01Revision5SlotTemplate } from '../../data/textbook/math/quadratic/qf01Revision5Prompts'
+import { qf01Revision5DisplayedNumber, qf01Revision5EndpointConclusion, qf01Revision5FinalConclusion, qf01Revision5ResultSources } from '../../data/textbook/math/quadratic/qf01Revision5Results'
+import { QF01Revision4BlankInstruction, QF01Revision4Navigation, QF01Revision4Result } from './QF01Revision4Controls'
 import type { TextbookItem, TextbookReadingBlock, TextbookReadingPart, TextbookSection, TextbookUnit } from '../../domain/textbookSchema'
 import { useAppStore } from '../../stores/useAppStore'
 import { SolutionReadingFlow } from './SolutionReadingFlow'
@@ -202,7 +208,7 @@ function GuidedNumberedEquation({ number, children, logical = false }: { number:
 }
 
 export function GuidedMathReadingFlow(props: Props) {
-  if (props.unit.unitId === 'math-quadratic-qf01' && props.unit.revision === 3) return <R3QF01ReadingFlow {...props} />
+  if (props.unit.unitId === 'math-quadratic-qf01' && [3, 4, 5].includes(props.unit.revision)) return <R3QF01ReadingFlow {...props} />
   if (props.unit.unitId === 'math-quadratic-qf01' && props.unit.revision === 2) return <FullQF01ReadingFlow {...props} />
   if (props.presentation && typeof props.presentation === 'object' && 'schemaVersion' in props.presentation && props.presentation.schemaVersion === 'solution-reading/1') {
     return <SolutionTextbookAdapter {...props} />
@@ -424,7 +430,7 @@ function LegacyGuidedMathReadingFlow({ presentation, transformationPresentation,
     return !item || item.answer !== c.correctValue || c.choices.some(value => !(item.choices ?? []).includes(value))
   }))) return <p role="alert">式列と回答データの対応を確認してください。</p>
   return <div ref={flow} className="textbook-reading-flow guided-reading" data-typeset-theme="true" data-testid="textbook-reading-flow" tabIndex={-1}>
-    <div className="math-textbook-reading-controls"><span>{text('今の段階', '当前阶段')} {stageIndex + 1} / {data.stages.length}</span>
+    <div className="math-textbook-reading-controls">{(data.code === 'n09' || data.code === 'n10') && <span>{text('今の段階', '当前阶段')} {stageIndex + 1} / {data.stages.length}</span>}
       {stageIndex > 0 && <button type="button" data-testid={data.code + '-history-toggle'} onClick={() => setHistory(x => !x)}>{history ? text('履歴を閉じる', '收起记录') : text('前の段階を見る', '查看之前的阶段')}</button>}
     </div>
     {history && <div className="guided-history"><button type="button" onClick={() => setExpandAll(x => !x)}>{expandAll ? text('全文を閉じる', '收起全文') : text('全文を開く', '展开全文')}</button>
@@ -655,16 +661,17 @@ function ValidatedFullQF01ReadingFlow({ unit, section, progress, data, plan, sto
 
 
 function R3QF01ReadingFlow(props: Props) {
+  const originalUnit = props.unit.revision >= 4 ? mathQuadraticQF01Unit : props.unit
   const [source, setSource] = useState<QF01R3Validated | null>(null)
   const [error, setError] = useState(false)
   useEffect(() => {
     let active = true
     setSource(null); setError(false)
-    validateQF01R3Reading(props.unit, props.readingPresentation).then(async value => { validateQF01R3BodySource(value); await validateQF01R3MixedSource(value); if (active) setSource(value) }).catch(() => { if (active) setError(true) })
+    validateQF01R3Reading(originalUnit, props.readingPresentation).then(async value => { validateQF01R3BodySource(value); await validateQF01R3MixedSource(value); if (active) setSource(value) }).catch(() => { if (active) setError(true) })
     return () => { active = false }
-  }, [props.unit, props.readingPresentation])
+  }, [originalUnit, props.readingPresentation])
   if (error) return <p role="alert" data-testid="qf01-r3-binding-error">教材と学習記録の対応を確認できません。本文は表示していません。</p>
-  if (!source || source.unit !== props.unit || source.metadata !== props.readingPresentation) return <p role="status">教材の対応を確認しています。</p>
+  if (!source || source.unit !== originalUnit || source.metadata !== props.readingPresentation) return <p role="status">教材の対応を確認しています。</p>
   return <ValidatedR3QF01ReadingFlow {...props} source={source} />
 }
 
@@ -1190,27 +1197,54 @@ const R3_EXAMPLE_MARKER_MATH_FONT = `
 type R3NearbyMeasurement = { status: R3NearbyVisibility; reason: string }
 type R3BodyPlan = { parts: TextbookReadingPart[]; origins: R3BodyOrigin[] }
 
-function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageScope, onReviewAnswer, onSummaryReached }: Props & { source: QF01R3Validated }) {
+const revision4EmbeddedBlocks = new Set([
+  'qf01-r3-c2-s04-p03', 'qf01-r3-c2-s04-f02', 'qf01-r3-c2-s06-f02', 'qf01-r3-c2-s06-f06',
+  'qf01-r3-c3-s07-p09', 'qf01-r3-c3-s07-f06', 'qf01-r3-c3-s08-f06',
+])
+
+function revision4LessonOrder(ids: string[]) {
+  const rangeDefinition = 'qf01-r3-c3-s09-p05'
+  return ids.flatMap(id => {
+    if (revision4EmbeddedBlocks.has(id) || id === rangeDefinition) return []
+    return id === 'qf01-r3-c3-s09-f05' && ids.includes(rangeDefinition) ? [id, rangeDefinition] : [id]
+  })
+}
+
+function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageScope, onReviewAnswer, onSummaryReached, readOnlyArchive = false }: Props & { source: QF01R3Validated }) {
+  const revised = unit.revision >= 4
+  const derivationRevision = unit.revision === 5
+  const replacements = derivationRevision ? qf01Revision5Replacements : qf01Replacements
   const answer = useAppStore(state => state.answerTextbook)
   const progressState = useMemo(() => { try { return { value: effectiveTextbookProgress(unit, progress), error: false } } catch { return { value: undefined, error: true } } }, [unit, progress])
   const current = progressState.value, m = source.metadata
-  const solved = useMemo(() => qf01R3Solved(source, current?.answers), [source, current?.answers])
+  const revisedSolved = useMemo(() => revised ? qf01Revision4Solved(unit, current?.answers) : new Set<string>(), [revised, unit, current?.answers])
+  const solved = useMemo(() => revised ? new Set(m.interactions.filter(q =>
+    replacements[q.id]?.every(({ item }) => revisedSolved.has(item.id)) ?? revisedSolved.has(q.id),
+  ).map(q => q.id)) : qf01R3Solved(source, current?.answers), [revised, replacements, m, revisedSolved, source, current?.answers])
   const stages = m.viewContracts.STAGE_HISTORY_CONTRACT.stages
   const firstQ = m.interactions.find(q => !solved.has(q.id))
   const maxStage = firstQ ? stages.findIndex(s => s.stageId === firstQ.stageId) : stages.length - 1
-  const storageKey = 'math-textbook-compact-v1:' + unit.unitId + ':r3' + (storageScope ? ':scope:' + storageScope : '')
+  const storageKey = 'math-textbook-compact-v1:' + unit.unitId + ':r' + unit.revision + (storageScope ? ':scope:' + storageScope : '')
   const [cursor, setCursor] = useState(() => { const value = Number(window.localStorage.getItem(storageKey) ?? 0); return Number.isInteger(value) && value >= 0 ? Math.min(value, maxStage) : 0 })
   const stageIndex = Math.min(cursor, maxStage), stageInfo = stages[stageIndex], stage = { id: stageInfo.stageId }
   const currentQ = m.interactions.find(q => q.stageId === stage.id && !solved.has(q.id) && q.progressionRequires.every(id => solved.has(id)))
+  const currentRepair = revised && currentQ ? replacements[currentQ.id]?.find(({ item }) => !revisedSolved.has(item.id)) : undefined
   const frame = m.viewContracts.FRAME_CONTRACT.frames.find(f => f.contextId === stageInfo.contextId)!
   const complete = stageInfo.availableWhen.allSolved.every(id => solved.has(id))
   const [activeId, setActiveId] = useState<string | null>(null), [helpId, setHelpId] = useState<string | null>(null)
   const [history, setHistory] = useState(false), [fullHistory, setFullHistory] = useState(false)
+  const [expandedHistory, setExpandedHistory] = useState<ReadonlySet<string>>(new Set())
+  const [answerSaveError, setAnswerSaveError] = useState(false)
+  const [showFigure, setShowFigure] = useState(false)
   const contextId = useId(), flow = useRef<HTMLDivElement>(null)
+  const stageHeading = useRef<HTMLDivElement>(null), movingStage = useRef(false)
+  const firstReveal = useRef(true), answerFocus = useRef(false)
   const selectedRefs = m.viewContracts.INTERACTION_REFERENCES.rows.find(row => row.currentInteractionId === currentQ?.id)
   const preludeIds = useMemo(() => m.viewContracts.FRAME_CONTRACT.stagePreludeRefs[stage.id] ?? [], [m, stage.id])
   const nearbyRequest = useMemo(() => {
     const candidates: { blockId: string; recordId: string; sourceStage: number }[] = []
+    const placements = new Set([...stageInfo.fullLessonBlockRefs, ...preludeIds])
+    if (revised) return { candidates, placements, key: stageInfo.stageId }
     const add = (recordId: string) => {
       const record = m.viewContracts.RESULT_REGISTRY.records.find(row => row.id === recordId)
       if (!record || !('readonly' in record) || record.readonly !== true || !record.availableWhen.allSolved.every(id => solved.has(id))) return
@@ -1225,9 +1259,9 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
         if (record) add(record.id)
       }
     }
-    return { candidates, placements: new Set([...stageInfo.fullLessonBlockRefs, ...preludeIds]),
+    return { candidates, placements,
       key: JSON.stringify([stageInfo.stageId, currentQ?.id, helpId, [...solved], history, fullHistory, candidates]) }
-  }, [m, source, stages, selectedRefs, currentQ, frame, stageInfo, preludeIds, helpId, solved, history, fullHistory])
+  }, [m, source, stages, selectedRefs, currentQ, frame, stageInfo, preludeIds, helpId, solved, history, fullHistory, revised])
   const [nearbySnapshot, setNearbySnapshot] = useState<{ key: string; sources: Record<string, R3NearbyMeasurement> }>({ key: '', sources: {} })
   const nearbySources = nearbySnapshot.key === nearbyRequest.key ? nearbySnapshot.sources : {}
   const nearbyBlocked = Object.values(nearbySources).some(row => row.status === 'UNVERIFIED')
@@ -1255,12 +1289,12 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
         const projected = projectQF01R3Block(source, id, solved, { helpFor: helpId })
         if (projected?.source.type === 'marker') inspect('marker', id, 0, projected.source.text)
       }
-      for (const q of m.interactions) if (q.answerDomain === 'semantic' && solved.has(q.id)) {
+      for (const q of m.interactions) if (q.answerDomain === 'semantic' && solved.has(q.id) && (!derivationRevision || !replacements[q.id])) {
         const value = current?.answers[q.id]?.value, item = source.items.get(q.id)!
         mixedNeed(value !== undefined, 'RESOLVED_VALUE')
         inspect('choice', q.id, item.choices!.indexOf(value), value)
       }
-      if (currentQ) {
+      if (currentQ && (!derivationRevision || !currentRepair)) {
         const item = source.items.get(currentQ.id)!, record = current?.answers[currentQ.id]
         if (activeId === currentQ.id && currentQ.answerDomain === 'semantic') item.choices!.forEach((text, index) => inspect('choice', currentQ.id, index, text))
         if (helpId === currentQ.id) inspect('hint', currentQ.id, 0, item.hints[0])
@@ -1276,7 +1310,7 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
       }
       return { failed: false }
     } catch { return { failed: true } }
-  }, [source, m, solved, helpId, activeId, currentQ, current?.answers])
+  }, [source, m, solved, helpId, activeId, currentQ, currentRepair, current?.answers, derivationRevision, replacements])
   const bodyBlocked = bodyProjection.failed, mixedBlocked = mixedProjection.failed, interactionBlocked = nearbyBlocked || bodyBlocked || mixedBlocked
   const resyncNearby = useRef<() => void>(() => {})
   const syncNearbySources = useCallback(() => resyncNearby.current(), [])
@@ -1385,8 +1419,8 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
     if (r.top < top || r.top > bottom - 48) window.scrollBy({ top: r.top - top, behavior: 'auto' })
     else if (r.bottom > bottom && r.height <= bottom - top) window.scrollBy({ top: r.bottom - bottom, behavior: 'auto' })
   }, [viewportBounds])
-  useEffect(() => { window.localStorage.setItem(storageKey, String(stageIndex)) }, [stageIndex, storageKey])
-  useEffect(() => { onSummaryReached?.(false) }, [onSummaryReached])
+  useEffect(() => { if (!readOnlyArchive) window.localStorage.setItem(storageKey, String(stageIndex)) }, [stageIndex, storageKey, readOnlyArchive])
+  useEffect(() => { onSummaryReached?.(revised && stageIndex === stages.length - 1 && complete) }, [onSummaryReached, revised, stageIndex, stages.length, complete])
   useEffect(() => { setCursor(value => Math.min(value, maxStage)) }, [maxStage])
   const focusRevealFrame = useRef<number | null>(null)
   const pointerFocusTarget = useRef<HTMLElement | null>(null)
@@ -1439,12 +1473,24 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
   const activeValue = activeId ? current?.answers[activeId]?.value : undefined
   const activeAttemptCount = activeId ? current?.answers[activeId]?.attemptCount : undefined
   const lastResolvedNodeId = [...data.nodes].reverse().find(node => node.stageId === stage.id && node.interaction && resolved(node.interaction))?.id
+  const moveStage = (index: number) => {
+    movingStage.current = revised
+    setCursor(index)
+    setActiveId(null)
+    setHelpId(null)
+    setHistory(false)
+    setExpandedHistory(new Set())
+    setShowFigure(false)
+    setAnswerSaveError(false)
+  }
   useLayoutEffect(() => {
     const check = syncNearbySources
     // Commit any repeated context before the next frame measures the panel.
     // Wrong feedback can move an already focused choice without another focus event.
     check()
+    let keyboardTarget: HTMLElement | null = null
     const currentTarget = () => {
+      if (keyboardTarget && document.activeElement === keyboardTarget) return keyboardTarget
       const currentStage = flow.current?.querySelector<HTMLElement>('.math-textbook-stage--current')
       const panel = activeId ? currentStage?.querySelector<HTMLElement>('[data-testid="inline-choice-panel-' + activeId + '"]') : null
       const completedRow = lastResolvedNodeId ? currentStage?.querySelector<HTMLElement>('[data-source-node="' + lastResolvedNodeId + '"] .transformation-equation') : null
@@ -1453,12 +1499,29 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
         ? focused : panel ?? currentStage?.querySelector<HTMLElement>('[data-qf01-current-slot]') ?? completedRow ?? null
     }
     cancelFocusReveal()
+    if (movingStage.current) {
+      movingStage.current = false
+      stageHeading.current?.focus({ preventScroll: true })
+      reveal(stageHeading.current)
+      return
+    }
+    if (firstReveal.current) {
+      firstReveal.current = false
+      if (revised) return
+    }
+    if (readOnlyArchive) return
     // Revealing feedback can scroll the original conditions out of view. Their
     // readonly reappearance then moves the focused candidate once more.
     // Remeasure after that commit; explicit manual input cancels every frame.
     let alive = true
     focusRevealFrame.current = requestAnimationFrame(() => {
       if (!alive) return
+      if (answerFocus.current) {
+        keyboardTarget = flow.current?.querySelector<HTMLElement>('[data-qf01-current-slot], .math-textbook-next-stage:not(:disabled)')
+          ?? flow.current?.querySelector<HTMLElement>('[data-qf01-final-result]') ?? stageHeading.current
+        keyboardTarget?.focus({ preventScroll: true })
+        answerFocus.current = false
+      }
       reveal(currentTarget()); check()
       if (!alive) return
       focusRevealFrame.current = requestAnimationFrame(() => {
@@ -1473,7 +1536,7 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
       })
     })
     return () => { alive = false; cancelFocusReveal() }
-  }, [stageIndex, activeId, first, activeValue, activeAttemptCount, lastResolvedNodeId, syncNearbySources, reveal, cancelFocusReveal])
+  }, [stageIndex, activeId, first, activeValue, activeAttemptCount, lastResolvedNodeId, currentRepair, readOnlyArchive, revised, syncNearbySources, reveal, cancelFocusReveal])
   const formulaRecipes = useMemo(() => new Map(m.canonicalBlockIds.filter(id => source.blocks.get(id)?.type === 'formula').map(id => [id, qf01R3FormulaRecipe(source, id)])), [source, m.canonicalBlockIds])
   const recipeGroups = useMemo(() => {
     const key = (id: string) => {
@@ -1495,8 +1558,50 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
   }
   const slot = (id: string) => {
     if (solved.has(id)) return <span data-testid={'resolved-' + id}>{renderChoiceValue(id, current!.answers[id].value, id + '-resolved-value')}</span>
-    const q = m.interactions.find(q => q.id === id)!, enabled = currentQ?.id === id && !interactionBlocked
-    return <button type="button" style={{ minWidth: 48, minHeight: 48 }} disabled={!enabled} className="reading-inline-blank qf01-whole-answer-slot" data-qf01-current-slot={enabled || undefined} data-testid={'textbook-item-' + id} aria-label={q.layoutKind === 'paragraph' ? '本文の空欄。候補を開く' : '数式の空欄。候補を開く'} aria-expanded={activeId === id} aria-controls={contextId + '-options'} aria-describedby={contextId} onClick={() => setActiveId(id)}>□</button>
+    return blank(id, currentQ?.id === id, m.interactions.find(q => q.id === id)!.layoutKind === 'paragraph')
+  }
+  const blank = (id: string, available: boolean, prose: boolean) => {
+    const enabled = available && !interactionBlocked && !readOnlyArchive
+    const wrong = revised && Boolean(current?.answers[id] && !current.answers[id].resolved)
+    if (revised) return <button type="button" disabled={!enabled} className={(prose ? 'reading-inline-blank' : 'reading-formula-choice') + (wrong ? prose ? ' reading-inline-blank--wrong' : ' reading-formula-choice--wrong' : '') + ' qf01-choice-slot'} data-qf01-current-slot={enabled || undefined} data-testid={'textbook-item-' + id} aria-label={wrong ? '誤答。もう一度選択' : '選択'} aria-expanded={activeId === id} aria-controls={activeId === id ? contextId + '-options' : undefined} aria-describedby={contextId} onClick={() => setActiveId(activeId === id ? null : id)}>{wrong ? <span aria-hidden="true">×</span> : '選択'}</button>
+    return <button type="button" style={{ minWidth: 48, minHeight: 48 }} disabled={!enabled} className="reading-inline-blank qf01-whole-answer-slot" data-qf01-current-slot={enabled || undefined} data-testid={'textbook-item-' + id} aria-label={(prose ? '本文' : '数式') + 'の空欄。候補を開く'} aria-expanded={activeId === id} aria-controls={activeId === id ? contextId + '-options' : undefined} aria-describedby={contextId} onClick={() => setActiveId(id)}>□</button>
+  }
+  const repairValue = (step: QF01RepairStep, value: string, sourceId: string) => step.template
+    ? <TypesetInlineMath latex={value.replaceAll('−', '-').replaceAll('＋', '+')} sourceId={sourceId} unitId={unit.unitId} />
+    : <R3FeedbackMath text={value} sourceId={sourceId} unitId={unit.unitId} />
+  const alignmentForRepair = (key: string) => {
+    if (key.includes('qf01-r3-c1-s01')) return (key.startsWith('history-full-') ? 'history-full-' : '') + 'qf01-stage-1-calculation'
+    return key.match(/^(?:history-full-)?qf01-r3-c1-s0[23]/)?.[0]
+  }
+  const extraFormula = (latex: string, key: string) => <div key={key} className="transformation-equation"><TypesetFormula source={latex} sourceId={key} unitId={unit.unitId} alignmentGroup={alignmentForRepair(key)} /></div>
+  const completedRepairLatex = (step: QF01RepairStep, template = step.template) => {
+    const value = current?.answers[step.item.id]?.value
+    return template && value !== undefined && revisedSolved.has(step.item.id)
+      ? template.replaceAll('§0§', value.replaceAll('−', '-').replaceAll('＋', '+'))
+      : undefined
+  }
+  const learnerParagraph = (text: string, key: string) => <p className="reading-paragraph"><R3FeedbackMath text={text} sourceId={key} unitId={unit.unitId} /></p>
+  const renderRepair = (step: QF01RepairStep, key: string, recorded: boolean) => {
+    const { item } = step, done = revisedSolved.has(item.id), available = currentRepair?.item.id === item.id
+    const template = key.includes('qf01-r3-c1-s03') && !item.id.includes('-n05-') ? step.template?.replace(/^f\(a-1\)/, '') : step.template
+    if (!done && (recorded || !available)) return null
+    const value = current?.answers[item.id]?.value
+    const target = done ? repairValue(step, value!, key + '-value') : blank(item.id, available, !template)
+    const completedFormula = completedRepairLatex(step, template)
+    const openTemplate = derivationRevision && template && !done ? qf01Revision5SlotTemplate(template) : undefined
+    const targetParts = openTemplate?.exponent ? [<sup className="qf01-exponent-slot">{target}</sup>]
+      : openTemplate?.repeated ? [target, <span className="reading-formula-choice qf01-linked-slot" aria-label="同じ値が入ります">同じ</span>]
+        : [target]
+    return <div key={key} data-qf01-repair-step={item.id} data-testid={done && !recorded ? 'resolved-' + item.id : undefined}>
+      {(step.before ?? []).map((latex, index) => extraFormula(latex, key + '-before-' + index))}
+      {completedFormula ? extraFormula(completedFormula, key + '-filled')
+        : template ? <div className="transformation-equation"><TypesetFormula source={openTemplate?.source ?? template} sourceId={key} unitId={unit.unitId} alignmentGroup={alignmentForRepair(key)} parts={targetParts} itemIds={{ 0: item.id }} /></div>
+        : <p className="reading-paragraph"><R3FeedbackMath text={step.prompt.replaceAll('＋', '+').replaceAll('＝', '=')} sourceId={key + '-prompt'} unitId={unit.unitId} /> {target}</p>}
+      {done && item.id === 'qf01-r4-n08-square-negative-input-answer' && <p className="reading-paragraph">負号も入力の一部なので、負号を含めて括弧の中に入れます。平方を求めてから、括弧の外の1を引きます。</p>}
+      {done && (step.after ?? []).map((latex, index) => extraFormula(latex, key + '-after-' + index))}
+      {derivationRevision && done && item.id === 'qf01-r5-n15-common-divisor-answer' && learnerParagraph(qf01Revision5AfterDivisorProse, key + '-next')}
+      {!recorded && available && panel(item.id, step)}
+    </div>
   }
   const renderParts = (parts: TextbookReadingPart[], id: string, body: R3BodyPlan, slotId?: string) => parts.map((p, j) => {
     if (p.type === 'text') return <R3BodyText key={j} source={source} origin={body.origins[j]} visibleText={p.text} sourceId={id} unitId={unit.unitId} />
@@ -1506,8 +1611,23 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
     if (q.answerDomain === 'math') { const a = m.ownerASTBindings.find(a => a.interactionId === q.id)!; return <TypesetFormula key={j} source={formatQF01R3Owner(a.ownerAST, { targetPath: a.targetPath, mask: true, notation: a.notation })} sourceId={id + '-math-target'} unitId={unit.unitId} parts={[slot(p.itemId)]} itemIds={{ 0: p.itemId }} /> }
     return <span key={j} data-bound-slot={slotId}>{slot(p.itemId)}</span>
   })
+  const inverseReturnId = 'qf01-r5-n22-inverse-return-sign-answer'
+  const inverseSteps = derivationRevision ? replacements['qf01-r3-n22-inverse-answer'] : undefined
+  const inverseReturn = inverseSteps?.find(step => step.item.id === inverseReturnId)
+  const inverseReady = inverseReturn && inverseSteps?.every(step => step === inverseReturn || revisedSolved.has(step.item.id))
+  const resultNumber = (id: string) => m.viewContracts.RESULT_REGISTRY.records.find(record => record.sourceRef.blockId === id)?.equation?.displayNumber
+  const displayNumber = (id: string, number: number) => derivationRevision ? qf01Revision5DisplayedNumber(id, number) : number
+  const meaningId = 'qf01-r3-n04-value-meaning-answer'
   const renderBlock = (id: string, viewPrefix = '', recorded = false): ReactNode => {
-    const projected = projectQF01R3Block(source, id, solved, { helpFor: helpId, recorded })
+    if (inverseReady && id === 'qf01-r3-c3-s09-p08') {
+      return <p key={viewPrefix + id} className="reading-paragraph" data-source-block={id}>
+        <R3FeedbackMath text="y<20なので20−y>0です。y>0なので20−y<20です。作った入力x=20−yは定義域の中にあります。元の式へ戻して、出力を確かめます。" sourceId={id} unitId={unit.unitId} />
+      </p>
+    }
+    if (inverseReturn && id === 'qf01-r3-c3-s09-f05') return renderRepair(inverseReturn, viewPrefix + id + '-check', recorded)
+    if (revised && id === 'qf01-r3-c3-s09-p05' && !solved.has('qf01-r3-n22-inverse-answer')) return null
+    const helpFor = currentRepair ? null : helpId
+    const projected = projectQF01R3Block(source, id, solved, { helpFor, recorded })
     if (!projected) return null
     // Shared source-view API receives explicit target IDs, not an empty list inferred from absent choices.
     const original = recorded ? recordedReadingSourceView(id, canonicalBlocks, {
@@ -1517,8 +1637,39 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
     if (!original) return null
     const b = projected.source, q = m.interactions.find(q => q.source.blockId === id), key = viewPrefix + id
     const attrs = readingLayoutBlockAttributes(profile, id)
+    const repairs = revised && q ? replacements[q.id] : undefined
+    const studentText = derivationRevision ? qf01Revision5Prose[id] : undefined
     let content: ReactNode
-    if (b.type === 'formula') {
+    if (derivationRevision && id === 'qf01-r3-c1-s02-p03') {
+      content = solved.has(meaningId)
+        ? learnerParagraph('−10は入力−1に対応する出力です。入力と出力が同じ数になるとは限りません。', key)
+        : <p className="reading-paragraph"><R3FeedbackMath text="ここで得た−10は何を表しますか？" sourceId={key} unitId={unit.unitId} /> {slot(meaningId)}</p>
+    } else if (repairs && (!recorded || viewPrefix.startsWith('history-full-'))) {
+      content = <>
+        {studentText && learnerParagraph(studentText, key)}
+        {repairs.filter(step => step !== inverseReturn).map(step => renderRepair(step, key + '-' + step.item.id, recorded))}
+        {derivationRevision && id === 'qf01-r3-c3-s08-p07' && solved.has('qf01-r3-n19-endpoints-answer') &&
+          learnerParagraph(qf01Revision5EndpointConclusion, key + '-endpoint-conclusion')}
+      </>
+    } else if (revised && id === 'qf01-r3-c1-s01-f02') {
+      const answerId = 'qf01-n02-answer'
+      const leading = viewPrefix === 'top-' || viewPrefix === 'history-result-' ? '' : '='
+      const previousLine = derivationRevision ? '' : '8-6='
+      content = <div className="transformation-equation"><TypesetFormula source={leading + previousLine + (solved.has(answerId) ? '2' : '§0§')} sourceId={key} unitId={unit.unitId} alignmentGroup={viewPrefix + 'qf01-stage-1-calculation'} parts={solved.has(answerId) ? [] : [slot(answerId)]} itemIds={{ 0: answerId }} /></div>
+    } else if (revised && id === 'qf01-r3-c1-s01-f01') {
+      const answerId = 'qf01-n01-answer'
+      content = <div className="transformation-equation"><TypesetFormula source={solved.has(answerId) ? '\\text{出てくる数}=4\\times2-6' : '\\text{出てくる数}=§0§-6'} sourceId={key} unitId={unit.unitId} alignmentGroup={viewPrefix + 'qf01-stage-1-calculation'} parts={solved.has(answerId) ? [] : [slot(answerId)]} itemIds={{ 0: answerId }} /></div>
+    } else if (revised && id === 'qf01-r3-c1-s02-f02') {
+      content = extraFormula(viewPrefix === 'top-' || viewPrefix === 'history-result-' ? 'f(-1)=-4-6' : '=-4-6', key)
+    } else if (revised && id === 'qf01-r3-c1-s02-f03') {
+      const answerId = 'qf01-n04-answer'
+      const left = viewPrefix === 'top-' || viewPrefix === 'history-result-' ? 'f(-1)' : ''
+      content = <div className="transformation-equation"><TypesetFormula source={left + (solved.has(answerId) ? '=-10' : '=§0§')} sourceId={key} unitId={unit.unitId} alignmentGroup={viewPrefix + 'qf01-r3-c1-s02'} parts={solved.has(answerId) ? [] : [slot(answerId)]} itemIds={{ 0: answerId }} /></div>
+    } else if (revised && id === 'qf01-r3-c3-s08-f05') {
+      content = extraFormula('2x+2(20-x)=2x+40-2x=40', key + '-check')
+    } else if (revised && id === 'qf01-r3-c3-s09-f05') {
+      content = extraFormula('20-(20-y)=20-20+y=y', key + '-check')
+    } else if (b.type === 'formula') {
       const recipe = formulaRecipes.get(id)!
       content = <div className="transformation-equation">{recipe.template.includes('\\begin{array}')
         ? <TypesetFormula source={recipe.template} sourceId={key} unitId={unit.unitId} />
@@ -1527,23 +1678,26 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
     else if (b.type === 'paragraph') {
       const body = bodyProjection.plans.get(id)
       if (bodyBlocked || !body) return null
-      content = <p className="reading-paragraph">{renderParts(body.parts, key, body, projected.slotItemId)}</p>
+      content = <p className="reading-paragraph">{studentText
+        ? <R3FeedbackMath text={studentText} sourceId={key} unitId={unit.unitId} />
+        : renderParts(body.parts, key, body, projected.slotItemId)}</p>
     }
     else if (b.type === 'figure') { const figure = section.figures.find(f => f.id === b.figureId)!; content = <TextbookFigure figure={figure} items={section.items} progress={current} onOpen={() => undefined} /> }
-    else if (b.type === 'marker') content = <p className={'reading-role-marker reading-role-marker--' + b.kind} data-reading-role={projected.sourceRole}>{renderMixed('marker', id, 0, b.text, key + '-marker')}</p>
+    else if (b.type === 'marker') content = <p className={'reading-role-marker reading-role-marker--' + b.kind} data-reading-role={projected.sourceRole}>{studentText ?? renderMixed('marker', id, 0, b.text, key + '-marker')}</p>
     else if (b.type === 'heading') content = <h3>{b.text}</h3>
     else content = null
     if (b.type === 'formula') {
-      const alias = m.viewContracts.RESULT_REGISTRY.records.find(record => record.sourceRef.blockId === id)?.equation?.displayNumber
-      if (alias !== undefined && alias !== null) {
+      const alias = resultNumber(id)
+      if (alias != null && (!revised || !recorded || derivationRevision && viewPrefix.startsWith('history-'))) {
         const sourceStage = m.sourceMap.find(entry => entry.unitBlockId === id)!.authorAttributes.stageId
-        const sameRelation = m.canonicalBlockIds.filter(blockId => m.sourceMap.find(entry => entry.unitBlockId === blockId)!.authorAttributes.stageId === sourceStage && m.viewContracts.RESULT_REGISTRY.records.some(record => record.sourceRef.blockId === blockId && record.equation?.displayNumber === alias) && projectQF01R3Block(source, blockId, solved, { helpFor: helpId, recorded }))
-        if (sameRelation.at(-1) === id || recorded && !viewPrefix.startsWith('history-full-')) content = <R3NumberedEquation number={alias}>{content}</R3NumberedEquation>
+        const sameRelation = m.canonicalBlockIds.filter(blockId => (!revised || !revision4EmbeddedBlocks.has(blockId)) && m.sourceMap.find(entry => entry.unitBlockId === blockId)!.authorAttributes.stageId === sourceStage && m.viewContracts.RESULT_REGISTRY.records.some(record => record.sourceRef.blockId === blockId && record.equation?.displayNumber === alias) && projectQF01R3Block(source, blockId, solved, { helpFor: helpId, recorded }))
+        if (sameRelation.at(-1) === id || recorded && !viewPrefix.startsWith('history-full-')) content = <R3NumberedEquation number={displayNumber(id, alias)}>{content}</R3NumberedEquation>
       }
     }
-    const relationNumber = b.type === 'formula' ? m.viewContracts.RESULT_REGISTRY.records.find(record => record.sourceRef.blockId === id)?.equation?.displayNumber : undefined
+    const relationNumber = b.type === 'formula' ? resultNumber(id) : undefined
     const alignmentGroup = !viewPrefix && relationNumber != null ? `${stage.id}-relation-${relationNumber}` : undefined
-    return <div {...attrs} key={key} data-qf01-alignment-group={alignmentGroup} data-testid={!recorded && q && solved.has(q.id) ? 'resolved-' + q.id : undefined} data-source-block={id} data-source-view={viewPrefix || 'canonical'} data-source-node={q?.nodeId ?? id}>{!recorded && !viewPrefix && q && q.id === currentQ?.id ? nearbyInfo() : null}{content}{!recorded && q && q.id === currentQ?.id ? panel(q.id) : null}</div>
+    const finalConclusion = derivationRevision && !recorded && complete && id === qf01Revision5FinalConclusion
+    return <div {...attrs} key={key} data-qf01-alignment-group={alignmentGroup} tabIndex={finalConclusion ? -1 : undefined} data-qf01-final-result={finalConclusion || undefined} data-testid={!recorded && q && !repairs && solved.has(q.id) ? 'resolved-' + q.id : undefined} data-source-block={id} data-source-view={viewPrefix || 'canonical'} data-source-node={q?.nodeId ?? id}>{!recorded && !viewPrefix && q && q.id === currentQ?.id ? nearbyInfo() : null}{content}{!recorded && !repairs && q && q.id === currentQ?.id ? panel(q.id) : null}</div>
   }
   const recordView = (recordId: string, prefix: string) => {
     const record = m.viewContracts.RESULT_REGISTRY.records.find(r => r.id === recordId)
@@ -1551,52 +1705,196 @@ function ValidatedR3QF01ReadingFlow({ unit, section, progress, source, storageSc
     return renderBlock(record.sourceRef.blockId, prefix, true)
   }
   const refsView = (ids: string[], prefix: string) => <>{ids.map(id => recordView(id, prefix))}</>
+  const renderHistoryReference = ({ blockId, view, contextBlockId }: typeof qf01Revision5ResultSources[number][number]) => {
+    if (!projectQF01R3Block(source, blockId, solved, { recorded: true })) return null
+    const key = 'history-result-' + blockId
+    let content: ReactNode
+    if (view === 'prose-equation') {
+      const plan = bodyProjection.plans.get(blockId)
+      const equation = plan?.parts.flatMap((part, index) => (
+        part.type === 'math' ? [part.latex] : part.type === 'text'
+          ? qf01R3BodySlice(source, plan.origins[index], part.text).flatMap(token => token.type === 'math' ? [token.latex] : [])
+          : []
+      )).find(latex => latex.includes('='))
+      if (equation) content = extraFormula(equation, key)
+    } else if (view === 'last-step') {
+      const sourceId = m.interactions.find(interaction => interaction.source.blockId === blockId)?.id
+      const step = sourceId ? replacements[sourceId]?.at(-1) : undefined
+      if (step && revisedSolved.has(step.item.id)) {
+        const left = contextBlockId ? formulaRecipes.get(contextBlockId)?.canonicalFormula.split('=')[0] : undefined
+        const relation = step.template?.indexOf('=') ?? -1
+        if (contextBlockId && (!left || relation < 0)) return null
+        const template = left ? left + step.template!.slice(relation) : step.template
+        const latex = step.after?.at(-1) ?? completedRepairLatex(step, template)
+        if (latex) {
+          const number = resultNumber(blockId)
+          content = number === undefined ? extraFormula(latex, key)
+            : <R3NumberedEquation number={displayNumber(blockId, number)}>{extraFormula(latex, key)}</R3NumberedEquation>
+        }
+      }
+    } else if (view === 'endpoint-conclusion') {
+      if (solved.has('qf01-r3-n19-endpoints-answer')) content = learnerParagraph(qf01Revision5EndpointConclusion, key)
+    } else {
+      content = renderBlock(blockId, view === 'full-derivation' ? 'history-full-' : 'history-result-', true)
+    }
+    return content ? <div key={blockId} data-result-source={blockId} data-result-context-source={contextBlockId}>{content}</div> : null
+  }
   const nearbyInfo = () => {
     if (interactionBlocked) return null
     const ids = nearbyRequest.candidates.filter(row => ['OUT_OF_VIEW', 'NOT_MOUNTED_BY_DESIGN'].includes(nearbySources[row.blockId]?.status)).map(row => row.recordId)
     if (!ids.length) return null
     return <aside className="qf01-local-context qf01-nearby-references" aria-label="今の判断に必要な情報">{refsView(ids, 'nearby-')}</aside>
   }
-  const panel = (id: string) => {
-    if (solved.has(id) || id !== currentQ?.id || mixedBlocked) return null
-    const item = source.items.get(id)!, record = current?.answers[id], wrong = Boolean(record && !solved.has(id)), expanded = activeId === id
+  const panel = (id: string, repair?: QF01RepairStep) => {
+    const expanded = activeId === id
+    if (readOnlyArchive || mixedBlocked || revised && !expanded || !repair && (solved.has(id) || id !== currentQ?.id)) return null
+    const item = repair?.item ?? source.items.get(id)!, record = current?.answers[id], wrong = Boolean(record && !record.resolved)
     const wrongIndex = record ? item.choices?.findIndex(value => normalizeTextbookAnswer(value) === normalizeTextbookAnswer(record.value)) ?? -1 : -1
+    const value = (choice: string, sourceId: string) => repair ? repairValue(repair, choice, sourceId) : renderChoiceValue(id, choice, sourceId)
+    const hint = (index: number, sourceId: string) => repair || revised && id === 'qf01-n10-answer' && index === 1
+      ? <R3FeedbackMath text={repair ? item.hints[index] : '平方の値は前の行で4と求めました。その4から1を引きます。'} sourceId={sourceId} unitId={unit.unitId} />
+      : renderMixed('hint', id, index, item.hints[index], sourceId)
+    const reason = () => repair || revised && id === 'qf01-n10-answer' && record!.value === '1'
+      ? <R3FeedbackMath text={repair ? repair.wrongReasons[item.choices![wrongIndex]] : '前の行で求めた平方は4です。4から1を引く操作と、選んだ値1を比べてみましょう。'} sourceId={id + '-wrong-reason'} unitId={unit.unitId} />
+      : renderMixed('wrong-reason', id, wrongIndex, currentQ!.wrongReasonByChoiceIndex[wrongIndex]!, id + '-wrong-reason')
+    const visibleQuestion = derivationRevision ? repair?.template ? qf01Revision5Questions[id] ?? repair.prompt
+      : repair || id === meaningId ? undefined : qf01Revision5Questions[id] : item.prompt
+    if (revised) return <div className="reading-inline-choice-panel qf01-choice-panel" data-testid={'inline-choice-panel-' + id}>
+      {visibleQuestion && <div className="reading-inline-choice-panel__head"><span><R3FeedbackMath text={visibleQuestion.replaceAll('＋', '+').replaceAll('＝', '=')} sourceId={id + '-prompt'} unitId={unit.unitId} /></span></div>}
+      {wrong && <div className="reading-choice-hint" data-testid={'textbook-hint-' + id}><strong>ヒント</strong><span>{reason()}{record!.attemptCount > 1 && <> {hint(1, id + '-second-hint')}</>}</span></div>}
+      <div id={contextId + '-options'} className="reading-choice-options" role="group" aria-label="この空欄の候補">{getTextbookChoices(unit, { ...item, scaffoldLevel: 'light' }).map((choice, index) => {
+        const isWrong = wrong && normalizeTextbookAnswer(choice) === normalizeTextbookAnswer(record!.value)
+        const formula = repair ? Boolean(repair.template) : currentQ?.answerDomain === 'math'
+        return <button type="button" disabled={interactionBlocked} className={'reading-choice-option' + (formula ? ' reading-choice-option--formula' : '') + (isWrong ? ' reading-choice-option--wrong' : '')} key={choice} aria-label={'候補' + (index + 1) + '、' + choice} aria-invalid={isWrong || undefined} data-testid={'textbook-choice-' + id + '-' + index} onClick={() => {
+          try {
+            if (onReviewAnswer) onReviewAnswer(item, choice); else answer(unit, id, choice)
+          } catch (error) {
+            if (!(error instanceof QF01ProgressError)) throw error
+            setAnswerSaveError(true)
+            return
+          }
+          answerFocus.current = true
+          setAnswerSaveError(false)
+          setActiveId(null)
+        }}><span aria-hidden="true">{index + 1}</span><strong>{value(choice, id + '-option-' + index)}</strong></button>
+      })}</div>
+    </div>
     return <div className="reading-inline-choice-panel qf01-attached-options" data-testid={'inline-choice-panel-' + id}>
-      {wrong && <aside className="reading-choice-hint" data-testid={'textbook-hint-' + id}><strong>この候補は採用しません：</strong>{renderChoiceValue(id, record!.value, id + '-wrong-value')}<p>{renderMixed('wrong-reason', id, wrongIndex, currentQ!.wrongReasonByChoiceIndex[wrongIndex]!, id + '-wrong-reason')}</p>{record!.attemptCount > 1 && <p>{renderMixed('hint', id, 1, item.hints[1], id + '-second-hint')}</p>}</aside>}
+      {wrong && <aside role={revised ? 'status' : undefined} className="reading-choice-hint" data-testid={'textbook-hint-' + id}><strong>この候補は採用しません：</strong>{value(record!.value, id + '-wrong-value')}<p>{reason()}</p>{record!.attemptCount > 1 && <p>{hint(1, id + '-second-hint')}</p>}</aside>}
       <button type="button" disabled={interactionBlocked} style={{ minHeight: 48 }} aria-expanded={helpId === id} onClick={() => setHelpId(helpId === id ? null : id)}>手掛かり{helpId === id ? 'を閉じる' : 'を見る'}</button>
-      {helpId === id && <p className="reading-choice-hint">{renderMixed('hint', id, 0, item.hints[0], id + '-hint')}</p>}
+      {helpId === id && <p className="reading-choice-hint">{hint(0, id + '-hint')}</p>}
       {expanded && <div id={contextId + '-options'} className="reading-choice-options guided-choice-options" role="group" aria-label="この空欄の候補" aria-describedby={contextId}>{getTextbookChoices(unit, { ...item, scaffoldLevel: 'light' }).map((choice, index) => <button type="button" disabled={interactionBlocked} style={{ minHeight: 48, minWidth: 48 }} className="reading-choice-option" key={choice} aria-label={'候補' + (index + 1) + '、' + choice} aria-invalid={Boolean(wrong && record!.value === choice) || undefined} data-testid={'textbook-choice-' + id + '-' + index} onPointerDown={event => { pointerFocusTarget.current = event.currentTarget; cancelFocusReveal() }} onFocus={event => revealFocusedChoice(event.currentTarget)} onClick={() => {
         if (interactionBlocked) return
         cancelFocusReveal(); pointerFocusTarget.current = null
+        const correct = normalizeTextbookAnswer(choice) === normalizeTextbookAnswer(item.answer)
         if (onReviewAnswer) onReviewAnswer(item, choice); else answer(unit, id, choice)
-        if (normalizeTextbookAnswer(choice) === normalizeTextbookAnswer(item.answer)) { setActiveId(null); setHelpId(null) }
-      }}><span className="qf01-option-content">{renderChoiceValue(id, choice, id + '-option-' + index)}</span></button>)}</div>}
+        if (correct) { setActiveId(null); setHelpId(null) }
+      }}><span className="qf01-option-content">{value(choice, id + '-option-' + index)}</span></button>)}</div>}
     </div>
   }
   const headerId = stageInfo.headerSourceRef
   const preludeSet = new Set(preludeIds)
-  const bodyIds = stageInfo.fullLessonBlockRefs.filter(id => !preludeSet.has(id) && id !== stageInfo.terminalSourceRef)
-  const topIds = (selectedRefs?.topReferenceRecordIds ?? []).filter(rid => !preludeSet.has(m.viewContracts.RESULT_REGISTRY.records.find(r => r.id === rid)?.sourceRef.blockId ?? ''))
+  const lessonIds = (ids: string[]) => {
+    const ordered = revised ? revision4LessonOrder(ids) : ids
+    return derivationRevision ? ordered.filter(id => ![
+      'qf01-r3-c1-s02-f02', 'qf01-r3-c2-s05-f01', 'qf01-r3-c3-s07-f02', 'qf01-r3-c3-s07-f04', 'qf01-r3-c3-s09-f02',
+    ].includes(id)) : ordered
+  }
+  const bodyIds = lessonIds(stageInfo.fullLessonBlockRefs).filter(id => !preludeSet.has(id) && id !== stageInfo.terminalSourceRef)
+  const topIds = (selectedRefs?.topReferenceRecordIds ?? []).filter(rid => {
+    const id = m.viewContracts.RESULT_REGISTRY.records.find(r => r.id === rid)?.sourceRef.blockId ?? ''
+    if (revised && (
+      (stageIndex === 1 || stageIndex === 2) && ['qf01-r3-c1-s01-f03', 'qf01-r3-c1-s01-p05', 'qf01-r3-c1-s02-f01'].includes(id)
+      || stageIndex === 5 && id === 'qf01-r3-c2-s04-p01'
+      || stageIndex === 8 && ['qf01-r3-c3-s07-f07', 'qf01-r3-c3-s08-f01'].includes(id)
+    )) return false
+    return !preludeSet.has(id) && (!revised || !stageInfo.fullLessonBlockRefs.includes(id) && !revision4EmbeddedBlocks.has(id))
+  })
+  const stageLabel = (sourceId: string) => {
+    const firstStageTitles: Record<string, string> = {
+      'qf01-r3-c1-s01-m01': '4倍して6を引く規則',
+      'qf01-r3-c2-s04-m01': '二つ目の規則に負の数を入れる',
+      'qf01-r3-c3-s07-m01': '図から縦と横の関係を求める',
+    }
+    const block = source.blocks.get(sourceId)
+    return firstStageTitles[sourceId] ?? (block?.type === 'marker' || block?.type === 'heading' ? block.text : '')
+  }
+  const historyStageCount = derivationRevision && complete && stageIndex === stages.length - 1 ? stages.length : stageIndex
+  const earlierStages = stages.slice(0, historyStageCount)
+  const toggleHistoryStage = (id: string) => setExpandedHistory(previous => {
+    const next = new Set(previous)
+    if (next.has(id)) next.delete(id); else next.add(id)
+    return next
+  })
   if (progressState.error) return <p role="alert">学習記録の対応を確認できません。回答操作はできません。</p>
-  return <article ref={flow} className="textbook-reading-flow guided-reading qf01-full-reading" data-qf01-revision="3" data-testid="textbook-reading-flow" data-typeset-theme="true" data-qf01-nearby-visibility={JSON.stringify(nearbySources)} tabIndex={-1}>
-    <style data-qf01-r3-narrow-inline-layout>{R3_NARROW_INLINE_LAYOUT}</style>
-    <style data-qf01-r3-example-marker-math-font>{R3_EXAMPLE_MARKER_MATH_FONT}</style>
+  return <article ref={flow} className="textbook-reading-flow guided-reading qf01-full-reading" data-qf01-revision={unit.revision} data-qf01-revised={revised || undefined} data-testid="textbook-reading-flow" data-typeset-theme="true" data-qf01-nearby-visibility={JSON.stringify(nearbySources)} tabIndex={-1}>
+    <style data-qf01-r3-narrow-inline-layout>{revised ? R3_NARROW_INLINE_LAYOUT.replaceAll('[data-qf01-revision="3"]', '[data-qf01-revised]') : R3_NARROW_INLINE_LAYOUT}</style>
+    <style data-qf01-r3-example-marker-math-font>{revised ? R3_EXAMPLE_MARKER_MATH_FONT.replaceAll('[data-qf01-revision="3"]', '[data-qf01-revised]') : R3_EXAMPLE_MARKER_MATH_FONT}</style>
     {nearbyBlocked && <p role="alert" data-testid="qf01-r3-nearby-error">参照元の表示を確認できません。回答操作を停止しています。</p>}
     {bodyBlocked && <p role="alert" data-testid="qf01-r3-prose-error">本文の数学との対応を確認できません。回答操作を停止しています。</p>}
     {mixedBlocked && <p role="alert" data-testid="qf01-r3-mixed-error">表示する数学と参照元の対応を確認できません。回答操作を停止しています。</p>}
-    <div className="math-textbook-reading-controls"><span>今の段階 {stageIndex + 1} / 9</span><span>解答の記録：{solved.size}/35</span>{stageIndex > 0 && <button type="button" onClick={() => setHistory(!history)}>前の段階を見る</button>}</div>
+    {answerSaveError && <p role="alert">今回の解答を保存できませんでした。以前の記録は保持されています。</p>}
+    {!revised && <div className="math-textbook-reading-controls"><span>今の段階 {stageIndex + 1} / 9</span><span>解答の記録：{solved.size}/35</span>{stageIndex > 0 && <button type="button" aria-expanded={history} onClick={() => setHistory(!history)}>前の段階を見る</button>}</div>}
+    {revised && historyStageCount > 0 && <div className="math-textbook-reading-controls">
+      <button type="button" aria-expanded={history} aria-controls={contextId + '-history'} onClick={() => setHistory(!history)}>これまでの学習（{historyStageCount}段階）</button>
+    </div>}
+    {revised && <span className="qf01-feedback-status" role="status">{currentQ && current?.answers[currentRepair?.item.id ?? currentQ.id]?.resolved === false ? '誤答です。空欄を押すと選び直せます。' : ''}</span>}
     {stageIndex === 0 && renderBlock(m.viewContracts.FRAME_CONTRACT.単元block配置['unit-purpose'].sourceRef, 'introduction-')}
-    {history && <div className="guided-history"><button type="button" onClick={() => setFullHistory(!fullHistory)}>{fullHistory ? '全文を閉じる' : '全文を開く'}</button>{stages.slice(0, stageIndex).map(s => <section key={s.stageId} data-testid={'recorded-results-' + s.stageId}>{renderBlock(s.headerSourceRef, 'history-header-', true)}{fullHistory ? s.fullLessonBlockRefs.filter(id => id !== s.headerSourceRef).map(id => renderBlock(id, 'history-full-', true)) : refsView(s.conclusionRecordIds, 'history-result-')}</section>)}</div>}
+    {history && (revised ? <div className="guided-history" id={contextId + '-history'}>
+      {earlierStages.map((s, index) => {
+        const expanded = expandedHistory.has(s.stageId)
+        return <section className="math-textbook-stage math-textbook-stage--past" key={s.stageId} data-testid={'recorded-results-' + s.stageId}>
+          <div className="math-textbook-stage-summary">
+            <span className="math-textbook-stage-summary__name">{stageLabel(s.headerSourceRef)}</span>
+            <button type="button" className="math-textbook-stage-toggle" aria-expanded={expanded}
+              aria-controls={contextId + '-history-' + s.stageId} onClick={() => toggleHistoryStage(s.stageId)}>{expanded ? '閉じる' : '全文を見る'}</button>
+          </div>
+          {derivationRevision ? !expanded && s.availableWhen.allSolved.every(id => solved.has(id)) &&
+            <div className="first-theme-recorded-results">{qf01Revision5ResultSources[index]?.map(renderHistoryReference)}</div>
+          : <div className="first-theme-recorded-results">
+            {index === 0 && <span className="qf01-result-source">入力2で得た結果</span>}
+            <QF01Revision4Result stageIndex={index} />
+          </div>}
+          {expanded && <div className="math-textbook-stage-detail" id={contextId + '-history-' + s.stageId}>
+            {lessonIds(s.fullLessonBlockRefs).filter(id => id !== s.headerSourceRef && id !== s.terminalSourceRef).map(id => renderBlock(id, 'history-full-', true))}
+          </div>}
+        </section>
+      })}
+    </div> : <div className="guided-history"><button type="button" onClick={() => setFullHistory(!fullHistory)}>{fullHistory ? '全文を閉じる' : '全文を開く'}</button>{earlierStages.map(s => <section key={s.stageId} data-testid={'recorded-results-' + s.stageId}>{renderBlock(s.headerSourceRef, 'history-header-', true)}{fullHistory ? s.fullLessonBlockRefs.filter(id => id !== s.headerSourceRef).map(id => renderBlock(id, 'history-full-', true)) : refsView(s.conclusionRecordIds, 'history-result-')}</section>)}</div>)}
     <section inert={interactionBlocked} className="math-textbook-stage math-textbook-stage--current" data-testid={'math-textbook-stage-' + stage.id} data-reading-layout-scope="qf01-r3-shared-reading-v1" data-reading-layout-profile={profile.id}>
-      <ReadingStageFrame contextHeader={frame.headerBlockRef !== headerId ? renderBlock(frame.headerBlockRef, 'frame-', true) : undefined}
-        header={<div id={contextId + '-header'}>{renderBlock(headerId)}</div>}
-        prelude={<div>{preludeIds.filter(id => id !== headerId).map(id => renderBlock(id))}</div>}
-        references={<aside id={contextId} className="math-textbook-stage-reference-content" aria-label="現在必要な情報">{topIds.length > 0 && <strong>使う条件・前の結果</strong>}{refsView(topIds, 'top-')}</aside>}
-        conclusion={complete ? <div className="qf01-recorded-conclusion">{renderBlock(stageInfo.terminalSourceRef)}</div> : undefined}
-        navigation={<div className="guided-stage-navigation">{stageIndex > 0 && <button type="button" disabled={interactionBlocked} onClick={() => { setCursor(stageIndex - 1); setActiveId(null); setHelpId(null); setHistory(false) }}>前の段階へ</button>}{complete && stageIndex < 8 && <button type="button" disabled={interactionBlocked} onClick={() => { setCursor(stageIndex + 1); setActiveId(null); setHelpId(null); setHistory(false) }}>次の段階へ</button>}</div>}>
+      <ReadingStageFrame contextHeader={!revised && frame.headerBlockRef !== headerId ? renderBlock(frame.headerBlockRef, 'frame-', true) : undefined}
+        header={revised ? <div id={contextId + '-header'} className="math-textbook-stage-active-title" ref={stageHeading} tabIndex={-1} aria-labelledby={contextId + '-stage-title'}>
+          <h2 id={contextId + '-stage-title'}>{stageLabel(headerId)}</h2>
+          <small>{stageIndex + 1} / {stages.length}</small>
+        </div> : <div id={contextId + '-header'}>{renderBlock(headerId)}</div>}
+        prelude={<div>
+          {stageIndex === 0 && revised && <QF01Revision4BlankInstruction />}
+          {revised && (stageIndex === 0 || stageIndex === 3 || stageIndex === 6) && <p className="reading-role-marker reading-role-marker--example">例題 {stageIndex === 6 ? '問2' : '問1'}</p>}
+          {revised && stageIndex === 5 && <p className="reading-paragraph">二乗してから1を引く規則 <InlineMath math="f(x)=x^2-1" /> を使います。</p>}
+          {preludeIds.filter(id => id !== headerId && (!revised || id !== frame.headerBlockRef)).map(id => renderBlock(id))}
+          {revised && stageIndex >= 6 && <div>
+            <button type="button" aria-expanded={stageIndex === 6 ? undefined : showFigure} onClick={() => {
+              if (stageIndex !== 6) setShowFigure(open => !open)
+              else reveal(flow.current?.querySelector<HTMLElement>('[data-source-view="canonical"][data-source-block="qf01-r3-c3-s07-v01"]') ?? null)
+            }}>{showFigure ? '模式図・条件を閉じる' : '模式図・条件を見る'}</button>
+            {showFigure && <aside aria-label="長方形の模式図と条件">{frame.givenBlockRefs.filter(id => !preludeSet.has(id) && !bodyIds.includes(id)).map(id => renderBlock(id, 'figure-condition-', true))}{frame.figureBlockRefs.map(id => renderBlock(id, 'figure-detail-', true))}</aside>}
+          </div>}
+        </div>}
+        references={<div id={contextId}>{topIds.length > 0 && <aside className="math-textbook-stage-reference-content" aria-label="現在必要な情報"><strong>使う条件・前の結果</strong>{refsView(topIds, 'top-')}</aside>}</div>}
+        conclusion={complete && !derivationRevision ? revised
+          ? <aside className="first-theme-recorded-results first-theme-recorded-results--current qf01-recorded-conclusion" tabIndex={-1}
+              data-qf01-final-result={stageIndex === stages.length - 1 ? true : undefined}>
+              <strong>この段階で確かめたこと</strong><QF01Revision4Result stageIndex={stageIndex} />
+            </aside>
+          : <div className="qf01-recorded-conclusion">{renderBlock(stageInfo.terminalSourceRef)}</div> : undefined}
+        navigation={revised ? <QF01Revision4Navigation stageIndex={stageIndex} stageCount={stages.length} complete={complete} disabled={interactionBlocked} onMove={moveStage} /> : <div className="guided-stage-navigation">{stageIndex > 0 && <button type="button" disabled={interactionBlocked} onClick={() => moveStage(stageIndex - 1)}>前の段階へ</button>}{complete && stageIndex < 8 && <button type="button" disabled={interactionBlocked} onClick={() => moveStage(stageIndex + 1)}>次の段階へ</button>}</div>}>
         <div data-reading-layout-body><div className="reading-derivation-chain qf01-continuous-derivation" {...readingLayoutChainAttributes(profile, bodyIds[0] ?? headerId)}>{bodyIds.map(id => renderBlock(id))}</div></div>
       </ReadingStageFrame>
     </section>
-    {stageIndex === 8 && solved.size === 35 && <section className="qf01-unit-summary" data-testid="qf01-unit-summary">{m.viewContracts.FRAME_CONTRACT.単元block配置['unit-summary'].sourceRefs.map(id => renderBlock(id, 'summary-', true))}</section>}
+    {stageIndex === 8 && complete && <section className="qf01-unit-summary" data-testid="qf01-unit-summary">
+      {m.viewContracts.FRAME_CONTRACT.単元block配置['unit-summary'].sourceRefs
+        .filter(id => !revised || id !== 'qf01-r3-c0-s09-m02')
+        .map(id => renderBlock(id, 'summary-', true))}
+    </section>}
   </article>
 }

@@ -1,5 +1,5 @@
 import qf01Revision2Archive from '../data/textbook/math/quadratic/qf01Revision2Archive.json'
-import { mathQuadraticQF01Unit } from '../data/textbook/math/quadratic/qf01Lesson'
+import { mathQuadraticQF01Revision3Unit } from '../data/textbook/math/quadratic/qf01Lesson'
 import { mathQuadraticQF01Revision4Unit } from '../data/textbook/math/quadratic/qf01Revision4'
 import { mathQuadraticQF01Revision5Unit } from '../data/textbook/math/quadratic/qf01Revision5'
 import * as w048N13Module from '../data/textbook/math/numbers/n13Lesson'
@@ -361,7 +361,7 @@ export function qf01ArchivedProgress(saved: TextbookUnitProgress | undefined): T
   if (saved.qf01PreviousProgress === undefined) return undefined
   const previous = JSON.parse(saved.qf01PreviousProgress) as TextbookUnitProgress
   qf01Need([1, 2, 3].includes(previous.unitRevision))
-  qf01Revision3Progress(mathQuadraticQF01Unit, previous)
+  qf01Revision3Progress(mathQuadraticQF01Revision3Unit, previous)
   return previous
 }
 
@@ -380,7 +380,7 @@ function qf01Revision4Progress(unit: TextbookUnit, progress: TextbookUnitProgres
   qf01Need(progress.unitId === unit.unitId)
   const items = new Map(unit.sections.flatMap(section => section.items).map(item => [item.id, item]))
   if (progress.unitRevision !== 4) {
-    const old = qf01Revision3Progress(mathQuadraticQF01Unit, progress)
+    const old = qf01Revision3Progress(mathQuadraticQF01Revision3Unit, progress)
     const answers = Object.fromEntries(Object.entries(old.answers).filter(([id, record]) => items.has(id) && record.resolved))
     const previousRevisionCompletedAt = progress.completedAt ?? progress.previousRevisionCompletedAt
     return {

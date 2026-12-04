@@ -1,6 +1,6 @@
 import { QF01Revision2Archive } from '../components/textbook/QF01Revision2Archive'
 import { QF01Revision3Archive } from '../components/textbook/QF01Revision3Archive'
-import { qf01ReadingPresentation, qf01Revision2GuidedPresentation, qf01GuidedPresentation, qf01TransformationPresentation, qf01PilotTransformationPresentation } from '../data/textbook/math/quadratic/qf01Lesson'
+import { qf01ReadingPresentation, qf01Revision2GuidedPresentation, qf01Revision3GuidedPresentation, qf01GuidedPresentation, qf01TransformationPresentation, qf01PilotTransformationPresentation } from '../data/textbook/math/quadratic/qf01Lesson'
 import * as w048N13Module from '../data/textbook/math/numbers/n13Lesson'
 import * as w048N14Module from '../data/textbook/math/numbers/n14Lesson'
 import n11TransformationPresentation from '../data/textbook/math/numbers/n11Transformation.json'
@@ -234,7 +234,7 @@ function readingLayoutProfile(unit: TextbookUnit, stageId: string): ReadingLayou
 }
 
 export function TextbookReadingFlow(props: ReadingFlowProps) {
-  if (props.unit.unitId === 'math-quadratic-qf01' && [3, 4, 5].includes(props.unit.revision)) return <GuidedMathReadingFlow key={props.unit.unitId + ':r' + props.unit.revision} {...props} presentation={qf01GuidedPresentation} readingPresentation={qf01ReadingPresentation} storageScope={'qf01-v' + props.unit.revision} />
+  if (props.unit.unitId === 'math-quadratic-qf01' && [3, 4, 5].includes(props.unit.revision)) return <GuidedMathReadingFlow key={props.unit.unitId + ':r' + props.unit.revision} {...props} presentation={qf01Revision3GuidedPresentation} readingPresentation={qf01ReadingPresentation} storageScope={'qf01-v' + props.unit.revision} />
   if (props.unit.unitId === 'math-quadratic-qf01' && (props.unit.revision === 1 || props.unit.revision === 2)) return <GuidedMathReadingFlow key={props.unit.unitId + ':r' + props.unit.revision} {...props} presentation={props.unit.revision === 2 ? qf01Revision2GuidedPresentation : qf01GuidedPresentation} transformationPresentation={props.unit.revision === 2 ? qf01TransformationPresentation : qf01PilotTransformationPresentation} storageScope={props.unit.revision === 2 ? 'qf01-v2' : 'qf01-v1'} />
   return props.unit.unitId === 'math-numbers-expressions-n07' && props.unit.revision === 4
     ? <N07ReadingFlow {...props} />

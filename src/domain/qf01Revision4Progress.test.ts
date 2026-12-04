@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mathQuadraticQF01Unit as original, qf01ReadingPresentation } from '../data/textbook/math/quadratic/qf01Lesson'
+import { mathQuadraticQF01Revision3Unit as original, qf01ReadingPresentation } from '../data/textbook/math/quadratic/qf01Lesson'
 import { mathQuadraticQF01Revision4Unit as unit } from '../data/textbook/math/quadratic/qf01Revision4'
 import { qf01Replacements } from '../data/textbook/math/quadratic/qf01Revision4Design'
 import { answerTextbookItem, effectiveTextbookProgress, qf01ArchivedProgress, resetTextbookUnitProgress, textbookUnitProgress, type TextbookUnitProgress } from './textbook'

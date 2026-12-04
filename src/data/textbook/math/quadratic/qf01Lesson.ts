@@ -2899,13 +2899,15 @@ const qf01Revision3Source = {
   ]
 }
 
-export const mathQuadraticQF01Unit = validateTextbookUnits([qf01Revision3Source])[0]
-export const qf01GuidedPresentation = presentation
+export const mathQuadraticQF01Revision3Unit = validateTextbookUnits([qf01Revision3Source])[0]
+export const qf01Revision3GuidedPresentation = presentation
 export const qf01ReadingPresentation = readingPresentation
 export const qf01Revision2Archive = revision2Archive
 // 旧版はarchiveの原bytesから復元。r3の保存回答・完了判定には用いない。
 export const qf01Revision2Unit = validateTextbookUnits([revision2Archive.unit])[0]
 export const qf01Revision2GuidedPresentation = revision2Archive.presentation
+export const mathQuadraticQF01Unit = qf01Revision2Unit
+export const qf01GuidedPresentation = qf01Revision2GuidedPresentation
 function historicalTransformation(which: keyof typeof revision2Archive.transformationExports): TransformationReading {
   const ref = revision2Archive.transformationExports[which]
   const original = revision2Archive.sources['qf01Lesson.ts'].utf8

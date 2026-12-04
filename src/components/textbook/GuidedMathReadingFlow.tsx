@@ -6,7 +6,7 @@ import { SemanticReading } from './SemanticReading'
 import { TypesetFormula, TypesetInlineMath } from './TypesetFormula'
 import { NumberedEquation } from './NumberedEquation'
 import { effectiveTextbookProgress, getTextbookChoices, isTextbookItemResolved, normalizeTextbookAnswer, QF01ProgressError, qf01Revision4Solved, type TextbookUnitProgress } from '../../domain/textbook'
-import { mathQuadraticQF01Unit } from '../../data/textbook/math/quadratic/qf01Lesson'
+import { mathQuadraticQF01Revision3Unit } from '../../data/textbook/math/quadratic/qf01Lesson'
 import { qf01Replacements, type QF01RepairStep } from '../../data/textbook/math/quadratic/qf01Revision4Design'
 import { qf01Revision5Replacements } from '../../data/textbook/math/quadratic/qf01Revision5Design'
 import { qf01Revision5AfterDivisorProse, qf01Revision5Prose, qf01Revision5Questions, qf01Revision5SlotTemplate } from '../../data/textbook/math/quadratic/qf01Revision5Prompts'
@@ -661,7 +661,7 @@ function ValidatedFullQF01ReadingFlow({ unit, section, progress, data, plan, sto
 
 
 function R3QF01ReadingFlow(props: Props) {
-  const originalUnit = props.unit.revision >= 4 ? mathQuadraticQF01Unit : props.unit
+  const originalUnit = props.unit.revision >= 4 ? mathQuadraticQF01Revision3Unit : props.unit
   const [source, setSource] = useState<QF01R3Validated | null>(null)
   const [error, setError] = useState(false)
   useEffect(() => {

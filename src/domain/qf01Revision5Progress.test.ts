@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mathQuadraticQF01Unit as revision3, qf01Revision2Unit as revision2 } from '../data/textbook/math/quadratic/qf01Lesson'
+import { mathQuadraticQF01Revision3Unit as revision3, qf01Revision2Unit as revision2 } from '../data/textbook/math/quadratic/qf01Lesson'
 import { mathQuadraticQF01Revision4Unit as revision4 } from '../data/textbook/math/quadratic/qf01Revision4'
 import { mathQuadraticQF01Revision5Unit as unit } from '../data/textbook/math/quadratic/qf01Revision5'
 import {

@@ -1,4 +1,4 @@
-import { mathQuadraticQF01Unit } from './qf01Lesson'
+import { mathQuadraticQF01Revision3Unit } from './qf01Lesson'
 import { qf01Replacements, type QF01RepairStep } from './qf01Revision4Design'
 
 // P-005: preserve unchanged revision-4 items; changed learning actions have new IDs.
@@ -30,7 +30,7 @@ function retained(id: string, index = 0, display?: Display): QF01RepairStep {
   return display ? { ...original, ...display } : original
 }
 
-const firstProduct = mathQuadraticQF01Unit.sections.flatMap(section => section.items)
+const firstProduct = mathQuadraticQF01Revision3Unit.sections.flatMap(section => section.items)
   .find(item => item.id === 'qf01-n01-answer')
 if (!firstProduct) throw new Error('QF01_REVISION5_MISSING_FIRST_PRODUCT')
 

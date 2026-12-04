@@ -1,9 +1,9 @@
 import { validateTextbookUnits, type TextbookReadingBlock } from '../../../../domain/textbookSchema'
-import { mathQuadraticQF01Unit } from './qf01Lesson'
+import { mathQuadraticQF01Revision3Unit } from './qf01Lesson'
 import { mathQuadraticQF01Revision4Unit } from './qf01Revision4'
 import { qf01Revision5Replacements } from './qf01Revision5Design'
 
-const previous = mathQuadraticQF01Unit
+const previous = mathQuadraticQF01Revision3Unit
 const previousIds = previous.requiredInteractionRefs!
 const canonicalItems = new Map(previous.sections.flatMap(section => section.items.map(item => [item.id, item] as const)))
 const revision4Items = new Map(mathQuadraticQF01Revision4Unit.sections.flatMap(section => section.items.map(item => [item.id, item] as const)))

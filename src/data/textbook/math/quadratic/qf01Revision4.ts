@@ -1,8 +1,8 @@
 import { validateTextbookUnits, type TextbookReadingBlock } from '../../../../domain/textbookSchema'
-import { mathQuadraticQF01Unit } from './qf01Lesson'
+import { mathQuadraticQF01Revision3Unit } from './qf01Lesson'
 import { qf01Replacements } from './qf01Revision4Design'
 
-const previous = mathQuadraticQF01Unit
+const previous = mathQuadraticQF01Revision3Unit
 const previousIds = previous.requiredInteractionRefs!
 const registeredIds = new Set(previous.sections.flatMap(section => section.items.map(item => item.id)))
 const replacementGroups = Object.entries(qf01Replacements)

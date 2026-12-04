@@ -68,7 +68,7 @@
     1440
   ],
   "input": {
-    "sourceSnapshotSHA256": "97bd2b6678ca4d6a620a42eeb500293a7153b19145b6bba962d67756c5dfc153",
+    "sourceSnapshotSHA256": "6ac9a6d9719e5a67fa59a03495817de5b2d90a81520f85fb0767073cb848c4e6",
     "appFiles": [
       {
         "path": "docs/physics-ch01/prototypes/CH1_INTERACTION_METADATA.tsv",
@@ -1087,8 +1087,8 @@
       },
       {
         "path": "src/components/textbook/GuidedMathReadingFlow.tsx",
-        "bytes": 192594,
-        "sha256": "dac0b2a39e65bbe9c0755014b3019016c5117610a9c2d526e563a96922f6c844"
+        "bytes": 192612,
+        "sha256": "78417aca6be3bc07aa07b168fadde14330543f929e7564c2e465c41fdaa3bd25"
       },
       {
         "path": "src/components/textbook/MathAxisSlot.test.tsx",
@@ -1167,8 +1167,8 @@
       },
       {
         "path": "src/components/textbook/QF01Revision3Archive.tsx",
-        "bytes": 2094,
-        "sha256": "a7dc2e8c1492c296e212389083fcd19c50416d9eab8e9985df30842bb1312fcd"
+        "bytes": 2130,
+        "sha256": "902973d98536df5e099c38232d07c8e261490f955f0fcae8b22020fe3058b92e"
       },
       {
         "path": "src/components/textbook/QF01Revision4Controls.tsx",
@@ -2277,8 +2277,8 @@
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Lesson.ts",
-        "bytes": 94948,
-        "sha256": "93a145d3df971842e74a96c53ee17834ce35c1edbc5d21a5be85e188a2c74ef5"
+        "bytes": 95091,
+        "sha256": "82b3152a919e80a6406129bd184742bf0ef35675bf48a72664faddd27ac73309"
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Presentation.json",
@@ -2297,8 +2297,8 @@
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Revision4.ts",
-        "bytes": 1881,
-        "sha256": "eb9e7ad4a70b03c7e83a0d393a822dc5084896d9a5754654e72eb8c38e04f1d5"
+        "bytes": 1899,
+        "sha256": "bfa93e6d3bd535db0d59cc4c3bba2f286574ccec73a0ffc8e4a3fdb59e819103"
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Revision4Design.ts",
@@ -2307,13 +2307,13 @@
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Revision5.ts",
-        "bytes": 2753,
-        "sha256": "516859675e03cb0fd93792e2c4d2f15bef2174bc5e9269abed536d97b3e9f755"
+        "bytes": 2771,
+        "sha256": "34145208d340539402b62a8de6bde37a28a476152dc5e4715a4f81efecb0edf8"
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Revision5Design.ts",
-        "bytes": 13212,
-        "sha256": "ef9ea079ac35a99d35b59cd84ceb1a53da0f4787df53cbfd0553d248033fe3af"
+        "bytes": 13230,
+        "sha256": "6e139be1468d7129b9527026410d12498833d3cbc441e7ad7f5679e980bc9b5e"
       },
       {
         "path": "src/data/textbook/math/quadratic/qf01Revision5Prompts.test.ts",
@@ -2547,13 +2547,13 @@
       },
       {
         "path": "src/domain/qf01Revision4Progress.test.ts",
-        "bytes": 4630,
-        "sha256": "daf00eab9334244d93ebeaee38edb4c9f3075b51b95f37b3fd28ad2dbcff0457"
+        "bytes": 4639,
+        "sha256": "58b46d84e497cad2f8c330b6e9af481f338f3fe628ed0ab3055df0cb173c0172"
       },
       {
         "path": "src/domain/qf01Revision5Progress.test.ts",
-        "bytes": 13088,
-        "sha256": "f2f2c108cb2b5a472a931f0febb72c8dc1242a16a986ee55cb38bdee92545394"
+        "bytes": 13097,
+        "sha256": "17e5faac58639a44ef382950b195743f5147959c03d9300bca8d3341ee30e134"
       },
       {
         "path": "src/domain/questionSchema.test.ts",
@@ -2617,8 +2617,8 @@
       },
       {
         "path": "src/domain/textbook.ts",
-        "bytes": 107560,
-        "sha256": "8727d30fb21dc60ce1f47bc418dd189426c24a80818bedfa2cac7b613eb05b32"
+        "bytes": 107587,
+        "sha256": "2ed85e92ab624bcf5bcb1b2c73a689908d560b58bfac64a54da266a27db5f382"
       },
       {
         "path": "src/domain/textbookDisplayLines.ts",
@@ -2802,8 +2802,8 @@
       },
       {
         "path": "src/pages/TextbookUnitPage.tsx",
-        "bytes": 67162,
-        "sha256": "8030ddbe683bf5ca7e65f7fcfec9110ba12844b042240f0e8d4026cab47a9be6"
+        "bytes": 67204,
+        "sha256": "8fb2ceeb74706a24c74536d4ba0093675094b5dc803a565dbc011ded7913ebf9"
       },
       {
         "path": "src/repositories/localQuestionRepository.ts",

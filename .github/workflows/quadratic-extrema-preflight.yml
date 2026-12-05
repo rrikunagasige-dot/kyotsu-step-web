@@ -24,6 +24,8 @@ jobs:
           node-version: '24'
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
+      - name: Fetch the approved N07 design revision
+        run: git fetch --no-tags --depth=1 origin e6fc1017f3ce8f5cdce6102720b32afdc73f652b
       - name: Test the math catalog, saved records and textbook behavior
         run: pnpm exec vitest run src/data/textbook/math src/domain/textbook.test.ts src/domain/textbookSchema.test.ts src/repositories
       - run: pnpm build

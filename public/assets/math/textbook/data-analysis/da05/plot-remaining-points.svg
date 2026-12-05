@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="212" viewBox="0 0 408 212">
+  <g font-family="system-ui, sans-serif" fill="#203043" font-size="13" font-weight="600">
+    <circle cx="154" cy="121" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <text x="162" y="116">A</text>
+    <circle cx="254" cy="109" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <text x="262" y="104">C</text>
+    <circle cx="304" cy="79" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <text x="312" y="74">D</text>
+    <circle cx="354" cy="73" r="4.5" fill="#1b5585" stroke="#203043" stroke-width="1"/>
+    <text x="362" y="68">E</text>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="232" viewBox="0 0 408 232">
+  <g font-family="system-ui, sans-serif" fill="#203043" font-size="14" text-anchor="middle">
+    <text x="154" y="221">左側は下がる</text>
+    <text x="307" y="221">右側は上がる</text>
+  </g>
+  <path d="M154 79L204 109L254 121 M254 121L304 109L354 79" fill="none" stroke="#78458d" stroke-width="1.5" stroke-dasharray="5 3"/>
+</svg>

@@ -57,6 +57,30 @@ describe('TextbookUnitSchema 1.1', () => {
   })
 
 
+  it('checks all answer-layer prerequisites without treating the layer as an answer control', () => {
+    const figure = {
+      id: 'axes', src: '/axes.svg', alt: '座標軸',
+      answerLayers: { width: 408, height: 212, images: [
+        { id: 'point', src: '/point.svg', alt: '点', afterItemIds: ['a-1'] },
+      ] },
+    }
+    const unit = {
+      ...baseUnit,
+      sections: [{ ...baseUnit.sections[0], figures: [figure] }],
+    }
+    expect(TextbookUnitSchema.safeParse(unit).success).toBe(true)
+    figure.answerLayers.images[0].afterItemIds.push('missing')
+    const wrongReference = TextbookUnitSchema.safeParse(unit)
+    expect(wrongReference.success ? [] : wrongReference.error.issues.map(issue => issue.path))
+      .toContainEqual(['sections', 0, 'figures', 0, 'answerLayers', 'images', 0, 'afterItemIds', 1])
+    figure.answerLayers.images[0].afterItemIds = ['a-1']
+    const readingOnlyFigure = {
+      ...unit,
+      sections: [{ ...unit.sections[0], readingFlow: [{ id: 'plot', type: 'figure', figureId: 'axes' }] }],
+    }
+    expect(TextbookUnitSchema.safeParse(readingOnlyFigure).success).toBe(false)
+  })
+
   it('accepts a math textbook unit with a non-physics unit code', () => {
     const mathUnit = {
       ...baseUnit,

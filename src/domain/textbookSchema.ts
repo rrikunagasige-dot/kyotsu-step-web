@@ -54,6 +54,16 @@ export const TextbookFigureSchema = z.object({
   src: z.string().min(1),
   alt: z.string().min(1),
   caption: z.string().optional(),
+  answerLayers: z.object({
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    images: z.array(z.object({
+      id: IdSchema,
+      src: z.string().min(1),
+      alt: z.string().min(1),
+      afterItemIds: z.array(IdSchema).min(1),
+    })).min(1),
+  }).optional(),
   overlays: z.array(TextbookFigureOverlaySchema).default([]),
 })
 
@@ -204,6 +214,21 @@ export const TextbookUnitSchema = TextbookUnitBaseSchema.superRefine((unit, cont
     }
 
     section.figures.forEach((figure, figureIndex) => {
+      const layerIds = new Set<string>()
+      figure.answerLayers?.images.forEach((layer, layerIndex) => {
+        const layerPath = ['sections', sectionIndex, 'figures', figureIndex, 'answerLayers', 'images', layerIndex]
+        if (layerIds.has(layer.id)) {
+          context.addIssue({ code: 'custom', path: [...layerPath, 'id'], message: '同じ図に重ね画像のIDが重複しています' })
+        }
+        layerIds.add(layer.id)
+        layer.afterItemIds.forEach((itemId, itemIndex) => {
+          if (!sectionItemIds.has(itemId)) {
+            context.addIssue({
+              code: 'custom', path: [...layerPath, 'afterItemIds', itemIndex], message: `存在しない item 参照: ${itemId}`,
+            })
+          }
+        })
+      })
       figure.overlays.forEach((overlay, overlayIndex) => {
         if (overlayIds.has(overlay.id)) {
           context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'figures', figureIndex, 'overlays', overlayIndex, 'id'], message: `overlay id が重複しています: ${overlay.id}` })

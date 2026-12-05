@@ -19,20 +19,30 @@ function correlation(xs: number[], ys: number[]) {
 }
 
 describe('DA06 covariance and correlation', () => {
-  it('preserves ten ordered original decisions and adds the denominator step', () => {
+  it('preserves ten ordered original decisions and counts the eight guided steps separately', () => {
     const original = section.items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
     expect(original.map(item => item.answer)).toEqual([
       '1', '1/3', '100倍になる', '1/2', '−0.9', '0になり、相関係数を定義できない', '同じ値', '−1/2', 'rは1以下', 'すべて0',
     ])
     expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4])
     expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id))).toEqual([
+      expect.objectContaining({ id: 'da06-r025-a-x-coordinate', choices: ['1', '2'], answer: '1' }),
+      expect.objectContaining({ id: 'da06-r025-a-x-deviation', choices: ['−1', '1', '0'], answer: '−1' }),
+      expect.objectContaining({ id: 'da06-r025-b-y-coordinate', choices: ['3', '2', '1'], answer: '3' }),
+      expect.objectContaining({ id: 'da06-r025-pair-count', choices: ['3', '1', '2'], answer: '3' }),
+      expect.objectContaining({ id: 'da06-r027-positive-mean', choices: ['200', '2', '600'], answer: '200' }),
       expect.objectContaining({ id: 'da06-r007-denominator', choices: ['2/3', '4/9', '√(2/3)'], answer: '2/3' }),
+      expect.objectContaining({ id: 'da06-r027-negative-mean-sign', choices: ['+', '−'], answer: '+' }),
+      expect.objectContaining({ id: 'da06-r027-negative-sd-factor', choices: ['2', '−2', '4'], answer: '2' }),
     ])
     const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
-    expect(readingIds.slice(3, 5)).toEqual(['da06-r007-denominator', 'da06-04'])
+    expect(readingIds.slice(0, 10)).toEqual([
+      'da06-r025-a-x-coordinate', 'da06-r025-a-x-deviation', 'da06-01', 'da06-r025-b-y-coordinate',
+      'da06-r025-pair-count', 'da06-02', 'da06-r027-positive-mean', 'da06-03', 'da06-r007-denominator', 'da06-04',
+    ])
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
@@ -63,9 +73,17 @@ describe('DA06 covariance and correlation', () => {
     expect(pts('centered-original')).toEqual([[129, 128], [204, 74], [279, 101]])
     expect(pts('axes-swapped').slice(3)).toEqual([[129, 320], [279, 293], [204, 266]])
     expect(pts('negative-rescale').slice(3)).toEqual([[294, 320], [174, 266], [54, 293]])
-    expect(figure('partial-products')).not.toContain('>1</text>\n    <text x="350.5"')
+    expect(section.figures.map(({ id }) => id)).not.toContain('partial-products')
+    const reading = section.readingFlow
+    const blockIndex = (id: string) => reading.findIndex(block => block.id === id)
+    expect(blockIndex('da06-a-x-coordinate')).toBeLessThan(blockIndex('da06-a-x-deviation'))
+    expect(blockIndex('da06-b-calculation')).toBeLessThan(blockIndex('complete-products'))
+    expect(blockIndex('complete-products')).toBeLessThan(blockIndex('da06-pair-count'))
+    expect(reading[blockIndex('da06-pair-count')]).toMatchObject({ denominatorChoiceId: 'da06-r025-pair-count' })
+    expect(reading[blockIndex('da06-04-x-variance')]).toMatchObject({ exampleFrameId: 'da06-example-correlation' })
+    for (const label of ['A', 'B', 'C']) expect(figure('centered-original')).toContain('>' + label + '</text>')
     expect(figure('complete-products')).toMatch(/x="350.5" y="75"[^>]*>1<\/text>/)
-    expect(section.figures).toHaveLength(9)
+    expect(section.figures).toHaveLength(8)
     for (const { id, alt } of section.figures) {
       expect(figure(id)).toContain('viewBox=')
       expect(alt).toBeTruthy()
@@ -73,11 +91,18 @@ describe('DA06 covariance and correlation', () => {
     const latex = section.readingFlow.flatMap(block => block.type === 'formula' ? block.parts.flatMap(part => part.type === 'math' ? [part.latex] : []) : [])
     const formulaIds = section.readingFlow.filter(block => block.type === 'formula').map(block => block.id)
     expect(formulaIds).toEqual([
-      'da06-coordinate-means', 'da06-01-deviations', 'da06-01-product', 'da06-02-average',
-      'da06-03-scale-deviation', 'da06-03-covariance', 'r-definition', 'da06-04-standard-deviations',
-      'da06-04-denominator-hole', 'da06-04-denominator', 'da06-04-ratio',
+      'da06-coordinate-means', 'da06-y-mean', 'da06-a-x-coordinate', 'da06-a-x-deviation',
+      'da06-a-y-deviation', 'da06-01-product', 'da06-b-y-coordinate', 'da06-b-calculation', 'da06-c-calculation',
+      'da06-pair-count', 'da06-02-average', 'da06-r027-positive-mean-setup', 'da06-r027-positive-mean',
+      'da06-r027-positive-mean-result', 'da06-03-scale-deviation', 'da06-r027-positive-a-product',
+      'da06-r027-positive-before', 'da06-03-covariance', 'r-definition', 'da06-r027-positive-r',
+      'da06-04-x-variance', 'da06-04-y-variance', 'da06-04-standard-deviations', 'da06-04-denominator',
+      'da06-04-denominator-hole', 'ask-da06-04', 'da06-04-ratio',
       'da06-05-magnitudes', 'da06-06-denominator', 'da06-07-product', 'da06-07-denominator',
-      'da06-08-deviation', 'da06-08-ratio', 'standardized-deviations', 'da06-09-u-square', 'da06-09-uv',
+      'da06-r027-negative-mean', 'da06-r027-negative-substitute', 'da06-r027-negative-sign',
+      'da06-08-deviation', 'da06-r027-negative-covariance', 'da06-r027-negative-variance',
+      'da06-r027-negative-sd', 'da06-r027-negative-r-setup', 'da06-08-ratio',
+      'standardized-deviations', 'da06-09-u-square', 'da06-09-uv',
       'standardized-moments', 'square-difference-mean', 'da06-09-upper', 'da06-09-square-sum',
       'da06-09-lower', 'square-sum-and-bound', 'da06-10-zero-mean', 'da06-10-negative-mean', 'da06-10-line',
     ])

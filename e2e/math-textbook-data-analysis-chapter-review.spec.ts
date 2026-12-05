@@ -5,6 +5,7 @@ const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da11'
 const previousRoute = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da10'
 const section = mathDataAnalysisDa11Unit.sections[0]
 const changedFactor = 'da11-r021-changed-factor'
+const previousMean = 'da11-r028-previous-y-mean'
 const stagedFigures = new Map([
   ['da11-01', ['quartile-summary', 'scatter-before-answer']],
   [changedFactor, ['scatter-after-answer', 'cumulative-graph']],
@@ -43,6 +44,7 @@ for (const distractor of [0, 1, 2]) {
     const example = page.getByTestId('da11-example-correction')
     const before = example.getByTestId('textbook-formula-da11-02-r-before')
     const afterCorrection = example.getByTestId('textbook-formula-da11-02-r-after')
+    const deviations = example.getByTestId('textbook-formula-da11-02-deviations')
     await expect(example).toHaveCount(0)
     for (const name of initialFigures) await expectLoaded(figure(name))
     for (const name of lateFigures) await expect(figure(name)).toHaveCount(0)
@@ -62,11 +64,13 @@ for (const distractor of [0, 1, 2]) {
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
       const wrongButton = panel.getByRole('button', { name: wrong, exact: true })
       if (next) await expect(item(next.id)).toHaveCount(0)
+      if (question.id === previousMean) await expect(deviations).toHaveCount(0)
       await expect(explanationText).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
       await activate(wrongButton)
+      if (question.id === previousMean) await expect(deviations).toHaveCount(0)
       if (question.id === changedFactor) {
         await expect(before).toHaveCount(0)
         await expect(afterCorrection).toHaveCount(0)
@@ -78,17 +82,40 @@ for (const distractor of [0, 1, 2]) {
       await activate(wrongButton)
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
-      await activate(panel.getByRole('button', { name: question.answer, exact: true }))
+      const correct = panel.getByRole('button', { name: question.answer, exact: true })
+      const comparison = question.id === 'da11-02' ? await figure('scatter-before-answer').elementHandle() : null
+      const position = () => comparison?.evaluate(element => {
+        const box = element.getBoundingClientRect()
+        return { connected: element.isConnected, x: box.x + scrollX, y: box.y + scrollY, width: box.width, height: box.height, scrollY }
+      })
+      if (comparison) await correct.scrollIntoViewIfNeeded()
+      const previousPosition = await position()
+      await activate(correct)
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       await expect(explanationText).toBeVisible()
       if (question.id === 'da11-02') {
-        await expect(figure('scatter-before-answer')).toHaveCount(0)
+        await expect(figure('scatter-before-answer')).toBeVisible()
+        const newPosition = await position()
+        expect(newPosition?.connected).toBe(true)
+        if (!previousPosition || !newPosition) throw new Error('Missing comparison position')
+        for (const key of ['x', 'y', 'width', 'height', 'scrollY'] as const) {
+          expect(Math.abs(previousPosition[key] - newPosition[key]), key).toBeLessThanOrEqual(1)
+        }
         await expect(example.getByRole('heading')).toHaveText('確認例　記録の訂正を相関係数で確かめる')
-        await expect(example.getByTestId('textbook-formula-da11-02-deviations').locator('math mtr')).toHaveCount(6)
+        await expect(deviations).toHaveCount(0)
         await expect(before).toHaveCount(0)
         await expect(afterCorrection).toHaveCount(0)
         for (const name of stagedFigures.get(changedFactor)!) await expect(figure(name)).toHaveCount(0)
-        if (distractor === 0) await screenshot(item(changedFactor), 'before-changed-factor')
+        if (distractor === 0) await screenshot(item(previousMean), 'before-previous-mean')
+      }
+      if (question.id === previousMean) {
+        await expect(deviations.locator('math mtr')).toHaveCount(6)
+        await expect(example.getByTestId('textbook-formula-da11-r028-deviation-before')).toBeVisible()
+        await expect(example.getByTestId('textbook-formula-da11-r028-deviation-after')).toBeVisible()
+        if (distractor === 0) {
+          await screenshot(deviations, 'after-previous-mean')
+          await screenshot(item(changedFactor), 'before-changed-factor')
+        }
       }
       if (question.id === changedFactor) {
         await expect(before.locator('math mtr')).toHaveCount(3)
@@ -113,6 +140,7 @@ for (const distractor of [0, 1, 2]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
     await page.reload()
     await expect(page.getByTestId('resolved-da11-04')).toBeVisible()
+    await expect(figure('scatter-before-answer')).toBeVisible()
     await expectLoaded(figure('cumulative-table'))
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))

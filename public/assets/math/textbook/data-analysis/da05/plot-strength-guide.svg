@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="424" viewBox="0 0 408 424">
+  <defs>
+    <mask id="keep-points" maskUnits="userSpaceOnUse" x="0" y="0" width="408" height="424">
+      <rect width="408" height="424" fill="white"/>
+      <g fill="black">
+        <circle cx="154" cy="127" r="5"/>
+        <circle cx="204" cy="115" r="5"/>
+        <circle cx="254" cy="103" r="5"/>
+        <circle cx="304" cy="91" r="5"/>
+        <circle cx="354" cy="79" r="5"/>
+        <circle cx="154" cy="318" r="5"/>
+        <circle cx="204" cy="294" r="5"/>
+        <circle cx="254" cy="324" r="5"/>
+        <circle cx="304" cy="288" r="5"/>
+        <circle cx="354" cy="306" r="5"/>
+      </g>
+    </mask>
+  </defs>
+  <g mask="url(#keep-points)" fill="none" stroke="#78458d" stroke-width="1.5" stroke-dasharray="5 3">
+    <path d="M154 127L354 79"/>
+    <path d="M154 312L354 300"/>
+  </g>
+</svg>

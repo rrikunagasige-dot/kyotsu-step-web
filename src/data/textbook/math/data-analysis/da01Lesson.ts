@@ -34,8 +34,18 @@ const rawDa01Unit = {
       {
         id: 'table-a-empty',
         src: '/assets/math/textbook/data-analysis/da01/table-a-empty.svg',
-        alt: "通学時間と度数の表。時間の階級は10分以上15分未満、15分以上20分未満、20分以上25分未満、25分以上30分未満。度数欄は空欄。",
+        alt: "通学時間と度数の表。時間の階級は10分以上15分未満、15分以上20分未満、20分以上25分未満、25分以上30分未満。最後は合計の行です。",
         overlays: [],
+        answerLayers: {
+          width: 408,
+          height: 220,
+          images: [{
+            id: 'da01-table-a-frequency',
+            src: '/assets/math/textbook/data-analysis/da01/table-a-frequency-layer.svg',
+            alt: "度数は10分以上15分未満が2人、15分以上20分未満が3人、20分以上25分未満が5人、25分以上30分未満が2人。合計12人です。",
+            afterItemIds: ['da01-02'],
+          }],
+        },
       },
       {
         id: 'table-a-frequency',
@@ -46,14 +56,18 @@ const rawDa01Unit = {
       {
         id: 'histogram-a-start',
         src: '/assets/math/textbook/data-analysis/da01/histogram-a-start.svg',
-        alt: "横軸は通学時間、縦軸は人数。10分以上15分未満の階級だけ、高さ2人の長方形が描かれている。",
+        alt: "横軸は通学時間、縦軸は人数。10分以上15分未満の階級の棒は高さ2人です。",
         overlays: [],
-      },
-      {
-        id: 'histogram-a-complete',
-        src: '/assets/math/textbook/data-analysis/da01/histogram-a-complete.svg',
-        alt: "最初のクラスのヒストグラム。10分以上15分未満は2人、15分以上20分未満は3人、20分以上25分未満は5人、25分以上30分未満は2人。",
-        overlays: [],
+        answerLayers: {
+          width: 408,
+          height: 258,
+          images: [{
+            id: 'da01-histogram-a-bars',
+            src: '/assets/math/textbook/data-analysis/da01/histogram-a-bars-layer.svg',
+            alt: "残りの棒の高さは、15分以上20分未満が3人、20分以上25分未満が5人、25分以上30分未満が2人です。",
+            afterItemIds: ['da01-03'],
+          }],
+        },
       },
       {
         id: 'histogram-b',
@@ -84,7 +98,7 @@ const rawDa01Unit = {
         ],
       },
       {
-        id: 'observations', type: 'paragraph', hideAfterItemId: 'da01-03',
+        id: 'observations', type: 'paragraph',
         parts: [
           { type: 'text', text: "20、15、28、12、22、16、24、14、20、25、21、19（分）" },
         ],
@@ -95,7 +109,7 @@ const rawDa01Unit = {
           { type: 'text', text: "5分ごとに区切って数えます。区切りは「10分以上15分未満」「15分以上20分未満」「20分以上25分未満」「25分以上30分未満」です。" },
         ],
       },
-      { id: 'empty-table', type: 'figure', figureId: 'table-a-empty', hideAfterItemId: 'da01-02' },
+      { id: 'empty-table', type: 'figure', figureId: 'table-a-empty' },
       {
         id: 'ask-da01-01', type: 'paragraph', parts: [
           { type: 'text', text: "15分は" },
@@ -119,7 +133,7 @@ const rawDa01Unit = {
         ],
       },
       {
-        id: 'counted-values', type: 'paragraph', hideAfterItemId: 'da01-03',
+        id: 'counted-values', type: 'paragraph',
         parts: [
           { type: 'text', text: "20、22、24、20、21の5件です。20分の記録は二人分なので、どちらも数えます。" },
         ],
@@ -134,7 +148,6 @@ const rawDa01Unit = {
           { type: 'text', text: "です。度数の合計は、調べた人数の12人になります。" },
         ],
       },
-      { id: 'frequency-table', type: 'figure', figureId: 'table-a-frequency' },
       { id: 'draw-bars', type: 'heading', text: "表を図に移す" },
       {
         id: 'after-da01-02-2', type: 'paragraph',
@@ -142,7 +155,7 @@ const rawDa01Unit = {
           { type: 'text', text: "表にある人数を図に移すと、どこに集まっているかを見比べやすくなります。横軸には通学時間をとり、縦軸には人数をとります。" },
         ],
       },
-      { id: 'partial-histogram', type: 'figure', figureId: 'histogram-a-start', hideAfterItemId: 'da01-03' },
+      { id: 'partial-histogram', type: 'figure', figureId: 'histogram-a-start' },
       {
         id: 'ask-da01-03', type: 'paragraph', parts: [
           { type: 'text', text: "20分以上25分未満の階級を表す長方形は" },
@@ -158,7 +171,6 @@ const rawDa01Unit = {
           { type: 'text', text: "といいます。ここでは階級の幅がすべて同じ5分なので、棒の高さを比べると人数を比べられます。" },
         ],
       },
-      { id: 'complete-histogram', type: 'figure', figureId: 'histogram-a-complete' },
       { id: 'read-the-plot', type: 'heading', text: "図から言える範囲を確かめる" },
       {
         id: 'ask-da01-04', type: 'paragraph', parts: [

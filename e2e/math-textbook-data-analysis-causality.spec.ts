@@ -33,8 +33,10 @@ for (const distractor of [0, 1, 2]) {
 
     if (distractor === 0) {
       await page.goto(previousRoute)
-      await activate(item('da06-01'))
-      await activate(page.getByTestId('inline-choice-panel-da06-01').getByRole('button', { name: '1', exact: true }))
+      for (const [id, answer] of [['da06-r025-a-x-coordinate', '1'], ['da06-r025-a-x-deviation', '−1'], ['da06-01', '1']]) {
+        await activate(item(id))
+        await activate(page.getByTestId('inline-choice-panel-' + id).getByRole('button', { name: answer, exact: true }))
+      }
       await expect(page.getByTestId('resolved-da06-01')).toBeVisible()
     }
 

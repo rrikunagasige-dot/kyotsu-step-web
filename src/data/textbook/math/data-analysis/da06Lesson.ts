@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa06Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da06',
-  revision: 2,
+  revision: 4,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -34,19 +34,13 @@ const rawDa06Unit = {
       {
         id: 'centered-original',
         src: '/assets/math/textbook/data-analysis/da06/centered-original.svg',
-        alt: "点(1,1)、(2,3)、(3,2)と、xの平均2、yの平均2を通る補助線。",
-        overlays: [],
-      },
-      {
-        id: 'partial-products',
-        src: '/assets/math/textbook/data-analysis/da06/partial-products.svg',
-        alt: "点(1,1)、(2,3)、(3,2)の表。xの偏差は−1、0、1、yの偏差は−1、1、0。積の列は空欄。",
+        alt: "A(1,1)、B(2,3)、C(3,2)。縦の補助線は横の平均x=2、横の補助線は縦の平均y=2。",
         overlays: [],
       },
       {
         id: 'complete-products',
         src: '/assets/math/textbook/data-analysis/da06/complete-products.svg',
-        alt: "xとyの偏差を組ごとに掛けた結果は1、0、0。",
+        alt: "A(1,1)は横と縦の偏差が−1、−1で積は1。B(2,3)は0、1で積は0。C(3,2)は1、0で積は0。",
         overlays: [],
       },
       {
@@ -87,103 +81,228 @@ const rawDa06Unit = {
       },
     ],
     readingFlow: [
-      { id: 'paired-deviations', type: 'heading', text: "二つの偏差を組にする" },
+      { id: 'paired-deviations', type: 'heading', exampleFrameId: 'da06-example-covariance', text: "二つの偏差を組にする" },
       {
-        id: 'intro', type: 'paragraph', derivationId: 'da06-01-preparation', parts: [
-          { type: 'text', text: "三つの組(1,1)、(2,3)、(3,2)を考えます。先に、横の値と縦の値をそれぞれ平均します。" },
+        id: 'intro', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "三つの点をA(1,1)、B(2,3)、C(3,2)とします。横と縦で別々に平均を求め、それぞれの点が二つの平均からどちらに、いくつ離れているかを調べます。A、B、Cの順に、同じ軸の値を足して3で割ります。" },
         ],
       },
       {
-        id: 'da06-coordinate-means', type: 'formula', derivationId: 'da06-01-preparation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\bar{x}&=\\frac{1+2+3}{3}=2\\\\\\bar{y}&=\\frac{1+3+2}{3}=2\\end{aligned}" },
+        id: 'da06-coordinate-means', type: 'formula', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\bar x&=\\frac{1+2+3}{3}\\\\&=\\frac63=2\\end{aligned}" },
         ],
       },
       {
-        id: 'da06-center-lines', type: 'paragraph', derivationId: 'da06-01-preparation', parts: [
-          { type: 'text', text: "図の平均を通る二本の線から、各点のずれを確かめましょう。" },
+        id: 'da06-y-mean', type: 'formula', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\bar y&=\\frac{1+3+2}{3}\\\\&=\\frac63=2\\end{aligned}" },
         ],
       },
-      { id: 'centered-original', type: 'figure', figureId: 'centered-original' },
-      { id: 'partial-products', type: 'figure', figureId: 'partial-products', hideAfterItemId: 'da06-01' },
+      { id: 'centered-original', type: 'figure', figureId: 'centered-original', exampleFrameId: 'da06-example-covariance' },
       {
-        id: 'ask-da06-01', type: 'paragraph', parts: [
-          { type: 'text', text: "点(1,1)で、xとyの偏差の積はいくつですか？" },
+        id: 'da06-center-lines', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "縦の線 x＝2 が横の平均、横の線 y＝2 が縦の平均です。点の座標から、同じ軸の平均を引いた差を" },
+          { type: 'term', text: "偏差" },
+          { type: 'text', text: "といいます。横の偏差が負なら平均より左、縦の偏差が負なら平均より下です。" },
+        ],
+      },
+      {
+        id: 'da06-a-deviation-labels', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "d_{Ax}" }, { type: 'text', text: "はAの横の偏差、" },
+          { type: 'math', latex: "d_{Ay}" }, { type: 'text', text: "はAの縦の偏差です。Aの横の座標を、式の最初の数に入れましょう。" },
+        ],
+      },
+      {
+        id: 'da06-a-x-coordinate', type: 'formula', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "d_{Ax}=x_A-\\bar x=" },
+          { type: 'choice', itemId: 'da06-r025-a-x-coordinate' },
+          { type: 'math', latex: "{}-2" },
+        ],
+      },
+      {
+        id: 'da06-a-x-deviation-prompt', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "Aの横の偏差は、符号を含めていくつですか？" },
+        ],
+      },
+      {
+        id: 'da06-a-x-deviation', type: 'formula', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "d_{Ax}=1-2=" },
+          { type: 'choice', itemId: 'da06-r025-a-x-deviation' },
+        ],
+      },
+      {
+        id: 'da06-a-y-intro', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "Aの縦の座標は1、縦の平均は2です。" },
+        ],
+      },
+      {
+        id: 'da06-a-y-deviation', type: 'formula', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "d_{Ay}=y_A-\\bar y=1-2=-1" },
+        ],
+      },
+      {
+        id: 'da06-a-product-intro', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "Aは二本の平均線で分けた左下にあります。Aの横と縦の偏差を掛けた値を " },
+          { type: 'math', latex: "p_A" }, { type: 'text', text: " とします。偏差の積はいくつですか？" },
+        ],
+      },
+      {
+        id: 'da06-01-product', type: 'formula', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "p_A=(-1)\\times(-1)=" },
           { type: 'choice', itemId: 'da06-01' },
         ],
       },
       {
-        id: 'da06-01-deviations', type: 'formula', derivationId: 'da06-01-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}1-2&=-1\\quad(\\text{横})\\\\1-2&=-1\\quad(\\text{縦})\\end{aligned}" },
+        id: 'explain-da06-01', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "平均線で分けた左下と右上では偏差の積は正、左上と右下では負です。平均線上では、少なくとも一方の偏差が0なので積も0です。" },
         ],
       },
       {
-        id: 'da06-01-product', type: 'formula', derivationId: 'da06-01-calculation', parts: [
-          { type: 'math', latex: "(-1)(-1)=1" },
+        id: 'da06-b-y-intro', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "Bは(2,3)なので、横の偏差は " },
+          { type: 'math', latex: "d_{Bx}=2-2=0" },
+          { type: 'text', text: " です。Bの縦の座標を、縦の平均からの差の式に入れましょう。" },
         ],
       },
       {
-        id: 'explain-da06-01', type: 'paragraph', derivationId: 'da06-01-calculation', parts: [
-          { type: 'text', text: "平均との差の符号が同じなら積は正、異なれば負、どちらかが0なら積も0です。ほかの二組を表で確かめます。" },
+        id: 'da06-b-y-coordinate', type: 'formula', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "d_{By}=y_B-\\bar y=" },
+          { type: 'choice', itemId: 'da06-r025-b-y-coordinate' },
+          { type: 'math', latex: "{}-2" },
         ],
       },
-      { id: 'complete-products', type: 'figure', figureId: 'complete-products' },
       {
-        id: 'ask-da06-02', type: 'paragraph', parts: [
-          { type: 'text', text: "三つの点の偏差の積は1、0、0です。その平均はどれですか？" },
+        id: 'da06-b-calculation', type: 'formula', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "\\begin{aligned}d_{By}&=3-2=1\\\\p_B&=0\\times1=0\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-c-intro', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "Cは(3,2)です。横の座標3と横の平均2、縦の座標2と縦の平均2の差を取ります。" },
+        ],
+      },
+      {
+        id: 'da06-c-calculation', type: 'formula', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "\\begin{aligned}d_{Cx}&=3-2=1\\\\d_{Cy}&=2-2=0\\\\p_C&=1\\times0=0\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-b-c-result', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "図ではBが横の平均を示す縦線の上、Cが縦の平均を示す横線の上です。Bは横の偏差、Cは縦の偏差が0です。" },
+        ],
+      },
+      { id: 'complete-products', type: 'figure', figureId: 'complete-products', exampleFrameId: 'da06-example-covariance' },
+      {
+        id: 'da06-pair-count-prompt', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "三つの積をまとめて一組あたりの値を求めます。その平均を " },
+          { type: 'math', latex: "s_{xy}" },
+          { type: 'text', text: " と書きます。この積の平均を求めるには、何組分で割りますか？" },
+        ],
+      },
+      {
+        id: 'da06-pair-count', type: 'formula', exampleFrameId: 'da06-example-covariance', denominatorChoiceId: 'da06-r025-pair-count', parts: [
+          { type: 'math', latex: "p_A+p_B+p_C" },
+          { type: 'choice', itemId: 'da06-r025-pair-count' },
+        ],
+      },
+      {
+        id: 'da06-pair-values', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "分母は、観測した組の個数です。分子には、表でA、B、Cの順に確かめた積1、0、0を入れます。" },
+        ],
+      },
+      {
+        id: 'da06-02-average', type: 'formula', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'math', latex: "s_{xy}=\\dfrac{1+0+0}{3}=" },
           { type: 'choice', itemId: 'da06-02' },
         ],
       },
       {
-        id: 'explain-da06-02', type: 'paragraph', derivationId: 'da06-02-calculation', parts: [
-          { type: 'text', text: "積が0の組も含めて、三組分を平均します。" },
-        ],
-      },
-      {
-        id: 'da06-02-average', type: 'formula', derivationId: 'da06-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{1+0+0}{3}\\\\&=\\frac13\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da06-02-result', type: 'paragraph', derivationId: 'da06-02-calculation', parts: [
-          { type: 'text', text: "偏差の積の平均を" },
+        id: 'da06-02-result', type: 'paragraph', exampleFrameId: 'da06-example-covariance', parts: [
+          { type: 'text', text: "分子を足すと1です。偏差の積の平均を" },
           { type: 'term', text: "共分散" },
-          { type: 'text', text: "といいます。この三組の共分散は1/3です。" },
+          { type: 'text', text: "といいます。この例の共分散が正なのは、Aの積が正で、BとCの積は0だからです。" },
+        ],
+      },
+      { id: 'da06-r027-positive-heading', type: 'heading', text: "横の値を100倍するとき", exampleFrameId: 'da06-example-positive-rescale' },
+      {
+        id: 'da06-r027-positive-intro', type: 'paragraph', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "text", text: "横の値1、2、3の平均は2です。縦の値はそのままにして、横の値だけ100倍し、" },
+          { type: "math", latex: "x'=100x" },
+          { type: "text", text: " とします。変換後の値は100、200、300です。" },
         ],
       },
       {
-        id: 'ask-da06-03', type: 'paragraph', parts: [
-          { type: 'text', text: "xだけを100倍します。共分散の数値はどう変わりますか？" },
-          { type: 'choice', itemId: 'da06-03' },
+        id: 'da06-r027-positive-mean-setup', type: 'formula', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "math", latex: "\\overline{x'}=\\frac{100+200+300}{3}" },
         ],
       },
       {
-        id: 'explain-da06-03', type: 'paragraph', derivationId: 'da06-03-calculation', parts: [
-          { type: 'text', text: "横の値が100倍なら、横の平均も100倍です。差は次のとおりです。" },
+        id: 'da06-r027-positive-mean-prompt', type: 'paragraph', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "text", text: "100倍した後の横の値の平均はいくつですか？" },
         ],
       },
       {
-        id: 'da06-03-scale-deviation', type: 'formula', derivationId: 'da06-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&100x-100\\bar{x}\\\\&=100(x-\\bar{x})\\end{aligned}" },
+        id: 'da06-r027-positive-mean', type: 'formula', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "math", latex: "\\frac{600}{3}=" },
+          { type: "choice", itemId: "da06-r027-positive-mean" },
         ],
       },
       {
-        id: 'da06-03-average', type: 'paragraph', derivationId: 'da06-03-calculation', parts: [
-          { type: 'text', text: "縦の偏差は同じなので、各組の積に掛かる倍率は100です。積を平均しても、この100を外に出せます。" },
+        id: 'da06-r027-positive-mean-result', type: 'formula', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "math", latex: "\\begin{aligned}\\overline{x'}&=\\frac{600}{3}=200\\\\&=100\\bar{x}\\end{aligned}" },
         ],
       },
       {
-        id: 'da06-03-covariance', type: 'formula', derivationId: 'da06-03-calculation', parts: [
-          { type: 'math', latex: "\\small \\begin{aligned}&\\overline{100(x-\\bar{x})(y-\\bar{y})}\\\\&=100\\,\\overline{(x-\\bar{x})(y-\\bar{y})}\\end{aligned}" },
+        id: 'da06-r027-positive-difference-intro', type: 'paragraph', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "text", text: "変換後の横の値から、変換後の横の平均を引きます。縦の偏差は同じです。" },
         ],
       },
       {
-        id: 'da06-03-result', type: 'paragraph', derivationId: 'da06-03-calculation', parts: [
-          { type: 'text', text: "共分散も横の標準偏差も100倍です。そこで共分散を両方の標準偏差の積で割ります。この値を" },
-          { type: 'term', text: "相関係数" },
-          { type: 'text', text: "といいます。" },
+        id: 'da06-03-scale-deviation', type: 'formula', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "math", latex: "\\begin{aligned}&x'-\\overline{x'}\\\\&=100x-100\\bar{x}\\\\&=100(x-\\bar{x})\\end{aligned}" },
         ],
       },
-      { id: 'positive-rescale', type: 'figure', figureId: 'positive-rescale' },
+      {
+        id: 'da06-r027-positive-a', type: 'paragraph', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "text", text: "もとのAは、横も縦も偏差が−1です。変換後のAで、横と縦の偏差の積を求めます。" },
+        ],
+      },
+      {
+        id: 'da06-r027-positive-a-product', type: 'formula', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "math", latex: "\\begin{aligned}&(100-200)(1-2)\\\\&=(-100)(-1)=100\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-03-average', type: 'paragraph', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "text", text: "BとCは横か縦の偏差が0なので、積も0です。横の偏差が100倍されるので、どの組の積にも同じ係数100が掛かります。" },
+        ],
+      },
+      {
+        id: 'da06-r027-positive-before', type: 'formula', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "math", latex: "\\begin{aligned}s_{x'y}&=\\overline{100(x-\\bar{x})(y-\\bar{y})}\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'ask-da06-03', type: 'paragraph', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "text", text: "xだけを100倍します。共分散の数値はどう変わりますか？" },
+          { type: "choice", itemId: "da06-03" },
+        ],
+      },
+      {
+        id: 'explain-da06-03', type: 'paragraph', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "text", text: "三組の積に共通する100は、平均の外に出せます。" },
+        ],
+      },
+      {
+        id: 'da06-03-covariance', type: 'formula', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "math", latex: "s_{x'y}=100s_{xy}=\\frac{100}{3}" },
+        ],
+      },
+      { id: 'positive-rescale', type: 'figure', figureId: 'positive-rescale', exampleFrameId: 'da06-example-positive-rescale' },
+      {
+        id: 'da06-03-result', type: 'paragraph', exampleFrameId: 'da06-example-positive-rescale', parts: [
+          { type: "text", text: "図では横軸の数値が変わり、各点はもとの図と同じ観測の組を表します。横の標準偏差も100倍になり、縦の標準偏差は同じです。二つの標準偏差がどちらも正のとき、共分散を標準偏差どうしの積で割った値を相関係数といいます。" },
+        ],
+      },
       { id: 'calculate-r', type: 'heading', text: "相関係数を計算して意味を読む" },
       {
         id: 'notation', type: 'paragraph', parts: [
@@ -192,73 +311,94 @@ const rawDa06Unit = {
       },
       { id: 'r-definition', type: 'formula', parts: [{ type: 'math', latex: "r=\\frac{s_{xy}}{s_xs_y}" }] },
       {
+        id: 'da06-r027-positive-r-intro', type: 'paragraph', parts: [
+          { type: "text", text: "横だけを100倍した場合は、相関係数の分子と分母に共通する100を約分できます。" },
+        ],
+      },
+      {
+        id: 'da06-r027-positive-r', type: 'formula', parts: [
+          { type: "math", latex: "\\begin{aligned}r'&=\\frac{100s_{xy}}{(100s_x)s_y}\\\\&=\\frac{s_{xy}}{s_xs_y}=r\\end{aligned}" },
+        ],
+      },
+      {
         id: 'da06-example-correlation-heading', type: 'heading', exampleFrameId: 'da06-example-correlation',
         text: "例題6　標準偏差から相関係数を求める",
       },
       {
         id: 'da06-example-correlation-prompt', type: 'paragraph', exampleFrameId: 'da06-example-correlation', parts: [
-          { type: 'text', text: "共分散は " },
-          { type: 'math', latex: "\\frac{1}{3}" },
-          { type: 'text', text: "、横と縦の分散はそれぞれ " },
-          { type: 'math', latex: "\\frac{2}{3}" },
-          { type: 'text', text: " です。共分散を両方の標準偏差の積で割って、相関係数を求めましょう。" },
+          { type: 'text', text: "ここでは100倍していない、最初のA・B・Cを使います。共分散は導入例で求めた " },
+          { type: 'math', latex: "\\frac13" },
+          { type: 'text', text: " です。今度は、同じ三組の偏差を横と縦でそれぞれ二乗して平均します。" },
         ],
       },
       {
-        id: 'da06-04-standard-deviation-intro', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
+        id: 'da06-04-variance-inputs', type: 'paragraph', exampleFrameId: 'da06-example-correlation', parts: [
+          { type: 'text', text: "A、B、Cの順に、横の偏差は−1、0、1、縦の偏差は−1、1、0です。" },
+        ],
+      },
+      {
+        id: 'da06-04-x-variance', type: 'formula', exampleFrameId: 'da06-example-correlation', parts: [
+          { type: 'math', latex: "\\begin{aligned}s_x^2&=\\frac{(-1)^2+0^2+1^2}{3}\\\\&=\\frac{1+0+1}{3}\\\\&=\\frac23\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-04-y-variance', type: 'formula', exampleFrameId: 'da06-example-correlation', parts: [
+          { type: 'math', latex: "\\begin{aligned}s_y^2&=\\frac{(-1)^2+1^2+0^2}{3}\\\\&=\\frac{1+1+0}{3}\\\\&=\\frac23\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-04-standard-deviation-intro', type: 'paragraph', exampleFrameId: 'da06-example-correlation', parts: [
           { type: 'text', text: "分散から標準偏差を求めるには、分散の非負の平方根を取ります。" },
         ],
       },
       {
-        id: 'da06-04-standard-deviations', type: 'formula', derivationId: 'da06-04-calculation', parts: [
-          { type: 'math', latex: "s_x=s_y=\\sqrt{\\frac{2}{3}}" },
+        id: 'da06-04-standard-deviations', type: 'formula', exampleFrameId: 'da06-example-correlation', parts: [
+          { type: 'math', latex: "s_x=s_y=\\sqrt{\\frac23}" },
         ],
       },
       {
-        id: 'da06-04-denominator-prompt', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
+        id: 'da06-04-denominator-prompt', type: 'paragraph', exampleFrameId: 'da06-example-correlation', parts: [
           { type: 'text', text: "相関係数の分母は、二つの標準偏差の積です。分母はいくつですか？" },
         ],
       },
       {
-        id: 'da06-04-denominator-hole', type: 'formula', derivationId: 'da06-04-calculation', parts: [
+        id: 'da06-04-denominator', type: 'formula', exampleFrameId: 'da06-example-correlation', parts: [
+          { type: 'math', latex: "s_xs_y=\\sqrt{\\frac23}\\cdot\\sqrt{\\frac23}" },
+        ],
+      },
+      {
+        id: 'da06-04-denominator-hole', type: 'formula', exampleFrameId: 'da06-example-correlation', parts: [
           { type: 'math', latex: "s_xs_y=" },
           { type: 'choice', itemId: 'da06-r007-denominator' },
         ],
       },
       {
-        id: 'da06-04-positive-denominator', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
-          { type: 'text', text: "どちらの標準偏差も正なので、その積で割れます。" },
+        id: 'da06-04-positive-denominator', type: 'paragraph', exampleFrameId: 'da06-example-correlation', parts: [
+          { type: 'text', text: "どちらの標準偏差も正なので、その積で割れます。相関係数は、共分散 " },
+          { type: 'math', latex: "\\frac13" },
+          { type: 'text', text: " を、今求めた標準偏差の積 " },
+          { type: 'math', latex: "\\frac23" },
+          { type: 'text', text: " で割って求めます。相関係数はいくつですか？" },
         ],
       },
       {
-        id: 'da06-04-denominator', type: 'formula', derivationId: 'da06-04-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}s_xs_y&=\\sqrt{\\frac{2}{3}}\\cdot\\sqrt{\\frac{2}{3}}\\\\&=\\frac{2}{3}\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'ask-da06-04', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
-          { type: 'text', text: "共分散が " },
-          { type: 'math', latex: "\\frac{1}{3}" },
-          { type: 'text', text: "、" },
-          { type: 'math', latex: "x,y" },
-          { type: 'text', text: " の分散がそれぞれ " },
-          { type: 'math', latex: "\\frac{2}{3}" },
-          { type: 'text', text: " です。相関係数はいくつですか？" },
+        id: 'ask-da06-04', type: 'formula', exampleFrameId: 'da06-example-correlation', parts: [
+          { type: 'math', latex: "r=\\dfrac{\\frac13}{\\frac23}=" },
           { type: 'choice', itemId: 'da06-04' },
         ],
       },
       {
-        id: 'explain-da06-04', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
-          { type: 'text', text: "分子に共分散、分母に標準偏差の積を入れます。分数で割るので、その逆数を掛けます。" },
+        id: 'explain-da06-04', type: 'paragraph', exampleFrameId: 'da06-example-correlation', parts: [
+          { type: 'text', text: "分数で割るので、分母にある分数の逆数を掛けます。" },
         ],
       },
       {
-        id: 'da06-04-ratio', type: 'formula', derivationId: 'da06-04-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}r&=\\frac{\\frac{1}{3}}{\\frac{2}{3}}\\\\&=\\frac{1}{3}\\cdot\\frac{3}{2}\\\\&=\\frac{1}{2}\\end{aligned}" },
+        id: 'da06-04-ratio', type: 'formula', exampleFrameId: 'da06-example-correlation', parts: [
+          { type: 'math', latex: "r=\\frac13\\cdot\\frac32=\\frac12" },
         ],
       },
       {
-        id: 'da06-04-result', type: 'paragraph', derivationId: 'da06-04-calculation', parts: [
+        id: 'da06-04-result', type: 'paragraph', exampleFrameId: 'da06-example-correlation', parts: [
           { type: 'text', text: "正の符号は、点が全体として右上がりに並ぶ傾向を表します。" },
         ],
       },
@@ -334,38 +474,111 @@ const rawDa06Unit = {
         ],
       },
       { id: 'axes-swapped', type: 'figure', figureId: 'axes-swapped' },
+      { id: 'da06-r027-negative-heading', type: 'heading', text: "横の値を−2倍して5を足す", exampleFrameId: 'da06-example-negative-rescale' },
       {
-        id: 'ask-da06-08', type: 'paragraph', parts: [
-          { type: 'text', text: "xだけを−2倍して5を足します。相関係数1/2はどうなりますか？" },
-          { type: 'choice', itemId: 'da06-08' },
+        id: 'da06-r027-negative-intro', type: 'paragraph', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "text", text: "最初の三組に戻ります。縦の値はそのままにして、横の値だけ" },
+          { type: "math", latex: "x'=-2x+5" },
+          { type: "text", text: " と変換します。変換後の横の値は3、1、−1です。" },
         ],
       },
       {
-        id: 'explain-da06-08', type: 'paragraph', derivationId: 'da06-08-calculation', parts: [
-          { type: 'text', text: "変換後の横の値から、その平均を引きます。" },
+        id: 'da06-r027-negative-mean', type: 'formula', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "math", latex: "\\begin{aligned}\\overline{x'}&=\\frac{3+1-1}{3}=1\\\\&=-2\\bar{x}+5\\end{aligned}" },
         ],
       },
       {
-        id: 'da06-08-deviation', type: 'formula', derivationId: 'da06-08-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&(-2x+5)-(-2\\bar{x}+5)\\\\&=-2x+2\\bar{x}\\\\&=-2(x-\\bar{x})\\end{aligned}" },
+        id: 'da06-r027-negative-substitute', type: 'formula', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "math", latex: "\\begin{aligned}&x'-\\overline{x'}\\\\&=(-2x+5)\\\\&\\quad-(-2\\bar{x}+5)\\end{aligned}" },
         ],
       },
       {
-        id: 'da06-08-ratio-intro', type: 'paragraph', derivationId: 'da06-08-calculation', parts: [
-          { type: 'text', text: "共分散は偏差の積の平均なので−2倍、横の標準偏差は倍率の絶対値である2倍です。縦の標準偏差は同じです。" },
+        id: 'da06-r027-negative-sign-prompt', type: 'paragraph', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "text", text: "後ろのかっこを外すと、" },
+          { type: "math", latex: "2\\bar{x}" },
+          { type: "text", text: " の前の符号はどちらですか？" },
         ],
       },
       {
-        id: 'da06-08-ratio', type: 'formula', derivationId: 'da06-08-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{-2s_{xy}}{2s_xs_y}\\\\&=-\\frac{s_{xy}}{s_xs_y}\\\\&=-r\\\\&=-\\frac12\\end{aligned}" },
+        id: 'da06-r027-negative-sign', type: 'formula', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "math", latex: "-2x+5" },
+          { type: "choice", itemId: "da06-r027-negative-mean-sign" },
+          { type: "math", latex: "2\\bar{x}-5" },
         ],
       },
       {
-        id: 'da06-08-result', type: 'paragraph', derivationId: 'da06-08-calculation', parts: [
-          { type: 'text', text: "片方だけを負の倍率で変換すると相関係数の符号が逆になります。片方をずらすだけの場合や、正の倍率で変換する場合は値が同じです。" },
+        id: 'da06-08-deviation', type: 'formula', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "math", latex: "\\begin{aligned}&x'-\\overline{x'}\\\\&=-2x+5+2\\bar{x}-5\\\\&=-2x+2\\bar{x}\\\\&=-2(x-\\bar{x})\\end{aligned}" },
         ],
       },
-      { id: 'negative-rescale', type: 'figure', figureId: 'negative-rescale' },
+      {
+        id: 'da06-r027-negative-a', type: 'paragraph', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "text", text: "Aの横の偏差は3−1＝2、縦の偏差は−1なので、積は−2です。もとの積1の−2倍です。BとCの積は0のままです。" },
+        ],
+      },
+      {
+        id: 'da06-r027-negative-covariance', type: 'formula', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "math", latex: "\\begin{aligned}s_{x'y}&=\\overline{-2(x-\\bar{x})(y-\\bar{y})}\\\\&=-2s_{xy}\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-r027-negative-variance-intro', type: 'paragraph', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "text", text: "分母に使う横の標準偏差を求めます。横の偏差を二乗して平均すると、変換後の横の分散になります。" },
+        ],
+      },
+      {
+        id: 'da06-r027-negative-variance', type: 'formula', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "math", latex: "\\begin{aligned}s_{x'}^2&=\\overline{\\{-2(x-\\bar{x})\\}^2}\\\\&=4s_x^2\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-r027-negative-sd-prompt', type: 'paragraph', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "text", text: "横の標準偏差は、もとの何倍ですか？" },
+        ],
+      },
+      {
+        id: 'da06-r027-negative-sd', type: 'formula', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "math", latex: "s_{x'}=\\sqrt{4s_x^2}=" },
+          { type: "choice", itemId: "da06-r027-negative-sd-factor" },
+          { type: "math", latex: "s_x" },
+        ],
+      },
+      {
+        id: 'da06-08-ratio-intro', type: 'paragraph', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "text", text: "横の標準偏差は2倍、縦の標準偏差は同じなので、分母は" },
+          { type: "math", latex: "2s_xs_y" },
+          { type: "text", text: "です。" },
+        ],
+      },
+      {
+        id: 'da06-r027-negative-r-setup', type: 'formula', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "math", latex: "r'=\\frac{-2s_{xy}}{2s_xs_y}" },
+        ],
+      },
+      {
+        id: 'ask-da06-08', type: 'paragraph', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "text", text: "xだけを−2倍して5を足します。相関係数1/2はどうなりますか？" },
+          { type: "choice", itemId: "da06-08" },
+        ],
+      },
+      {
+        id: 'explain-da06-08', type: 'paragraph', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "text", text: "分子と分母に共通する2を約分すると、もとの相関係数にマイナスが付きます。" },
+        ],
+      },
+      {
+        id: 'da06-08-ratio', type: 'formula', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "math", latex: "\\begin{aligned}r'&=\\frac{-2s_{xy}}{2s_xs_y}\\\\&=-\\frac{s_{xy}}{s_xs_y}\\\\&=-r=-\\frac12\\end{aligned}" },
+        ],
+      },
+      { id: 'negative-rescale', type: 'figure', figureId: 'negative-rescale', exampleFrameId: 'da06-example-negative-rescale' },
+      {
+        id: 'da06-08-result', type: 'paragraph', exampleFrameId: 'da06-example-negative-rescale', parts: [
+          { type: "text", text: "もとの横と縦の標準偏差がどちらも正なら、片方を正の倍率で変換したとき、相関係数は同じです。負の倍率では絶対値が同じで、" },
+          { type: "math", latex: "r'=-r" },
+          { type: "text", text: " になります。もとの相関係数が0なら0のままです。倍率が0なら変換後の標準偏差が0なので、相関係数は定義できません。" },
+        ],
+      },
       {
         id: 'unit-scale', type: 'paragraph', derivationId: 'da06-09-preparation', parts: [
           { type: 'text', text: "xとyの標準偏差がどちらも正であるとします。各偏差をそれぞれの標準偏差で割ってuとvを作ります。長い横線は式全体の平均を表します。" },
@@ -518,24 +731,67 @@ const rawDa06Unit = {
     ],
     items: [
       {
+        id: 'da06-r025-a-x-coordinate', label: "Aの横の座標を代入する",
+        prompt: "Aの横の座標を、式の最初の数に入れましょう。", answer: "1", answerType: 'formula',
+        purpose: 'representation-link', scaffoldLevel: 'strong',
+        choices: ["1", "2"],
+        wrongChoiceHints: { "2": "2は横の平均です。点Aの座標に戻りましょう。" },
+        hints: ["A(1,1)の最初の数が横の座標です。"],
+      },
+      {
+        id: 'da06-r025-a-x-deviation', label: "Aの横の偏差の符号と値を求める",
+        prompt: "Aの横の偏差は、符号を含めていくつですか？", answer: "−1", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["−1", "1", "0"],
+        wrongChoiceHints: { "1": "Aは平均の線より左です。", "0": "Aは横の平均を通る線の上にありますか？" },
+        hints: ["1は2より1小さいので、差の符号を確かめましょう。"],
+      },
+      {
         id: 'da06-01', label: "一組の二つの偏差を掛ける",
-        prompt: "点(1,1)で、xとyの偏差の積はいくつですか？", answer: "1", answerType: 'number',
+        prompt: "Aの横と縦の偏差を掛けるといくつですか？", answer: "1", answerType: 'number',
         purpose: 'representation-link', scaffoldLevel: 'strong',
         choices: ["1", "−1"],
         wrongChoiceHints: {
           "−1": "二つの偏差の符号をそれぞれ見ましょう。",
         },
-        hints: ["(1−2)と(1−2)を掛けましょう。"],
+        hints: ["負の数どうしを掛けると、積の符号はどうなりますか？"],
+      },
+      {
+        id: 'da06-r025-b-y-coordinate', label: "Bの縦の座標を代入する",
+        prompt: "Bの縦の座標を、縦の偏差の式に入れましょう。", answer: "3", answerType: 'formula',
+        purpose: 'representation-link', scaffoldLevel: 'medium',
+        choices: ["3", "2", "1"],
+        wrongChoiceHints: { "2": "Bの最初の数2は横の値です。", "1": "点Aと点Bのどちらを見ていますか？" },
+        hints: ["B(2,3)の二番目の数が縦の座標です。"],
+      },
+      {
+        id: 'da06-r025-pair-count', label: "積の平均の分母に観測の組数を入れる",
+        prompt: "この積の平均を求めるには、何組分で割りますか？", answer: "3", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["3", "1", "2"],
+        wrongChoiceHints: { "1": "積が0のBとCも、観測した組です。", "2": "横と縦は二つの変量です。いま数えるのは点の個数です。" },
+        hints: ["A、B、Cのそれぞれから積を一つずつ取ります。"],
       },
       {
         id: 'da06-02', label: "三組の偏差の積を平均する",
-        prompt: "三つの点の偏差の積は1、0、0です。その平均はどれですか？", answer: "1/3", answerType: 'text',
+        prompt: "三つの偏差の積の平均はいくつですか？", answer: "1/3", answerType: 'text',
         purpose: 'concept-formation', scaffoldLevel: 'strong',
         choices: ["1/3", "1"],
         wrongChoiceHints: {
-          "1": "0の積も一組分として数えましょう。",
+          "1": "1は積の合計です。平均では組数で割ります。",
         },
-        hints: ["合計1を、元のデータの組の個数で割りましょう。"],
+        hints: ["分子は1＋0＋0、分母は3です。"],
+      },
+      {
+        id: 'da06-r027-positive-mean', label: "100倍後の横の平均を求める",
+        prompt: "100倍した後の横の値の平均はいくつですか？", answer: "200", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["200","2","600"],
+        wrongChoiceHints: {
+          "2": "2は変換する前の平均です。100、200、300を使いましょう。",
+          "600": "600は三つの値の合計です。平均にするには件数で割りましょう。",
+        },
+        hints: ["合計600を、横の値の個数3で割ります。"],
       },
       {
         id: 'da06-03', label: "一方の単位の変更で共分散を比べる",
@@ -561,14 +817,14 @@ const rawDa06Unit = {
       },
       {
         id: 'da06-04', label: "共分散を標準偏差の積で割る",
-        prompt: "共分散が1/3、xとyの分散がそれぞれ2/3です。相関係数はいくつですか？", answer: "1/2", answerType: 'text',
+        prompt: "共分散1/3を標準偏差の積2/3で割ると、相関係数はいくつですか？", answer: "1/2", answerType: 'text',
         purpose: 'relation-selection', scaffoldLevel: 'medium',
         choices: ["1/2", "1/3", "3/4"],
         wrongChoiceHints: {
-          "1/3": "共分散を両方の標準偏差の積で割りましょう。",
-          "3/4": "分母で掛けるのは分散ではなく、分散の平方根です。",
+          "1/3": "1/3は求めた共分散です。ここでは分母で割ります。",
+          "3/4": "下の分数の逆数を掛けます。",
         },
-        hints: ["√(2/3)×√(2/3)を先に整理しましょう。"],
+        hints: ["分子は共分散1/3、分母は二つの標準偏差を掛けた2/3です。"],
       },
       {
         id: 'da06-05', label: "係数の符号と強さを区別する",
@@ -605,6 +861,27 @@ const rawDa06Unit = {
           "組の個数で割り直す": "各組の個数は軸を入れ替えても同じです。",
         },
         hints: ["分子の『偏差×偏差』と、分母の『標準偏差×標準偏差』を別々に見ます。"],
+      },
+      {
+        id: 'da06-r027-negative-mean-sign', label: "かっこの外の減号を分配する",
+        prompt: "後ろのかっこを外すと、2x̄の前の符号はどちらですか？", answer: "+", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'strong',
+        choices: ["+","−"],
+        wrongChoiceHints: {
+          "−": "引き算の符号を、後ろのかっこの各項に掛けましょう。",
+        },
+        hints: ["−(−3)の符号を確かめてから、−(−2x̄)にも同じ規則を使いましょう。"],
+      },
+      {
+        id: 'da06-r027-negative-sd-factor', label: "横の標準偏差の倍率を求める",
+        prompt: "横の標準偏差は、もとの何倍ですか？", answer: "2", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["2","−2","4"],
+        wrongChoiceHints: {
+          "4": "4倍になるのは分散です。標準偏差にするには平方根を取ります。",
+          "−2": "標準偏差は平方根の値です。負の値にはなりません。",
+        },
+        hints: ["平方根を取るとき、4は2になります。"],
       },
       {
         id: 'da06-08', label: "負の倍率で係数の符号を比べる",

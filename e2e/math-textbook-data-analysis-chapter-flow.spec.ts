@@ -25,13 +25,13 @@ const setup = `${root}/setup?subject=math-1a`
 const lesson = (unitId: string) => `${root}/textbook/${unitId}`
 const reviewBuild = process.env.E2E_DATA_ANALYSIS_CHAPTER_REVIEW === 'true'
 
-const graphCues: Record<string, { figure: string; ja: string; zh: string; result?: string }> = {
-  'da01-04': { figure: 'histogram-a-complete', ja: '横軸の階級と棒の高さを対応させよう。', zh: '把横轴上的组与柱子的高度对应起来。' },
+const graphCues: Record<string, { figure: string; ja: string; zh: string; revealLayer?: string; existingLayer?: string }> = {
+  'da01-04': { figure: 'histogram-a-start', existingLayer: 'da01-histogram-a-bars', ja: '横軸の階級と棒の高さを対応させよう。', zh: '把横轴上的组与柱子的高度对应起来。' },
   'da02-08': { figure: 'class-values-filled', ja: '同じ行の度数と階級値に目を向けよう。', zh: '观察同一行的频数和组中值。' },
   'da05-03': { figure: 'original-scatter', ja: '散布図の左から右へ、点の高さの変化を見よう。', zh: '从左到右观察散点图中点的高度变化。' },
   'da05-05': { figure: 'reordered-scatter', ja: '並べ替え後の散布図で、横軸に沿って点を左からたどろう。', zh: '在重新排序后的散点图上，沿横轴从左到右观察各点。' },
-  'da05-06': { figure: 'strength-before', result: 'strength-after', ja: '図Aと図Bの中央付近も見比べよう。', zh: '也比较一下图A和图B中央附近的点。' },
-  'da05-07': { figure: 'curved-before', result: 'curved-after', ja: '散布図の端から端まで、点の並びを見渡そう。', zh: '从一端看到另一端，观察散点图中点的整体排列。' },
+  'da05-06': { figure: 'strength-before', revealLayer: 'plot-strength-guide', ja: '図Aと図Bの中央付近も見比べよう。', zh: '也比较一下图A和图B中央附近的点。' },
+  'da05-07': { figure: 'curved-before', revealLayer: 'plot-curved-guide', ja: '散布図の端から端まで、点の並びを見渡そう。', zh: '从一端看到另一端，观察散点图中点的整体排列。' },
   'da06-05': { figure: 'compare-strength', ja: '相関係数が表す向きと強さを分けて考えよう。', zh: '分别思考相关系数表示的方向和强度。' },
 }
 
@@ -71,7 +71,7 @@ test('chapter five walks through all ninety decisions and restores independent p
   const unitAnswer = (id: string) => page.getByTestId(`resolved-${id}`)
   const question = (id: string) => {
     const container = page.getByTestId(`textbook-item-${id}`)
-    return (id === 'da01-r004-b-total' || id === 'da01-r016-cumulative-total') ? container.getByRole('button') : container
+    return (['da01-r004-b-total', 'da01-r016-cumulative-total', 'da06-r025-pair-count'].includes(id)) ? container.getByRole('button') : container
   }
   const panel = (id: string) => page.getByTestId(`inline-choice-panel-${id}`)
   const reduced = async () => {
@@ -111,11 +111,12 @@ test('chapter five walks through all ninety decisions and restores independent p
       const options = panel(item.id)
       const hint = page.getByTestId(`textbook-hint-${item.id}`)
       const figure = graph ? page.getByTestId(`textbook-figure-${graph.figure}`) : undefined
-      const result = graph?.result ? page.getByTestId(`textbook-figure-${graph.result}`) : undefined
+      const result = graph?.revealLayer ? page.getByTestId(`textbook-figure-layer-${graph.revealLayer}`) : undefined
       await open(question(item.id))
       if (existingCue) await expectGraphCue(options, existingCue)
       if (graph) {
         await expect(figure!).toBeVisible()
+        if (graph.existingLayer) await expect(page.getByTestId(`textbook-figure-layer-${graph.existingLayer}`)).toBeVisible()
         await expect(hint).toHaveCount(0)
         if (result) await expect(result).toHaveCount(0)
         await expectGraphCue(options, graph.ja)
@@ -147,7 +148,7 @@ test('chapter five walks through all ninety decisions and restores independent p
       await expect(unitAnswer(item.id)).toBeVisible()
       if (graph) {
         if (result) {
-          await expect(figure!).toHaveCount(0)
+          await expect(figure!).toBeVisible()
           await expect(result).toBeVisible()
         }
         await page.reload()
@@ -195,10 +196,10 @@ test('chapter five walks through all ninety decisions and restores independent p
   }
 
   expect(answers).toBe(90)
-  expect(guidedAnswers).toBe(20)
+  expect(guidedAnswers).toBe(28)
   await expect(main.getByTestId('data-analysis-guided-progress')).toContainText('13/13')
-  await expect(relationships.getByTestId('data-analysis-guided-progress')).toContainText('1/1')
-  await expect(judgment.getByTestId('data-analysis-guided-progress')).toContainText('4/4')
+  await expect(relationships.getByTestId('data-analysis-guided-progress')).toContainText('8/8')
+  await expect(judgment.getByTestId('data-analysis-guided-progress')).toContainText('5/5')
   await expect(relationships).toHaveAttribute('href', '#/learning/textbook/math-data-analysis-da05')
   await expect(judgment).toHaveAttribute('href', '#/learning/textbook/math-data-analysis-da08')
   await expect(inquiry('spread')).toContainText('100%')
@@ -219,10 +220,12 @@ test('chapter five walks through all ninety decisions and restores independent p
 
 const completedRevisionCases = [
   { unit: mathDataAnalysisDa09Unit, resultId: 'da09-01-factored', followupFigure: 'variance-check' },
-  { unit: mathDataAnalysisDa11Unit, resultId: 'da11-02-r-after', followupFigure: 'scatter-after-answer' },
+  {
+    unit: mathDataAnalysisDa11Unit, resultId: 'da11-02-deviations',
+    followupGuide: { id: 'da11-r021-changed-factor', answer: '縦の標準偏差だけ', resultId: 'da11-02-r-after', figure: 'scatter-after-answer' },
+  },
   { unit: mathDataAnalysisDa03Unit, figure: 'full-box', resultId: 'da03-06-fences', followupFigure: 'outlier-fences' },
   { unit: mathDataAnalysisDa04Unit, figure: 'scaled-number-line', resultId: 'transformed-deviation' },
-  { unit: mathDataAnalysisDa06Unit, figure: 'positive-rescale', resultId: 'da06-04-ratio', followupFigure: 'compare-strength' },
   { unit: mathDataAnalysisDa08Unit, resultId: 'da08-03-four-probability', followupFigure: 'four-tosses' },
   { unit: mathDataAnalysisDa10Unit, figure: 'census-population', resultId: 'da10-03-hokkaido', followupFigure: 'population-loss' },
   {
@@ -370,49 +373,117 @@ test('chapter five resumes a partly answered DA04 v1 at the new sign choice', as
   await expect(page.getByTestId('textbook-item-da04-10')).toBeVisible()
 })
 
-for (const answeredCorrectly of [false, true]) {
-  test(`DA06 restores a partly answered v1 with the original question ${answeredCorrectly ? 'solved' : 'wrong'}`, async ({ page }) => {
+for (const { revision, answeredCorrectly } of [
+  { revision: 1, answeredCorrectly: false },
+  { revision: 1, answeredCorrectly: true },
+  { revision: 2, answeredCorrectly: true },
+  { revision: 3, answeredCorrectly: true },
+]) {
+  test(`DA06 resumes v${revision} with its saved correlation question ${answeredCorrectly ? 'solved' : 'wrong'}`, async ({ page }) => {
     test.skip(!reviewBuild, 'Uses the chapter review build')
     const unit = mathDataAnalysisDa06Unit
     const section = unit.sections[0]
-    const original = section.items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
-    const priorUnit = { ...unit, revision: 1, sections: [{ ...section, items: original }] }
-    const target = original.find(item => item.id === 'da06-04')!
-    const earlier = original.slice(0, original.indexOf(target))
-    const earlierProgress = earlier.reduce<TextbookUnitProgress | undefined>((progress, item, index) =>
+    const newGuides = section.items.filter(item => (revision < 3 && item.id.startsWith('da06-r025-'))
+      || item.id === 'da06-r027-positive-mean')
+    const negativeGuides = section.items.filter(item => item.id.startsWith('da06-r027-negative-'))
+    const oldItems = section.items.filter(item => !newGuides.includes(item) && !negativeGuides.includes(item)
+      && (revision >= 2 || !isDataAnalysisGuidedItem(unit, item.id)))
+    const priorUnit = { ...unit, revision, sections: [{ ...section, items: oldItems }] }
+    const target = oldItems.find(item => item.id === 'da06-04')!
+    const earlier = oldItems.slice(0, oldItems.indexOf(target))
+    const priorAnswers = answeredCorrectly ? oldItems : earlier
+    const prior = priorAnswers.reduce<TextbookUnitProgress | undefined>((progress, item, index) =>
       answerTextbookItem(progress, priorUnit, item, item.answer, index + 1), undefined)
     const wrong = '3/4'
-    const saved = answerTextbookItem(earlierProgress, priorUnit, target, answeredCorrectly ? target.answer : wrong, earlier.length + 1)
+    const saved = answeredCorrectly ? prior
+      : answerTextbookItem(prior, priorUnit, target, wrong, priorAnswers.length + 1)
 
     await page.addInitScript(({ unitId, saved }) => {
-      if (sessionStorage.getItem('r007-progress-seeded')) return
-      sessionStorage.setItem('r007-progress-seeded', 'yes')
+      if (sessionStorage.getItem('r025-progress-seeded')) return
+      sessionStorage.setItem('r025-progress-seeded', 'yes')
       localStorage.setItem('kyotsu-step-store', JSON.stringify({ state: { textbookProgress: { [unitId]: saved } }, version: 1 }))
     }, { unitId: unit.unitId, saved })
     await page.goto(lesson(unit.unitId))
     const denominator = page.getByTestId('textbook-item-da06-r007-denominator')
     const originalChoice = page.getByTestId('textbook-item-da06-04')
     const result = page.getByTestId('textbook-formula-da06-04-ratio')
-    await expect(denominator).toBeFocused()
-    await expect(originalChoice).toHaveCount(0)
+    const completed = page.getByTestId('textbook-unit-complete')
+    await expect(completed).toHaveCount(0)
+    if (revision < 3) await expect(page.getByTestId('textbook-figure-complete-products')).toHaveCount(0)
     await expect(page.getByTestId('resolved-da06-04')).toHaveCount(0)
-    await expect(result).toHaveCount(0)
-    await denominator.click()
-    await page.getByTestId('inline-choice-panel-da06-r007-denominator').getByRole('button', { name: '2/3', exact: true }).click()
-    await page.reload()
+    for (const step of newGuides) {
+      const slot = page.getByTestId('textbook-item-' + step.id)
+      const button = step.id === 'da06-r025-pair-count' ? slot.getByRole('button') : slot
+      await page.reload()
+      await expect(button).toBeFocused()
+      await expect(result).toHaveCount(0)
+      await button.press('Enter')
+      await page.getByTestId('inline-choice-panel-' + step.id).getByRole('button', { name: step.answer, exact: true }).click()
+    }
+    if (revision === 1) {
+      await page.reload()
+      await expect(denominator).toBeFocused()
+      await expect(originalChoice).toHaveCount(0)
+      await expect(result).toHaveCount(0)
+      await denominator.click()
+      await page.getByTestId('inline-choice-panel-da06-r007-denominator').getByRole('button', { name: '2/3', exact: true }).click()
+      await page.reload()
+    } else {
+      await expect(denominator).toHaveCount(0)
+      await expect(page.getByTestId('resolved-da06-r007-denominator')).toBeVisible()
+    }
     if (answeredCorrectly) {
       await expect(originalChoice).toHaveCount(0)
       await expect(page.getByTestId('resolved-da06-04')).toBeVisible()
+      for (const step of negativeGuides) {
+        await expect(completed).toHaveCount(0)
+        await expect(page.getByTestId('textbook-figure-negative-rescale')).toHaveCount(0)
+        await page.reload()
+        const button = page.getByTestId('textbook-item-' + step.id)
+        await expect(button).toBeFocused()
+        await button.click()
+        await page.getByTestId('inline-choice-panel-' + step.id).getByRole('button', { name: step.answer, exact: true }).click()
+      }
+      await expect(completed).toBeVisible()
     } else {
       await originalChoice.click()
       await expect(page.getByTestId('textbook-hint-da06-04')).toContainText(target.wrongChoiceHints![wrong])
       await expect(result).toHaveCount(0)
       await page.getByTestId('inline-choice-panel-da06-04').getByRole('button', { name: target.answer, exact: true }).click()
+      await expect(page.getByTestId('textbook-item-da06-05')).toBeVisible()
     }
     await expect(result).toBeVisible()
-    await expect(page.getByTestId('textbook-item-da06-05')).toBeVisible()
   })
 }
+
+test('DA11 only reopens the previous mean from completed revision 2', async ({ page }) => {
+  test.skip(!reviewBuild, 'Uses the chapter review build')
+  const unit = mathDataAnalysisDa11Unit
+  const section = unit.sections[0]
+  const newGuide = section.items.find(item => item.id === 'da11-r028-previous-y-mean')!
+  const oldItems = section.items.filter(item => item !== newGuide)
+  const priorUnit = { ...unit, revision: 2, sections: [{ ...section, items: oldItems }] }
+  const saved = oldItems.reduce<TextbookUnitProgress | undefined>((progress, item, index) =>
+    answerTextbookItem(progress, priorUnit, item, item.answer, index + 1), undefined)
+  await page.addInitScript(({ unitId, saved }) => {
+    if (sessionStorage.getItem('da11-v2-seeded')) return
+    sessionStorage.setItem('da11-v2-seeded', 'yes')
+    localStorage.setItem('kyotsu-step-store', JSON.stringify({ state: { textbookProgress: { [unitId]: saved } }, version: 1 }))
+  }, { unitId: unit.unitId, saved })
+  await page.goto(lesson(unit.unitId))
+  const comparison = page.getByTestId('textbook-figure-scatter-before-answer')
+  const result = page.getByTestId('textbook-figure-scatter-after-answer')
+  const choice = page.getByTestId('textbook-item-' + newGuide.id)
+  await expect(choice).toBeFocused()
+  await expect(comparison).toBeVisible()
+  await expect(result).toHaveCount(0)
+  await choice.click()
+  await page.getByTestId('inline-choice-panel-' + newGuide.id).getByRole('button', { name: newGuide.answer, exact: true }).click()
+  await expect(page.getByTestId('resolved-da11-r021-changed-factor')).toBeVisible()
+  await expect(comparison).toBeVisible()
+  await expect(result).toBeVisible()
+  await expect(page.getByTestId('textbook-unit-complete')).toBeVisible()
+})
 
 const partialHistoryCases = [
   {

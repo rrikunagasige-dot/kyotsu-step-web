@@ -108,24 +108,53 @@ describe('DA01 data analysis pilot', () => {
   })
 
   it('uses adjacent, equal-width bars and cumulative values consistent with the class totals', () => {
-    expect(section.figures).toHaveLength(7)
+    expect(section.figures).toHaveLength(6)
     for (const { src, alt } of section.figures) {
       expect(readFileSync(resolve(process.cwd(), 'public', '.' + src), 'utf8')).toContain('viewBox=')
       expect(alt).toBeTruthy()
     }
-    for (const [name, counts] of [
-      ['histogram-a-start', [2]],
-      ['histogram-a-complete', [2, 3, 5, 2]],
-      ['histogram-b', [2, 3, 4, 1]],
-      ['histogram-b-highlighted', [2, 3, 4, 1]],
+    for (const [name, counts, firstX] of [
+      ['histogram-a-start', [2], 51],
+      ['histogram-a-bars-layer', [3, 5, 2], 130],
+      ['histogram-a-complete', [2, 3, 5, 2], 51],
+      ['histogram-b', [2, 3, 4, 1], 51],
+      ['histogram-b-highlighted', [2, 3, 4, 1], 51],
     ] as const) {
       const bars = [...svg(name).matchAll(/<rect x="(\d+)" y="(\d+)" width="79" height="(\d+)"/g)]
-      expect(bars.map(bar => Number(bar[1]))).toEqual(counts.map((_, index) => 51 + index * 79))
+      expect(bars.map(bar => Number(bar[1]))).toEqual(counts.map((_, index) => firstX + index * 79))
       expect(bars.map(bar => Number(bar[2]) + Number(bar[3]))).toEqual(counts.map(() => 198))
       expect(bars.map(bar => Number(bar[3]) / 29)).toEqual(counts)
     }
     expect([...svg('table-a-cumulative').matchAll(/x="178"[^>]+>(\d+)<\/text>/g)].map(cell => Number(cell[1]))).toEqual([2, 5, 10, 12])
     expect([...svg('table-a-cumulative').matchAll(/x="250"[^>]+>([0-9/]+)<\/text>/g)].map(cell => cell[1])).toEqual(['2/12', '5/12', '10/12', '1'])
+  })
+
+  it('keeps the table and axes fixed, with answer-only layers on their original scales', () => {
+    const flow = section.readingFlow
+    const block = (id: string) => flow.find(candidate => candidate.id === id)
+    for (const [id, requiredItem, width, height] of [
+      ['table-a-empty', 'da01-02', 408, 220],
+      ['histogram-a-start', 'da01-03', 408, 258],
+    ] as const) {
+      const figure = section.figures.find(candidate => candidate.id === id)
+      expect(figure?.answerLayers).toMatchObject({ width, height, images: [{ afterItemIds: [requiredItem] }] })
+      expect(figure?.alt).not.toMatch(/3人|5人|12人|空欄|だけ/)
+      expect(svg(id)).toContain(`viewBox="0 0 ${width} ${height}"`)
+      const references = flow.filter(candidate => candidate.type === 'figure' && candidate.figureId === id)
+      expect(references).toHaveLength(1)
+      expect(references[0]).not.toHaveProperty('hideAfterItemId')
+    }
+    expect(block('observations')).not.toHaveProperty('hideAfterItemId')
+    expect(block('counted-values')).not.toHaveProperty('hideAfterItemId')
+    expect(block('frequency-table-compare')).toMatchObject({ figureId: 'table-a-frequency' })
+    expect(block('frequency-table-cumulative')).toMatchObject({ figureId: 'table-a-frequency' })
+    expect(flow.filter(candidate => candidate.type === 'figure' && candidate.figureId === 'table-a-frequency')).toHaveLength(2)
+    expect(svg('table-a-empty')).toContain('>合計<')
+    expect(svg('table-a-empty')).not.toMatch(/x="326\.0" y="(?:65|99|133|167|201)"/)
+    const cells = [...svg('table-a-frequency-layer').matchAll(/x="326" y="(\d+)">(\d+)<\/text>/g)]
+    expect(cells.map(cell => [Number(cell[1]), Number(cell[2])])).toEqual([[65, 2], [99, 3], [133, 5], [167, 2], [201, 12]])
+    expect(svg('table-a-frequency-layer')).toContain('viewBox="0 0 408 220"')
+    expect(svg('histogram-a-bars-layer')).toContain('viewBox="0 0 408 258"')
   })
 
   it('resolves the review unit directly and omits it from both normal lists', async () => {

@@ -25,10 +25,27 @@ export function TextbookFigure({ figure, items, progress, onOpen }: TextbookFigu
   // intrinsic layout on Chromium while the CSS still scales to narrow screens.
   const mathSetSvg = figure.src.startsWith('/assets/math/textbook/sets/') && figure.src.endsWith('.svg')
   const numberLineSvg = mathSetSvg && figure.src.includes('/number-line-')
+  const layerPlan = figure.answerLayers
+  const stageClass = 'textbook-figure-stage'
+    + (mathSetSvg ? ' textbook-figure-stage--math-set-svg' : '')
+    + (layerPlan ? ' textbook-figure-stage--layered' : '')
+  const width = layerPlan?.width ?? (mathSetSvg ? (numberLineSvg ? 720 : 640) : undefined)
+  const height = layerPlan?.height ?? (mathSetSvg ? (numberLineSvg ? 220 : 360) : undefined)
   return (
     <figure className="reading-figure" data-testid={`textbook-figure-${figure.id}`}>
-      <div className={`textbook-figure-stage${mathSetSvg ? ' textbook-figure-stage--math-set-svg' : ''}`}>
-        <img src={resolveAssetSrc(figure.src)} alt={figure.alt} width={mathSetSvg ? (numberLineSvg ? 720 : 640) : undefined} height={mathSetSvg ? (numberLineSvg ? 220 : 360) : undefined} />
+      <div className={stageClass} style={layerPlan ? { width: 'min(100%, ' + layerPlan.width + 'px)' } : undefined}>
+        <img className={layerPlan ? 'textbook-figure-base' : undefined}
+          src={resolveAssetSrc(figure.src)} alt={figure.alt} width={width} height={height} />
+        {layerPlan?.images.map(layer => {
+          const revealed = layer.afterItemIds.every(itemId => {
+            const item = items.find(candidate => candidate.id === itemId)
+            return item !== undefined && isTextbookItemResolved(item, progress?.answers[itemId])
+          })
+          if (!revealed) return null
+          return <img key={layer.id} className="textbook-figure-answer-layer"
+            data-testid={'textbook-figure-layer-' + layer.id} src={resolveAssetSrc(layer.src)} alt={layer.alt}
+            width={layerPlan.width} height={layerPlan.height} />
+        })}
         {figure.overlays.map((overlay) => {
           const item = items.find((candidate) => candidate.id === overlay.itemId)
           const record = progress?.answers[overlay.itemId]

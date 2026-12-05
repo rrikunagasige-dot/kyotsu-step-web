@@ -4,7 +4,7 @@ import { mathDataAnalysisDa06Unit } from '../src/data/textbook/math/data-analysi
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da06'
 const items = mathDataAnalysisDa06Unit.sections[0].items
 const figureChanges = [
-  { id: 'da06-01', before: ['partial-products'], after: 'complete-products' },
+  { id: 'da06-r025-b-y-coordinate', before: [], after: 'complete-products' },
   { id: 'da06-03', before: [], after: 'positive-rescale' },
   { id: 'da06-07', before: [], after: 'axes-swapped' },
   { id: 'da06-08', before: [], after: 'negative-rescale' },
@@ -59,7 +59,10 @@ for (const distractor of [0, 1, 2]) {
       else await target.click()
     }
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
-    const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
+    const item = (id: string) => {
+      const slot = page.getByTestId('textbook-item-' + id)
+      return id === 'da06-r025-pair-count' ? slot.getByRole('button') : slot
+    }
     const formula = (id: string) => page.getByTestId(`textbook-formula-${id}`)
     const assertFraction = async (choice: Locator, numerator: string, denominator: string) => {
       await expect(choice.locator('math mfrac > :nth-child(1)')).toHaveText(numerator)
@@ -92,6 +95,69 @@ for (const distractor of [0, 1, 2]) {
         const prompt = item(question.id).locator('xpath=ancestor::p[1]')
         await expect(prompt.locator('math annotation').filter({ hasText: '\\mathord{(u-v)^2}' })).toHaveCount(1)
       }
+      if (index < 4) {
+        await expect(figure('centered-original')).toBeVisible()
+        await expect(figure('complete-products')).toHaveCount(0)
+      }
+      if (question.id === 'da06-r025-a-x-coordinate') {
+        await expect(formula('da06-a-y-deviation')).toHaveCount(0)
+        await expect(figure('centered-original')).toHaveAttribute('alt', /A\(1,1\)、B\(2,3\)、C\(3,2\)/)
+        await assertFits('da06-a-x-coordinate')
+      }
+      if (question.id === 'da06-r025-a-x-deviation') await assertFits('da06-a-x-deviation')
+      if (question.id === 'da06-r027-positive-mean') {
+        await expect(page.getByTestId('da06-example-positive-rescale').locator('math annotation')
+          .filter({ hasText: /^x'=100x$/ })).toHaveCount(1)
+        await assertFits('da06-r027-positive-mean-setup')
+        await assertFits('da06-r027-positive-mean')
+        await expect(formula('da06-r027-positive-mean-result')).toHaveCount(0)
+      }
+      if (question.id === 'da06-r027-negative-mean-sign') {
+        const example = page.getByTestId('da06-example-negative-rescale')
+        await expect(example.locator('math annotation').filter({ hasText: /^x'=-2x\+5$/ })).toHaveCount(1)
+        const heading = example.getByRole('heading')
+        await expect(heading).toHaveText('横の値を−2倍して5を足す')
+        expect(await heading.evaluate(async element => {
+          await document.fonts.ready
+          const text = element.firstChild!
+          const range = document.createRange()
+          const lineLengths = new Map<number, number>()
+          for (let i = 0; i < text.textContent!.length; i += 1) {
+            range.setStart(text, i)
+            range.setEnd(text, i + 1)
+            const { top } = range.getBoundingClientRect()
+            lineLengths.set(top, (lineLengths.get(top) ?? 0) + 1)
+          }
+          return [...lineLengths.values()].at(-1)
+        })).toBeGreaterThan(1)
+        await assertFits('da06-r027-negative-substitute')
+        await assertFits('da06-r027-negative-sign')
+        await expect(formula('da06-08-deviation')).toHaveCount(0)
+      }
+      if (question.id === 'da06-r027-negative-sd-factor') {
+        await assertFits('da06-r027-negative-variance')
+        await assertFits('da06-r027-negative-sd')
+        await expect(formula('da06-r027-negative-r-setup')).toHaveCount(0)
+      }
+      if (question.id === 'da06-01') {
+        await assertFits('da06-a-y-deviation')
+        await assertFits('da06-01-product')
+      }
+      if (question.id === 'da06-r025-b-y-coordinate') await assertFits('da06-b-y-coordinate')
+      if (question.id === 'da06-r025-pair-count') {
+        await expect(figure('complete-products')).toBeVisible()
+        await assertFits('da06-b-calculation')
+        await assertFits('da06-c-calculation')
+        await assertFits('da06-pair-count')
+        const fraction = formula('da06-pair-count').locator('.reading-da01-fraction')
+        const numerator = fraction.locator(':scope > span').first()
+        const numeratorBox = (await numerator.boundingBox())!
+        const slotBox = (await item(question.id).boundingBox())!
+        const numeratorCenter = numeratorBox.x + numeratorBox.width / 2
+        const slotCenter = slotBox.x + slotBox.width / 2
+        expect(Math.abs(numeratorCenter - slotCenter)).toBeLessThanOrEqual(1)
+      }
+      if (question.id === 'da06-02') await assertFits('da06-02-average')
       if (transition) {
         for (const name of transition.before) await expect(figure(name)).toBeVisible()
         await expect(figure(transition.after)).toHaveCount(0)
@@ -103,13 +169,16 @@ for (const distractor of [0, 1, 2]) {
         const phrase = heading.getByText('相関係数を求める', { exact: true })
         expect(await phrase.evaluate(element => element.getClientRects().length)).toBe(1)
         expect(await heading.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+        await assertFits('da06-04-x-variance')
+        await assertFits('da06-04-y-variance')
         await assertFits('da06-04-standard-deviations')
         await assertFits('da06-04-denominator-hole')
-        await expect(formula('da06-04-denominator')).toHaveCount(0)
+        await expect(formula('ask-da06-04')).toHaveCount(0)
         if (distractor === 0) await example.screenshot({ path: testInfo.outputPath('da06-example-frame.png') })
       }
       if (question.id === 'da06-04') {
         await assertFits('da06-04-denominator')
+        await assertFits('ask-da06-04')
         await expect(formula('da06-04-ratio')).toHaveCount(0)
         await expect(figure('compare-strength')).toHaveCount(0)
       }
@@ -136,14 +205,15 @@ for (const distractor of [0, 1, 2]) {
         await assertFraction(panel.getByRole('button', { name: '1/3', exact: true }), '1', '3')
         await assertFraction(panel.getByRole('button', { name: '3/4', exact: true }), '3', '4')
       }
-      if (distractor === 0 && ['da06-01', 'da06-r007-denominator', 'da06-04', 'da06-08', 'da06-09'].includes(question.id)) {
-        const anchor = question.id === 'da06-01' ? figure('partial-products') : panel
+      if (distractor === 0 && (index <= 5 || question.id.startsWith('da06-r027-')
+        || ['da06-r007-denominator', 'da06-04', 'da06-08', 'da06-09'].includes(question.id))) {
+        const anchor = panel
         await anchor.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`before-${question.id}.png`) })
       }
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
       if (next) await expect(item(next.id)).toHaveCount(0)
-      if (question.id === 'da06-r007-denominator') await expect(formula('da06-04-denominator')).toHaveCount(0)
+      if (question.id === 'da06-r007-denominator') await expect(formula('ask-da06-04')).toHaveCount(0)
       if (question.id === 'da06-04') await expect(formula('da06-04-ratio')).toHaveCount(0)
       if (transition) await expect(figure(transition.after)).toHaveCount(0)
       await activate(item(question.id))
@@ -154,6 +224,10 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       const answer = page.getByTestId(`resolved-${question.id}`)
       await expect(answer).toBeVisible()
+      if (question.id === 'da06-r027-negative-mean-sign') {
+        await expect(answer.locator('math mo')).toHaveText('+')
+        await assertFits('da06-08-deviation')
+      }
       if (display) {
         const resolved = page.getByTestId('resolved-' + question.id)
         await expectApprovedDisplay(resolved, display[question.answer])
@@ -195,8 +269,8 @@ for (const distractor of [0, 1, 2]) {
     await expect(page.getByTestId('resolved-da06-10')).toBeVisible()
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))
-    await expect(item('da06-01')).toBeVisible()
-    await expect(item('da06-02')).toHaveCount(0)
+    await expect(item('da06-r025-a-x-coordinate')).toBeVisible()
+    await expect(item('da06-01')).toHaveCount(0)
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da05')
       await expect(page.getByTestId('resolved-da05-01')).toBeVisible()

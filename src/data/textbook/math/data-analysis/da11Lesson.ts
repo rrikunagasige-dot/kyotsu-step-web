@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa11Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da11',
-  revision: 2,
+  revision: 3,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -94,7 +94,7 @@ const rawDa11Unit = {
           { type: 'text', text: "五つの組のうち、xが3のときのyに入力違いが見つかりました。横と縦の目盛りをそろえ、訂正の前と後を比べます。" },
         ],
       },
-      { id: 'scatter-before-answer', type: 'figure', figureId: 'scatter-before-answer', hideAfterItemId: 'da11-02' },
+      { id: 'scatter-before-answer', type: 'figure', figureId: 'scatter-before-answer' },
       {
         id: 'ask-da11-02', type: 'paragraph', parts: [
           { type: 'text', text: "記録の16を元の値6に訂正します。直線的な傾向がより強いのは、どの散布図ですか？" },
@@ -153,7 +153,48 @@ const rawDa11Unit = {
       },
       {
         id: 'da11-02-x', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "横の値は訂正前後とも1、2、3、4、5です。平均は3です。元の組の順に、各値からそれぞれの平均を引きます。表の「前」と「後」は縦の偏差です。" },
+          { type: 'text', text: "横の値は訂正前も訂正後も同じです。" },
+        ],
+      },
+      {
+        id: 'da11-r028-x-mean', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\bar x&=\\frac{1+2+3+4+5}{5}\\\\&=\\frac{15}{5}\\\\&=3\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-r028-deviation-prompt', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "偏差は、記録の値から、その記録の平均を引いた値です。横の値が3の行を見ます。横の偏差は、横の記録3から横の平均3を引いて0です。訂正前の縦の記録16から、どの平均を引きますか？" },
+        ],
+      },
+      {
+        id: 'da11-r028-deviation-label', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "訂正前の縦の偏差" },
+        ],
+      },
+      {
+        id: 'da11-r028-deviation-hole', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "16-" },
+          { type: 'choice', itemId: 'da11-r028-previous-y-mean' },
+        ],
+      },
+      {
+        id: 'explain-da11-r028-previous-y-mean', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "訂正前の縦の平均は8、訂正後の縦の平均は6です。それぞれの記録から、対応する平均を引きます。" },
+        ],
+      },
+      {
+        id: 'da11-r028-deviation-before', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{gathered}\\text{訂正前の縦の偏差}\\\\16-8=8\\end{gathered}" },
+        ],
+      },
+      {
+        id: 'da11-r028-deviation-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{gathered}\\text{訂正後の縦の偏差}\\\\6-6=0\\end{gathered}" },
+        ],
+      },
+      {
+        id: 'da11-r028-read-deviations', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "表の横の値が3の行に、この三つの偏差を並べます。他の行も同じ方法で求めます。表の「前」と「後」は縦の偏差です。" },
         ],
       },
       {
@@ -173,7 +214,9 @@ const rawDa11Unit = {
       },
       {
         id: 'da11-02-y-before', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "次は訂正前の縦の分散です。「前」の列の偏差を使います。" },
+          { type: 'text', text: "次は訂正前の縦の分散です。「前」の列の偏差を使います。横の値が3の行では、偏差の二乗は" },
+          { type: 'math', latex: "8^2=64" },
+          { type: 'text', text: "です。この64が分子の第3項に入ります。" },
         ],
       },
       {
@@ -183,7 +226,9 @@ const rawDa11Unit = {
       },
       {
         id: 'da11-02-y-after', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正後は「後」の列を使います。" },
+          { type: 'text', text: "訂正後は「後」の列を使います。同じ行では、偏差の二乗は" },
+          { type: 'math', latex: "0^2=0" },
+          { type: 'text', text: "なので、分子の第3項は0です。" },
         ],
       },
       {
@@ -211,7 +256,7 @@ const rawDa11Unit = {
           { type: 'math', latex: '\\mathord{(-2)(-6)=12}' },
           { type: 'text', text: "、訂正後が" },
           { type: 'math', latex: '\\mathord{(-2)(-4)=8}' },
-          { type: 'text', text: "です。各行の積を足します。上が訂正前、下が訂正後です。" },
+          { type: 'text', text: "です。横の値が3の行は横の偏差が0なので、積は前後とも0です。各行の積を足します。上が訂正前、下が訂正後です。" },
         ],
       },
       {
@@ -226,7 +271,7 @@ const rawDa11Unit = {
       },
       {
         id: 'da11-02-ratio', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "共分散は前後とも同じです。共分散を標準偏差どうしの積で割ると、相関係数になります。" },
+          { type: 'text', text: "積の合計は前後とも20で、件数はともに5です。したがって共分散は前後とも4です。共分散を標準偏差どうしの積で割ると、相関係数になります。" },
         ],
       },
       {
@@ -320,6 +365,17 @@ const rawDa11Unit = {
           "どちらも同じ": "訂正で真ん中の点の縦の値だけが変わります。",
         },
         hints: ["真ん中の点とほかの四点が、一つの直線上に並ぶか見比べましょう。"],
+      },
+      {
+        id: 'da11-r028-previous-y-mean', label: "訂正前の縦の偏差に使う平均を選ぶ",
+        prompt: "訂正前の縦の記録16から、どの平均を引きますか？", answer: "8", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["8", "6", "3"],
+        wrongChoiceHints: {
+          "6": "6は訂正後の縦の平均です。16は訂正する前の記録です。",
+          "3": "3は横の平均です。16は縦の記録です。",
+        },
+        hints: ["横と縦、訂正前と訂正後のうち、16がどこにあるか確かめましょう。"],
       },
       {
         id: 'da11-r021-changed-factor', label: "訂正で変わる量を選ぶ",

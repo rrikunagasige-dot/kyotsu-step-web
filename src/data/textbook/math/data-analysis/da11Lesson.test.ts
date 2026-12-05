@@ -14,12 +14,12 @@ const correlation = (x: number[], y: number[]) => covariance(x, y) / Math.sqrt(c
 
 describe('DA11 chapter review', () => {
   it('uses the approved choices with one hint for each distractor', () => {
-    expect(unit.revision).toBe(2)
+    expect(unit.revision).toBe(3)
     expect(section.items.map(item => item.answer)).toEqual([
-      '集団A', '訂正した後', '縦の標準偏差だけ', 'AもBも70%',
+      '集団A', '訂正した後', '8', '縦の標準偏差だけ', 'AもBも70%',
       '30未満の割合は等しい。個人ごとの変化には、同じ人を対応させた記録が必要',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 3, 4])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 3, 3, 4])
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
@@ -67,6 +67,10 @@ describe('DA11 chapter review', () => {
     const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
     expect(index('scatter-before-answer')).toBeLessThan(index('ask-da11-02'))
     expect(index('ask-da11-02')).toBeLessThan(index('da11-correction-example-heading'))
+    expect(section.readingFlow[index('scatter-before-answer')]).not.toHaveProperty('hideAfterItemId')
+    expect(index('da11-r028-x-mean')).toBeLessThan(index('da11-r028-deviation-hole'))
+    expect(index('da11-r028-deviation-hole')).toBeLessThan(index('da11-r028-deviation-before'))
+    expect(index('da11-r028-deviation-after')).toBeLessThan(index('da11-02-deviations'))
     expect(index('da11-02-covariance')).toBeLessThan(index('ask-da11-r021-changed-factor'))
     expect(index('ask-da11-r021-changed-factor')).toBeLessThan(index('da11-02-r-before'))
     expect(index('da11-02-r-after')).toBeLessThan(index('scatter-after-answer'))

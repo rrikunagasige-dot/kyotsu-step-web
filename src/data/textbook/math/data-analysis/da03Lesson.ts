@@ -238,7 +238,7 @@ const rawDa03Unit = {
           { type: 'text', text: "ある運動を8日間に行った回数は、小さい順に2、3、4、4、5、5、6、14回です。箱の左端は3.5、右端は5.5です。箱の両端から四分位範囲の1.5倍だけ外側に進んだ位置を、外れ値の候補を調べる境界にします。" },
         ],
       },
-      { id: 'full-box', type: 'figure', figureId: 'full-box', hideAfterItemId: 'da03-08', exampleFrameId: 'da03-example-outlier-fences' },
+      { id: 'full-box', type: 'figure', figureId: 'full-box', exampleFrameId: 'da03-example-outlier-fences' },
       {
         id: 'fence-rule', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
           { type: 'text', text: "箱の幅は " },
@@ -285,7 +285,7 @@ const rawDa03Unit = {
           { type: 'text', text: "0.5より小さい値、または8.5より大きい値を、外れ値の候補として調べます。" },
         ],
       },
-      { id: 'outlier-fences', type: 'figure', figureId: 'outlier-fences', hideAfterItemId: 'da03-08' },
+      { id: 'outlier-fences', type: 'figure', figureId: 'outlier-fences' },
       {
         id: 'ask-da03-07', type: 'paragraph', parts: [
           { type: 'text', text: "0.5より小さい値か8.5より大きい値のうち、元の記録にあるのはどれですか？" },

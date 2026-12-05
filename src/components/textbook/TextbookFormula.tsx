@@ -37,9 +37,11 @@ function Da01DenominatorFormula({ block, section, progress, onOpen, activeItemId
 
   const record = progress?.answers[item.id]
   const resolved = isTextbookItemResolved(item, record)
+  const centerDenominator = block.exampleFrameId === 'da06-example-covariance'
   const slot = resolved
     ? <span data-testid={'resolved-' + item.id}><InlineMath math={normalizeTextbookMath(record?.value ?? item.answer)} /></span>
-    : <span className="reading-da01-denominator-slot" data-testid={'textbook-item-' + item.id}>
+    : <span className="reading-da01-denominator-slot" data-testid={'textbook-item-' + item.id}
+        style={centerDenominator ? { display: 'grid', justifyItems: 'center' } : undefined}>
         <MathAxisSlot parentId={block.id} partId={item.id} label={item.prompt} panelId={'inline-choice-panel-' + item.id}
           active={activeItemId === item.id} wrong={Boolean(record)} onActivate={() => onOpen(item.id)} />
       </span>
@@ -170,7 +172,12 @@ export function TextbookFormula(props: Props) {
           if (resolved) {
             const value = record?.value ?? item.answer
             const showCoefficientAsX = isSolvedUnitCoefficientBeforeX(block, index, section, progress)
-            const displayPart = item.id === 'da04-05' ? dataAnalysisChoiceDisplay(item.id, item.answer)?.[0] : undefined
+            const displayPart = item.id === 'da04-05' || item.id === 'da06-02'
+              ? dataAnalysisChoiceDisplay(item.id, item.answer)?.[0]
+              : undefined
+            const resolvedMath = item.id === 'da06-04'
+              ? textbookDisplayLines(item.id, item.answer)[0]
+              : undefined
             return (
               <span
                 className="reading-formula-answer"
@@ -180,6 +187,8 @@ export function TextbookFormula(props: Props) {
               >
                 {displayPart && 'math' in displayPart
                   ? <InlineMath math={displayPart.math} />
+                  : resolvedMath
+                  ? <InlineMath math={normalizeTextbookMath(resolvedMath)} />
                   : item.answerType === 'formula'
                   ? (() => {
                     const lines = textbookDisplayLines(item.id, value)
@@ -196,7 +205,9 @@ export function TextbookFormula(props: Props) {
           }
 
           const wrong = Boolean(record)
-          const localToken = ['n12-p002-', 'n12-p003-', 'n09-p001-', 'n01-r3-', 'n03-r3-'].some(prefix => item.id.startsWith(prefix))
+          const localToken = ['n12-p002-', 'n12-p003-', 'n09-p001-', 'n01-r3-', 'n03-r3-', 'da06-r027-'].some(prefix => item.id.startsWith(prefix))
+            || ['da06-example-covariance', 'da06-example-correlation'].includes(block.exampleFrameId ?? '')
+            || item.id === 'da11-r028-previous-y-mean'
           return (
             <button
               type="button"

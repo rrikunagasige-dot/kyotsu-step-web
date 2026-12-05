@@ -233,8 +233,11 @@ describe('math textbook catalog', () => {
         'da01-r004-b-first', 'da01-r004-b-second', 'da01-r004-b-sum', 'da01-r004-b-total',
         'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum',
         'da01-r016-cumulative-total', 'da01-r016-cumulative-meaning',
-        'da02-r020-five-records', 'da02-r005-first-frequency', 'da03-r005-fence-distance', 'da04-r006-shift-sign', 'da06-r007-denominator',
-        'da08-r008-coin-exponent', 'da09-r021-linear-term', 'da10-r011-hokkaido-2020', 'da11-r021-changed-factor',
+        'da02-r020-five-records', 'da02-r005-first-frequency', 'da03-r005-fence-distance', 'da04-r006-shift-sign',
+        'da06-r025-a-x-coordinate', 'da06-r025-a-x-deviation', 'da06-r025-b-y-coordinate', 'da06-r025-pair-count',
+        'da06-r027-positive-mean', 'da06-r007-denominator', 'da06-r027-negative-mean-sign', 'da06-r027-negative-sd-factor',
+        'da08-r008-coin-exponent', 'da09-r021-linear-term', 'da10-r011-hokkaido-2020',
+        'da11-r028-previous-y-mean', 'da11-r021-changed-factor',
         'da12-r012-distance-from-one', 'da12-r012-six-squared',
       ])
       for (let index = 0; index < ids.length; index += 1) {

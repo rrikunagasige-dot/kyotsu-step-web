@@ -38,19 +38,22 @@ const rawDa05Unit = {
         overlays: [],
       },
       {
-        id: 'empty-scatter',
-        src: '/assets/math/textbook/data-analysis/da05/empty-scatter.svg',
-        alt: "横軸は貝殻の長さmm、縦軸は幅mm。横軸は0から60、縦軸は0から20まで。点はありません。",
-        overlays: [],
-      },
-      {
-        id: 'b-guide',
-        src: '/assets/math/textbook/data-analysis/da05/b-guide.svg',
-        alt: "元の表でBの行を強調。長さ30mm、幅11mm。横30と縦11から引いた線が、Bの点(30,11)で交わる。",
-        overlays: [],
-      },
-      {
         id: 'original-scatter',
+        src: '/assets/math/textbook/data-analysis/da05/empty-scatter.svg',
+        alt: "横軸は貝殻の長さ（mm）で0から60、縦軸は幅（mm）で0から20です。",
+        answerLayers: {
+          width: 408, height: 212,
+          images: [
+            { id: 'plot-point-b', src: '/assets/math/textbook/data-analysis/da05/plot-point-b.svg',
+              alt: "貝殻Bの点は（30,11）です。", afterItemIds: ['da05-01'] },
+            { id: 'plot-remaining-points', src: '/assets/math/textbook/data-analysis/da05/plot-remaining-points.svg',
+              alt: "A（20,7）、C（40,9）、D（50,14）、E（60,15）の点です。", afterItemIds: ['da05-01', 'da05-02'] },
+          ],
+        },
+        overlays: [],
+      },
+      {
+        id: 'original-scatter-recap',
         src: '/assets/math/textbook/data-analysis/da05/original-scatter.svg',
         alt: "横軸は長さmm、縦軸は幅mm。5点は(20,7)、(30,11)、(40,9)、(50,14)、(60,15)。",
         overlays: [],
@@ -71,24 +74,30 @@ const rawDa05Unit = {
         id: 'strength-before',
         src: '/assets/math/textbook/data-analysis/da05/strength-before.svg',
         alt: "図Aと図Bは同じ目盛り。長さは両方とも20、30、40、50、60mm。幅は図Aが6、8、10、12、14mm、図Bが9、13、8、14、11mm。",
-        overlays: [],
-      },
-      {
-        id: 'strength-after',
-        src: '/assets/math/textbook/data-analysis/da05/strength-after.svg',
-        alt: "同じ目盛りの図Aと図Bに点の並びに沿う補助線を追加。図Aの5点は一つの右上がりの直線に沿い、図Bはその図の補助線の周りに広く散らばる。",
+        answerLayers: {
+          width: 408, height: 424,
+          images: [{
+            id: 'plot-strength-guide',
+            src: '/assets/math/textbook/data-analysis/da05/plot-strength-guide.svg',
+            alt: "図Aの5点は右上がりの補助線に沿い、図Bの点は補助線の周りに広く散らばる。",
+            afterItemIds: ['da05-06'],
+          }],
+        },
         overlays: [],
       },
       {
         id: 'curved-before',
         src: '/assets/math/textbook/data-analysis/da05/curved-before.svg',
         alt: "長さ20、30、40、50、60mmに対し、幅は14、9、7、9、14mmの散布図。",
-        overlays: [],
-      },
-      {
-        id: 'curved-after',
-        src: '/assets/math/textbook/data-analysis/da05/curved-after.svg',
-        alt: "長さ20から40mmまでは幅が14、9、7mmと下がり、40から60mmまでは7、9、14mmと上がる。左と右の傾向を別々に注記。",
+        answerLayers: {
+          width: 408, height: 232,
+          images: [{
+            id: 'plot-curved-guide',
+            src: '/assets/math/textbook/data-analysis/da05/plot-curved-guide.svg',
+            alt: "補助線は長さ20から40mmまでは下がり、40から60mmまでは上がる。",
+            afterItemIds: ['da05-07'],
+          }],
+        },
         overlays: [],
       },
     ],
@@ -100,7 +109,7 @@ const rawDa05Unit = {
         ],
       },
       { id: 'original-table', type: 'figure', figureId: 'original-table' },
-      { id: 'empty-scatter', type: 'figure', figureId: 'empty-scatter', hideAfterItemId: 'da05-01' },
+      { id: 'original-scatter', type: 'figure', figureId: 'original-scatter' },
       {
         id: 'ask-da05-01', type: 'paragraph', parts: [
           { type: 'text', text: "Bの貝殻に対応する点の座標はどれですか？" },
@@ -109,10 +118,9 @@ const rawDa05Unit = {
       },
       {
         id: 'explain-da05-01', type: 'paragraph', parts: [
-          { type: 'text', text: "Bは横30mm、縦11mmです。" },
+          { type: 'text', text: "表のBの行から、長さ30 mmを横軸、幅11 mmを縦軸に取ります。" },
         ],
       },
-      { id: 'b-guide', type: 'figure', figureId: 'b-guide', hideAfterItemId: 'da05-02' },
       {
         id: 'ask-da05-02', type: 'paragraph', parts: [
           { type: 'text', text: "Dの貝殻に対応する点は、横軸と縦軸のどこをたどりますか？" },
@@ -126,7 +134,6 @@ const rawDa05Unit = {
           { type: 'text', text: "といいます。" },
         ],
       },
-      { id: 'original-scatter', type: 'figure', figureId: 'original-scatter', hideAfterItemId: 'da05-04' },
       {
         id: 'ask-da05-03', type: 'paragraph', parts: [
           { type: 'text', text: "完成した図の点は、全体としてどう並んでいますか？" },
@@ -178,7 +185,7 @@ const rawDa05Unit = {
           { type: 'text', text: "別の二つの散布図を同じ目盛りに並べます。向きに加えて、点がどれくらい直線に近いかを見ましょう。" },
         ],
       },
-      { id: 'strength-before', type: 'figure', figureId: 'strength-before', hideAfterItemId: 'da05-06' },
+      { id: 'strength-before', type: 'figure', figureId: 'strength-before' },
       {
         id: 'ask-da05-06', type: 'paragraph', parts: [
           { type: 'text', text: "別の2枚の散布図を同じ目盛りで比べます。点が右上がりの直線により近いのはどちらですか？" },
@@ -190,13 +197,12 @@ const rawDa05Unit = {
           { type: 'text', text: "図Aの点は一つの右上がりの直線に沿っています。図Bの点はもっと広く散らばっています。" },
         ],
       },
-      { id: 'strength-after', type: 'figure', figureId: 'strength-after' },
       {
         id: 'curved-caption', type: 'paragraph', parts: [
           { type: 'text', text: "もう一つの例を見ます。次の図の各点を左からたどり、全体の傾向を考えましょう。" },
         ],
       },
-      { id: 'curved-before', type: 'figure', figureId: 'curved-before', hideAfterItemId: 'da05-07' },
+      { id: 'curved-before', type: 'figure', figureId: 'curved-before' },
       {
         id: 'ask-da05-07', type: 'paragraph', parts: [
           { type: 'text', text: "点が下がってから上がる図です。全体の直線的な傾向について、どれが言えますか？" },
@@ -208,8 +214,7 @@ const rawDa05Unit = {
           { type: 'text', text: "点には曲がった形が見えます。全体を一つの右上がり・右下がりの直線で表す傾向は弱くても、曲がった関係は残ります。" },
         ],
       },
-      { id: 'curved-after', type: 'figure', figureId: 'curved-after' },
-      { id: 'original-scatter-recap', type: 'figure', figureId: 'original-scatter' },
+      { id: 'original-scatter-recap', type: 'figure', figureId: 'original-scatter-recap' },
       {
         id: 'return-to-shells', type: 'paragraph', parts: [
           { type: 'text', text: "最初の5枚の貝殻の散布図に戻ります。点の傾向を、新しく測る貝殻に当てはめてみましょう。" },

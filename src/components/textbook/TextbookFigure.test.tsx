@@ -76,4 +76,34 @@ describe('TextbookFigure', () => {
     expect(html).not.toContain('textbook-figure-overlay--mask')
     expect(html).toContain('位置ベクトルの図')
   })
+  it('keeps the base mounted and exposes an answer image only after every prerequisite is correct', () => {
+    const plot: TextbookFigureData = {
+      id: 'plot', src: '/axes.svg', alt: '長さと幅の座標軸', overlays: [],
+      answerLayers: { width: 408, height: 212, images: [
+        { id: 'first', src: '/first.svg', alt: '最初の点', afterItemIds: ['a-1'] },
+        { id: 'rest', src: '/rest.svg', alt: '残りの点', afterItemIds: ['a-1', 'a-2'] },
+      ] },
+    }
+    const second = { ...items[0], id: 'a-2' }
+    const correct = {
+      itemId: 'a-1', value: 'r₁', firstValue: 'r₁', isFirstCorrect: true,
+      resolved: true, attemptCount: 1, firstAnsweredAt: 1, lastAnsweredAt: 2,
+    }
+    const render = (answers: TextbookUnitProgress['answers']) => renderToStaticMarkup(
+      <TextbookFigure figure={plot} items={[...items, second]} onOpen={vi.fn()}
+        progress={{ unitId: 'test', unitRevision: 1, startedAt: 1, updatedAt: 2, answers }} />,
+    )
+    const unanswered = render({})
+    expect(unanswered).toContain('alt="長さと幅の座標軸" width="408" height="212"')
+    expect(unanswered).not.toContain('最初の点')
+    const one = render({ 'a-1': correct, 'a-2': { ...correct, itemId: 'a-2', value: 'r₂', firstValue: 'r₂', isFirstCorrect: false, resolved: false } })
+    expect(one).toContain('最初の点')
+    expect(one).not.toContain('残りの点')
+    const all = render({ 'a-1': correct, 'a-2': { ...correct, itemId: 'a-2' } })
+    expect(all).toContain('alt="長さと幅の座標軸" width="408" height="212"')
+    expect(all).toContain('最初の点')
+    expect(all).toContain('残りの点')
+    expect(all).not.toContain('<button')
+  })
+
 })

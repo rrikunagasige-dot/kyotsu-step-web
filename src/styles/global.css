@@ -387,6 +387,42 @@ a { color: inherit; }
 /* Existing math-set SVGs have viewBox but no intrinsic width/height attributes.
    Explicit stage width avoids a fit-content/auto sizing cycle collapsing the image
    while leaving physics raster figure sizing untouched. */
+.textbook-figure-stage--layered > .textbook-figure-base { width: 100%; height: auto; max-height: none; }
+.textbook-figure-stage--layered > .textbook-figure-answer-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  pointer-events: none;
+}
+
+/* While the shell plot is being filled, leave room for the viewport when its
+   choice panel closes. The next example provides more content after question 3. */
+.textbook-reading-flow:has([data-testid="resolved-da05-01"]):not(:has(
+  [data-testid="resolved-da05-03"],
+  [data-testid="inline-choice-panel-da05-02"],
+  [data-testid="inline-choice-panel-da05-03"]
+)) {
+  padding-block-end: calc(clamp(.9rem, 2vw, 1.35rem) + 8rem);
+}
+
+/* Reserve the recap's image height while it loads after the curved-plot answer. */
+[data-testid="textbook-figure-original-scatter-recap"] > .textbook-figure-stage {
+  width: min(100%, 408px);
+  aspect-ratio: 408 / 212;
+}
+
+@media (max-width: 359px) {
+  /* Keep the viewport stable when the histogram's choices close. */
+  .textbook-reading-flow:has([data-testid="resolved-da01-03"]):not(:has(
+    [data-testid="inline-choice-panel-da01-04"],
+    [data-testid="resolved-da01-04"]
+  )) {
+    padding-block-end: calc(.75rem + 6rem);
+  }
+}
+
 .textbook-figure-stage--math-set-svg { width: min(100%, 720px); }
 .textbook-figure-stage--math-set-svg > img { width: 100%; height: auto; }
 .textbook-figure-overlay { position: absolute; display: grid; min-width: 24px; min-height: 24px; place-items: center; padding: 0; border: 2px solid var(--color-primary); color: var(--color-primary); cursor: pointer; }

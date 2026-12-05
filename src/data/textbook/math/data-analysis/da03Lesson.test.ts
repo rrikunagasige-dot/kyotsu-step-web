@@ -32,6 +32,22 @@ describe('DA03 spread and quartiles', () => {
     }
   })
 
+  it('retains both reference figures before the correct-answer result figure', () => {
+    const flow = section.readingFlow
+    const fullBox = flow.findIndex(block => block.id === 'full-box')
+    const fences = flow.findIndex(block => block.id === 'outlier-fences')
+    const question = flow.findIndex(block => block.id === 'ask-da03-08')
+    const explanation = flow.findIndex(block => block.id === 'explain-da03-08')
+    const result = flow.findIndex(block => block.id === 'flagged-box')
+    expect(fullBox).toBeGreaterThan(-1)
+    expect(fullBox).toBeLessThan(fences)
+    expect(fences).toBeLessThan(question)
+    expect(question).toBeLessThan(explanation)
+    expect(explanation).toBeLessThan(result)
+    expect(flow[fullBox]).not.toHaveProperty('hideAfterItemId')
+    expect(flow[fences]).not.toHaveProperty('hideAfterItemId')
+  })
+
   it('draws the same boxes and different whiskers from the two validated datasets', () => {
     const summarize = (data: number[]) => {
       const q1 = (data[1] + data[2]) / 2
@@ -40,13 +56,21 @@ describe('DA03 spread and quartiles', () => {
       const iqr = q3 - q1
       const low = q1 - 1.5 * iqr
       const high = q3 + 1.5 * iqr
-      const inside = data.filter(value => low < value && value < high)
-      return { q1, q2, q3, iqr, low, high, range: data[7] - data[0], whiskers: [inside[0], inside.at(-1)], outside: data.filter(value => value <= low || value >= high) }
+      const inside = data.filter(value => low <= value && value <= high)
+      return {
+        q1, q2, q3, iqr, low, high,
+        range: data[7] - data[0],
+        whiskers: [inside[0], inside.at(-1)],
+        outside: data.filter(value => value < low || value > high),
+      }
     }
     const first = summarize([2, 3, 4, 4, 5, 5, 6, 14])
     const second = summarize([2, 3, 4, 4, 5, 5, 6, 8])
     expect(first).toEqual({ q1: 3.5, q2: 4.5, q3: 5.5, iqr: 2, low: 0.5, high: 8.5, range: 12, whiskers: [2, 6], outside: [14] })
     expect(second).toEqual({ ...first, range: 6, whiskers: [2, 8], outside: [] })
+    expect(summarize([0.5, 3, 4, 4, 5, 5, 6, 8.5])).toEqual({
+      ...first, range: 8, whiskers: [0.5, 8.5], outside: [],
+    })
     const x = (v: number) => 35 + 24 * v
     expect(figure('box-outline')).not.toContain(`M${x(first.q2)} 46v26`)
     expect(figure('full-box')).toContain(`M${x(first.q3)} 59H${x(14)}`)

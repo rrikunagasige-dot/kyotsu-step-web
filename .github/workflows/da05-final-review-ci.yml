@@ -45,7 +45,7 @@ jobs:
         run: pnpm exec playwright test --config playwright.da05-final-review.config.ts --project "w$DA05_WIDTH"
       - name: Verify report and captures
         run: |
-          node -e "const s=require('./ci-evidence/chapter.json').stats; if(s.expected!==68 || s.skipped!==1 || s.unexpected || s.flaky) throw Error(JSON.stringify(s))"
+          node -e "const s=require('./ci-evidence/chapter.json').stats; if(s.expected!==69 || s.skipped!==1 || s.unexpected || s.flaky) throw Error(JSON.stringify(s))"
           test "$(find test-results -name 'r014-*.png' | wc -l)" -eq 24
           for capture in da05-07-recap-loading.png before-da06-r027-positive-mean.png before-da06-r027-negative-mean-sign.png before-da06-r027-negative-sd-factor.png before-previous-mean.png after-previous-mean.png; do
             test "$(find test-results -name "$capture" | wc -l)" -eq 1

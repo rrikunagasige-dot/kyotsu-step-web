@@ -577,3 +577,70 @@ for (const { unit, label, targetId, guidedId, guidedAnswer, wrong, resultId, res
     })
   }
 }
+
+const initiallyVisibleFigures = [
+  { unit: mathDataAnalysisDa03Unit, item: 'da03-01' },
+  { unit: mathDataAnalysisDa04Unit, item: 'da04-01' },
+  { unit: mathDataAnalysisDa05Unit, item: 'da05-01' },
+  { unit: mathDataAnalysisDa06Unit, item: 'da06-r025-a-x-coordinate' },
+  { unit: mathDataAnalysisDa07Unit, item: 'da07-01' },
+  { unit: mathDataAnalysisDa11Unit, item: 'da11-01' },
+  { unit: mathDataAnalysisDa12Unit, item: 'da12-r012-distance-from-one' },
+]
+
+test('keeps figures and initial choices in place while chapter images are loading', async ({ page, isMobile }) => {
+  test.skip(!reviewBuild, 'This test uses the chapter review build')
+
+  for (const { unit, item } of initiallyVisibleFigures) {
+    const assetUnit = unit.unitId.slice(-4)
+    const pattern = '**/assets/math/textbook/data-analysis/' + assetUnit + '/*.svg'
+    let releaseImages!: () => void
+    const imageLoad = new Promise<void>(resolve => { releaseImages = resolve })
+    await page.route(pattern, async route => {
+      await imageLoad
+      await route.continue()
+    })
+
+    try {
+      await page.goto(lesson(unit.unitId), { waitUntil: 'domcontentloaded' })
+      const choice = page.getByTestId('textbook-item-' + item)
+      const figures = page.locator('article figure[data-testid^="textbook-figure-"]')
+      await choice.scrollIntoViewIfNeeded()
+      await expect(figures.first()).toBeAttached()
+      await page.evaluate(() => document.fonts.ready)
+      const positionBefore = (await choice.boundingBox())!
+      const figurePositions = await figures.evaluateAll(elements =>
+        elements.map(element => element.getBoundingClientRect().height),
+      )
+      expect(figurePositions.every(height => height > 26)).toBe(true)
+
+      releaseImages()
+      await figures.locator('img').evaluateAll(images =>
+        Promise.all(images.map(image => (image as HTMLImageElement).decode())),
+      )
+      const positionAfter = (await choice.boundingBox())!
+      const loadedFigurePositions = await figures.evaluateAll(elements =>
+        elements.map(element => element.getBoundingClientRect().height),
+      )
+      expect(Math.abs(positionAfter.y - positionBefore.y), item).toBeLessThanOrEqual(1)
+      expect(loadedFigurePositions).toHaveLength(figurePositions.length)
+      for (const [index, height] of loadedFigurePositions.entries()) {
+        expect(Math.abs(height - figurePositions[index]), item).toBeLessThanOrEqual(1)
+      }
+
+      if (unit === mathDataAnalysisDa12Unit) {
+        const x = positionBefore.x + positionBefore.width / 2
+        const y = positionBefore.y + positionBefore.height / 2
+        if (isMobile) await page.touchscreen.tap(x, y)
+        else await page.mouse.click(x, y)
+        const answer = page.getByTestId('inline-choice-panel-' + item).getByRole('button', { name: '2', exact: true })
+        await answer.click()
+        await expect(page.getByTestId('resolved-' + item)).toBeVisible()
+        await expect(page.getByTestId('textbook-item-da12-01')).toBeVisible()
+      }
+    } finally {
+      releaseImages()
+      await page.unroute(pattern)
+    }
+  }
+})

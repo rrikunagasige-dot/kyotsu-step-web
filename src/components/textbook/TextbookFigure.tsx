@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { getDataAnalysisFigureDimensions } from '../../data/textbook/math/data-analysis/figureDimensions'
 import { isTextbookItemResolved, type TextbookUnitProgress } from '../../domain/textbook'
 import type { TextbookFigure as TextbookFigureData, TextbookItem } from '../../domain/textbookSchema'
 
@@ -29,11 +30,21 @@ export function TextbookFigure({ figure, items, progress, onOpen }: TextbookFigu
   const stageClass = 'textbook-figure-stage'
     + (mathSetSvg ? ' textbook-figure-stage--math-set-svg' : '')
     + (layerPlan ? ' textbook-figure-stage--layered' : '')
-  const width = layerPlan?.width ?? (mathSetSvg ? (numberLineSvg ? 720 : 640) : undefined)
-  const height = layerPlan?.height ?? (mathSetSvg ? (numberLineSvg ? 220 : 360) : undefined)
+  const dimensions = getDataAnalysisFigureDimensions(figure.src)
+  const width = layerPlan?.width ?? dimensions?.width ?? (mathSetSvg ? (numberLineSvg ? 720 : 640) : undefined)
+  const height = layerPlan?.height ?? dimensions?.height ?? (mathSetSvg ? (numberLineSvg ? 220 : 360) : undefined)
+  let stageStyle: CSSProperties | undefined
+  if (layerPlan) {
+    stageStyle = { width: `min(100%, ${layerPlan.width}px)` }
+  } else if (dimensions) {
+    stageStyle = {
+      width: `min(100%, ${dimensions.width}px)`,
+      aspectRatio: `${dimensions.width} / ${dimensions.height}`,
+    }
+  }
   return (
     <figure className="reading-figure" data-testid={`textbook-figure-${figure.id}`}>
-      <div className={stageClass} style={layerPlan ? { width: 'min(100%, ' + layerPlan.width + 'px)' } : undefined}>
+      <div className={stageClass} style={stageStyle}>
         <img className={layerPlan ? 'textbook-figure-base' : undefined}
           src={resolveAssetSrc(figure.src)} alt={figure.alt} width={width} height={height} />
         {layerPlan?.images.map(layer => {

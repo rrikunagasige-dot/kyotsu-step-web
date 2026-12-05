@@ -45,8 +45,8 @@ jobs:
         run: pnpm exec playwright test --config playwright.da05-final-review.config.ts --project "w$DA05_WIDTH"
       - name: Verify report and captures
         run: |
-          node -e "const s=require('./ci-evidence/chapter.json').stats; if(s.expected!==60 || s.skipped!==1 || s.unexpected || s.flaky) throw Error(JSON.stringify(s))"
-          test "$(find test-results -name 'r014-*.png' | wc -l)" -eq 20
+          node -e "const s=require('./ci-evidence/chapter.json').stats; if(s.expected!==64 || s.skipped!==1 || s.unexpected || s.flaky) throw Error(JSON.stringify(s))"
+          test "$(find test-results -name 'r014-*.png' | wc -l)" -eq 24
           git rev-parse HEAD > ci-evidence/commit.txt
       - uses: actions/upload-artifact@v4
         if: always()

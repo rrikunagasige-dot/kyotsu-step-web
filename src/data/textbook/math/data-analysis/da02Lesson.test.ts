@@ -20,7 +20,8 @@ describe('DA02 representative values', () => {
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
     expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id)).map(item => item.id))
-      .toEqual(['da02-r005-first-frequency'])
+      .toEqual(['da02-r020-five-records', 'da02-r005-first-frequency'])
+    expect(readingIds.slice(0, 2)).toEqual(['da02-r020-five-records', 'da02-01'])
     expect(readingIds[readingIds.indexOf('da02-07') - 1]).toBe('da02-r005-first-frequency')
     const example = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da02-example-class-mean')
     expect(example.map(block => block.type)).toEqual(['heading', 'paragraph', 'figure'])
@@ -29,6 +30,24 @@ describe('DA02 representative values', () => {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
     }
+  })
+
+  it('counts each of the five records before opening the mean calculation', () => {
+    const records = [1, 2, 2, 3, 17]
+    const sum = records.reduce((total, value) => total + value, 0)
+    const [totalChoice, meanChoice] = section.items
+    expect(unit.revision).toBe(3)
+    expect(totalChoice.choices).toEqual([records.join('+'), [...new Set(records)].join('+')])
+    expect(totalChoice.answer).toBe(records.join('+'))
+    expect(sum).toBe(25)
+    expect(meanChoice.answer).toBe(String(sum / records.length))
+    const frame = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da02-example-five-records')
+    expect(frame.map(block => block.id)).toEqual([
+      'mean-and-median', 'intro', 'ask-da02-five-records', 'explain-da02-five-records',
+      'mean-sum', 'mean-share', 'ask-da02-01', 'explain-da02-01',
+    ])
+    expect(frame[4]).toMatchObject({ parts: [{ latex: '\\begin{aligned}S&=1+2+2+3+17\\\\&=25\\end{aligned}' }] })
+    expect(section.readingFlow[section.readingFlow.indexOf(frame[7]) + 1]).toMatchObject({ figureId: 'median-before' })
   })
 
   it('rereads the DA01 observations and checks the grouped estimate', () => {

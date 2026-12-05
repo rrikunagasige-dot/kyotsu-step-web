@@ -1,37 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="408" height="186" viewBox="0 0 408 186">
-  <rect width="408" height="186" fill="#fff"/>
-  <g font-family="system-ui, sans-serif" fill="#203043">
-    <rect x="8" y="8" width="392" height="34" fill="#dbeafe"/>
-    <path d="M8 8V178" stroke="#718096"/>
-    <path d="M162 8V178" stroke="#718096"/>
-    <path d="M226 8V178" stroke="#718096"/>
-    <path d="M302 8V178" stroke="#718096"/>
-    <path d="M400 8V178" stroke="#718096"/>
-    <path d="M8 8H400" stroke="#718096"/>
-    <text x="85" y="31" font-size="15" text-anchor="middle" font-weight="600">通学時間（分）</text>
-    <text x="194" y="31" font-size="15" text-anchor="middle" font-weight="600">度数（人）</text>
-    <text x="264" y="31" font-size="15" text-anchor="middle" font-weight="600">累積度数</text>
-    <text x="351" y="31" font-size="15" text-anchor="middle" font-weight="600">累積相対度数</text>
-    <path d="M8 42H400" stroke="#718096"/>
-    <text x="85" y="65" font-size="15" text-anchor="middle" font-weight="400">10以上15未満</text>
-    <text x="194" y="65" font-size="15" text-anchor="middle" font-weight="400">2</text>
-    <text x="264" y="65" font-size="15" text-anchor="middle" font-weight="400">2</text>
-    <text x="351" y="65" font-size="15" text-anchor="middle" font-weight="400">2/12</text>
-    <path d="M8 76H400" stroke="#718096"/>
-    <text x="85" y="99" font-size="15" text-anchor="middle" font-weight="400">15以上20未満</text>
-    <text x="194" y="99" font-size="15" text-anchor="middle" font-weight="400">3</text>
-    <text x="264" y="99" font-size="15" text-anchor="middle" font-weight="400">5</text>
-    <text x="351" y="99" font-size="15" text-anchor="middle" font-weight="400">5/12</text>
-    <path d="M8 110H400" stroke="#718096"/>
-    <text x="85" y="133" font-size="15" text-anchor="middle" font-weight="400">20以上25未満</text>
-    <text x="194" y="133" font-size="15" text-anchor="middle" font-weight="400">5</text>
-    <text x="264" y="133" font-size="15" text-anchor="middle" font-weight="400">10</text>
-    <text x="351" y="133" font-size="15" text-anchor="middle" font-weight="400">10/12</text>
-    <path d="M8 144H400" stroke="#718096"/>
-    <text x="85" y="167" font-size="15" text-anchor="middle" font-weight="400">25以上30未満</text>
-    <text x="194" y="167" font-size="15" text-anchor="middle" font-weight="400">2</text>
-    <text x="264" y="167" font-size="15" text-anchor="middle" font-weight="400">12</text>
-    <text x="351" y="167" font-size="15" text-anchor="middle" font-weight="400">1</text>
-    <path d="M8 178H400" stroke="#718096"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="264" viewBox="0 0 304 264">
+  <rect width="304" height="264" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" font-size="16" text-anchor="middle" fill="#203043">
+    <rect x="6" y="6" width="292" height="52" fill="#dbeafe"/>
+    <rect x="6" y="156" width="292" height="49" fill="#eff6ff"/>
+    <path d="M6 6H298V254H6ZM86 6V254M149 6V254M208 6V254M6 58H298M6 107H298M6 156H298M6 205H298" stroke="#718096" fill="none"/>
+    <text x="46" y="28" font-weight="600">階級</text>
+    <text x="46" y="48" font-weight="600">（分）</text>
+    <text x="122" y="38" font-weight="600">度数</text>
+    <text x="178" y="28" font-weight="600">累積</text>
+    <text x="178" y="48" font-weight="600">度数</text>
+    <text x="250" y="28" font-weight="600">累積</text>
+    <text x="250" y="48" font-weight="600">相対度数</text>
+    <text x="46" y="78">10以上</text>
+    <text x="46" y="97">15未満</text>
+    <text x="122" y="88">2</text>
+    <text x="178" y="88">2</text>
+    <text x="250" y="88">2/12</text>
+    <text x="46" y="127">15以上</text>
+    <text x="46" y="146">20未満</text>
+    <text x="122" y="137">3</text>
+    <text x="178" y="137">5</text>
+    <text x="250" y="137">5/12</text>
+    <text x="46" y="176">20以上</text>
+    <text x="46" y="195">25未満</text>
+    <text x="122" y="186">5</text>
+    <text x="178" y="186">10</text>
+    <text x="250" y="186">10/12</text>
+    <text x="46" y="225">25以上</text>
+    <text x="46" y="244">30未満</text>
+    <text x="122" y="235">2</text>
+    <text x="178" y="235">12</text>
+    <text x="250" y="235">1</text>
   </g>
 </svg>

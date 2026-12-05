@@ -77,6 +77,19 @@ for (const distractor of [0, 1, 2]) {
     const exponent = page.getByTestId('textbook-formula-da08-03-exponent-hole')
     const probability = page.getByTestId('textbook-formula-da08-03-four-probability')
     const threshold = page.getByTestId('textbook-formula-da08-04-threshold')
+    const cardProbability = page.getByTestId('textbook-formula-da08-07-probability')
+    const cardThreshold = page.getByTestId('textbook-formula-da08-07-threshold')
+    const cardDecision = page.getByText('確率は約1.43%です。事前に決めた片側5%以下の基準により、この架空の比較では帰無仮説を棄却します。', { exact: true })
+    const expectCardProbability = async () => {
+      const fraction = cardProbability.locator('math mfrac')
+      await expect(fraction.locator('> :nth-child(1)')).toHaveText('1')
+      await expect(fraction.locator('> :nth-child(2)')).toHaveText('70')
+      await expect(cardProbability.locator('math annotation')).toHaveText('p=\\dfrac{1}{70}\\approx1.43\\%')
+      await expect(cardThreshold.locator('math annotation')).toHaveText('1.43\\%<5\\%')
+      await expect(cardDecision).toBeVisible()
+      expect(await cardProbability.or(cardThreshold).or(cardDecision).evaluateAll(nodes => nodes.map(node => node.getAttribute('data-testid'))))
+        .toEqual(['textbook-formula-da08-07-probability', 'textbook-formula-da08-07-threshold', null])
+    }
     await expect(firstCoinResult).toHaveCount(0)
     await expect(page.getByText(coinRule)).toHaveCount(0)
     await expect(page.getByText(cardRule)).toHaveCount(0)
@@ -108,6 +121,7 @@ for (const distractor of [0, 1, 2]) {
         await expect(page.getByText(cardRule)).toBeVisible()
         await expectLoaded(figure('card-counts'))
       }
+      if (question.id === 'da08-07') await expect(cardProbability.or(cardThreshold).or(cardDecision)).toHaveCount(0)
       const panel = page.getByTestId(`inline-choice-panel-${question.id}`)
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
       const explanation = section.readingFlow.find(block => block.id === `explain-${question.id}`)
@@ -150,6 +164,7 @@ for (const distractor of [0, 1, 2]) {
         if (distractor === 0) await screenshot(panel, 'fraction-choices')
       }
       await activate(wrongButton)
+      if (question.id === 'da08-07') await expect(cardProbability.or(cardThreshold).or(cardDecision)).toHaveCount(0)
       if (question.id === 'da08-03' || question.id === 'da08-r008-coin-exponent') {
         await expect(probability).toHaveCount(0)
         await expect(threshold).toHaveCount(0)
@@ -162,6 +177,7 @@ for (const distractor of [0, 1, 2]) {
       await activate(wrongButton)
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
+      if (question.id === 'da08-07') await expect(cardProbability.or(cardThreshold).or(cardDecision)).toHaveCount(0)
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       if (display) {
@@ -185,6 +201,7 @@ for (const distractor of [0, 1, 2]) {
         if (distractor === 0) await screenshot(probability, 'probability-calculation')
       }
       if (question.id === 'da08-06') await expect(figure('card-counts')).toHaveCount(0)
+      if (question.id === 'da08-07') await expectCardProbability()
       for (const name of after) {
         const image = figure(name)
         await expectLoaded(image)
@@ -200,6 +217,7 @@ for (const distractor of [0, 1, 2]) {
       await expectApprovedDisplay(page.getByTestId('resolved-' + id), display[question.answer])
     }
     await expect(page.getByTestId('resolved-da08-07')).toBeVisible()
+    await expectCardProbability()
     await expectLoaded(figure('allocation-result'))
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))

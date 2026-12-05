@@ -13,6 +13,10 @@ for (const distractor of [0, 1, 2]) {
     }
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
+    const firstStage = 'da02-r020-five-records'
+    const introduction = page.getByTestId('da02-example-five-records')
+    const total = introduction.getByTestId('textbook-formula-mean-sum')
+    const mean = introduction.getByTestId('textbook-formula-ask-da02-01')
     const originals = page.getByText(/20、15、28、12、22、16、24、14、20、25、21、19/)
     const transitions = [
       { id: 'da02-02', before: 'median-before', after: 'median-after' },
@@ -28,6 +32,8 @@ for (const distractor of [0, 1, 2]) {
     }
     await page.goto(route)
     await expect(page.getByRole('heading', { name: 'データの代表値', exact: true })).toBeVisible()
+    await expect(introduction.getByRole('heading', { name: '導入例 五人の記録を等しく分ける' })).toBeVisible()
+    await expect(introduction.getByTestId(`textbook-item-${firstStage}`)).toBeVisible()
     for (const [index, question] of items.entries()) {
       const upcoming = items[index + 1]
       const stage = transitions.find(candidate => candidate.id === question.id)
@@ -43,6 +49,10 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da02-05') await expect(figure('extreme-comparison')).toHaveCount(0)
       if (question.id === 'da02-09') await expect(figure('mean-comparison')).toHaveCount(0)
+      if (question.id === firstStage) {
+        await expect(total).toHaveCount(0)
+        await expect(mean).toHaveCount(0)
+      }
 
       if (question.id === 'da02-r005-first-frequency') {
         await expect(page.getByTestId('da02-example-class-mean').locator('img[src$="/class-values-filled.svg"]')).toBeVisible()
@@ -54,6 +64,11 @@ for (const distractor of [0, 1, 2]) {
       }
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices!.length)
+      if (question.id === firstStage) {
+        for (const choice of question.choices!) {
+          await expect(panel.getByRole('button', { name: choice, exact: true }).locator('math annotation')).toHaveText(choice)
+        }
+      }
       if (question.id === 'da02-r005-first-frequency') {
         await expect(panel.getByText('度数分布表で、階級値12.5分と同じ行の人数を読もう。', { exact: true })).toBeVisible()
       }
@@ -86,8 +101,26 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
+      if (question.id === firstStage) {
+        await expect(total).toHaveCount(0)
+        await expect(mean).toHaveCount(0)
+      }
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
+      if (question.id === firstStage) {
+        await expect(total.locator('math mtr')).toHaveText(['S=1+2+2+3+17', '=25'])
+        const equals = await total.locator('.katex-html .mrel').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left))
+        expect(equals).toHaveLength(2)
+        expect(Math.abs(equals[0] - equals[1])).toBeLessThanOrEqual(1)
+        expect(await total.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+        await expect(mean.locator('math annotation')).toHaveText('\\bar{x}=25\\div5=')
+      }
+      if (question.id === 'da02-01') {
+        await expect(mean.getByTestId('resolved-da02-01')).toHaveText('5')
+        await expect(introduction.getByText('平均値', { exact: true })).toBeVisible()
+        await expect(introduction.locator('img[src$="/median-before.svg"]')).toHaveCount(0)
+        await expect(figure('median-before')).toBeVisible()
+      }
       if (question.id === 'da02-07') {
         const resolved = page.getByTestId('resolved-da02-07')
         await expect(resolved.locator('math mfrac > :nth-child(2)')).toHaveText('12')
@@ -123,11 +156,14 @@ for (const distractor of [0, 1, 2]) {
       })
     }
     await page.reload()
+    await expect(total.locator('math mtr')).toHaveText(['S=1+2+2+3+17', '=25'])
+    await expect(mean.getByTestId('resolved-da02-01')).toHaveText('5')
     await expect(page.getByTestId('resolved-da02-07').locator('math mfrac > :nth-child(2)')).toHaveText('12')
     await expect(page.getByTestId('resolved-da02-09')).toBeVisible()
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))
-    await expect(item('da02-01')).toBeVisible()
+    await expect(item(firstStage)).toBeVisible()
+    await expect(item('da02-01')).toHaveCount(0)
     await expect(item('da02-02')).toHaveCount(0)
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da01')

@@ -64,12 +64,14 @@ test('chapter five walks through all ninety decisions and restores independent p
     if (isMobile) await target.tap()
     else await target.click()
   }
-  const main = page.getByTestId('math-textbook-topic-data-analysis-main')
+  const main = page.getByTestId('math-textbook-topic-data-analysis-organize')
+  const relationships = page.getByTestId('math-textbook-topic-data-analysis-relationships')
+  const judgment = page.getByTestId('math-textbook-topic-data-analysis-judgment')
   const inquiry = (id: string) => page.getByTestId(`math-textbook-topic-data-analysis-${id}-inquiry`)
   const unitAnswer = (id: string) => page.getByTestId(`resolved-${id}`)
   const question = (id: string) => {
     const container = page.getByTestId(`textbook-item-${id}`)
-    return id === 'da01-r004-b-total' ? container.getByRole('button') : container
+    return (id === 'da01-r004-b-total' || id === 'da01-r016-cumulative-total') ? container.getByRole('button') : container
   }
   const panel = (id: string) => page.getByTestId(`inline-choice-panel-${id}`)
   const reduced = async () => {
@@ -78,14 +80,22 @@ test('chapter five walks through all ninety decisions and restores independent p
   await page.goto(setup)
   await expect(page.getByTestId('math-textbook-chapter-5')).toContainText('データの分析')
   await expect(main).toContainText('0%')
+  await expect(inquiry('spread')).toHaveCSS('box-shadow', 'none')
+  await expect(inquiry('city').locator('strong')).toHaveCSS('text-decoration-line', 'underline')
   await expect(inquiry('spread')).toContainText('0%')
   await expect(inquiry('city')).toContainText('0%')
-  await expect(main).toContainText('データの分析を学ぶ')
-  await expect(inquiry('spread')).toContainText('データの散らばりを比べる')
-  await expect(inquiry('city')).toContainText('札幌と名古屋の気温と支出を比べる')
+  await expect(main).toContainText('データを整理する')
+  await expect(main).toContainText('0/37 完了')
+  await expect(relationships).toContainText('データの関係を読む')
+  await expect(relationships).toContainText('0/24 完了')
+  await expect(judgment).toContainText('データから判断する')
+  await expect(judgment).toContainText('0/20 完了')
+  await expect(page.getByRole('group', { name: '探究', exact: true }).getByRole('link')).toHaveCount(2)
+  await expect(inquiry('spread')).toContainText('散らばりの指標を比べる')
+  await expect(inquiry('city')).toContainText('気温と支出の関係を調べる')
   await open(page.getByRole('button', { name: '中文', exact: true }))
   await expect(page.getByTestId('math-textbook-chapter-5')).toContainText('数据分析')
-  await expect(inquiry('city')).toContainText('比较札幌与名古屋的气温和支出')
+  await expect(inquiry('city')).toContainText('探究气温与支出的关系')
   await open(page.getByRole('button', { name: '日本語', exact: true }))
   await page.screenshot({ path: testInfo.outputPath('chapter-entry.png') })
   await open(main)
@@ -162,6 +172,9 @@ test('chapter five walks through all ninety decisions and restores independent p
     if (unit.unitId === mathDataAnalysisDa12Unit.unitId) {
       await expect(page.getByTestId('da01-guided-progress')).toContainText('2/2')
     }
+    if (index === 3) await expect(complete).toContainText('同じ人やものから得た二つの値を組にして見ます。')
+    if (index === 6) await expect(complete).toContainText('観測した結果をどのように判断するか考えます。')
+    if (index === 10) await expect(complete).toContainText('学習設定の「探究」')
     if (index < 10) {
       await open(complete.getByTestId('textbook-next-unit'))
     } else {
@@ -182,8 +195,12 @@ test('chapter five walks through all ninety decisions and restores independent p
   }
 
   expect(answers).toBe(90)
-  expect(guidedAnswers).toBe(15)
+  expect(guidedAnswers).toBe(20)
   await expect(main.getByTestId('data-analysis-guided-progress')).toContainText('13/13')
+  await expect(relationships.getByTestId('data-analysis-guided-progress')).toContainText('1/1')
+  await expect(judgment.getByTestId('data-analysis-guided-progress')).toContainText('4/4')
+  await expect(relationships).toHaveAttribute('href', '#/learning/textbook/math-data-analysis-da05')
+  await expect(judgment).toHaveAttribute('href', '#/learning/textbook/math-data-analysis-da08')
   await expect(inquiry('spread')).toContainText('100%')
   await expect(inquiry('city')).toContainText('100%')
   await page.screenshot({ path: testInfo.outputPath('chapter-complete.png') })
@@ -201,7 +218,8 @@ test('chapter five walks through all ninety decisions and restores independent p
 })
 
 const completedRevisionCases = [
-  { unit: mathDataAnalysisDa02Unit, figure: 'class-values-filled', resultId: 'da02-07-mean' },
+  { unit: mathDataAnalysisDa09Unit, resultId: 'da09-01-factored', followupFigure: 'variance-check' },
+  { unit: mathDataAnalysisDa11Unit, resultId: 'da11-02-r-after', followupFigure: 'scatter-after-answer' },
   { unit: mathDataAnalysisDa03Unit, figure: 'full-box', resultId: 'da03-06-fences', followupFigure: 'outlier-fences' },
   { unit: mathDataAnalysisDa04Unit, figure: 'scaled-number-line', resultId: 'transformed-deviation' },
   { unit: mathDataAnalysisDa06Unit, figure: 'positive-rescale', resultId: 'da06-04-ratio', followupFigure: 'compare-strength' },
@@ -269,6 +287,49 @@ for (const { unit, figure, resultId, followupFigure, followupGuide } of complete
     await page.reload()
     await expect(page.getByTestId(`resolved-${guided.id}`)).toBeVisible()
     if (followupFigure) await expect(page.getByTestId('textbook-figure-' + followupFigure)).toBeVisible()
+  })
+}
+
+for (const revision of [1, 2]) {
+  test('DA02 resumes completed revision ' + revision + ' at the mean setup', async ({ page }) => {
+    test.skip(!reviewBuild, 'Uses the chapter review build')
+    const unit = mathDataAnalysisDa02Unit
+    const section = unit.sections[0]
+    const oldItems = section.items.filter(item => item.id !== 'da02-r020-five-records'
+      && (revision === 2 || !isDataAnalysisGuidedItem(unit, item.id)))
+    const old = { ...unit, revision, sections: [{ ...section, items: oldItems }] }
+    const saved = oldItems.reduce<TextbookUnitProgress | undefined>(
+      (progress, item, index) => answerTextbookItem(progress, old, item, item.answer, index + 1),
+      undefined,
+    )
+    await page.addInitScript(({ unitId, saved }) => {
+      if (sessionStorage.getItem('da02-r020-seeded')) return
+      sessionStorage.setItem('da02-r020-seeded', 'true')
+      localStorage.setItem('kyotsu-step-store', JSON.stringify({ state: { textbookProgress: { [unitId]: saved } }, version: 1 }))
+    }, { unitId: unit.unitId, saved })
+    await page.goto(lesson(unit.unitId))
+    const first = section.items[0]
+    const choice = page.getByTestId('textbook-item-' + first.id)
+    const answer = page.getByTestId('resolved-da02-01')
+    await expect(choice).toBeFocused()
+    await expect(page.getByTestId('textbook-formula-mean-sum')).toHaveCount(0)
+    await expect(answer).toHaveCount(0)
+    await choice.click()
+    await page.getByTestId('inline-choice-panel-' + first.id).getByRole('button', { name: first.answer, exact: true }).click()
+    await expect(answer).toBeVisible()
+    const complete = page.getByTestId('textbook-unit-complete')
+    if (revision === 1) {
+      const oldGuide = page.getByTestId('textbook-item-da02-r005-first-frequency')
+      await expect(complete).toHaveCount(0)
+      await page.reload()
+      await expect(oldGuide).toBeFocused()
+      await oldGuide.click()
+      await page.getByTestId('inline-choice-panel-da02-r005-first-frequency').getByRole('button', { name: '2', exact: true }).click()
+    }
+    await expect(complete).toBeVisible()
+    await page.reload()
+    await expect(answer).toBeVisible()
+    await expect(complete).toBeVisible()
   })
 }
 

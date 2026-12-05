@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa09Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da09',
-  revision: 1,
+  revision: 2,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -57,16 +57,36 @@ const rawDa09Unit = {
       },
     ],
     readingFlow: [
-      { id: 'recover-score', type: 'heading', text: "分散から一つの得点を求める" },
+      { id: 'recover-score', type: 'heading', exampleFrameId: 'da09-example-variance', text: "応用例　分散から未知の得点を求める" },
       {
-        id: 'score-start', type: 'paragraph', parts: [
-          { type: 'text', text: "3人の得点は2、4、aです。a＞4で、得点の分散は" },
-          { type: 'math', latex: "\\frac{8}{3}" },
-          { type: 'text', text: "です。分散から未知の得点を探します。" },
+        id: 'score-start', type: 'paragraph', exampleFrameId: 'da09-example-variance', parts: [
+          { type: 'text', text: "3人の得点は2、4、" },
+          { type: 'math', latex: 'a' },
+          { type: 'text', text: "です。3人目の得点を" },
+          { type: 'math', latex: 'a' },
+          { type: 'text', text: "、平均を" },
+          { type: 'math', latex: '\\bar{x}' },
+          { type: 'text', text: "、分散を" },
+          { type: 'math', latex: 's^2' },
+          { type: 'text', text: "とします。条件は" },
+          { type: 'math', latex: '\\mathord{a>4}' },
+          { type: 'text', text: "で、" },
+          { type: 'math', latex: '\\mathord{s^2=\\frac83}' },
+          { type: 'text', text: "です。" },
         ],
       },
       {
-        id: 'ask-da09-01', type: 'paragraph', parts: [
+        id: 'da09-score-sums', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}2+4+a&=6+a\\\\2^2+4^2+a^2&=20+a^2\\end{aligned}' },
+        ],
+      },
+      {
+        id: 'da09-score-averages', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "上は得点の和、下は二乗した得点の和です。平均を求めるときは、3人分の和を3で割ります。" },
+        ],
+      },
+      {
+        id: 'ask-da09-01', type: 'paragraph', exampleFrameId: 'da09-example-variance', parts: [
           { type: 'text', text: "得点が2、4、aで、分散が" },
           { type: 'math', latex: "\\frac{8}{3}" },
           { type: 'text', text: "になる式はどれですか？" },
@@ -74,93 +94,132 @@ const rawDa09Unit = {
         ],
       },
       {
-        id: 'explain-da09-01', type: 'paragraph', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "分散は、二乗の平均から平均の二乗を引いた値です。先に定数部分をまとめ、平均の二乗の分母を9にします。" },
+        id: 'explain-da09-01', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "得点を二乗した値の平均から、得点の平均の二乗を引きます。平均の二乗の分母は9になります。" },
         ],
       },
       {
-        id: 'equation-steps', type: 'formula', derivationId: 'da09-01-calculation', parts: [
-          { type: 'math', latex: "\\small \\frac{20+a^2}{3}-\\frac{(6+a)^2}{9}=\\frac83" },
+        id: 'equation-steps', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}&\\frac{20+a^2}{3}\\\\&\\quad{}-\\frac{(6+a)^2}{9}=\\frac83\\end{aligned}' },
         ],
       },
       {
-        id: 'da09-01-clear-denominators', type: 'paragraph', derivationId: 'da09-01-calculation', parts: [
+        id: 'da09-01-clear-denominators', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
           { type: 'text', text: "両辺を9倍して、分母を払います。" },
         ],
       },
       {
-        id: 'da09-01-cleared', type: 'formula', derivationId: 'da09-01-calculation', parts: [
-          { type: 'math', latex: "3(20+a^2)-(6+a)^2=24" },
+        id: 'da09-01-cleared', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}&3(20+a^2)\\\\&\\quad{}-(6+a)^2=24\\end{aligned}' },
         ],
       },
       {
-        id: 'da09-01-expand', type: 'paragraph', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "かっこを展開します。右のかっこの前にあるマイナスも残します。" },
+        id: 'da09-01-expand', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "後ろのかっこの二乗を展開します。かっこ全体を引くので、その前の負号を残します。" },
         ],
       },
       {
-        id: 'da09-01-expanded', type: 'formula', derivationId: 'da09-01-calculation', parts: [
-          { type: 'math', latex: "\\small \\begin{aligned}&(60+3a^2)\\\\&\\quad -(36+12a+a^2)=24\\end{aligned}" },
+        id: 'da09-01-square', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}(6+a)^2&=(6+a)(6+a)\\\\&=36+12a+a^2\\end{aligned}' },
         ],
       },
       {
-        id: 'da09-01-collect', type: 'paragraph', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "同類項をまとめ、両辺から24を引いてから因数分解します。" },
+        id: 'da09-01-expanded', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}&3(20+a^2)\\\\&{}-(36+12a+a^2)=24\\end{aligned}' },
         ],
       },
       {
-        id: 'da09-01-factored', type: 'formula', derivationId: 'da09-01-calculation', parts: [
+        id: 'ask-da09-r021-linear-term', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "後ろのかっこ全体を引くと、かっこの中の" },
+          { type: 'math', latex: '12a' },
+          { type: 'text', text: "は何になりますか？" },
+          { type: 'choice', itemId: 'da09-r021-linear-term' },
+        ],
+      },
+      {
+        id: 'explain-da09-r021-linear-term', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "後ろのかっこの各項に負号をかけて、かっこを外します。" },
+        ],
+      },
+      {
+        id: 'da09-01-distributed', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}&60+3a^2\\\\&\\quad{}-36-12a-a^2=24\\end{aligned}' },
+        ],
+      },
+      {
+        id: 'da09-01-collect', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "同類項をまとめます。両辺から24を引き、左辺を" },
+          { type: 'math', latex: '2a' },
+          { type: 'text', text: "でくくります。" },
+        ],
+      },
+      {
+        id: 'da09-01-factored', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}2a^2-12a+24&=24\\\\2a^2-12a&=0\\\\2a(a-6)&=0\\end{aligned}" },
         ],
       },
       {
-        id: 'da09-01-roots', type: 'paragraph', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "積が0になるには、2aかa−6のどちらかが0です。方程式の候補は0と6になります。" },
+        id: 'da09-01-roots', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
+          { type: 'text', text: "積が0になるには、少なくとも一方の因数が0です。" },
+          { type: 'math', latex: '\\mathord{2a=0}' },
+          { type: 'text', text: "または" },
+          { type: 'math', latex: '\\mathord{a-6=0}' },
+          { type: 'text', text: "なので、" },
+          { type: 'math', latex: '\\mathord{a=0,6}' },
+          { type: 'text', text: "が候補です。" },
         ],
       },
       {
-        id: 'ask-da09-02', type: 'paragraph', parts: [
+        id: 'ask-da09-02', type: 'paragraph', exampleFrameId: 'da09-example-variance', parts: [
           { type: 'text', text: "式を満たす候補は0と6です。最初の条件も満たす得点はどれですか？" },
           { type: 'choice', itemId: 'da09-02' },
         ],
       },
       {
-        id: 'explain-da09-02', type: 'paragraph', derivationId: 'da09-02-calculation', parts: [
-          { type: 'text', text: "6は4より大きいので、候補のうち6を使って元の条件を確かめます。三人の得点2、4、6の平均を求めます。" },
+        id: 'explain-da09-02', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
+          { type: 'text', text: "6は4より大きいので、" },
+          { type: 'math', latex: '\\mathord{a=6}' },
+          { type: 'text', text: "です。元の分散と一致するか確かめるため、三人の得点2、4、6の平均を求めます。" },
         ],
       },
       {
-        id: 'da09-02-mean', type: 'formula', derivationId: 'da09-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{2+4+6}{3}\\\\&=\\frac{12}{3}\\\\&=4\\end{aligned}" },
+        id: 'da09-02-mean', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\bar{x}&=\\frac{2+4+6}{3}\\\\&=\\frac{12}{3}\\\\&=4\\end{aligned}" },
         ],
       },
       {
-        id: 'da09-02-variance-intro', type: 'paragraph', derivationId: 'da09-02-calculation', parts: [
+        id: 'da09-02-variance-intro', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
           { type: 'text', text: "平均4を各得点から引くと偏差は−2、0、2。二乗して足し、3で割ります。" },
         ],
       },
       {
-        id: 'da09-02-variance', type: 'formula', derivationId: 'da09-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{(-2)^2+0^2+2^2}{3}\\\\&=\\frac{4+0+4}{3}\\\\&=\\frac83\\end{aligned}" },
+        id: 'da09-02-variance', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}s^2&=\\frac{(-2)^2+0^2+2^2}{3}\\\\&=\\frac{4+0+4}{3}\\\\&=\\frac83\\end{aligned}" },
         ],
       },
       {
-        id: 'da09-02-result', type: 'paragraph', derivationId: 'da09-02-calculation', parts: [
+        id: 'da09-02-result', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
           { type: 'text', text: "元の分散" },
           { type: 'math', latex: "\\frac{8}{3}" },
           { type: 'text', text: "と一致するので、求める得点は6です。" },
         ],
       },
-      { id: 'variance-check', type: 'figure', figureId: 'variance-check' },
+      { id: 'variance-check', type: 'figure', exampleFrameId: 'da09-example-variance', figureId: 'variance-check' },
       { id: 'transform', type: 'heading', text: "片方の変量を換える" },
       {
         id: 'transform-start', type: 'paragraph', parts: [
-          { type: 'text', text: "横の値xを2倍して5を足します。同じ行にあるyはそのまま使います。" },
+          { type: 'text', text: "横の値を" },
+          { type: 'math', latex: "\\mathord{x'=2x+5}" },
+          { type: 'text', text: "に換えます。同じ行にある" },
+          { type: 'math', latex: 'y' },
+          { type: 'text', text: "はそのまま使います。" },
         ],
       },
       {
         id: 'ask-da09-03', type: 'paragraph', parts: [
-          { type: 'text', text: "元の3組(1,1)、(2,3)、(3,2)のxを2x＋5に換えます。xの分散・共分散・相関係数はどう変わりますか？" },
+          { type: 'text', text: "元の3組(1,1)、(2,3)、(3,2)の" },
+          { type: 'math', latex: 'x' },
+          { type: 'text', text: "を上の式で換えます。横の値の分散、共分散、相関係数はどう変わりますか？" },
           { type: 'choice', itemId: 'da09-03' },
         ],
       },
@@ -241,6 +300,17 @@ const rawDa09Unit = {
           "((2＋4＋a)/3)²＝8/3": "この式が表すのは得点の平均の二乗です。",
         },
         hints: ["得点の二乗の平均から、得点の平均の二乗を引きましょう。"],
+      },
+      {
+        id: 'da09-r021-linear-term', label: "かっこ全体を引くときの一次の項を選ぶ",
+        prompt: "後ろのかっこ全体を引くと、かっこの中の12aは何になりますか？", answer: '-12a', answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ['-12a', '+12a', '0'],
+        wrongChoiceHints: {
+          '+12a': "かっこの前の負号を、かっこの中の各項にかけます。",
+          '0': "前の3(20+a²)にaの一次の項があるか確かめましょう。",
+        },
+        hints: ["前の式の各項と、後ろのかっこの各項を分けて見ましょう。"],
       },
       {
         id: 'da09-02', label: "候補をもとの条件で確かめる",

@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa02Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da02',
-  revision: 2,
+  revision: 3,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -69,25 +69,49 @@ const rawDa02Unit = {
       },
     ],
     readingFlow: [
-      { id: 'mean-and-median', type: 'heading', text: "合計を保つ値と、並べた中央の値" },
+      { id: 'mean-and-median', type: 'heading', text: "導入例　五人の記録を等しく分ける", exampleFrameId: 'da02-example-five-records' },
       {
-        id: 'intro', type: 'paragraph', parts: [
-          { type: 'text', text: "五人の記録は、小さい順に1、2、2、3、17です。合計を求め、五人に等しく分けます。" },
+        id: 'intro', type: 'paragraph', exampleFrameId: 'da02-example-five-records', parts: [
+          { type: 'text', text: "五人の記録は、小さい順に" },
+          { type: 'math', latex: '1,\\,2,\\,2,\\,3,\\,17' },
+          { type: 'text', text: "です。五人の記録の合計を" },
+          { type: 'math', latex: 'S' },
+          { type: 'text', text: "とします。" },
         ],
       },
       {
-        id: 'mean-sum', type: 'formula', derivationId: 'da02-mean-calculation', parts: [
-          { type: 'math', latex: '1+2+2+3+17=25' },
+        id: 'ask-da02-five-records', type: 'formula', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
+          { type: 'math', latex: 'S=' },
+          { type: 'choice', itemId: 'da02-r020-five-records' },
         ],
       },
       {
-        id: 'ask-da02-01', type: 'formula', derivationId: 'da02-mean-calculation', parts: [
-          { type: 'math', latex: '25\\div 5=' },
+        id: 'explain-da02-five-records', type: 'paragraph', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
+          { type: 'text', text: "値が同じでも、記録した人が違えばそれぞれ一人分です。" },
+        ],
+      },
+      {
+        id: 'mean-sum', type: 'formula', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}S&=1+2+2+3+17\\\\&=25\\end{aligned}' },
+        ],
+      },
+      {
+        id: 'mean-share', type: 'paragraph', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
+          { type: 'text', text: "五人に同じ量ずつ分け、合計を25のままにします。一人分を" },
+          { type: 'math', latex: '\\bar{x}' },
+          { type: 'text', text: "とすると、合計" },
+          { type: 'math', latex: 'S' },
+          { type: 'text', text: "を人数5で割ります。" },
+        ],
+      },
+      {
+        id: 'ask-da02-01', type: 'formula', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
+          { type: 'math', latex: '\\bar{x}=25\\div5=' },
           { type: 'choice', itemId: 'da02-01' },
         ],
       },
       {
-        id: 'explain-da02-01', type: 'paragraph', parts: [
+        id: 'explain-da02-01', type: 'paragraph', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
           { type: 'text', text: "合計をデータの個数で割った値を" },
           { type: 'term', text: "平均値" },
           { type: 'text', text: "といいます。" },
@@ -333,6 +357,17 @@ const rawDa02Unit = {
       },
     ],
     items: [
+      {
+        id: 'da02-r020-five-records', label: "五人の記録の合計を表す式を選ぶ",
+        prompt: "五人の記録の合計を表す式はどれですか？",
+        answer: '1+2+2+3+17', answerType: 'formula',
+        purpose: 'representation-link', scaffoldLevel: 'strong',
+        choices: ['1+2+2+3+17', '1+2+3+17'],
+        wrongChoiceHints: {
+          '1+2+3+17': "値が2の記録は何人分あるか、五人の並びに戻って確かめましょう。",
+        },
+        hints: ["一人につき一項を足します。選んだ式には何項ありますか？"],
+      },
       {
         id: 'da02-01', label: "合計を五人で等しく分ける",
         prompt: "合計が同じになるように五人に等しく分けると、一人分はいくつですか？",

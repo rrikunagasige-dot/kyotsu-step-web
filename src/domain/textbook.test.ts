@@ -24,6 +24,8 @@ import { mathDataAnalysisDa02Unit } from '../data/textbook/math/data-analysis/da
 import { mathDataAnalysisDa03Unit } from '../data/textbook/math/data-analysis/da03Lesson'
 import { mathDataAnalysisDa04Unit } from '../data/textbook/math/data-analysis/da04Lesson'
 import { mathDataAnalysisDa08Unit } from '../data/textbook/math/data-analysis/da08Lesson'
+import { mathDataAnalysisDa09Unit } from '../data/textbook/math/data-analysis/da09Lesson'
+import { mathDataAnalysisDa11Unit } from '../data/textbook/math/data-analysis/da11Lesson'
 import { mathDataAnalysisDa10Unit } from '../data/textbook/math/data-analysis/da10Lesson'
 import { mathDataAnalysisDa12Unit } from '../data/textbook/math/data-analysis/da12Lesson'
 import { mathDataAnalysisDa06Unit } from '../data/textbook/math/data-analysis/da06Lesson'
@@ -33,10 +35,10 @@ const firstItem = unit.sections[0].items[0]
 const formulaItem = unit.sections[0].items.find((item) => item.id === 'a6')!
 
 describe('DA01 guided examples revision', () => {
-  it('keeps the seven original answers and does not credit the seven new decisions', () => {
+  it('keeps the seven original answers and does not credit the nine guided decisions', () => {
     const lesson = mathDataAnalysisDa01Unit
-    const original = lesson.sections[0].items.filter(item => !item.id.startsWith('da01-r004-'))
-    const additions = lesson.sections[0].items.filter(item => item.id.startsWith('da01-r004-'))
+    const original = lesson.sections[0].items.filter(item => !isDataAnalysisGuidedItem(lesson, item.id))
+    const additions = lesson.sections[0].items.filter(item => isDataAnalysisGuidedItem(lesson, item.id))
     const oldLesson = { ...lesson, revision: 1, sections: [{ ...lesson.sections[0], items: original }] }
     const oldProgress = original.reduce<TextbookUnitProgress | undefined>(
       (progress, item, index) => answerTextbookItem(progress, oldLesson, item, item.answer, index + 1),
@@ -44,14 +46,14 @@ describe('DA01 guided examples revision', () => {
     )!
     const migrated = effectiveTextbookProgress(lesson, oldProgress)!
 
-    expect(migrated.unitRevision).toBe(2)
+    expect(migrated.unitRevision).toBe(3)
     expect(migrated.answers).toEqual(oldProgress.answers)
     expect(migrated.archivedRevisions?.['1'].answers).toEqual(oldProgress.answers)
     expect(migrated.previousRevisionCompletedAt).toBe(oldProgress.completedAt)
     expect(migrated.completedAt).toBeUndefined()
     expect(dataAnalysisGuidedProgress(lesson, migrated)).toEqual({
       original: { completed: 7, total: 7 },
-      guided: { completed: 0, total: 7 },
+      guided: { completed: 0, total: 9 },
     })
 
     const first = additions[0]
@@ -63,17 +65,30 @@ describe('DA01 guided examples revision', () => {
       attempted,
     )
     expect(completed.answers[first.id].attemptCount).toBe(2)
-    expect(completed.completedAt).toBe(15)
+    expect(completed.completedAt).toBe(17)
     expect(completed.previousRevisionCompletedAt).toBe(oldProgress.completedAt)
 
     const reset = resetTextbookUnitProgress(lesson, completed, 20)
     expect(reset?.answers).toEqual({})
     expect(reset?.archivedRevisions?.['1'].completedAt).toBe(oldProgress.completedAt)
+
+    const v2Items = lesson.sections[0].items.filter(item => !item.id.startsWith('da01-r016-'))
+    const v2 = { ...lesson, revision: 2, sections: [{ ...lesson.sections[0], items: v2Items }] }
+    const v2Completed = v2Items.reduce<TextbookUnitProgress | undefined>(
+      (progress, item, index) => answerTextbookItem(progress, v2, item, item.answer, index + 30),
+      undefined,
+    )!
+    const fromV2 = effectiveTextbookProgress(lesson, v2Completed)!
+    expect(fromV2.answers).toEqual(v2Completed.answers)
+    expect(fromV2.archivedRevisions?.['2']).toEqual(v2Completed)
+    expect(fromV2.previousRevisionCompletedAt).toBe(v2Completed.completedAt)
+    expect(fromV2.completedAt).toBeUndefined()
+    expect(dataAnalysisGuidedProgress(lesson, fromV2)?.guided).toEqual({ completed: 7, total: 9 })
   })
 })
 
 describe('Data analysis guided examples revision', () => {
-  it.each([mathDataAnalysisDa02Unit, mathDataAnalysisDa03Unit, mathDataAnalysisDa04Unit, mathDataAnalysisDa06Unit, mathDataAnalysisDa08Unit, mathDataAnalysisDa10Unit, mathDataAnalysisDa12Unit])('keeps prior attempts and reopens guidance for $unitId', lesson => {
+  it.each([mathDataAnalysisDa02Unit, mathDataAnalysisDa03Unit, mathDataAnalysisDa04Unit, mathDataAnalysisDa06Unit, mathDataAnalysisDa08Unit, mathDataAnalysisDa09Unit, mathDataAnalysisDa10Unit, mathDataAnalysisDa11Unit, mathDataAnalysisDa12Unit])('keeps prior attempts and reopens guidance for $unitId', lesson => {
     const original = lesson.sections[0].items.filter(item => !isDataAnalysisGuidedItem(lesson, item.id))
     const guided = lesson.sections[0].items.filter(item => isDataAnalysisGuidedItem(lesson, item.id))
     const priorLesson = { ...lesson, revision: 1, sections: [{ ...lesson.sections[0], items: original }] }
@@ -107,6 +122,28 @@ describe('Data analysis guided examples revision', () => {
     expect(reset?.answers).toEqual({})
     expect(reset?.archivedRevisions?.['1'].completedAt).toBe(prior.completedAt)
   })
+})
+
+it('keeps completed revision 2 answers and reopens just the DA02 mean setup', () => {
+  const lesson = mathDataAnalysisDa02Unit
+  const section = lesson.sections[0]
+  const added = section.items[0]
+  expect(added.id).toBe('da02-r020-five-records')
+  const oldItems = section.items.slice(1)
+  const old = { ...lesson, revision: 2, sections: [{ ...section, items: oldItems }] }
+  const saved = oldItems.reduce<TextbookUnitProgress | undefined>(
+    (progress, item, index) => answerTextbookItem(progress, old, item, item.answer, index + 1),
+    undefined,
+  )!
+  const migrated = effectiveTextbookProgress(lesson, saved)!
+  expect(migrated.answers).toEqual(saved.answers)
+  expect(migrated.archivedRevisions?.['2']).toEqual(saved)
+  expect(migrated.previousRevisionCompletedAt).toBe(saved.completedAt)
+  expect(migrated.completedAt).toBeUndefined()
+  expect(dataAnalysisGuidedProgress(lesson, migrated)?.guided).toEqual({ completed: 1, total: 2 })
+  const completed = answerTextbookItem(migrated, lesson, added, added.answer, 30)
+  expect(completed.completedAt).toBe(30)
+  expect(completed.answers['da02-01']).toEqual(saved.answers['da02-01'])
 })
 
 describe('textbook learning state', () => {

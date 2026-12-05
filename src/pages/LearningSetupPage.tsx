@@ -8,7 +8,7 @@ import type { TextbookUnit } from '../domain/textbookSchema'
 import { textbookRepository } from '../repositories/textbookRepository'
 import { physicsTextbookParts } from '../data/textbook/chapterCatalog'
 import { chapter1LearningChunks, chapter1Localized } from '../data/textbook/ch01/chapter1Architecture'
-import { mathDataAnalysisReviewEnabled, mathTextbookTopicHasAllUnits, mathTextbookTopics } from '../data/textbook/math'
+import { mathDataAnalysisReviewEnabled, mathDataAnalysisSetupGroups, mathTextbookTopicHasAllUnits, mathTextbookTopics, type MathTextbookTopicCatalogEntry } from '../data/textbook/math'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
 import { useI18n } from '../i18n/runtime'
 import { subjectLabel } from '../i18n/labels'
@@ -355,93 +355,102 @@ export function LearningSetupPage() {
                   number: '5',
                   label: { ja: 'データの分析', zh: '数据分析' },
                 }] : []),
-              ] as const).map((chapter) => (
-                <section
-                  className="textbook-part-group"
-                  data-testid={`math-textbook-chapter-${chapter.number}`}
-                  key={chapter.id}
-                >
-                  <header className="textbook-part-heading">
-                    <span>{text(`第${chapter.number}章`, `第${chapter.number}章`)}</span>
-                    <strong>{chapter.label[language]}</strong>
-                  </header>
-                  <div className="textbook-unit-grid textbook-chunk-grid">
-                    {mathTextbookTopics
-                      .filter((topic) => topic.chapterId === chapter.id)
-                      .map((topic) => {
-                        const topicUnits = chapter.id === 'math-ch05-data-analysis'
-                          ? topic.unitIds.flatMap((unitId) => {
-                            const unit = textbookUnits.find((entry) => entry.unitId === unitId && entry.subject === 'math-1a')
-                            return unit ? [unit] : []
-                          })
-                          : textbookUnits.filter((unit) =>
-                            unit.subject === 'math-1a' &&
-                            topic.unitIds.some((unitId) => unitId === unit.unitId),
-                          )
-                        const topicReady = mathTextbookTopicHasAllUnits(
-                          topic.id,
-                          topicUnits.map((unit) => unit.unitId),
-                        )
-                        if (!topicReady) {
-                          return (
-                            <div
-                              className="textbook-unit-link textbook-chunk-link textbook-unit-link--pending"
-                              data-testid={`math-textbook-topic-${topic.id}`}
-                              aria-disabled="true"
-                              key={topic.id}
-                            >
-                              <div>
-                                <strong>{topic.label[language]}</strong>
-                                <small className="textbook-chunk-flow">{topic.flow[language]}</small>
-                                <small>{text('準備中', '准备中')}</small>
-                              </div>
-                              <span className="textbook-unit-percent">—</span>
-                            </div>
-                          )
-                        }
+              ] as const).map((chapter) => {
+                const isDataAnalysis = chapter.id === 'math-ch05-data-analysis'
+                const renderTopic = (topic: MathTextbookTopicCatalogEntry, inquiry = false) => {
+                  const className = inquiry ? 'textbook-unit-link data-analysis-inquiry-link' : 'textbook-unit-link textbook-chunk-link'
+                  const topicUnits = isDataAnalysis
+                    ? topic.unitIds.flatMap((unitId) => {
+                      const unit = textbookUnits.find((entry) => entry.unitId === unitId && entry.subject === 'math-1a')
+                      return unit ? [unit] : []
+                    })
+                    : textbookUnits.filter((unit) => unit.subject === 'math-1a' && topic.unitIds.includes(unit.unitId))
+                  const topicReady = isDataAnalysis
+                    ? topicUnits.length === topic.unitIds.length
+                    : mathTextbookTopicHasAllUnits(topic.id, topicUnits.map((unit) => unit.unitId))
+                  if (!topicReady) {
+                    return (
+                      <div
+                        className={className + ' textbook-unit-link--pending'}
+                        data-testid={`math-textbook-topic-${topic.id}`}
+                          aria-disabled="true"
+                          key={topic.id}
+                        >
+                          <div>
+                            <strong>{topic.label[language]}</strong>
+                            <small className="textbook-chunk-flow">{topic.flow[language]}</small>
+                            <small>{text('準備中', '准备中')}</small>
+                          </div>
+                          <span className="textbook-unit-percent">—</span>
+                        </div>
+                      )
+                    }
 
-                        const summaries = topicUnits.map((unit) => {
-                          const progress = textbookProgress[unit.unitId]
-                          const full = textbookUnitProgress(unit, progress)
-                          const stages = dataAnalysisGuidedProgress(unit, progress)
-                          return { unit, full, original: stages?.original ?? full, guided: stages?.guided }
-                        })
-                        const completed = summaries.reduce((sum, summary) => sum + summary.original.completed, 0)
-                        const total = summaries.reduce((sum, summary) => sum + summary.original.total, 0)
-                        const percent = total > 0 ? Math.round((completed / total) * 100) : 0
-                        const resumeUnit = summaries.find(({ full }) => full.completed < full.total)?.unit ?? topicUnits[0]
-                        const guided = summaries.reduce((sum, summary) => ({
-                          completed: sum.completed + (summary.guided?.completed ?? 0),
-                          total: sum.total + (summary.guided?.total ?? 0),
-                        }), { completed: 0, total: 0 })
+                    const summaries = topicUnits.map((unit) => {
+                      const progress = textbookProgress[unit.unitId]
+                      const full = textbookUnitProgress(unit, progress)
+                      const stages = dataAnalysisGuidedProgress(unit, progress)
+                      return { unit, full, original: stages?.original ?? full, guided: stages?.guided }
+                    })
+                    const completed = summaries.reduce((sum, summary) => sum + summary.original.completed, 0)
+                    const total = summaries.reduce((sum, summary) => sum + summary.original.total, 0)
+                    const percent = total > 0 ? Math.round((completed / total) * 100) : 0
+                    const resumeUnit = summaries.find(({ full }) => full.completed < full.total)?.unit ?? topicUnits[0]
+                    const guided = summaries.reduce((sum, summary) => ({
+                      completed: sum.completed + (summary.guided?.completed ?? 0),
+                      total: sum.total + (summary.guided?.total ?? 0),
+                    }), { completed: 0, total: 0 })
 
-                        return (
-                          <Link
-                            className="textbook-unit-link textbook-chunk-link"
-                            data-testid={`math-textbook-topic-${topic.id}`}
-                            key={topic.id}
-                            to={`/learning/textbook/${resumeUnit.unitId}`}
-                          >
-                            <div>
-                              <strong>{topic.label[language]}</strong>
-                              <small className="textbook-chunk-flow">{topic.flow[language]}</small>
-                              {topic.chapterId === 'math-ch01-numbers-expressions' && (
-                                <small>{text('レビュー公開中', '公开试用中')}</small>
-                              )}
-                              <small>{text(`${completed}/${total} 完了`, `已完成 ${completed}/${total}`)}</small>
-                              {guided.total > 0 && (
-                                <small data-testid="data-analysis-guided-progress">
-                                  {text(`例題の途中段階 ${guided.completed}/${guided.total}`, `例题步骤 ${guided.completed}/${guided.total}`)}
-                                </small>
-                              )}
-                            </div>
-                            <span className="textbook-unit-percent">{percent}%</span>
-                          </Link>
-                        )
-                      })}
-                  </div>
-                </section>
-              ))}
+                    return (
+                      <Link
+                        className={className}
+                        data-testid={`math-textbook-topic-${topic.id}`}
+                        key={topic.id}
+                        to={`/learning/textbook/${resumeUnit.unitId}`}
+                      >
+                        <div>
+                          <strong>{topic.label[language]}</strong>
+                          <small className="textbook-chunk-flow">{topic.flow[language]}</small>
+                          {topic.chapterId === 'math-ch01-numbers-expressions' && (
+                            <small>{text('レビュー公開中', '公开试用中')}</small>
+                          )}
+                          <small>{text(`${completed}/${total} 完了`, `已完成 ${completed}/${total}`)}</small>
+                          {guided.total > 0 && (
+                            <small data-testid="data-analysis-guided-progress">
+                              {text(`例題の途中段階 ${guided.completed}/${guided.total}`, `例题步骤 ${guided.completed}/${guided.total}`)}
+                            </small>
+                          )}
+                        </div>
+                        <span className="textbook-unit-percent">{percent}%</span>
+                      </Link>
+                    )
+                  }
+
+                  const topics = isDataAnalysis
+                    ? mathDataAnalysisSetupGroups.main
+                    : mathTextbookTopics.filter((topic) => topic.chapterId === chapter.id)
+                  return (
+                    <section
+                      className="textbook-part-group"
+                      data-testid={`math-textbook-chapter-${chapter.number}`}
+                      key={chapter.id}
+                    >
+                      <header className="textbook-part-heading">
+                        <span>{text(`第${chapter.number}章`, `第${chapter.number}章`)}</span>
+                        <strong>{chapter.label[language]}</strong>
+                      </header>
+                      <div className="textbook-unit-grid textbook-chunk-grid">
+                        {topics.map((topic) => renderTopic(topic))}
+                      </div>
+                      {isDataAnalysis && (
+                        <div className="data-analysis-inquiry" role="group" aria-labelledby="data-analysis-inquiry-heading">
+                          <h3 id="data-analysis-inquiry-heading">{text('探究', '探究')}</h3>
+                          {mathDataAnalysisSetupGroups.inquiry.map((topic) => renderTopic(topic, true))}
+                        </div>
+                      )}
+                    </section>
+                  )
+              })}
             </div>
           )}
         </NumberedSection>

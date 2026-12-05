@@ -221,6 +221,10 @@ describe('math textbook catalog', () => {
       expect(catalog.mathDataAnalysisReviewEnabled).toBe(true)
       expect(topics.map(topic => topic.unitIds)).toEqual([ids.slice(0, 11), [ids[11]], [ids[12]]])
       expect(catalog.mathDataAnalysisReviewUnitIds).toEqual(ids)
+      expect(catalog.mathDataAnalysisSetupGroups.main.map(group => group.unitIds))
+        .toEqual([ids.slice(0, 4), ids.slice(4, 7), ids.slice(7, 11)])
+      expect(catalog.mathDataAnalysisSetupGroups.inquiry.map(group => group.unitIds))
+        .toEqual([[ids[11]], [ids[12]]])
       const chapterItems = chapterUnits.flatMap(unit => unit.sections.flatMap(section =>
         section.items.map(item => ({ item, guided: isDataAnalysisGuidedItem(unit, item.id) }))))
       const guidedItems = chapterItems.filter(({ guided }) => guided)
@@ -228,8 +232,9 @@ describe('math textbook catalog', () => {
       expect(guidedItems.map(({ item }) => item.id)).toEqual([
         'da01-r004-b-first', 'da01-r004-b-second', 'da01-r004-b-sum', 'da01-r004-b-total',
         'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum',
-        'da02-r005-first-frequency', 'da03-r005-fence-distance', 'da04-r006-shift-sign', 'da06-r007-denominator',
-        'da08-r008-coin-exponent', 'da10-r011-hokkaido-2020',
+        'da01-r016-cumulative-total', 'da01-r016-cumulative-meaning',
+        'da02-r020-five-records', 'da02-r005-first-frequency', 'da03-r005-fence-distance', 'da04-r006-shift-sign', 'da06-r007-denominator',
+        'da08-r008-coin-exponent', 'da09-r021-linear-term', 'da10-r011-hokkaido-2020', 'da11-r021-changed-factor',
         'da12-r012-distance-from-one', 'da12-r012-six-squared',
       ])
       for (let index = 0; index < ids.length; index += 1) {

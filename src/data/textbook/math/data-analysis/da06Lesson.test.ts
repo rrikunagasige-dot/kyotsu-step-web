@@ -79,7 +79,7 @@ describe('DA06 covariance and correlation', () => {
       'da06-05-magnitudes', 'da06-06-denominator', 'da06-07-product', 'da06-07-denominator',
       'da06-08-deviation', 'da06-08-ratio', 'standardized-deviations', 'da06-09-u-square', 'da06-09-uv',
       'standardized-moments', 'square-difference-mean', 'da06-09-upper', 'da06-09-square-sum',
-      'da06-09-lower', 'square-sum-and-bound', 'da06-10-zero-mean', 'da06-10-line',
+      'da06-09-lower', 'square-sum-and-bound', 'da06-10-zero-mean', 'da06-10-negative-mean', 'da06-10-line',
     ])
     for (const formula of latex) expect(renderToString(formula, { throwOnError: true })).toContain('katex')
   })

@@ -393,7 +393,7 @@ const rawDa06Unit = {
       },
       {
         id: 'da06-09-uv', type: 'formula', derivationId: 'da06-09-preparation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\overline{uv}&=\\frac{s_{xy}}{s_xs_y}\\\\&=r\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}\\overline{uv}&=\\frac{\\overline{(x-\\bar x)(y-\\bar y)}}{s_xs_y}\\\\&=\\frac{s_{xy}}{s_xs_y}\\\\&=r\\end{aligned}" },
         ],
       },
       {
@@ -413,13 +413,21 @@ const rawDa06Unit = {
       },
       {
         id: 'ask-da06-09', type: 'paragraph', parts: [
-          { type: 'text', text: "両方の偏差をそれぞれの標準偏差で割った値をu、vとします。(u−v)²の平均は2−2rです。この値からrについて何が言えますか？" },
+          { type: 'text', text: "両方の偏差をそれぞれの標準偏差で割った値を " },
+          { type: 'math', latex: 'u,v' },
+          { type: 'text', text: " とします。" },
+          { type: 'math', latex: '\\mathord{(u-v)^2}' },
+          { type: 'text', text: " の平均は " },
+          { type: 'math', latex: '\\mathord{2-2r}' },
+          { type: 'text', text: " です。この値から " },
+          { type: 'math', latex: 'r' },
+          { type: 'text', text: " について何が言えますか？" },
           { type: 'choice', itemId: 'da06-09' },
         ],
       },
       {
         id: 'explain-da06-09', type: 'paragraph', derivationId: 'da06-09-calculation', parts: [
-          { type: 'text', text: "各組で二乗はゼロ以上なので、その平均もゼロ以上です。差の二乗の平均を使って上限を求めます。" },
+          { type: 'text', text: "各組で二乗はゼロ以上なので、その平均もゼロ以上です。両辺に2rを加えてから正の2で割ると、上限が求まります。" },
         ],
       },
       {
@@ -435,6 +443,11 @@ const rawDa06Unit = {
       {
         id: 'da06-09-square-sum', type: 'formula', derivationId: 'da06-09-calculation', parts: [
           { type: 'math', latex: "\\small \\begin{aligned}&\\overline{(u+v)^2}\\\\&=\\overline{u^2}+2\\,\\overline{uv}+\\overline{v^2}\\\\&=1+2r+1\\\\&=2+2r\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-09-lower-operation', type: 'paragraph', derivationId: 'da06-09-calculation', parts: [
+          { type: 'text', text: "両辺から2を引き、正の2で割って下限を求めます。" },
         ],
       },
       {
@@ -459,18 +472,31 @@ const rawDa06Unit = {
       },
       {
         id: 'ask-da06-10', type: 'paragraph', parts: [
-          { type: 'text', text: "r＝1のとき、(u−v)²は各組でいくつですか？" },
+          { type: 'math', latex: '\\mathord{r=1}' },
+          { type: 'text', text: " のとき、" },
+          { type: 'math', latex: '\\mathord{(u-v)^2}' },
+          { type: 'text', text: " は各組でいくつですか？" },
           { type: 'choice', itemId: 'da06-10' },
         ],
       },
       {
         id: 'explain-da06-10', type: 'paragraph', derivationId: 'da06-10-calculation', parts: [
-          { type: 'text', text: "すべての項がゼロ以上で、平均が0なら合計も0です。したがって差の二乗は全組で0になり、全組でu＝vです。r＝−1なら、和の二乗が全組で0なのでu＝−vです。" },
+          { type: 'text', text: "どの項も0以上です。一つでも正なら平均は正になるので、平均が0なら差の二乗はどの組でも0です。よって全組でu＝vです。" },
+        ],
+      },
+      {
+        id: 'da06-10-negative-mean', type: 'formula', derivationId: 'da06-10-calculation', parts: [
+          { type: 'math', latex: '\\overline{(u+v)^2}=2+2(-1)=0' },
+        ],
+      },
+      {
+        id: 'da06-10-negative-result', type: 'paragraph', derivationId: 'da06-10-calculation', parts: [
+          { type: 'text', text: "相関係数が−1のときは和の二乗の平均が0です。同じ理由で全組でu＝−vです。" },
         ],
       },
       {
         id: 'da06-10-coordinates', type: 'paragraph', derivationId: 'da06-10-calculation', parts: [
-          { type: 'text', text: "uとvを元の値の式に戻し、両辺にyの標準偏差を掛けます。" },
+          { type: 'text', text: "uとvを元の値の式に戻し、両辺にyの標準偏差を掛けます。複号の正はr＝1、負はr＝−1に対応します。" },
         ],
       },
       {

@@ -4,9 +4,10 @@ import { mathDataAnalysisDa11Unit } from '../src/data/textbook/math/data-analysi
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da11'
 const previousRoute = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da10'
 const section = mathDataAnalysisDa11Unit.sections[0]
+const changedFactor = 'da11-r021-changed-factor'
 const stagedFigures = new Map([
   ['da11-01', ['quartile-summary', 'scatter-before-answer']],
-  ['da11-02', ['scatter-after-answer', 'cumulative-graph']],
+  [changedFactor, ['scatter-after-answer', 'cumulative-graph']],
   ['da11-03', ['cumulative-table']],
 ])
 const initialFigures = ['box-comparison']
@@ -39,6 +40,10 @@ for (const distractor of [0, 1, 2]) {
 
     await page.goto(route)
     await expect(page.getByRole('heading', { name: '章末の確認', exact: true })).toBeVisible()
+    const example = page.getByTestId('da11-example-correction')
+    const before = example.getByTestId('textbook-formula-da11-02-r-before')
+    const afterCorrection = example.getByTestId('textbook-formula-da11-02-r-after')
+    await expect(example).toHaveCount(0)
     for (const name of initialFigures) await expectLoaded(figure(name))
     for (const name of lateFigures) await expect(figure(name)).toHaveCount(0)
     if (distractor === 0) await screenshot(figure('box-comparison'), 'before-box-comparison')
@@ -62,6 +67,10 @@ for (const distractor of [0, 1, 2]) {
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
       await activate(wrongButton)
+      if (question.id === changedFactor) {
+        await expect(before).toHaveCount(0)
+        await expect(afterCorrection).toHaveCount(0)
+      }
       if (next) await expect(item(next.id)).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
@@ -72,7 +81,28 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       await expect(explanationText).toBeVisible()
-      if (question.id === 'da11-02') await expect(figure('scatter-before-answer')).toHaveCount(0)
+      if (question.id === 'da11-02') {
+        await expect(figure('scatter-before-answer')).toHaveCount(0)
+        await expect(example.getByRole('heading')).toHaveText('確認例　記録の訂正を相関係数で確かめる')
+        await expect(example.getByTestId('textbook-formula-da11-02-deviations').locator('math mtr')).toHaveCount(6)
+        await expect(before).toHaveCount(0)
+        await expect(afterCorrection).toHaveCount(0)
+        for (const name of stagedFigures.get(changedFactor)!) await expect(figure(name)).toHaveCount(0)
+        if (distractor === 0) await screenshot(item(changedFactor), 'before-changed-factor')
+      }
+      if (question.id === changedFactor) {
+        await expect(before.locator('math mtr')).toHaveCount(3)
+        await expect(afterCorrection.locator('math mtr')).toHaveCount(3)
+        await expect(example.locator('img[src$="/scatter-after-answer.svg"]')).toBeVisible()
+        await expect(example.locator('img[src$="/cumulative-graph.svg"]')).toHaveCount(0)
+        await expect(page.locator('[data-equation-number]')).toHaveCount(0)
+        const overflowing = await example.locator('[data-testid^="textbook-formula-"]').evaluateAll(async formulas => {
+          await document.fonts.ready
+          return formulas.filter(formula => formula.scrollWidth - formula.clientWidth > 1)
+            .map(formula => formula.getAttribute('data-testid'))
+        })
+        expect(overflowing).toEqual([])
+      }
       for (const name of after) {
         const image = figure(name)
         await expectLoaded(image)

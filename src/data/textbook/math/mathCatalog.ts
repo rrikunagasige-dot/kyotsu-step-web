@@ -63,6 +63,55 @@ const mathDataAnalysisReviewTopics: readonly MathTextbookTopicCatalogEntry[] = [
   },
 ]
 
+const [dataAnalysisMain, dataAnalysisSpread, dataAnalysisCity] = mathDataAnalysisReviewTopics
+
+export const mathDataAnalysisSetupGroups = {
+  main: [
+    {
+      ...dataAnalysisMain,
+      id: 'data-analysis-organize',
+      label: { ja: 'データを整理する', zh: '整理数据' },
+      flow: {
+        ja: '度数分布・代表値・散らばりで、一つの変量の分布の特徴を表す。',
+        zh: '用频数分布、代表值和离散程度描述一个变量的分布特征。',
+      },
+      unitIds: dataAnalysisMain.unitIds.slice(0, 4),
+    },
+    {
+      ...dataAnalysisMain,
+      id: 'data-analysis-relationships',
+      label: { ja: 'データの関係を読む', zh: '读懂数据之间的关系' },
+      flow: {
+        ja: '散布図と相関係数で、二つの変量の関係を読む。',
+        zh: '用散点图和相关系数理解两个变量之间的关系。',
+      },
+      unitIds: dataAnalysisMain.unitIds.slice(4, 7),
+    },
+    {
+      ...dataAnalysisMain,
+      id: 'data-analysis-judgment',
+      label: { ja: 'データから判断する', zh: '根据数据作出判断' },
+      flow: {
+        ja: '既習の見方を使い、仮説検定や統計的探究でデータからどこまで言えるか考える。',
+        zh: '运用已学的方法，思考通过假设检验和统计探究能从数据得出怎样的结论。',
+      },
+      unitIds: dataAnalysisMain.unitIds.slice(7),
+    },
+  ],
+  inquiry: [
+    {
+      ...dataAnalysisSpread,
+      label: { ja: '散らばりの指標を比べる', zh: '比较离散程度的指标' },
+      flow: { ja: '距離の平均と、距離を二乗した値の平均を比べる。', zh: '比较距离的平均值和距离平方的平均值。' },
+    },
+    {
+      ...dataAnalysisCity,
+      label: { ja: '気温と支出の関係を調べる', zh: '探究气温与支出的关系' },
+      flow: { ja: '2024年の札幌と名古屋の月別データを比べる。', zh: '比较札幌和名古屋2024年的月度数据。' },
+    },
+  ],
+} satisfies Record<'main' | 'inquiry', readonly MathTextbookTopicCatalogEntry[]>
+
 export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
   {
     id: 'numbers-polynomials',

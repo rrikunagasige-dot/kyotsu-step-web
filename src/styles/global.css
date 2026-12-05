@@ -279,6 +279,23 @@ a { color: inherit; }
 .textbook-unit-link strong { overflow-wrap: anywhere; font-size: 1rem; }
 .textbook-unit-link small { color: var(--color-muted); font-size: .7rem; }
 .textbook-chunk-link { min-height: 88px; }
+.data-analysis-inquiry { display: grid; padding-top: .35rem; }
+.data-analysis-inquiry h3 { margin: 0 0 .15rem; font-size: .92rem; }
+.data-analysis-inquiry-link {
+  min-height: 44px;
+  padding: .45rem .65rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  background: transparent;
+  box-shadow: none;
+}
+.data-analysis-inquiry-link:hover { box-shadow: none; }
+.data-analysis-inquiry-link strong {
+  color: var(--color-primary);
+  font-size: .92rem;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
 .textbook-chunk-flow { line-height: 1.5; }
 .textbook-current-topic { display: flex; align-items: center; gap: .45rem; margin: .35rem 0 0; color: var(--color-muted); font-size: .78rem; }
 .textbook-current-topic span { padding: .12rem .35rem; border: 1px solid var(--color-line); background: var(--color-section); font: 700 .65rem/1.2 ui-monospace, monospace; }

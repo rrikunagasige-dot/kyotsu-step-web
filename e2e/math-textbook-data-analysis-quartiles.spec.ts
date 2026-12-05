@@ -23,6 +23,9 @@ for (const distractor of [0, 1, 2]) {
 
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da02')
+      await activate(item('da02-r020-five-records'))
+      await activate(page.getByTestId('inline-choice-panel-da02-r020-five-records')
+        .getByRole('button', { name: '1+2+2+3+17', exact: true }))
       await activate(item('da02-01'))
       await activate(page.getByTestId('inline-choice-panel-da02-01').getByRole('button', { name: '5', exact: true }))
       await expect(page.getByTestId('resolved-da02-01')).toBeVisible()
@@ -108,6 +111,7 @@ for (const distractor of [0, 1, 2]) {
     await expect(item('da03-02')).toHaveCount(0)
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da02')
+      await expect(page.getByTestId('resolved-da02-r020-five-records')).toBeVisible()
       await expect(page.getByTestId('resolved-da02-01')).toBeVisible()
     }
   })

@@ -86,6 +86,7 @@ export const TextbookReadingBlockSchema = z.discriminatedUnion('type', [
     derivationId: IdSchema.optional(),
     hideAfterItemId: IdSchema.optional(),
     equationNumber: z.number().int().positive().optional(),
+    exampleFrameId: IdSchema.optional(),
     denominatorChoiceId: IdSchema.optional(),
   }),
   z.object({ id: IdSchema, type: z.literal('figure'), figureId: IdSchema, hideAfterItemId: IdSchema.optional(), exampleFrameId: IdSchema.optional() }),

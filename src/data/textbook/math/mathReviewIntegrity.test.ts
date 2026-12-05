@@ -116,13 +116,17 @@ describe('math textbook review integrity', () => {
     for (const unit of mathTextbookUnits.filter((candidate) => candidate.status === 'review')) {
       const items = unit.sections.flatMap((section) => section.items)
       if (unit.unitId === 'math-data-analysis-da01') {
-        expect(items.map(item => item.scaffoldLevel)).toEqual(Array(14).fill('light'))
-        expect(items.map(item => item.choices?.length)).toEqual(Array(14).fill(4))
-        expect(items.filter(item => item.id.startsWith('da01-r004-'))).toHaveLength(7)
+        expect(items.map(item => item.scaffoldLevel)).toEqual(Array(16).fill('light'))
+        expect(items.map(item => item.choices?.length)).toEqual(Array(16).fill(4))
+        expect(items.filter(item => isDataAnalysisGuidedItem(unit, item.id))).toHaveLength(9)
         continue
       }
-      if (unit.unitId === 'math-data-analysis-da09') {
-        expect(items.map(item => getTextbookChoices(unit, item).length)).toEqual([3, 3, 4, 4])
+      if (unit.unitId === 'math-data-analysis-da09' || unit.unitId === 'math-data-analysis-da11') {
+        const guided = items.filter(item => isDataAnalysisGuidedItem(unit, item.id))
+        const original = items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
+        const choiceCounts = unit.unitId === 'math-data-analysis-da09' ? [3, 3, 4, 4] : [2, 3, 3, 4]
+        expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual(choiceCounts)
+        expect(guided.map(item => getTextbookChoices(unit, item).length)).toEqual([3])
         continue
       }
       if (unit.unitId === 'math-data-analysis-da12') {

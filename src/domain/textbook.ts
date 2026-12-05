@@ -185,23 +185,47 @@ const chapter5GuidedItemIds = new Map<string, ReadonlySet<string>>([
   ['math-data-analysis-da01', new Set([
     'da01-r004-b-first', 'da01-r004-b-second', 'da01-r004-b-sum', 'da01-r004-b-total',
     'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum',
+    'da01-r016-cumulative-total', 'da01-r016-cumulative-meaning',
   ])],
-  ['math-data-analysis-da02', new Set(['da02-r005-first-frequency'])],
+  ['math-data-analysis-da02', new Set(['da02-r020-five-records', 'da02-r005-first-frequency'])],
   ['math-data-analysis-da03', new Set(['da03-r005-fence-distance'])],
   ['math-data-analysis-da04', new Set(['da04-r006-shift-sign'])],
   ['math-data-analysis-da06', new Set(['da06-r007-denominator'])],
   ['math-data-analysis-da08', new Set(['da08-r008-coin-exponent'])],
+  ['math-data-analysis-da09', new Set(['da09-r021-linear-term'])],
+  ['math-data-analysis-da11', new Set(['da11-r021-changed-factor'])],
   ['math-data-analysis-da10', new Set(['da10-r011-hokkaido-2020'])],
   ['math-data-analysis-da12', new Set(['da12-r012-distance-from-one', 'da12-r012-six-squared'])],
 ])
 
+const chapter5RevisionThreeUnits = new Set(['math-data-analysis-da01', 'math-data-analysis-da02'])
+
+const chapter5SupportsGuidedProgress = (unit: TextbookUnit) =>
+  unit.revision === 2 || (unit.revision === 3 && chapter5RevisionThreeUnits.has(unit.unitId))
+
 export function isDataAnalysisGuidedItem(unit: TextbookUnit, itemId: string): boolean {
-  return unit.revision === 2 && (chapter5GuidedItemIds.get(unit.unitId)?.has(itemId) ?? false)
+  return chapter5SupportsGuidedProgress(unit) && (chapter5GuidedItemIds.get(unit.unitId)?.has(itemId) ?? false)
 }
 
 export function effectiveTextbookProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined): TextbookUnitProgress | undefined {
   if (!progress) return undefined
   if (progress.unitRevision === unit.revision) return progress
+
+  if (unit.revision === 3 && chapter5RevisionThreeUnits.has(unit.unitId)
+    && progress.unitId === unit.unitId && (progress.unitRevision === 1 || progress.unitRevision === 2)) {
+    const prior = effectiveTextbookProgress({ ...unit, revision: 2 }, progress)
+    if (!prior) return undefined
+    const { archivedRevisions, ...archive } = prior
+    return {
+      ...archive,
+      unitRevision: 3,
+      completedAt: undefined,
+      answers: { ...archive.answers },
+      migratedFromRevision: 2,
+      previousRevisionCompletedAt: archive.completedAt ?? archive.previousRevisionCompletedAt,
+      archivedRevisions: { ...archivedRevisions, '2': archive },
+    }
+  }
 
   if (chapter5GuidedItemIds.has(unit.unitId) && unit.revision === 2
     && progress.unitId === unit.unitId && progress.unitRevision === 1) {
@@ -639,7 +663,7 @@ export function effectiveTextbookProgress(unit: TextbookUnit, progress: Textbook
 /** Reset the current guided lesson while retaining archived revision history. */
 export function resetTextbookUnitProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined, now: number): TextbookUnitProgress | undefined {
   const keepsArchive = (unit.unitId === 'math-numbers-expressions-n12' && unit.revision === 3)
-    || (chapter5GuidedItemIds.has(unit.unitId) && unit.revision === 2)
+    || (chapter5GuidedItemIds.has(unit.unitId) && chapter5SupportsGuidedProgress(unit))
   if (!keepsArchive || !progress) return undefined
   const current = effectiveTextbookProgress(unit, progress)
   if (!current) return undefined
@@ -718,7 +742,7 @@ export function textbookUnitProgress(unit: TextbookUnit, progress: TextbookUnitP
 
 export function dataAnalysisGuidedProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined) {
   const guidedIds = chapter5GuidedItemIds.get(unit.unitId)
-  if (unit.revision !== 2 || !guidedIds) return undefined
+  if (!chapter5SupportsGuidedProgress(unit) || !guidedIds) return undefined
   const currentProgress = effectiveTextbookProgress(unit, progress)
   const original = { completed: 0, total: 0 }
   const guided = { completed: 0, total: 0 }

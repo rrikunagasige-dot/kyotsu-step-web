@@ -276,12 +276,19 @@ const rawDa08Unit = {
       },
       {
         id: 'explain-da08-07', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
-          { type: 'text', text: "達成した4人をそのままカードありの組に入れる割り付けが1通りあります。" },
+          { type: 'text', text: "同様に確からしい70通りの割り付けのうち、達成した4人全員がカードありの組に入るのは1通りです。" },
+        ],
+      },
+      {
+        id: 'da08-07-probability-intro', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
+          { type: 'text', text: "帰無仮説の下で、カードあり側に観測された差と同じか、それ以上の差が出る確率を" },
+          { type: 'math', latex: "p" },
+          { type: 'text', text: "とします。" },
         ],
       },
       {
         id: 'da08-07-probability', type: 'formula', derivationId: 'da08-07-calculation', parts: [
-          { type: 'math', latex: "\\frac1{70}\\times100\\approx1.43" },
+          { type: 'math', latex: "p=\\dfrac{1}{70}\\approx1.43\\%" },
         ],
       },
       {

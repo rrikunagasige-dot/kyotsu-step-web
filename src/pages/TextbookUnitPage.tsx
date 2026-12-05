@@ -16,6 +16,21 @@ import { chapter1ChunkForUnitCode, chapter1Localized, chapter1NextUnit } from '.
 import { mathTextbookNextUnitId, mathTextbookTopicForUnit } from '../data/textbook/math'
 import { partitionMathSetReadingFlow, requiredMathSetContext } from '../data/textbook/math/presentation'
 
+const dataAnalysisCompletionNotes = new Map([
+  ['math-data-analysis-da04', {
+    ja: 'ここまでは一つの変量の分布の特徴を見ました。次は、同じ人やものから得た二つの値を組にして見ます。',
+    zh: '前面学习了一个变量的分布特征。接下来把同一个人或事物的两个数值配对来观察。',
+  }],
+  ['math-data-analysis-da07', {
+    ja: '関係が見えたとき、データからどこまで言えるでしょうか。次は、観測した結果をどのように判断するか考えます。',
+    zh: '发现关系后，能从数据中得出什么结论？接下来思考如何判断观察到的结果。',
+  }],
+  ['math-data-analysis-da11', {
+    ja: '本編が終わりました。学習設定の「探究」では、今日の見方を別のデータで使います。',
+    zh: '正文学习结束。在学习设置的“探究”中，你将把今天学到的方法应用到其他数据。',
+  }],
+])
+
 const dataAnalysisGraphPrompts = new Map<string, [ja: string, zh: string]>([
   ['da01-04', ['横軸の階級と棒の高さを対応させよう。', '把横轴上的组与柱子的高度对应起来。']],
   ['da02-08', ['同じ行の度数と階級値に目を向けよう。', '观察同一行的频数和组中值。']],
@@ -430,9 +445,14 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
 
     if (block.type === 'formula') {
       const settledDenominator = unit.unitId === 'math-data-analysis-da01'
-        && block.equationNumber === 1 && !block.denominatorChoiceId
+        ? ({
+          'da01-b-rate-decimal': 'da01-r004-b-total',
+          'da01-b-rate-percent': 'da01-r004-b-total',
+          'da01-07-rate': 'da01-r016-cumulative-total',
+        } as Readonly<Record<string, string>>)[block.id]
+        : undefined
       return (
-        <div className="reading-block-with-choice" data-testid={settledDenominator ? 'resolved-da01-r004-b-total' : undefined} key={block.id}>
+        <div className="reading-block-with-choice" data-testid={settledDenominator ? 'resolved-' + settledDenominator : undefined} key={block.id}>
           <TextbookFormula block={block} section={section} progress={currentProgress} onOpen={setActiveItemId} activeItemId={activeItemId} />
           {renderInlineChoicePanel(block)}
         </div>
@@ -490,7 +510,7 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
     )
   }
 
-  const renderVisibleBlocks = (stagedBlocks: TextbookReadingBlock[]) => {
+  const renderVisibleBlocks = (stagedBlocks: TextbookReadingBlock[], insideExample = false): ReactNode[] => {
     const blocks = stagedBlocks.filter((block) => {
       if (block.type !== 'formula' || !block.hideAfterItemId) return true
       const item = section.items.find(candidate => candidate.id === block.hideAfterItemId)
@@ -501,7 +521,7 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
 
     while (index < blocks.length) {
       const block = blocks[index]
-      if ('exampleFrameId' in block && block.exampleFrameId) {
+      if (!insideExample && 'exampleFrameId' in block && block.exampleFrameId) {
         const frameId = block.exampleFrameId
         const frame: TextbookReadingBlock[] = []
         while (index < blocks.length) {
@@ -513,7 +533,7 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
         rendered.push(
           <div className="reading-da01-example-frame" data-testid={frameId} role="group"
             aria-label={block.type === 'heading' ? block.text : undefined} key={frameId}>
-            {frame.map(renderBlockWithReviewMark)}
+            {renderVisibleBlocks(frame, true)}
           </div>,
         )
         continue
@@ -781,6 +801,7 @@ export function TextbookUnitPage() {
     : mathNumbersChunk?.label[language] ?? displayTitle
   const nextChapter1Unit = unit.subject === 'physics' ? chapter1NextUnit(unitCode) : undefined
   const nextMathUnitId = unit.subject === 'math-1a' ? mathTextbookNextUnitId(unit.unitId) : undefined
+  const dataAnalysisBridge = dataAnalysisCompletionNotes.get(unit.unitId)?.[language]
   const setupReturnPath = unit.subject === 'math-1a' ? '/learning/setup?subject=math-1a' : '/learning/setup'
   const subjectEyebrow = unit.subject === 'math-1a' ? 'MATH I+A' : 'PHYSICS'
   const unitComplete = summary.completed === summary.total
@@ -951,7 +972,7 @@ export function TextbookUnitPage() {
                 {unit.subject === 'math-1a'
                   ? unit.unitId === 'math-sets'
                     ? text('集合の表し方から、共通部分・和集合・部分集合・補集合・ド・モルガンの法則・数直線まで確認しました。', '已经学习了集合的表示、交集与并集、子集、补集、德摩根定律，以及数轴上的集合。')
-                    : text('この教材の内容を最後まで確認しました。学習設定へ戻ると、次に学ぶ内容を選べます。', '已经完成本教材。返回学习设置后可以选择下一项学习内容。')
+                    : dataAnalysisBridge ?? text('この教材の内容を最後まで確認しました。学習設定へ戻ると、次に学ぶ内容を選べます。', '已经完成本教材。返回学习设置后可以选择下一项学习内容。')
                   : nextChapter1Unit
                     ? chapter1Localized(nextChapter1Unit.bridge, language)
                     : text('運動を表し、速度の変化を追い、その原因を力までつなげて考えました。', '已经把运动的表示、速度的变化以及产生变化的力联系起来了。')}

@@ -17,6 +17,17 @@ const approvedDisplay: Record<string, Record<string, ExpectedDisplay>> = {
     "1": ["1"],
     "1/3": ["\\dfrac{1}{3}"],
   },
+  'da06-09': {
+    'rは1以下': ['r\\leq1'],
+    'rは1以上': ['r\\geq1'],
+    'rは−1以下': ['r\\leq-1'],
+  },
+  'da06-10': {
+    'すべて0': ['0', 'すべて'],
+    '平均は0だが、一部は正にも負にもなる': ['0', '平均は'],
+    'すべて2': ['2', 'すべて'],
+    '一つだけ分かればよい': [null, '一つだけ分かればよい'],
+  },
   'da06-08': {
     "−1/2": ["-\\dfrac{1}{2}"],
     "＋2": ["+2"],
@@ -77,6 +88,10 @@ for (const distractor of [0, 1, 2]) {
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
       if (next) await expect(item(next.id)).toHaveCount(0)
+      if (question.id === 'da06-09' || question.id === 'da06-10') {
+        const prompt = item(question.id).locator('xpath=ancestor::p[1]')
+        await expect(prompt.locator('math annotation').filter({ hasText: '\\mathord{(u-v)^2}' })).toHaveCount(1)
+      }
       if (transition) {
         for (const name of transition.before) await expect(figure(name)).toBeVisible()
         await expect(figure(transition.after)).toHaveCount(0)

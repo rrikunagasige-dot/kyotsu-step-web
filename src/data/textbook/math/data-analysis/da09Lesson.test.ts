@@ -13,26 +13,35 @@ const variance = (x: number[]) => covariance(x, x)
 const correlation = (x: number[], y: number[]) => covariance(x, y) / Math.sqrt(variance(x) * variance(y))
 
 describe('DA09 section practice and spreadsheets', () => {
-  it('uses four approved choices with error-specific hints and staged outcomes', () => {
+  it('preserves the four original answers and stages the new sign choice inside the example', () => {
+    expect(unit.revision).toBe(2)
     expect(section.items.map(item => item.answer)).toEqual([
-      '(2²＋4²＋a²)/3−((2＋4＋a)/3)²＝8/3', '6',
+      '(2²＋4²＋a²)/3−((2＋4＋a)/3)²＝8/3', '-12a', '6',
       'xの分散は4倍、共分散は2倍、相関係数は同じ', '行全体を選び、xを基準に行ごと並べ替える',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([3, 3, 4, 4])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([3, 3, 3, 4, 4])
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
     }
     const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
+    expect(index('da09-score-sums')).toBeLessThan(index('ask-da09-01'))
     expect(index('ask-da09-01')).toBeLessThan(index('equation-steps'))
+    expect(index('da09-01-expanded')).toBeLessThan(index('ask-da09-r021-linear-term'))
+    expect(index('ask-da09-r021-linear-term')).toBeLessThan(index('da09-01-distributed'))
+    expect(index('da09-01-factored')).toBeLessThan(index('ask-da09-02'))
     expect(index('ask-da09-02')).toBeLessThan(index('variance-check'))
+    const example = section.readingFlow.slice(index('recover-score'), index('transform'))
+    expect(example.every(block => 'exampleFrameId' in block && block.exampleFrameId === 'da09-example-variance')).toBe(true)
     expect(index('ask-da09-03')).toBeLessThan(index('linear-transform'))
     expect(index('rows-before')).toBeLessThan(index('ask-da09-04'))
     expect(index('ask-da09-04')).toBeLessThan(index('rows-sorted'))
-    const equation = section.readingFlow.find(block => block.id === 'equation-steps')
-    if (equation?.type !== 'formula' || equation.parts[0].type !== 'math') throw new Error('Missing equation')
-    expect(renderToString(equation.parts[0].latex, { throwOnError: true })).toContain('katex')
+    for (const id of ['equation-steps', 'da09-01-cleared', 'da09-01-square', 'da09-01-expanded', 'da09-01-distributed']) {
+      const equation = section.readingFlow.find(block => block.id === id)
+      if (equation?.type !== 'formula' || equation.parts[0].type !== 'math') throw new Error(`Missing equation ${id}`)
+      expect(renderToString(equation.parts[0].latex, { throwOnError: true })).toContain('katex')
+    }
   })
 
   it('verifies the accepted root and the effects of changing only x', () => {

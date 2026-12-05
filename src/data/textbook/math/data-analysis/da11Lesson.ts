@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa11Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da11',
-  revision: 1,
+  revision: 2,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -102,86 +102,165 @@ const rawDa11Unit = {
         ],
       },
       {
-        id: 'explain-da11-02', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正後は五つの点すべてがy＝2x上に並びます。数値でも変化を確かめます。yを小さい順に並べ、中央を読み取ります。" },
+        id: 'da11-correction-example-heading', type: 'heading', exampleFrameId: 'da11-example-correction',
+        text: "確認例　記録の訂正を相関係数で確かめる",
+      },
+      {
+        id: 'explain-da11-02', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "訂正後は五つの点すべてが" },
+          { type: 'math', latex: '\\mathord{y=2x}' },
+          { type: 'text', text: "上に並びます。横の記録を" },
+          { type: 'math', latex: 'x' },
+          { type: 'text', text: "、縦の記録を" },
+          { type: 'math', latex: 'y' },
+          { type: 'text', text: "とし、同じ横の値の行を訂正前後で比べます。中央値を読むときは、縦の値を小さい順に並べます。" },
         ],
       },
       {
-        id: 'da11-02-median', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+        id: 'da11-02-median', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}\\text{訂正前}&\\quad 2,4,8,10,16\\\\\\text{訂正後}&\\quad 2,4,6,8,10\\end{aligned}" },
         ],
       },
       {
-        id: 'da11-02-mean-intro', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "中央は訂正前が8、訂正後が6です。平均は合計を5で割ります。" },
+        id: 'da11-02-mean-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "中央値は訂正前が8、訂正後が6です。平均は五件の合計を5で割ります。訂正前の縦の値を元の組の順に足します。" },
         ],
       },
       {
-        id: 'da11-02-mean', type: 'formula', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\frac{40}{5}&=8\\quad(\\text{訂正前})\\\\\\frac{30}{5}&=6\\quad(\\text{訂正後})\\end{aligned}" },
+        id: 'da11-02-total-before', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}&2+4+16+8+10\\\\&=40\\end{aligned}' },
         ],
       },
       {
-        id: 'da11-02-x', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "xは訂正前後とも1、2、3、4、5です。平均3を引くと偏差は−2、−1、0、1、2です。" },
+        id: 'da11-02-mean', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: '\\frac{40}{5}=8' },
         ],
       },
       {
-        id: 'da11-02-x-variance', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+        id: 'da11-02-mean-after-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "訂正後の縦の値も同じ順で足します。" },
+        ],
+      },
+      {
+        id: 'da11-02-total-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}&2+4+6+8+10\\\\&=30\\end{aligned}' },
+        ],
+      },
+      {
+        id: 'da11-02-mean-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: '\\frac{30}{5}=6' },
+        ],
+      },
+      {
+        id: 'da11-02-x', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "横の値は訂正前後とも1、2、3、4、5です。平均は3です。元の組の順に、各値からそれぞれの平均を引きます。表の「前」と「後」は縦の偏差です。" },
+        ],
+      },
+      {
+        id: 'da11-02-deviations', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: '\\begin{array}{c|rrr}x&\\text{横}&\\text{前}&\\text{後}\\\\\\hline 1&-2&-6&-4\\\\2&-1&-4&-2\\\\3&0&8&0\\\\4&1&0&2\\\\5&2&2&4\\end{array}' },
+        ],
+      },
+      {
+        id: 'da11-02-x-variance-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "表の各列の偏差を二乗して平均すると、その記録の分散になります。まず横の分散を求めます。" },
+        ],
+      },
+      {
+        id: 'da11-02-x-variance', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}&\\frac{4+1+0+1+4}{5}\\\\&=\\frac{10}{5}\\\\&=2\\end{aligned}" },
         ],
       },
       {
-        id: 'da11-02-y-before', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "元の組の順で、訂正前のyから平均8を引くと、偏差は−6、−4、8、0、2です。" },
+        id: 'da11-02-y-before', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "次は訂正前の縦の分散です。「前」の列の偏差を使います。" },
         ],
       },
       {
-        id: 'da11-02-y-variance-before', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+        id: 'da11-02-y-variance-before', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}&\\frac{36+16+64+0+4}{5}\\\\&=\\frac{120}{5}\\\\&=24\\end{aligned}" },
         ],
       },
       {
-        id: 'da11-02-y-after', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正後のyから平均6を引くと、偏差は−4、−2、0、2、4です。" },
+        id: 'da11-02-y-after', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "訂正後は「後」の列を使います。" },
         ],
       },
       {
-        id: 'da11-02-y-variance-after', type: 'formula', derivationId: 'da11-02-calculation', parts: [
+        id: 'da11-02-y-variance-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}&\\frac{16+4+0+4+16}{5}\\\\&=\\frac{40}{5}\\\\&=8\\end{aligned}" },
         ],
       },
       {
-        id: 'da11-02-covariance-intro', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "同じ点の横と縦の偏差を掛けます。訂正前の積は12、4、0、0、4。訂正後は8、2、0、2、8です。どちらも合計20なので、共分散は同じです。" },
+        id: 'da11-02-standard-deviations', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: 's_x' },
+          { type: 'text', text: "は横の標準偏差、" },
+          { type: 'math', latex: 's_y' },
+          { type: 'text', text: "は縦の標準偏差です。それぞれ分散の平方根を取ります。横は前後とも" },
+          { type: 'math', latex: '\\sqrt{2}' },
+          { type: 'text', text: "、縦は" },
+          { type: 'math', latex: '\\sqrt{24}' },
+          { type: 'text', text: "から" },
+          { type: 'math', latex: '\\sqrt{8}' },
+          { type: 'text', text: "に変わります。" },
         ],
       },
       {
-        id: 'da11-02-covariance', type: 'formula', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\frac{20}{5}=4" },
+        id: 'da11-02-covariance-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "同じ行の横と縦の偏差を掛けます。最初の行の積は、訂正前が" },
+          { type: 'math', latex: '\\mathord{(-2)(-6)=12}' },
+          { type: 'text', text: "、訂正後が" },
+          { type: 'math', latex: '\\mathord{(-2)(-4)=8}' },
+          { type: 'text', text: "です。各行の積を足します。上が訂正前、下が訂正後です。" },
         ],
       },
       {
-        id: 'da11-02-ratio', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "共分散を標準偏差どうしの積で割り、それぞれの相関係数を得ます。" },
+        id: 'da11-02-product-totals', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: '\\begin{aligned}12+4+0+0+4&=20\\\\8+2+0+2+8&=20\\end{aligned}' },
         ],
       },
       {
-        id: 'da11-02-r-before', type: 'formula', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac4{\\sqrt{2}\\sqrt{24}}\\\\&=\\frac4{\\sqrt{48}}\\\\&\\approx0.577\\end{aligned}" },
+        id: 'da11-02-covariance', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: '\\mathord{s_{xy}=\\frac{20}{5}=4}' },
         ],
       },
       {
-        id: 'da11-02-r-after', type: 'formula', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac4{\\sqrt{2}\\sqrt{8}}\\\\&=\\frac4{\\sqrt{16}}\\\\&=1\\end{aligned}" },
+        id: 'da11-02-ratio', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "共分散は前後とも同じです。共分散を標準偏差どうしの積で割ると、相関係数になります。" },
         ],
       },
       {
-        id: 'da11-02-result', type: 'paragraph', derivationId: 'da11-02-calculation', parts: [
+        id: 'da11-02-correlation-definition', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: 'r=\\frac{s_{xy}}{s_xs_y}' },
+        ],
+      },
+      {
+        id: 'ask-da11-r021-changed-factor', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "相関係数の式に入れる三つの量のうち、記録の訂正で変わるのはどれですか？" },
+          { type: 'choice', itemId: 'da11-r021-changed-factor' },
+        ],
+      },
+      {
+        id: 'explain-da11-r021-changed-factor', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "共分散と横の標準偏差は同じです。縦の標準偏差が小さくなるので、相関係数の分母が小さくなります。訂正前と訂正後の値を代入します。" },
+        ],
+      },
+      {
+        id: 'da11-02-r-before', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}r_{\\text{前}}&=\\frac4{\\sqrt{2}\\sqrt{24}}\\\\&=\\frac4{\\sqrt{48}}\\\\&\\approx0.577\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-02-r-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}r_{\\text{後}}&=\\frac4{\\sqrt{2}\\sqrt{8}}\\\\&=\\frac4{\\sqrt{16}}\\\\&=1\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-02-result', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
           { type: 'text', text: "訂正後の係数は1です。訂正後の点が一直線に並ぶ図と一致します。" },
         ],
       },
-      { id: 'scatter-after-answer', type: 'figure', figureId: 'scatter-after-answer' },
+      { id: 'scatter-after-answer', type: 'figure', exampleFrameId: 'da11-example-correction', figureId: 'scatter-after-answer' },
       { id: 'read-cumulative', type: 'heading', text: "累積のグラフを読む" },
       {
         id: 'grouped-intro', type: 'paragraph', parts: [
@@ -241,6 +320,17 @@ const rawDa11Unit = {
           "どちらも同じ": "訂正で真ん中の点の縦の値だけが変わります。",
         },
         hints: ["真ん中の点とほかの四点が、一つの直線上に並ぶか見比べましょう。"],
+      },
+      {
+        id: 'da11-r021-changed-factor', label: "訂正で変わる量を選ぶ",
+        prompt: "相関係数の式に入れる三つの量のうち、記録の訂正で変わるのはどれですか？", answer: "縦の標準偏差だけ", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["縦の標準偏差だけ", "横の標準偏差だけ", "共分散だけ"],
+        wrongChoiceHints: {
+          "横の標準偏差だけ": "横の記録は訂正前後でそのままです。横の標準偏差も変わりません。",
+          "共分散だけ": "偏差の積の合計と件数は前後で同じです。共分散は変わりません。",
+        },
+        hints: ["分子に使う値と、分母の二つの値を、前と後で順に比べましょう。"],
       },
       {
         id: 'da11-03', label: "30未満の割合を読む",

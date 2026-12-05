@@ -81,6 +81,19 @@ const dataAnalysisChoiceParts = new Map<string, ReadonlyMap<string, readonly Tex
     ["−1", [{ math: "-1" }]],
     ["1/2", [{ math: "\\dfrac{1}{2}" }]],
   ])],
+  ['da06-09', new Map<string, readonly TextbookChoiceDisplayPart[]>([
+    ['rは1以下', [{ math: 'r\\leq1' }]],
+    ['rは1以上', [{ math: 'r\\geq1' }]],
+    ['rは必ず0', [{ math: 'r' }, { text: ' は必ず ' }, { math: '0' }]],
+    ['rは−1以下', [{ math: 'r\\leq-1' }]],
+  ])],
+  ['da06-10', new Map<string, readonly TextbookChoiceDisplayPart[]>([
+    ['すべて0', [{ text: 'すべて' }, { math: '0' }]],
+    ['平均は0だが、一部は正にも負にもなる', [
+      { text: '平均は' }, { math: '0' }, { text: 'だが、一部は' }, { text: '正にも負にもなる' },
+    ]],
+    ['すべて2', [{ text: 'すべて' }, { math: '2' }]],
+  ])],
   ['da08-01', new Map<string, readonly TextbookChoiceDisplayPart[]>([
     ["表の確率は1", [{ text: "表の確率は" }, { math: "1" }]],
     ["各回の表の確率は1/2で、互いに独立", [{ text: "各回の表の確率は" }, { math: "\\dfrac{1}{2}" }, { text: "で、互いに独立" }]],

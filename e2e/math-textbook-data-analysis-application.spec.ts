@@ -5,6 +5,7 @@ import { mathDataAnalysisDa09Unit } from '../src/data/textbook/math/data-analysi
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da09'
 const previousRoute = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da08'
 const section = mathDataAnalysisDa09Unit.sections[0]
+const linearTerm = 'da09-r021-linear-term'
 const stagedFigures = new Map([
   ['da09-02', ['variance-check']],
   ['da09-03', ['linear-transform', 'rows-before']],
@@ -59,9 +60,12 @@ for (const distractor of [0, 1, 2]) {
     await expect(equation).toHaveCount(0)
     await expect(factored).toHaveCount(0)
     await expect(reference).toHaveCount(0)
-    const introduction = page.locator('p.reading-paragraph').filter({ hasText: '3人の得点は2、4、aです。' })
+    const example = page.getByTestId('da09-example-variance')
+    await expect(example.getByRole('heading')).toHaveText('応用例　分散から未知の得点を求める')
+    const introduction = example.getByText('3人の得点は2、4、', { exact: true }).locator('..')
     await expect(introduction.locator('math mfrac > :nth-child(1)')).toHaveText('8')
     await expect(introduction.locator('math mfrac > :nth-child(2)')).toHaveText('3')
+    await expect(example.getByTestId('textbook-formula-da09-score-sums').locator('math mtr')).toHaveCount(2)
     await expect(item('da09-01')).toHaveAccessibleName(firstQuestion.prompt)
 
     for (const [index, question] of section.items.entries()) {
@@ -103,6 +107,7 @@ for (const distractor of [0, 1, 2]) {
         await expect(equation).toHaveCount(0)
         await expect(factored).toHaveCount(0)
       }
+      if (question.id === linearTerm) await expect(factored).toHaveCount(0)
       if (next) await expect(item(next.id)).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
@@ -115,7 +120,10 @@ for (const distractor of [0, 1, 2]) {
       await expect(explanationText).toBeVisible()
       if (question.id === 'da09-01') {
         await expect(equation).toBeVisible()
-        await expect(factored).toBeVisible()
+        await expect(factored).toHaveCount(0)
+        await expect(example.getByTestId('textbook-formula-da09-01-cleared').locator('math mtr')).toHaveCount(2)
+        await expect(example.getByTestId('textbook-formula-da09-01-square').locator('math mtr')).toHaveCount(2)
+        await expect(example.getByTestId('textbook-formula-da09-01-expanded').locator('math mtr')).toHaveCount(2)
         const settled = page.getByTestId('resolved-da09-01')
         await expectVarianceEquation(settled)
         const position = await settled.evaluate(el => {
@@ -127,14 +135,27 @@ for (const distractor of [0, 1, 2]) {
         })
         expect(position.formulaTop).toBeGreaterThanOrEqual(position.proseEnd - 1)
         expect(position.width).toBeLessThanOrEqual(position.available + 1)
-        if (distractor === 0) {
-          await screenshot(settled, 'settled-variance')
-          await screenshot(factored, 'after-equation')
-        }
+        if (distractor === 0) await screenshot(settled, 'settled-variance')
+      }
+      if (question.id === linearTerm) {
+        await expect(factored).toBeVisible()
+        await expect(example.getByTestId('textbook-formula-da09-01-distributed').locator('math mtr')).toHaveCount(2)
+        await expect(example.getByTestId(`resolved-${linearTerm}`).locator('math annotation')).toHaveText('-12a')
+        if (distractor === 0) await screenshot(factored, 'after-equation')
       }
       if (question.id === 'da09-02') {
         const check = page.locator('p.reading-paragraph').filter({ hasText: 'と一致するので、求める得点は6です。' })
         await expect(check.locator('math mfrac > :nth-child(2)')).toHaveText('3')
+        await expect(example.locator('img[src$="/variance-check.svg"]')).toBeVisible()
+        await expect(example.getByTestId('textbook-item-da09-03')).toHaveCount(0)
+        await expect(page.locator('math annotation').filter({ hasText: "x'=2x+5" })).toHaveCount(1)
+        await expect(page.locator('[data-equation-number]')).toHaveCount(0)
+        const overflowing = await example.locator('[data-testid^="textbook-formula-"]').evaluateAll(async formulas => {
+          await document.fonts.ready
+          return formulas.filter(formula => formula.scrollWidth - formula.clientWidth > 1)
+            .map(formula => formula.getAttribute('data-testid'))
+        })
+        expect(overflowing).toEqual([])
       }
       if (question.id === 'da09-04') {
         await expect(reference).toBeVisible()
@@ -164,9 +185,9 @@ for (const distractor of [0, 1, 2]) {
   })
 }
 
-test('DA09 restores the canonical equation for an equivalent legacy answer', async ({ page }) => {
+test('DA09 restores the canonical equation for an equivalent v1 answer and opens the new decision', async ({ page }) => {
   const answer = firstQuestion.answer.replace('−', ' - ')
-  const saved = answerTextbookItem(undefined, mathDataAnalysisDa09Unit, firstQuestion, answer, 8)
+  const saved = answerTextbookItem(undefined, { ...mathDataAnalysisDa09Unit, revision: 1 }, firstQuestion, answer, 8)
   expect(saved.answers[firstQuestion.id].resolved).toBe(true)
   await page.addInitScript(({ unitId, saved }) => {
     if (sessionStorage.getItem('da09-legacy-answer-seeded')) return
@@ -175,9 +196,13 @@ test('DA09 restores the canonical equation for an equivalent legacy answer', asy
   }, { unitId: mathDataAnalysisDa09Unit.unitId, saved })
   await page.goto(route)
   await expectVarianceEquation(page.getByTestId('resolved-da09-01'))
-  await expect(page.getByTestId('textbook-item-da09-02')).toBeVisible()
+  await expect(page.getByTestId(`textbook-item-${linearTerm}`)).toBeVisible()
+  await expect(page.getByTestId('textbook-item-da09-02')).toHaveCount(0)
   await page.reload()
   await expectVarianceEquation(page.getByTestId('resolved-da09-01'))
+  await page.getByTestId(`textbook-item-${linearTerm}`).click()
+  await page.getByTestId(`inline-choice-panel-${linearTerm}`).getByRole('button', { name: '-12a', exact: true }).click()
+  await expect(page.getByTestId('textbook-item-da09-02')).toBeVisible()
   const stored = await page.evaluate(unitId => {
     const { state } = JSON.parse(localStorage.getItem('kyotsu-step-store')!)
     return state.textbookProgress[unitId].answers['da09-01']

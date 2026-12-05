@@ -18,6 +18,7 @@ import { mathCountingC03Unit } from './counting/c03Lesson'
 import { mathCountingC04Unit } from './counting/c04Lesson'
 import { mathCountingC05Unit } from './counting/c05Lesson'
 import { mathQuadraticQF01Revision5Unit } from './quadratic/qf01Revision5'
+import { quadraticExtremaUnits } from './quadratic/quadraticExtrema'
 import { mathNumbersNE01Unit } from './numbers/ne01Lesson'
 import { mathNumbersNE02Unit } from './numbers/ne02Lesson'
 import { mathNumbersN01Unit } from './numbers/n01Lesson'
@@ -43,7 +44,7 @@ import { acuteTrigA1Unit } from './geometry/acuteTrigA1Lesson'
 import { acuteTrigA4A5Unit } from './geometry/acuteTrigA4A5Lesson'
 import { acuteTrigA2A3Unit } from './geometry/acuteTrigA2A3Lesson'
 
-export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathNumbersNE01Unit, mathNumbersNE02Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathQuadraticQF01Revision5Unit, acuteTrigA1Unit, acuteTrigA2A3Unit, acuteTrigA4A5Unit, mathCountingC01Unit, mathCountingC03Unit, mathCountingC04Unit, mathCountingC05Unit, mathCountingC02Unit, mathCountingC06Unit, mathCountingC07Unit, mathCountingC08Unit, mathCountingC09Unit, mathCountingC10Unit, mathCountingC11Unit, mathCountingC12Unit, mathCountingC13Unit, mathCountingC14Unit, mathCountingC06E2Unit, mathCountingC06E3Unit, mathCountingC06E4Unit, mathCountingC14E2Unit, mathCountingC14E6Unit]
+export const mathTextbookUnits = [mathNumbersN01Unit, mathNumbersN02Unit, mathNumbersN03Unit, mathNumbersN04Unit, mathNumbersN05Unit, mathNumbersN06Unit, mathNumbersN07Unit, mathNumbersN08Unit, mathNumbersN09Unit, mathNumbersN10Unit, mathNumbersN11Unit, mathNumbersN12Unit, mathNumbersN13Unit, mathNumbersN14Unit, mathNumbersNE01Unit, mathNumbersNE02Unit, mathSetUnit, mathPropositionReadingUnit, mathPropositionProofUnit, mathQuantifierUnit, mathFunctionConditionsUnit, mathQuadraticQF01Revision5Unit, ...quadraticExtremaUnits, acuteTrigA1Unit, acuteTrigA2A3Unit, acuteTrigA4A5Unit, mathCountingC01Unit, mathCountingC03Unit, mathCountingC04Unit, mathCountingC05Unit, mathCountingC02Unit, mathCountingC06Unit, mathCountingC07Unit, mathCountingC08Unit, mathCountingC09Unit, mathCountingC10Unit, mathCountingC11Unit, mathCountingC12Unit, mathCountingC13Unit, mathCountingC14Unit, mathCountingC06E2Unit, mathCountingC06E3Unit, mathCountingC06E4Unit, mathCountingC14E2Unit, mathCountingC14E6Unit]
 
 export { mathTextbookTopics, mathTextbookTopicForUnit, mathTextbookTopicHasAllUnits, mathTextbookNextUnitId } from './mathCatalog'
 export { mathCountingEntryIds } from './mathCatalog'

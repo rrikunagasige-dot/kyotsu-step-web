@@ -1,0 +1,1289 @@
+{
+  "status": "design-proposal",
+  "source": "SOURCE_INVENTORY.md",
+  "decisionOrder": "DECISION_SEQUENCE.md",
+  "scope": "11 numbered problems and 19 decision groups",
+  "candidateRules": {
+    "presentation": "Show only the current candidates. Reveal the linked hint in the candidate panel after an incorrect choice.",
+    "aliases": [
+      [
+        "√20",
+        "2√5"
+      ],
+      [
+        "(a−2)²+1",
+        "a²−4a+5"
+      ]
+    ],
+    "parameters": "When a point or value depends on a parameter, ask for an expression valid throughout the displayed case. Accept the correct expression at boundary substitutions."
+  },
+  "problems": [
+    {
+      "source": "問14 (1)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "2",
+          "distractors": [
+            "1",
+            "4"
+          ],
+          "hint": "元の二次係数と比べる"
+        },
+        {
+          "position": 2,
+          "answer": "2",
+          "distractors": [
+            "4",
+            "−2"
+          ],
+          "hint": "二乗を開いて一次の係数を合わせる"
+        },
+        {
+          "position": 3,
+          "answer": "−",
+          "distractors": [
+            "＋"
+          ],
+          "hint": "加えた定数を打ち消す"
+        },
+        {
+          "position": 4,
+          "answer": "−",
+          "distractors": [
+            "＋"
+          ],
+          "hint": "−8と3を加える"
+        },
+        {
+          "position": 5,
+          "answer": "2",
+          "distractors": [
+            "−2",
+            "0"
+          ],
+          "hint": "平方を0にする"
+        },
+        {
+          "position": 6,
+          "answer": "−5",
+          "distractors": [
+            "5",
+            "−8"
+          ],
+          "hint": "残った定数を読む"
+        },
+        {
+          "position": 7,
+          "answer": "存在しない",
+          "distractors": [
+            "0",
+            "−5"
+          ],
+          "hint": "入力の絶対値を大きくしたときの値を考える"
+        }
+      ]
+    },
+    {
+      "source": "問14 (2)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "−3",
+          "distractors": [
+            "3",
+            "−6"
+          ],
+          "hint": "元の二次係数でくくる"
+        },
+        {
+          "position": 2,
+          "answer": "1",
+          "distractors": [
+            "2",
+            "−1"
+          ],
+          "hint": "二乗を開いて一次の係数を合わせる"
+        },
+        {
+          "position": 3,
+          "answer": "＋",
+          "distractors": [
+            "−"
+          ],
+          "hint": "外の−3を補正の−1に掛ける"
+        },
+        {
+          "position": 4,
+          "answer": "1",
+          "distractors": [
+            "−1",
+            "0"
+          ],
+          "hint": "平方を0にする"
+        },
+        {
+          "position": 5,
+          "answer": "3",
+          "distractors": [
+            "−3",
+            "6"
+          ],
+          "hint": "残った定数を読む"
+        },
+        {
+          "position": 6,
+          "answer": "存在しない",
+          "distractors": [
+            "0",
+            "3"
+          ],
+          "hint": "負の係数に大きな平方を掛けるとどうなるか考える"
+        }
+      ]
+    },
+    {
+      "source": "問15 (1)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "3",
+          "distractors": [
+            "6",
+            "−3"
+          ],
+          "hint": "二乗を開いて一次項を確認する"
+        },
+        {
+          "position": 2,
+          "answer": "20",
+          "distractors": [
+            "18",
+            "16"
+          ],
+          "hint": "18に元の定数を加える"
+        },
+        {
+          "position": 3,
+          "answer": "外",
+          "distractors": [
+            "内"
+          ],
+          "hint": "軸と右端を比べる"
+        },
+        {
+          "position": 4,
+          "answer": "−1",
+          "distractors": [
+            "1",
+            "−3"
+          ],
+          "hint": "右端から軸を引く"
+        },
+        {
+          "position": 5,
+          "answer": "−4",
+          "distractors": [
+            "2",
+            "−2"
+          ],
+          "hint": "左端から軸を引く"
+        },
+        {
+          "position": 6,
+          "answer": "18",
+          "distractors": [
+            "20",
+            "−12"
+          ],
+          "hint": "右端を代入する"
+        },
+        {
+          "position": 7,
+          "answer": "−12",
+          "distractors": [
+            "18",
+            "−8"
+          ],
+          "hint": "左端を代入する"
+        }
+      ]
+    },
+    {
+      "source": "問15 (2)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "3",
+          "distractors": [
+            "6",
+            "−3"
+          ],
+          "hint": "二乗を開いて一次項を確認する"
+        },
+        {
+          "position": 2,
+          "answer": "3",
+          "distractors": [
+            "0",
+            "5"
+          ],
+          "hint": "頂点の入力が両端の間か見る"
+        },
+        {
+          "position": 3,
+          "answer": "2",
+          "distractors": [
+            "1",
+            "3"
+          ],
+          "hint": "軸と左端の差の大きさ"
+        },
+        {
+          "position": 4,
+          "answer": "1",
+          "distractors": [
+            "3",
+            "4"
+          ],
+          "hint": "軸と右端の差の大きさ"
+        },
+        {
+          "position": 5,
+          "answer": "1",
+          "distractors": [
+            "3",
+            "4"
+          ],
+          "hint": "上に凸なら軸から遠い端ほど値が小さい"
+        },
+        {
+          "position": 6,
+          "answer": "14",
+          "distractors": [
+            "13",
+            "10"
+          ],
+          "hint": "頂点を代入する"
+        },
+        {
+          "position": 7,
+          "answer": "10",
+          "distractors": [
+            "13",
+            "14"
+          ],
+          "hint": "左端を代入する"
+        }
+      ]
+    },
+    {
+      "source": "問15 (3)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "＋",
+          "distractors": [
+            "−"
+          ],
+          "hint": "二乗を開いて一次の符号を確認する"
+        },
+        {
+          "position": 2,
+          "answer": "−1",
+          "distractors": [
+            "1",
+            "−2"
+          ],
+          "hint": "元の定数と平方完成の補正を加える"
+        },
+        {
+          "position": 3,
+          "answer": "−1",
+          "distractors": [
+            "1",
+            "0"
+          ],
+          "hint": "平方を0にする"
+        },
+        {
+          "position": 4,
+          "answer": "1",
+          "distractors": [
+            "0",
+            "−1"
+          ],
+          "hint": "左端を代入する"
+        },
+        {
+          "position": 5,
+          "answer": "4",
+          "distractors": [
+            "3",
+            "2"
+          ],
+          "hint": "右端を代入する"
+        },
+        {
+          "position": 6,
+          "answer": "31",
+          "distractors": [
+            "−1",
+            "17"
+          ],
+          "hint": "右端の値を求める"
+        },
+        {
+          "position": 7,
+          "answer": "1",
+          "distractors": [
+            "−1",
+            "2"
+          ],
+          "hint": "左端の値を求める"
+        }
+      ]
+    },
+    {
+      "source": "問15 (4)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "4",
+          "distractors": [
+            "8",
+            "−4"
+          ],
+          "hint": "二乗を開いて一次項を確認する"
+        },
+        {
+          "position": 2,
+          "answer": "−2",
+          "distractors": [
+            "2",
+            "−6"
+          ],
+          "hint": "左端から軸を引く"
+        },
+        {
+          "position": 3,
+          "answer": "2",
+          "distractors": [
+            "−2",
+            "6"
+          ],
+          "hint": "右端から軸を引く"
+        },
+        {
+          "position": 4,
+          "answer": "4",
+          "distractors": [
+            "2",
+            "−4"
+          ],
+          "hint": "反対の符号を二乗して比べる"
+        },
+        {
+          "position": 5,
+          "answer": "2と6",
+          "distractors": [
+            "2だけ",
+            "6だけ"
+          ],
+          "hint": "両端を代入した値を比べる"
+        },
+        {
+          "position": 6,
+          "answer": "−12",
+          "distractors": [
+            "−16",
+            "12"
+          ],
+          "hint": "端点の平方と定数を合わせる"
+        },
+        {
+          "position": 7,
+          "answer": "−16",
+          "distractors": [
+            "16",
+            "−12"
+          ],
+          "hint": "頂点では平方が0"
+        }
+      ]
+    },
+    {
+      "source": "問15 (5)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "＋",
+          "distractors": [
+            "−"
+          ],
+          "hint": "外の負号も一次項に掛ける"
+        },
+        {
+          "position": 2,
+          "answer": "−1",
+          "distractors": [
+            "1",
+            "0"
+          ],
+          "hint": "平方が0になる入力"
+        },
+        {
+          "position": 3,
+          "answer": "2",
+          "distractors": [
+            "1",
+            "3"
+          ],
+          "hint": "不等式の3部分に1を加える"
+        },
+        {
+          "position": 4,
+          "answer": "4",
+          "distractors": [
+            "2",
+            "1"
+          ],
+          "hint": "絶対値2未満の数を二乗する"
+        },
+        {
+          "position": 5,
+          "answer": "外",
+          "distractors": [
+            "内"
+          ],
+          "hint": "右端の等号を読む"
+        },
+        {
+          "position": 6,
+          "answer": "0",
+          "distractors": [
+            "3",
+            "4"
+          ],
+          "hint": "式が右端に近づくときの値"
+        },
+        {
+          "position": 7,
+          "answer": "4",
+          "distractors": [
+            "0",
+            "3"
+          ],
+          "hint": "頂点を代入する"
+        },
+        {
+          "position": 8,
+          "answer": "存在しない",
+          "distractors": [
+            "0",
+            "3"
+          ],
+          "hint": "区間の中では正で、0に近づける"
+        }
+      ]
+    },
+    {
+      "source": "問16",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "−",
+          "distractors": [
+            "＋"
+          ],
+          "hint": "足した定数を打ち消す"
+        },
+        {
+          "position": 2,
+          "answer": "1",
+          "distractors": [
+            "−1",
+            "0"
+          ],
+          "hint": "区間内部の最小は頂点"
+        },
+        {
+          "position": 3,
+          "answer": "−2",
+          "distractors": [
+            "2",
+            "−1"
+          ],
+          "hint": "左辺の係数と掛け合わせて1になる数を考えます。"
+        },
+        {
+          "position": 4,
+          "answer": "3",
+          "distractors": [
+            "1",
+            "2"
+          ],
+          "hint": "軸と左端の距離"
+        },
+        {
+          "position": 5,
+          "answer": "2",
+          "distractors": [
+            "3",
+            "4"
+          ],
+          "hint": "軸と右端の距離"
+        },
+        {
+          "position": 6,
+          "answer": "−2",
+          "distractors": [
+            "1",
+            "3"
+          ],
+          "hint": "下に凸なら軸から遠い端で値が大きい"
+        },
+        {
+          "position": 7,
+          "answer": "−4",
+          "distractors": [
+            "4",
+            "−8"
+          ],
+          "hint": "最大値の条件を解く"
+        }
+      ]
+    },
+    {
+      "source": "問17",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "2",
+          "distractors": [
+            "−2",
+            "0"
+          ],
+          "hint": "平方の中身を0にする"
+        },
+        {
+          "position": 2,
+          "answer": "a",
+          "distractors": [
+            "0",
+            "2"
+          ],
+          "hint": "軸より左側では右に進むほど値が小さい"
+        },
+        {
+          "position": 3,
+          "answer": "一致",
+          "distractors": [
+            "不一致"
+          ],
+          "hint": "右端と軸の座標を比べる"
+        },
+        {
+          "position": 4,
+          "answer": "2",
+          "distractors": [
+            "0",
+            "a"
+          ],
+          "hint": "頂点が区間内なら平方を0にできる"
+        },
+        {
+          "position": 5,
+          "answer": "≤2",
+          "distractors": [
+            "<2",
+            "≤3"
+          ],
+          "hint": "右端が頂点と同じ位置でも条件を満たすか考える"
+        }
+      ]
+    },
+    {
+      "source": "問18",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "−",
+          "distractors": [
+            "＋"
+          ],
+          "hint": "元の幅から片方の長さを引く"
+        },
+        {
+          "position": 2,
+          "answer": "12",
+          "distractors": [
+            "6",
+            "24"
+          ],
+          "hint": "もう一方の長さも正"
+        },
+        {
+          "position": 3,
+          "answer": "1/2",
+          "distractors": [
+            "1",
+            "2"
+          ],
+          "hint": "直角三角形の面積公式"
+        },
+        {
+          "position": 4,
+          "answer": "6",
+          "distractors": [
+            "12",
+            "3"
+          ],
+          "hint": "二乗を開き一次項を確認する"
+        },
+        {
+          "position": 5,
+          "answer": "6",
+          "distractors": [
+            "0",
+            "12"
+          ],
+          "hint": "定義域で平方が0になる位置"
+        },
+        {
+          "position": 6,
+          "answer": "18",
+          "distractors": [
+            "36",
+            "12"
+          ],
+          "hint": "その位置の面積を求める"
+        }
+      ]
+    },
+    {
+      "source": "節末1 (1)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "4",
+          "distractors": [
+            "8",
+            "−4"
+          ],
+          "hint": "外の負号も一次項へ掛ける"
+        },
+        {
+          "position": 2,
+          "answer": "4",
+          "distractors": [
+            "2",
+            "16"
+          ],
+          "hint": "軸からの距離を二乗する"
+        },
+        {
+          "position": 3,
+          "answer": "2と6",
+          "distractors": [
+            "2だけ",
+            "6だけ"
+          ],
+          "hint": "両端の関数値を比べる"
+        },
+        {
+          "position": 4,
+          "answer": "16",
+          "distractors": [
+            "12",
+            "−16"
+          ],
+          "hint": "頂点を代入する"
+        },
+        {
+          "position": 5,
+          "answer": "12",
+          "distractors": [
+            "16",
+            "4"
+          ],
+          "hint": "端点を代入する"
+        }
+      ]
+    },
+    {
+      "source": "節末1 (2)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "2/3",
+          "distractors": [
+            "2",
+            "1/3"
+          ],
+          "hint": "一次項も外へくくる"
+        },
+        {
+          "position": 2,
+          "answer": "1/3",
+          "distractors": [
+            "−1/3",
+            "2/3"
+          ],
+          "hint": "一次係数の半分を平方の中へ入れる"
+        },
+        {
+          "position": 3,
+          "answer": "4/3",
+          "distractors": [
+            "1/3",
+            "2/3"
+          ],
+          "hint": "元の定数と補正を合わせる"
+        },
+        {
+          "position": 4,
+          "answer": "−2",
+          "distractors": [
+            "0",
+            "−1/3"
+          ],
+          "hint": "軸から遠い端を選ぶ"
+        },
+        {
+          "position": 5,
+          "answer": "7",
+          "distractors": [
+            "−1",
+            "−4/3"
+          ],
+          "hint": "左端の値を求める"
+        },
+        {
+          "position": 6,
+          "answer": "−4/3",
+          "distractors": [
+            "−1",
+            "4/3"
+          ],
+          "hint": "頂点の値を求める"
+        }
+      ]
+    },
+    {
+      "source": "節末1 (3)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "3/4",
+          "distractors": [
+            "3/2",
+            "−3/4"
+          ],
+          "hint": "平方を開いて一次項を確認する"
+        },
+        {
+          "position": 2,
+          "answer": "区間の左",
+          "distractors": [
+            "区間の中",
+            "区間の右"
+          ],
+          "hint": "軸と左端の位置を比べる"
+        },
+        {
+          "position": 3,
+          "answer": "1",
+          "distractors": [
+            "0",
+            "3"
+          ],
+          "hint": "定義域の左端を見る"
+        },
+        {
+          "position": 4,
+          "answer": "3",
+          "distractors": [
+            "1",
+            "4"
+          ],
+          "hint": "定義域の右端を見る"
+        },
+        {
+          "position": 5,
+          "answer": "12",
+          "distractors": [
+            "2",
+            "15/8"
+          ],
+          "hint": "区間で増加するので右端を代入"
+        },
+        {
+          "position": 6,
+          "answer": "2",
+          "distractors": [
+            "12",
+            "15/8"
+          ],
+          "hint": "区間で増加するので左端を代入"
+        }
+      ]
+    },
+    {
+      "source": "節末2",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "2",
+          "distractors": [
+            "−2",
+            "3"
+          ],
+          "hint": "頂点のx座標で平方の中は0"
+        },
+        {
+          "position": 2,
+          "answer": "−",
+          "distractors": [
+            "＋"
+          ],
+          "hint": "展開から出る一次項の符号"
+        },
+        {
+          "position": 3,
+          "answer": "1",
+          "distractors": [
+            "−3",
+            "7"
+          ],
+          "hint": "出てきた4に外の−3を加える"
+        },
+        {
+          "position": 4,
+          "answer": "−4",
+          "distractors": [
+            "4",
+            "−2"
+          ],
+          "hint": "元の式の一次係数に対応する"
+        },
+        {
+          "position": 5,
+          "answer": "1",
+          "distractors": [
+            "−3",
+            "4"
+          ],
+          "hint": "元の式の定数項に対応する"
+        }
+      ]
+    },
+    {
+      "source": "節末3",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "1",
+          "distractors": [
+            "−1",
+            "2"
+          ],
+          "hint": "二乗を開いて−2axを確認する"
+        },
+        {
+          "position": 2,
+          "answer": "1",
+          "distractors": [
+            "−1",
+            "2"
+          ],
+          "hint": "上に凸の頂点を使う"
+        },
+        {
+          "position": 3,
+          "answer": "−1",
+          "distractors": [
+            "1",
+            "2"
+          ],
+          "hint": "軸から両端までの距離を比べる"
+        },
+        {
+          "position": 4,
+          "answer": "−",
+          "distractors": [
+            "＋"
+          ],
+          "hint": "頂点では平方項が0になる"
+        },
+        {
+          "position": 5,
+          "answer": "3",
+          "distractors": [
+            "−1",
+            "4"
+          ],
+          "hint": "4aと−aを合わせる"
+        },
+        {
+          "position": 6,
+          "answer": "−8",
+          "distractors": [
+            "8",
+            "2"
+          ],
+          "hint": "第二式から第一式を引く"
+        },
+        {
+          "position": 7,
+          "answer": "−2",
+          "distractors": [
+            "2",
+            "−4"
+          ],
+          "hint": "両辺を4で割る"
+        },
+        {
+          "position": 8,
+          "answer": "3",
+          "distractors": [
+            "5",
+            "7"
+          ],
+          "hint": "第一式に求めたaを代入する"
+        },
+        {
+          "position": 9,
+          "answer": "満たす",
+          "distractors": [
+            "満たさない"
+          ],
+          "hint": "もとのa<0と照合する"
+        }
+      ]
+    },
+    {
+      "source": "節末4",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "1/2",
+          "distractors": [
+            "1",
+            "−1/2"
+          ],
+          "hint": "二乗を開いて一次項2xを確認する"
+        },
+        {
+          "position": 2,
+          "answer": "1/2",
+          "distractors": [
+            "1",
+            "2"
+          ],
+          "hint": "右端が頂点に達する値"
+        },
+        {
+          "position": 3,
+          "answer": "a",
+          "distractors": [
+            "0",
+            "1/2"
+          ],
+          "hint": "頂点が区間外のとき増加する方向"
+        },
+        {
+          "position": 4,
+          "answer": "1/2",
+          "distractors": [
+            "0",
+            "a"
+          ],
+          "hint": "頂点が区間に入ると平方項を0にできる"
+        },
+        {
+          "position": 5,
+          "answer": "−2a²+2a",
+          "distractors": [
+            "2a²+2a",
+            "0"
+          ],
+          "hint": "最大を取るxを元の式へ入れる"
+        },
+        {
+          "position": 6,
+          "answer": "1/2",
+          "distractors": [
+            "0",
+            "1"
+          ],
+          "hint": "頂点の値を読む"
+        },
+        {
+          "position": 7,
+          "answer": "−",
+          "distractors": [
+            "＋"
+          ],
+          "hint": "2aをくくる"
+        },
+        {
+          "position": 8,
+          "answer": "1",
+          "distractors": [
+            "1/2",
+            "2"
+          ],
+          "hint": "両端の値が等しい正のa"
+        },
+        {
+          "position": 9,
+          "answer": "0",
+          "distractors": [
+            "a",
+            "1/2"
+          ],
+          "hint": "1未満で右端の値の符号を確かめる"
+        },
+        {
+          "position": 10,
+          "answer": "0と1",
+          "distractors": [
+            "0だけ",
+            "1だけ"
+          ],
+          "hint": "両端の値が等しい"
+        },
+        {
+          "position": 11,
+          "answer": "a",
+          "distractors": [
+            "0",
+            "1/2"
+          ],
+          "hint": "1より大きいとき右端の値の符号を確かめる"
+        },
+        {
+          "position": 12,
+          "answer": "0",
+          "distractors": [
+            "2a(1−a)",
+            "1/2"
+          ],
+          "hint": "左端を代入する"
+        },
+        {
+          "position": 13,
+          "answer": "0",
+          "distractors": [
+            "1/2",
+            "1"
+          ],
+          "hint": "左右端の関数値を求める"
+        },
+        {
+          "position": 14,
+          "answer": "−2a²+2a",
+          "distractors": [
+            "0",
+            "1/2"
+          ],
+          "hint": "右端を代入する"
+        }
+      ]
+    },
+    {
+      "source": "節末5 (1)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "−",
+          "distractors": [
+            "＋"
+          ],
+          "hint": "二乗を開いた交差項の符号"
+        },
+        {
+          "position": 2,
+          "answer": "a",
+          "distractors": [
+            "−a",
+            "1"
+          ],
+          "hint": "平方を0にする入力"
+        },
+        {
+          "position": 3,
+          "answer": "1",
+          "distractors": [
+            "−1",
+            "a²+1"
+          ],
+          "hint": "頂点に残る定数"
+        }
+      ]
+    },
+    {
+      "source": "節末5 (2)",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "0",
+          "distractors": [
+            "−2",
+            "1"
+          ],
+          "hint": "動く軸が左端に重なる"
+        },
+        {
+          "position": 2,
+          "answer": "2",
+          "distractors": [
+            "0",
+            "1"
+          ],
+          "hint": "動く軸が右端に重なる"
+        },
+        {
+          "position": 3,
+          "answer": "0",
+          "distractors": [
+            "a",
+            "2"
+          ],
+          "hint": "軸が区間より左なら近い端を選ぶ"
+        },
+        {
+          "position": 4,
+          "answer": "a",
+          "distractors": [
+            "−a",
+            "1"
+          ],
+          "hint": "軸が区間に入り平方項を0にできる"
+        },
+        {
+          "position": 5,
+          "answer": "2",
+          "distractors": [
+            "0",
+            "a"
+          ],
+          "hint": "軸が右端以上なら近い端を選ぶ"
+        },
+        {
+          "position": 6,
+          "answer": "a²+1",
+          "distractors": [
+            "a²−1",
+            "1"
+          ],
+          "hint": "左端を代入する"
+        },
+        {
+          "position": 7,
+          "answer": "1",
+          "distractors": [
+            "a²+1",
+            "0"
+          ],
+          "hint": "軸の値を入れる"
+        },
+        {
+          "position": 8,
+          "answer": "a²−4a+5",
+          "distractors": [
+            "a²+4a+5",
+            "a²−4a+4"
+          ],
+          "hint": "右端を入れ外の定数も加える"
+        }
+      ]
+    },
+    {
+      "source": "節末6",
+      "decisions": [
+        {
+          "position": 1,
+          "answer": "2",
+          "distractors": [
+            "1",
+            "5"
+          ],
+          "hint": "Pの1秒に進む距離"
+        },
+        {
+          "position": 2,
+          "answer": "t",
+          "distractors": [
+            "2t",
+            "5−t"
+          ],
+          "hint": "Qの1秒に進む距離"
+        },
+        {
+          "position": 3,
+          "answer": "5",
+          "distractors": [
+            "4",
+            "10"
+          ],
+          "hint": "距離と速さから両点の到着時刻を出す"
+        },
+        {
+          "position": 4,
+          "answer": "＋",
+          "distractors": [
+            "−"
+          ],
+          "hint": "直角を挟む辺の二乗を足す"
+        },
+        {
+          "position": 5,
+          "answer": "5",
+          "distractors": [
+            "3",
+            "4"
+          ],
+          "hint": "二次の係数を加える"
+        },
+        {
+          "position": 6,
+          "answer": "4",
+          "distractors": [
+            "−4",
+            "8"
+          ],
+          "hint": "二乗を開いて一次項を確認する"
+        },
+        {
+          "position": 7,
+          "answer": "4",
+          "distractors": [
+            "0",
+            "5"
+          ],
+          "hint": "平方を0にする定義域内の時刻"
+        },
+        {
+          "position": 8,
+          "answer": "20",
+          "distractors": [
+            "4",
+            "100"
+          ],
+          "hint": "求めた時刻を距離の二乗の式に入れる"
+        },
+        {
+          "position": 9,
+          "answer": "2√5",
+          "distractors": [
+            "20",
+            "4"
+          ],
+          "hint": "距離なので非負の平方根を取る"
+        }
+      ]
+    }
+  ]
+}

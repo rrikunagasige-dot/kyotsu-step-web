@@ -1,6 +1,7 @@
 import { acuteTrigA1ChapterId, acuteTrigA1UnitId } from './geometry/acuteTrigA1Lesson'
 import { acuteTrigA4A5UnitId } from './geometry/acuteTrigA4A5Lesson'
 import { acuteTrigA2A3UnitId } from './geometry/acuteTrigA2A3Lesson'
+import { quadraticExtremaUnitIds } from './quadratic/quadraticExtrema'
 
 export type MathTextbookPracticeLink = {
   topicId: string
@@ -60,6 +61,12 @@ export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
     availability: 'partial', publishedLabel: { ja: '関数の見方', zh: '理解函数' },
     flow: { ja: '関数の値 → 式全体の代入 → 定義域と値域', zh: '函数值 → 整体代入 → 定义域与值域' },
     practiceLinks: [], unitIds: ['math-quadratic-qf01'], learnerHeadings: [],
+  },
+  {
+    id: 'quadratic-functions-extrema', chapterId: 'math-ch02-functions',
+    label: { ja: '2次関数の最大・最小', zh: '二次函数的最大值与最小值' },
+    flow: { ja: 'グラフと定義域から最大・最小を考える', zh: '根据图像与定义域求最大值和最小值' },
+    practiceLinks: [], unitIds: quadraticExtremaUnitIds, learnerHeadings: ['2次関数の最大・最小', '最大・最小の応用', '節末問題'],
   },
   {
     id: 'numbers-polynomials',
@@ -300,13 +307,7 @@ export function mathTextbookTopicForUnit(unitId: string) {
 }
 
 
-export const mathTextbookEntryTopics: readonly MathTextbookTopicCatalogEntry[] = mathTextbookTopics.flatMap(topic => topic.id === 'quadratic-functions-foundation' ? [topic,
-  {
-    id: 'quadratic-functions-extrema', chapterId: 'math-ch02-functions',
-    label: { ja: '2次関数の最大・最小', zh: '二次函数的最大值与最小值' },
-    flow: { ja: 'グラフと定義域から最大・最小を考える', zh: '根据图像与定义域求最大值和最小值' },
-    availability: 'planned', practiceLinks: [], unitIds: [], learnerHeadings: [],
-  },
+export const mathTextbookEntryTopics: readonly MathTextbookTopicCatalogEntry[] = mathTextbookTopics.flatMap(topic => topic.id === 'quadratic-functions-extrema' ? [topic,
   {
     id: 'quadratic-functions-equations-inequalities', chapterId: 'math-ch02-functions',
     label: { ja: '2次関数と方程式・不等式', zh: '二次函数与方程、不等式' },

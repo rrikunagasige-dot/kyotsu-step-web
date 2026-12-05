@@ -1,0 +1,43 @@
+name: Quadratic extrema candidate
+
+on:
+  push:
+    branches:
+      - work/quadratic-extrema-preflight-20261205
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    env:
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Test the math catalog, saved records and textbook behavior
+        run: pnpm exec vitest run src/data/textbook/math src/domain/textbook.test.ts src/domain/textbookSchema.test.ts src/repositories
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify all decisions and figures at four widths
+        run: node tools/release/qf2-extrema-browser.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadratic-extrema-browser-evidence
+          path: qf2-evidence/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadratic-extrema-release-payload
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error

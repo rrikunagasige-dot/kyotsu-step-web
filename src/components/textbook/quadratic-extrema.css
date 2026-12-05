@@ -1,0 +1,87 @@
+.extrema-flow {
+  min-width: 0;
+  line-height: 1.8;
+  font-size: 18px;
+}
+
+.extrema-flow .math-textbook-stage,
+.extrema-equation,
+.extrema-decision,
+.extrema-choice-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.extrema-flow h2 {
+  font-size: 1.2em;
+  margin: 0 0 10px;
+  scroll-margin-block-start: 105px;
+}
+
+.extrema-decision { margin-block: 16px; }
+.extrema-decision > p { margin-block: 0 8px; }
+.extrema-decision > p .typeset-inline-math { font-size: 18px; }
+.extrema-decision > p .typeset-inline-math .katex { font-size: 1em; }
+.extrema-equation { margin-block: 6px; }
+.extrema-flow .extrema-slot {
+  box-sizing: border-box;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  margin-inline: 2px;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: 1rem;
+  padding: 4px 6px;
+}
+
+.extrema-flow :is(.extrema-slot,.reading-choice-option):focus-visible { outline-offset: -3px; }
+.extrema-flow .extrema-answer { display: inline-block; margin-inline: 2px; }
+.extrema-flow .extrema-choice-panel { margin-block: 8px; }
+.extrema-flow .extrema-options { display: grid; gap: 8px; }
+.extrema-flow .reading-choice-option {
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 44px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 8px 12px;
+  white-space: normal;
+  text-align: start;
+}
+
+.extrema-flow .reading-choice-option > strong {
+  min-inline-size: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.extrema-flow .reading-choice-option[aria-invalid="true"] {
+  border-color: #9b2c2c;
+  border-style: double;
+}
+
+.extrema-flow .reading-choice-hint p { margin: 0; }
+.extrema-result { margin-block: 16px; padding-block: 8px; border-top: 1px solid #c5cdd2; }
+.extrema-history { margin-block: 0 12px; }
+.extrema-history summary { cursor: pointer; }
+.extrema-history-entry { margin-block: 12px; padding: 8px 12px; border-inline-start: 2px solid #678398; }
+.extrema-history-entry p { margin-block: 4px; }
+.extrema-history-entry h3 { margin: 0; font-size: 1em; }
+.extrema-history-entry details { margin-block: 4px; }
+
+.extrema-figure { width: min(100%, 410px); margin: 12px auto; }
+.extrema-figure svg { display: block; width: 100%; height: auto; background: #fff; }
+.extrema-figure figcaption { text-align: center; font-size: .88em; }
+.extrema-plot text { fill: #162c3c; font-size: 14px; }
+.extrema-domain, .extrema-diagram-fill { fill: #e8f0f4; }
+.extrema-axes { fill: none; stroke: #415365; stroke-width: 1.3; }
+.extrema-axis-guide { fill: none; stroke: #62798b; stroke-dasharray: 5 4; stroke-width: 1.5; }
+.extrema-curve { fill: none; stroke: #123f64; stroke-width: 2.6; }
+.extrema-curve--outside { stroke: #62798b; stroke-width: 1.6; stroke-dasharray: 5 4; }
+.extrema-dot { fill: #123f64; stroke: #123f64; stroke-width: 1.5; }
+.extrema-dot--open { fill: #fff; }
+
+@media (max-width: 390px) {
+  .extrema-flow > .math-textbook-stage { padding-inline: 10px; }
+  .extrema-flow .extrema-choice-panel { padding-inline: 6px; }
+}

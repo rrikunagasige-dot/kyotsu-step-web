@@ -1,5 +1,6 @@
 import { builtInTextbookUnits } from '../data/textbookUnits'
 import { mathNumbersReviewUnitIds } from '../data/textbook/math/mathCatalog'
+import { quadraticExtremaUnitIds } from '../data/textbook/math/quadratic/quadraticExtrema'
 import type { TextbookUnit } from '../domain/textbookSchema'
 
 export interface TextbookRepository {
@@ -14,7 +15,7 @@ class StaticTextbookRepository implements TextbookRepository {
   }
 
   async listLearningSetup() {
-    const reviewVisible = new Set(mathNumbersReviewUnitIds)
+    const reviewVisible = new Set([...mathNumbersReviewUnitIds, ...quadraticExtremaUnitIds])
     return builtInTextbookUnits.filter((unit) =>
       unit.status === 'published' ||
       (unit.status === 'review' && reviewVisible.has(unit.unitId)),

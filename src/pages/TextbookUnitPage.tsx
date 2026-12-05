@@ -9,6 +9,8 @@ import * as n11LessonModule from '../data/textbook/math/numbers/n11Lesson'
 import { ne02Presentation } from '../data/textbook/math/numbers/ne02Lesson'
 import { n10Presentation } from '../data/textbook/math/numbers/n10Lesson'
 import { GuidedMathReadingFlow } from '../components/textbook/GuidedMathReadingFlow'
+import { QuadraticExtremaReadingFlow } from '../components/textbook/QuadraticExtremaReadingFlow'
+import { quadraticExtremaProblemsByUnit } from '../data/textbook/math/quadratic/quadraticExtrema'
 import { AcuteTrigA1ReadingFlow } from '../components/textbook/AcuteTrigA1ReadingFlow'
 import { acuteTrigA1UnitId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
 import { AcuteTrigA4A5ReadingFlow } from '../components/textbook/AcuteTrigA4A5ReadingFlow'
@@ -234,6 +236,7 @@ function readingLayoutProfile(unit: TextbookUnit, stageId: string): ReadingLayou
 }
 
 export function TextbookReadingFlow(props: ReadingFlowProps) {
+  if (quadraticExtremaProblemsByUnit.has(props.unit.unitId)) return <QuadraticExtremaReadingFlow {...props} />
   if (props.unit.unitId === 'math-quadratic-qf01' && [3, 4, 5].includes(props.unit.revision)) return <GuidedMathReadingFlow key={props.unit.unitId + ':r' + props.unit.revision} {...props} presentation={qf01Revision3GuidedPresentation} readingPresentation={qf01ReadingPresentation} storageScope={'qf01-v' + props.unit.revision} />
   if (props.unit.unitId === 'math-quadratic-qf01' && (props.unit.revision === 1 || props.unit.revision === 2)) return <GuidedMathReadingFlow key={props.unit.unitId + ':r' + props.unit.revision} {...props} presentation={props.unit.revision === 2 ? qf01Revision2GuidedPresentation : qf01GuidedPresentation} transformationPresentation={props.unit.revision === 2 ? qf01TransformationPresentation : qf01PilotTransformationPresentation} storageScope={props.unit.revision === 2 ? 'qf01-v2' : 'qf01-v1'} />
   return props.unit.unitId === 'math-numbers-expressions-n07' && props.unit.revision === 4
@@ -1100,7 +1103,7 @@ function ActiveTextbookUnitPage() {
                 {qf01Revised ? 'まとめや前の段階の説明を読み直せます。' : qf01Revision2 ? text('公開中の解答の記録です。説明は前の段階から読み直せます。', '这是已公开内容的答题记录。可以从前面的阶段重读说明。') : unit.subject === 'math-1a'
                   ? unit.unitId === 'math-sets'
                     ? text('集合の表し方から、共通部分・和集合・部分集合・補集合・ド・モルガンの法則・数直線まで確認しました。', '已经学习了集合的表示、交集与并集、子集、补集、德摩根定律，以及数轴上的集合。')
-                    : unit.chapter?.chapterId === 'math-a-ch01-counting' && nextMathUnitId
+                    : nextMathUnitId && (unit.chapter?.chapterId === 'math-a-ch01-counting' || quadraticExtremaProblemsByUnit.has(unit.unitId))
                       ? text('この教材の内容を最後まで確認しました。「次へ」で次の教材を開けます。', '已经完成本教材。点击“继续”打开下一项学习内容。')
                       : text('この教材の内容を最後まで確認しました。学習設定へ戻ると、次に学ぶ内容を選べます。', '已经完成本教材。返回学习设置后可以选择下一项学习内容。')
                   : nextChapter1Unit

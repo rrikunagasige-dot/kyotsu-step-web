@@ -1,0 +1,262 @@
+{
+  "mapping": [
+    {
+      "id": "qf01-n01-answer",
+      "answer": "4×2"
+    },
+    {
+      "id": "qf01-r5-n01-product-value-answer",
+      "answer": "8"
+    },
+    {
+      "id": "qf01-n02-answer",
+      "answer": "2"
+    },
+    {
+      "id": "qf01-r4-n03-negative-input-answer",
+      "answer": "-1"
+    },
+    {
+      "id": "qf01-r5-n03-negative-product-sign-answer",
+      "answer": "-"
+    },
+    {
+      "id": "qf01-n04-answer",
+      "answer": "−10"
+    },
+    {
+      "id": "qf01-r3-n04-value-meaning-answer",
+      "answer": "入力−1に対応する出力"
+    },
+    {
+      "id": "qf01-r4-n05-expression-input-answer",
+      "answer": "a-1"
+    },
+    {
+      "id": "qf01-r3-n05-parenthesis-reason-answer",
+      "answer": "入力全体に4を掛けることを表すため"
+    },
+    {
+      "id": "qf01-r4-n06-distribution-first-factor-answer",
+      "answer": "a"
+    },
+    {
+      "id": "qf01-r4-n06-distribution-product-sign-answer",
+      "answer": "-"
+    },
+    {
+      "id": "qf01-r5-n06-negative-product-magnitude-answer",
+      "answer": "4"
+    },
+    {
+      "id": "qf01-r4-n07-combine-constants-answer",
+      "answer": "10"
+    },
+    {
+      "id": "qf01-r4-n08-square-negative-input-answer",
+      "answer": "-1"
+    },
+    {
+      "id": "qf01-r5-n08-square-second-factor-answer",
+      "answer": "-1"
+    },
+    {
+      "id": "qf01-r4-n08-negative-square-product-answer",
+      "answer": "1"
+    },
+    {
+      "id": "qf01-n09-answer",
+      "answer": "0"
+    },
+    {
+      "id": "qf01-r5-n10-square-exponent-answer",
+      "answer": "2"
+    },
+    {
+      "id": "qf01-r3-n10-square-value-answer",
+      "answer": "4"
+    },
+    {
+      "id": "qf01-n10-answer",
+      "answer": "3"
+    },
+    {
+      "id": "qf01-r4-n11-square-expression-input-answer",
+      "answer": "a-1"
+    },
+    {
+      "id": "qf01-r4-n12a-second-distribution-factor-answer",
+      "answer": "-1"
+    },
+    {
+      "id": "qf01-r5-n12b-square-exponent-answer",
+      "answer": "2"
+    },
+    {
+      "id": "qf01-r4-n12b-linear-product-sign-answer",
+      "answer": "-"
+    },
+    {
+      "id": "qf01-r5-n12c-negative-linear-operand-answer",
+      "answer": "a"
+    },
+    {
+      "id": "qf01-r4-n12c-constant-product-sign-answer",
+      "answer": "+"
+    },
+    {
+      "id": "qf01-r3-n12c-constant-product-answer",
+      "answer": "括弧の外の−1と、括弧の中の−1との積"
+    },
+    {
+      "id": "qf01-n12-answer",
+      "answer": "−2"
+    },
+    {
+      "id": "qf01-r4-n13-final-constant-answer",
+      "answer": "0"
+    },
+    {
+      "id": "qf01-r3-n14-boundary-answer",
+      "answer": "四辺すべての長さ"
+    },
+    {
+      "id": "qf01-r5-n14-perimeter-x-coefficient-answer",
+      "answer": "2"
+    },
+    {
+      "id": "qf01-r4-n14-perimeter-given-answer",
+      "answer": "40"
+    },
+    {
+      "id": "qf01-r5-n15-common-divisor-answer",
+      "answer": "2"
+    },
+    {
+      "id": "qf01-r4-n15-divided-perimeter-answer",
+      "answer": "20"
+    },
+    {
+      "id": "qf01-r3-n16-target-answer",
+      "answer": "y"
+    },
+    {
+      "id": "qf01-r5-n16-subtract-x-sign-answer",
+      "answer": "-"
+    },
+    {
+      "id": "qf01-r5-n16-remaining-x-answer",
+      "answer": "x"
+    },
+    {
+      "id": "qf01-n17-answer",
+      "answer": "x>0かつy>0"
+    },
+    {
+      "id": "qf01-r5-n18-add-x-answer",
+      "answer": "x"
+    },
+    {
+      "id": "qf01-r4-n18-reverse-reading-relation-answer",
+      "answer": "<"
+    },
+    {
+      "id": "qf01-n19-answer",
+      "answer": "0<x<20"
+    },
+    {
+      "id": "qf01-r5-n19-zero-height-answer",
+      "answer": "0"
+    },
+    {
+      "id": "qf01-r5-n19-zero-width-answer",
+      "answer": "0"
+    },
+    {
+      "id": "qf01-r5-n21-upper-bound-relation-answer",
+      "answer": "<"
+    },
+    {
+      "id": "qf01-n22-answer",
+      "answer": "0<y<20"
+    },
+    {
+      "id": "qf01-r5-n22-remove-negative-x-sign-answer",
+      "answer": "+"
+    },
+    {
+      "id": "qf01-r5-n22-subtract-y-answer",
+      "answer": "y"
+    },
+    {
+      "id": "qf01-r5-n22-inverse-return-sign-answer",
+      "answer": "+"
+    }
+  ],
+  "mathPrompts": [
+    [
+      "qf2-q16-7",
+      "その端を代入した式4+4+b=4を解きます。"
+    ],
+    [
+      "qf2-q17-2",
+      "0<a<2では、軸に最も近い区間内の入力を選びます。"
+    ],
+    [
+      "qf2-q17-3",
+      "a=2で右端と軸の位置は一致しますか。"
+    ],
+    [
+      "qf2-q17-4",
+      "a>2では最小になる入力を選びます。"
+    ],
+    [
+      "qf2-s4-3",
+      "0<a<1/2では、最大を取る入力を求めます。"
+    ],
+    [
+      "qf2-s4-5",
+      "0<a<1/2の最大値を、aを含む式で求めます。"
+    ],
+    [
+      "qf2-s4-9",
+      "0<a<1で最小を取る入力を選びます。"
+    ],
+    [
+      "qf2-s4-10",
+      "a=1で最小を取る入力をすべて選びます。"
+    ],
+    [
+      "qf2-s4-11",
+      "a>1で最小を取る入力を求めます。"
+    ],
+    [
+      "qf2-s4-12",
+      "0<a<1での最小値を求めます。"
+    ],
+    [
+      "qf2-s4-13",
+      "a=1での最小値を求めます。"
+    ],
+    [
+      "qf2-s4-14",
+      "a>1での最小値をaを含む式で求めます。"
+    ],
+    [
+      "qf2-s5-2-3",
+      "a<0で最小を取る入力を求めます。"
+    ],
+    [
+      "qf2-s5-2-4",
+      "0≤a<2で最小を取る入力をaを残して求めます。"
+    ],
+    [
+      "qf2-s5-2-6",
+      "a<0の最小値をaを使って求めます。"
+    ],
+    [
+      "qf2-s5-2-7",
+      "0≤a<2の最小値を求めます。"
+    ]
+  ]
+}

@@ -66,9 +66,31 @@
 }
 
 .extrema-problem-statement > .reading-paragraph { margin: 0; }
+.extrema-example-heading {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  margin: 0;
+  font-size: .95rem;
+}
+.extrema-example-badge {
+  width: fit-content;
+  font-size: .8rem;
+  font-weight: 400;
+  line-height: 1.4;
+  padding: .15rem .45rem;
+  border: 1px solid #b7c4cc;
+  border-radius: .15rem;
+  white-space: nowrap;
+}
 .extrema-flow .numbered-equation-label { font-size: 18px; }
 .extrema-flow .numbered-equation--below { padding-block-end: calc(1.5rem + 8px); }
 .extrema-flow .numbered-equation--below > .numbered-equation-label { margin-block-start: 6px; }
+@media (max-width: 430px) {
+  .extrema-flow[data-quadratic-equations] .numbered-equation-body {
+    padding-inline-end: 3.3rem;
+  }
+}
 .extrema-flow :is(.extrema-body, .extrema-recording) > * + [data-extrema-spacing="purpose"] {
   margin-block-start: calc(var(--extrema-purpose-spacing) - var(--extrema-spacing));
 }

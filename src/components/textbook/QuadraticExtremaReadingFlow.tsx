@@ -220,11 +220,18 @@ function Supplement({ rows, id, unitId, layout, stackedFraction }: {
   })
 }
 
-function ProblemStatement({ problem, unitId, layout }: { problem: Problem; unitId: string; layout: EquationLayout }) {
+function ProblemStatement({ problem, unitId, layout, equations = false }: {
+  problem: Problem; unitId: string; layout: EquationLayout; equations?: boolean
+}) {
   const exercise = problem.label.startsWith('節末')
   const label = exercise ? problem.label.replace(/^節末/u, '節末問題 ') : '例題 ' + problem.label
   return <div className="extrema-problem-statement" data-testid={'qf2-problem-statement-' + problem.id}>
-    <p className={`reading-role-marker reading-role-marker--${exercise ? 'check' : 'example'}`} data-testid="qf2-problem-label">{label}</p>
+    {equations && !exercise
+      ? <p className="extrema-example-heading" data-testid="qf2-problem-label">
+        <span className="reading-role-marker reading-role-marker--example extrema-example-badge">例題</span>
+        {' '}{problem.label}
+      </p>
+      : <p className={`reading-role-marker reading-role-marker--${exercise ? 'check' : 'example'}`} data-testid="qf2-problem-label">{label}</p>}
     <p className="reading-paragraph"><InlineCopy value={problem.question} id={problem.id + '-question'} unitId={unitId} stackedFraction={problem.reviewProse} /></p>
     {problem.given && <Formula expression={problem.given} id={problem.id + '-given'} unitId={unitId} layout={layout} />}
   </div>
@@ -325,7 +332,10 @@ export function QuadraticExtremaReadingFlow({ unit, section, progress, onSummary
       const target = stage && find(stage)
       if (!target) return
       if (focus) target.focus({ preventScroll: true })
-      reveal(target, header.current, context)
+      const decision = guidedProblems && target.matches('.extrema-slot')
+        ? target.closest<HTMLElement>('.extrema-decision')
+        : null
+      reveal(target, header.current, context ?? decision)
     })
   }
 
@@ -361,7 +371,8 @@ export function QuadraticExtremaReadingFlow({ unit, section, progress, onSummary
       ? <span className="extrema-answer" data-testid={'resolved-' + id}>{displayChoice(chosen, id)}</span>
       : editable ? <button type="button" className="extrema-slot reading-inline-blank" data-testid={'textbook-item-' + id}
         aria-label={item.prompt} aria-expanded={activeId === id} aria-controls={activeId === id ? id + '-choices' : undefined}
-        onFocus={event => reveal(event.currentTarget, header.current)}
+        onFocus={event => reveal(event.currentTarget, header.current,
+          guidedProblems ? event.currentTarget.closest<HTMLElement>('.extrema-decision') : undefined)}
         onClick={event => {
           const opening = activeId !== id
           const slot = event.currentTarget
@@ -370,7 +381,7 @@ export function QuadraticExtremaReadingFlow({ unit, section, progress, onSummary
             const panel = opening ? stage.querySelector<HTMLElement>('[data-testid="inline-choice-panel-' + id + '"]') : null
             const bounds = viewportLimits(header.current)
             return panel && panel.getBoundingClientRect().bottom - slot.getBoundingClientRect().top <= bounds.bottom - bounds.top ? panel : slot
-          }, false, slot)
+          }, false, guidedProblems ? slot.closest<HTMLElement>('.extrema-decision') ?? slot : slot)
         }}>選択</button>
         : <span className="extrema-unanswered">未回答</span>
 
@@ -453,7 +464,7 @@ export function QuadraticExtremaReadingFlow({ unit, section, progress, onSummary
           {mode === 'archive' && archiveRevision === 1 ? <>
             <p className="reading-paragraph"><InlineCopy value={p.question} id={mode + '-' + p.id + '-question'} unitId={unit.unitId} /></p>
             {p.given && <Formula expression={p.given} id={p.id + '-given'} unitId={unit.unitId} layout={layout} />}
-          </> : <ProblemStatement problem={p} unitId={unit.unitId} layout={layout} />}
+          </> : <ProblemStatement problem={p} unitId={unit.unitId} layout={layout} equations={Boolean(guidedProblems)} />}
           <FigureSet problem={p} unitId={unit.unitId} completed={isComplete ? oldCompleted(p.decisions) : known} complete={isComplete}
             resolvedIds={reviewedIds} placement={p.reviewProse ? 'setup' : undefined} />
           {visible.map((decision, position) => <Fragment key={decision.item.id}>
@@ -477,7 +488,13 @@ export function QuadraticExtremaReadingFlow({ unit, section, progress, onSummary
   const comparisonGate = comparisonAfter[problem.id]
   let previousSteps = 0
 
-  return <div className="textbook-reading-flow extrema-flow" ref={root} data-testid="textbook-reading-flow" data-typeset-theme="true" data-quadratic-extrema="1">
+  return <div className="textbook-reading-flow extrema-flow" ref={root} data-testid="textbook-reading-flow"
+    data-typeset-theme="true" data-quadratic-extrema="1" data-quadratic-equations={guidedProblems ? '' : undefined}>
+    {guidedProblems && typeof progress?.previousRevisionCompletedAt === 'number' &&
+      Number.isFinite(progress.previousRevisionCompletedAt) && Math.abs(progress.previousRevisionCompletedAt) <= 8.64e15 &&
+      <p data-testid="qf3-previous-completion">
+        旧版の完了日 {new Intl.DateTimeFormat('ja-JP').format(progress.previousRevisionCompletedAt)}
+      </p>}
     {archive && <HistoryDetails label="第1版の学習記録" testId="qf2-revision1-history" renderContents={() => <>
       {typeof archive.completedAt === 'number' && Number.isFinite(archive.completedAt) && Math.abs(archive.completedAt) <= 8.64e15 &&
         <p>第1版の完了日 {new Intl.DateTimeFormat('ja-JP').format(archive.completedAt)}</p>}
@@ -544,8 +561,12 @@ export function QuadraticExtremaReadingFlow({ unit, section, progress, onSummary
         </ReadingStageFrame>
       </section> : <section className="math-textbook-stage math-textbook-stage--current" data-testid={'math-textbook-stage-' + problem.id}>
         <ReadingStageFrame
-          header={<div className="math-textbook-stage-active-title"><h2 tabIndex={-1}>{problem.title}</h2></div>}
-          prelude={<ProblemStatement problem={problem} unitId={unit.unitId} layout={layout} />}
+          header={guidedProblems
+            ? <ProblemStatement problem={problem} unitId={unit.unitId} layout={layout} equations />
+            : <div className="math-textbook-stage-active-title"><h2 tabIndex={-1}>{problem.title}</h2></div>}
+          prelude={guidedProblems
+            ? <div className="math-textbook-stage-active-title"><h2 tabIndex={-1}>{problem.title}</h2></div>
+            : <ProblemStatement problem={problem} unitId={unit.unitId} layout={layout} />}
           references={(!comparisonGate || completed < comparisonGate) &&
             <FigureSet problem={problem} unitId={unit.unitId} completed={completed} complete={complete}
               intervalOnly={Boolean(comparisonGate)} resolvedIds={resolvedIds} placement={problem.reviewProse ? 'setup' : undefined} />}

@@ -2,25 +2,45 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
-import { join, relative } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
 import { createServer } from 'vite'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
-const dist = join(root, 'dist')
-const evidenceDir = join(root, 'qf3-evidence')
+const localBase = process.env.QF3_LOCAL_BASE
+const dist = localBase && process.env.QF3_LOCAL_DIST ? resolve(root, process.env.QF3_LOCAL_DIST) : join(root, 'dist')
+const evidenceDir = localBase && process.env.QF3_LOCAL_EVIDENCE ? resolve(root, process.env.QF3_LOCAL_EVIDENCE) : join(root, 'qf3-evidence')
 const imagesDir = join(evidenceDir, 'images')
 await mkdir(imagesDir, { recursive: true })
 const port = process.env.QF3_QA_PORT ?? '4506'
-const origin = 'http://127.0.0.1:' + port + '/kyotsu-step-web/'
+if (localBase) {
+  assert(!process.env.GITHUB_ACTIONS, 'CIはコミットをチェックアウトして実行します')
+  assert.match(localBase, /^[a-f0-9]{40}$/)
+}
+const origin = localBase ? 'http://qf3-preview.test/kyotsu-step-web/' : 'http://127.0.0.1:' + port + '/kyotsu-step-web/'
 const widths = [320, 390, 430, 1440]
 const storageKey = 'kyotsu-step-gate3-math-20261023'
 const referenceFactors = ['qf3-reference-1-factor', 'qf3-reference-2-factor']
 const entry = await readFile(join(dist, 'index.html'), 'utf8')
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
-const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+const revision = localBase ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
 if (process.env.GITHUB_SHA) assert.equal(revision, process.env.GITHUB_SHA)
+
+async function installLocalArtifact(context) {
+  if (!localBase) return
+  const prefix = new URL(origin).pathname
+  await context.route(origin + '**', async route => {
+    const pathname = decodeURIComponent(new URL(route.request().url()).pathname)
+    const path = resolve(dist, pathname.slice(prefix.length) || 'index.html')
+    if (!path.startsWith(dist + sep)) return route.abort()
+    try {
+      await route.fulfill({ path })
+    } catch {
+      await route.fulfill({ status: 404 })
+    }
+  })
+}
 
 const server = await createServer({
   root, server: { middlewareMode: true }, appType: 'custom',
@@ -206,6 +226,7 @@ async function verifyResumedFactor(browser, width, unit, factor, saved) {
   assert(saved, factor + ' 途中の保存がない')
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'ja-JP' })
   try {
+    await installLocalArtifact(context)
     await context.addInitScript(installEquationAlignmentCheck)
     await context.addInitScript(({ storageKey, saved }) => {
       if (!localStorage.getItem(storageKey)) localStorage.setItem(storageKey, saved)
@@ -248,6 +269,7 @@ async function captureStage(stage, width, unit, problem, state) {
 async function verifyWidth(browser, width) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'ja-JP' })
   try {
+    await installLocalArtifact(context)
     await context.addInitScript(installEquationAlignmentCheck)
     await context.addInitScript(({ storageKey, savedExtrema }) => {
       if (!localStorage.getItem(storageKey)) {
@@ -323,7 +345,7 @@ async function verifyWidth(browser, width) {
     )
     for (const [unit, progress] of Object.entries(savedExtrema)) assert.deepEqual(restored[unit], progress)
     assert.deepEqual(errors, [])
-    assert.equal(outcomes.reduce((total, outcome) => total + outcome.count, 0), 236)
+    assert.equal(outcomes.reduce((total, outcome) => total + outcome.count, 0), 240)
     assert.equal(captures.length, 112)
     return { width, outcomes, captures }
   } finally {
@@ -332,13 +354,13 @@ async function verifyWidth(browser, width) {
 }
 
 const vite = fileURLToPath(new URL('./bin/vite.js', import.meta.resolve('vite/package.json')))
-const preview = spawn(process.execPath, [vite, 'preview', '--host', '127.0.0.1', '--port', port, '--strictPort'], {
+const preview = localBase ? undefined : spawn(process.execPath, [vite, 'preview', '--host', '127.0.0.1', '--port', port, '--strictPort'], {
   cwd: root, stdio: ['ignore', 'inherit', 'inherit'],
 })
 let browser
 try {
-  let ready = false
-  for (let attempt = 0; attempt < 80; attempt++) {
+  let ready = Boolean(localBase)
+  for (let attempt = 0; preview && attempt < 80; attempt++) {
     if (preview.exitCode !== null) break
     const response = await fetch(origin).catch(() => null)
     if (response?.ok && await response.text() === entry) {
@@ -349,7 +371,10 @@ try {
   }
   assert(ready, '確認版の入口がビルドと一致しません')
   browser = await chromium.launch({ executablePath: process.env.QF3_CHROMIUM })
-  const runs = await Promise.allSettled(widths.map(width => verifyWidth(browser, width)))
+  const runs = await Promise.allSettled(widths.map(width => verifyWidth(browser, width).catch(error => {
+    console.error(width + 'px ' + error.message)
+    throw error
+  })))
   for (const result of runs) {
     if (result.status === 'rejected') throw result.reason
   }
@@ -369,5 +394,5 @@ try {
   }, null, 2) + '\n')
 } finally {
   await browser?.close()
-  preview.kill()
+  preview?.kill()
 }

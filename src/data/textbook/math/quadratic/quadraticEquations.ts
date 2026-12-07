@@ -10,11 +10,11 @@ export const quadraticEquationUnitIds = [
 ] as const
 
 const units = [
-  { title: '2次方程式', pages: [66, 67, 68, 69, 70, 71], role: 'concept' },
-  { title: '2次関数のグラフと x 軸の共有点', pages: [72, 73], role: 'concept' },
-  { title: '2次不等式とその解', pages: [75, 76, 77, 78, 79], role: 'concept' },
-  { title: '節末問題', pages: [80], role: 'review' },
-  { title: '参考 放物線と直線の共有点', pages: [74], role: 'concept' },
+  { title: '2次方程式', pages: [66, 67, 68, 69, 70, 71], role: 'concept', revision: 2 },
+  { title: '2次関数のグラフと x 軸の共有点', pages: [72, 73], role: 'concept', revision: 1 },
+  { title: '2次不等式とその解', pages: [75, 76, 77, 78, 79], role: 'concept', revision: 2 },
+  { title: '節末問題', pages: [80], role: 'review', revision: 2 },
+  { title: '参考 放物線と直線の共有点', pages: [74], role: 'concept', revision: 1 },
 ] as const
 
 function decision(problemId: string, title: string, step: EquationStep, scaffoldLevel: TextbookItem['scaffoldLevel']) {
@@ -42,13 +42,13 @@ function toProblem(problem: (typeof quadraticEquationProblems)[number], problemI
       problemIndex === 0 && stepIndex === 0 ? 'strong' : 'medium')), reviewProse: true }
 }
 
-export const quadraticEquationUnits = validateTextbookUnits(units.flatMap(({title, pages, role}, i) => {
+export const quadraticEquationUnits = validateTextbookUnits(units.flatMap(({title, pages, role, revision}, i) => {
   const unitId = quadraticEquationUnitIds[i]
   const problems = quadraticEquationProblems.filter(problem => problem.unit === i).map(toProblem)
   if (problems.length === 0) return []
   quadraticEquationProblemsByUnit.set(unitId, problems)
   return [{
-    schemaVersion: '1.1', unitId, revision: 1, status: 'review', subject: 'math-1a', title,
+    schemaVersion: '1.1', unitId, revision, status: 'review', subject: 'math-1a', title,
     chapter: {chapterId: 'math-ch02-functions', chapterNumber: '2', chapterTitle: '2次関数',
       unitCode: '2QF03-' + (i+1), orderInChapter: 6+i, sourcePages: [...pages]},
     source: {type: 'reference', label: '啓林館 深進数学Ⅰ 第2章 第3節',

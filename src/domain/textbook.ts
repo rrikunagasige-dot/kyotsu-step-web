@@ -604,6 +604,19 @@ export function effectiveTextbookProgress(unit: TextbookUnit, progress: Textbook
   // N09/N10 constructor revisions are migrated only by the source-bound Store bridge.
   if (unit.constructionLessonVersion === 'n0910/1') return progress.unitId === unit.unitId && progress.unitRevision === unit.revision ? progress : undefined
   if (progress.unitRevision === unit.revision) return progress
+  if (unit.revision === 2 && progress.unitRevision === 1 && progress.unitId === unit.unitId &&
+    (unit.unitId === 'math-quadratic-equations' || unit.unitId === 'math-quadratic-inequalities' ||
+      unit.unitId === 'math-quadratic-equations-review')) {
+    const { archivedRevisions, completedAt, ...previous } = progress
+    return {
+      ...previous,
+      unitRevision: 2,
+      migratedFromRevision: 1,
+      answers: { ...previous.answers },
+      archivedRevisions: { ...archivedRevisions, '1': { ...previous, completedAt } },
+      ...(completedAt !== undefined ? { previousRevisionCompletedAt: completedAt } : {}),
+    }
+  }
   // W048: use the real prior unit and prior migrations before adding new decisions.
   const w048Legacy = unit.unitId === 'math-numbers-expressions-n13' && unit.revision === 5
     ? (w048N13Module as unknown as { mathNumbersN13LegacyUnit?: TextbookUnit }).mathNumbersN13LegacyUnit ?? w048N13Module.mathNumbersN13Unit

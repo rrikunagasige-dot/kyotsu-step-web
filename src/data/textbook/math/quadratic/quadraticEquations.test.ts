@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answerTextbookItem, getTextbookChoices, isTextbookItemResolved, normalizeTextbookAnswer, textbookUnitProgress } from '../../../../domain/textbook'
+import { answerTextbookItem, effectiveTextbookProgress, getTextbookChoices, isTextbookItemResolved, normalizeTextbookAnswer, textbookUnitProgress } from '../../../../domain/textbook'
 import { quadraticEquationProblemsByUnit, quadraticEquationUnits } from './quadraticEquations'
 
 describe('問19(1) 因数分解と実数解', () => {
@@ -43,6 +43,51 @@ const sourceOrder = [
 it('全56小問を原資料の順で必修4単元と任意参考へ対応させる', () => {
   expect(quadraticEquationUnits.map(unit=>quadraticEquationProblemsByUnit.get(unit.unitId)!.map(problem=>problem.id)))
     .toEqual(sourceOrder.map(ids=>ids.map(id=>'qf3-'+id)))
+})
+
+const addedDecisions = new Set([
+  'qf3-20-4-subtract-left', 'qf3-27-2-zero-product',
+  'qf3-32-2-second-scale', 'qf3-s2-complete-square-add',
+])
+
+it('4判断だけを追加し、旧236判断の完了日と回答を保持する', () => {
+  expect(quadraticEquationUnits.map(unit => unit.sections[0].items.length)).toEqual([80, 9, 95, 47, 9])
+  for (const unit of quadraticEquationUnits.filter(unit => unit.revision === 2)) {
+    const section = unit.sections[0]
+    const originalItems = section.items.filter(item => !addedDecisions.has(item.id))
+    const original = { ...unit, revision: 1, sections: [{ ...section, items: originalItems }] }
+    const oldProgress = originalItems.reduce<ReturnType<typeof effectiveTextbookProgress>>(
+      (saved, item, i) => answerTextbookItem(saved, original, item, item.answer, i + 1), undefined)!
+    expect(oldProgress.completedAt).toBeDefined()
+    const snapshot = JSON.stringify(oldProgress)
+    const upgraded = effectiveTextbookProgress(unit, oldProgress)!
+    expect(JSON.stringify(oldProgress)).toBe(snapshot)
+    expect(upgraded.answers).toEqual(oldProgress.answers)
+    expect(upgraded.previousRevisionCompletedAt).toBe(oldProgress.completedAt)
+    expect(upgraded.completedAt).toBeUndefined()
+    const additions = section.items.filter(item => addedDecisions.has(item.id))
+    const first = additions[0]
+    const wrong = getTextbookChoices(unit, first).find(choice => choice !== first.answer)!
+    const wrongAttempt = answerTextbookItem(upgraded, unit, first, wrong, 500)
+    expect(isTextbookItemResolved(first, wrongAttempt.answers[first.id])).toBe(false)
+    expect(wrongAttempt.completedAt).toBeUndefined()
+    const current = additions.reduce(
+      (saved, item, i) => answerTextbookItem(saved, unit, item, item.answer, 501 + i), wrongAttempt)
+    expect(current.completedAt).toBe(500 + additions.length)
+    expect(current.previousRevisionCompletedAt).toBe(oldProgress.completedAt)
+    for (const [id, saved] of Object.entries(oldProgress.answers)) expect(current.answers[id]).toEqual(saved)
+  }
+})
+
+it('問28(3)と問29(3)では右辺を打ち消す数を答える前に示さない', () => {
+  const unit = quadraticEquationUnits[2]
+  const problems = quadraticEquationProblemsByUnit.get(unit.unitId)!
+  for (const [problemId, answer] of [['qf3-28-3', '9'], ['qf3-29-3', '2']] as const) {
+    const step = problems.find(problem => problem.id === problemId)!.decisions[0]
+    expect(step.item.answer).toBe(answer)
+    expect(step.prompt).not.toContain(answer)
+    expect(step.beforeRows).toBeUndefined()
+  }
 })
 
 for (const unit of quadraticEquationUnits) {

@@ -72,7 +72,18 @@ function normalize(value: string) {
     .replace(/[⃗→]/g, '')
 }
 
+function normalizeHint(value: string) {
+  // Keep the fraction bar so stripping TeX braces cannot concatenate the two numbers.
+  return normalize(value.replace(/\\(?:d|t)?frac\s*\{\s*([+\-−]?\d+)\s*\}\s*\{\s*(\d+)\s*\}/g, '$1/$2'))
+}
+
 describe('math textbook review integrity', () => {
+  it('distinguishes a numeric fraction in a hint from concatenated digits', () => {
+    expect(normalizeHint('括弧の前の $-\\frac{1}{2}$ を掛けます。')).not.toContain(normalize('12'))
+    expect(normalizeHint('軸は $x=\\frac{1}{2}$ です。')).toContain(normalize('1/2'))
+    expect(normalizeHint('軸は $x=1/2$ です。')).toContain(normalize('1/2'))
+  })
+
   it('keeps every explicit choice set unique and contains the answer exactly once', () => {
     for (const unit of mathTextbookUnits) {
       if (unit.constructionLessonVersion) for (const node of nestedFor(unit.unitId)!.nodeDesign) for (const part of node.parts) {
@@ -160,7 +171,7 @@ describe('math textbook review integrity', () => {
 
           for (const hint of item.hints) {
             expect(
-              normalize(hint).includes(answer),
+              normalizeHint(hint).includes(answer),
               `${unit.unitId}/${item.id}: hint contains the answer verbatim`,
             ).toBe(false)
           }

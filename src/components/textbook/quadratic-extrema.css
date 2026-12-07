@@ -1,28 +1,84 @@
 .extrema-flow {
+  --extrema-header-clearance: 76px;
+  --extrema-spacing: 12px;
+  --extrema-purpose-spacing: 24px;
+  --extrema-formula-spacing: 8px;
   min-width: 0;
   line-height: 1.8;
   font-size: 18px;
 }
 
 .extrema-flow .math-textbook-stage,
-.extrema-equation,
-.extrema-decision,
-.extrema-choice-panel {
+.extrema-flow :is(.extrema-body, .extrema-equation, .extrema-decision, .extrema-step, .extrema-recording, .extrema-choice-panel) {
   min-width: 0;
   max-width: 100%;
 }
 
-.extrema-flow h2 {
-  font-size: 1.2em;
-  margin: 0 0 10px;
-  scroll-margin-block-start: 105px;
+.extrema-flow h2:not(.reading-role-marker) {
+  font-size: 1rem;
+  margin: 0;
 }
 
-.extrema-decision { margin-block: 16px; }
-.extrema-decision > p { margin-block: 0 8px; }
-.extrema-decision > p .typeset-inline-math { font-size: 18px; }
-.extrema-decision > p .typeset-inline-math .katex { font-size: 1em; }
-.extrema-equation { margin-block: 6px; }
+.extrema-flow .extrema-topic {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.extrema-q18 [data-reading-layout-block="q18-question"] {
+  display: grid;
+  row-gap: 8px;
+}
+
+.extrema-flow :is(h2, .extrema-slot, .extrema-choice-panel, .reading-choice-option, .extrema-result) {
+  scroll-margin-block-start: var(--extrema-header-clearance);
+}
+
+.extrema-flow :is(.extrema-body, .extrema-decision, .extrema-recording, .extrema-result, .extrema-figure-set) {
+  display: grid;
+  gap: var(--extrema-spacing);
+}
+.extrema-flow .extrema-step { display: grid; gap: var(--extrema-formula-spacing); }
+.extrema-flow .extrema-step > .extrema-slot { justify-self: start; }
+.extrema-flow .extrema-fraction-slot {
+  display: inline-grid;
+  grid-template-rows: auto auto;
+  justify-items: stretch;
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1.2;
+  margin-inline: 2px;
+}
+.extrema-flow .extrema-fraction-slot > :first-child { border-block-end: 1px solid currentColor; padding-block-end: 2px; }
+.extrema-flow .extrema-fraction-slot > :last-child { padding-block-start: 2px; }
+.extrema-problem-statement {
+  display: grid;
+  gap: var(--extrema-formula-spacing);
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--color-line);
+  border-inline-start: 3px solid var(--color-primary);
+  background: var(--color-paper);
+}
+
+.extrema-problem-statement > .reading-role-marker {
+  justify-self: start;
+  margin: 0;
+}
+
+.extrema-problem-statement > .reading-paragraph { margin: 0; }
+.extrema-flow .numbered-equation-label { font-size: 18px; }
+.extrema-flow .numbered-equation--below { padding-block-end: calc(1.5rem + 8px); }
+.extrema-flow .numbered-equation--below > .numbered-equation-label { margin-block-start: 6px; }
+.extrema-flow :is(.extrema-body, .extrema-recording) > * + [data-extrema-spacing="purpose"] {
+  margin-block-start: calc(var(--extrema-purpose-spacing) - var(--extrema-spacing));
+}
+.extrema-flow :is(.extrema-body, .extrema-recording) > .reading-paragraph + .extrema-equation {
+  margin-block-start: calc(var(--extrema-formula-spacing) - var(--extrema-spacing));
+}
+.extrema-flow[data-typeset-theme] .reading-paragraph,
+.extrema-flow .reading-choice-hint p,
+.extrema-flow .typeset-inline-math { font-size: 18px; }
+.extrema-flow .typeset-inline-math .katex { font-size: 1em; }
 .extrema-flow .extrema-slot {
   box-sizing: border-box;
   min-inline-size: 44px;
@@ -30,14 +86,16 @@
   margin-inline: 2px;
   vertical-align: middle;
   white-space: nowrap;
-  font-size: 1rem;
+  font-size: 18px;
   padding: 4px 6px;
 }
 
 .extrema-flow :is(.extrema-slot,.reading-choice-option):focus-visible { outline-offset: -3px; }
 .extrema-flow .extrema-answer { display: inline-block; margin-inline: 2px; }
-.extrema-flow .extrema-choice-panel { margin-block: 8px; }
-.extrema-flow .extrema-options { display: grid; gap: 8px; }
+.extrema-flow .extrema-unanswered { display: inline-block; color: var(--color-muted); }
+.extrema-flow .extrema-exponent-slot { display: inline-block; vertical-align: 0.65em; }
+.extrema-flow .extrema-choice-panel { width: min(100%, 480px); margin: 0 auto; }
+.extrema-flow .extrema-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .extrema-flow .reading-choice-option {
   grid-template-columns: minmax(0, 1fr);
   min-block-size: 44px;
@@ -54,6 +112,7 @@
   font-weight: 500;
   line-height: 1.5;
 }
+.extrema-flow .reading-choice-option[data-extrema-math] { text-align: center; }
 
 .extrema-flow .reading-choice-option[aria-invalid="true"] {
   border-color: #9b2c2c;
@@ -61,15 +120,15 @@
 }
 
 .extrema-flow .reading-choice-hint p { margin: 0; }
-.extrema-result { margin-block: 16px; padding-block: 8px; border-top: 1px solid #c5cdd2; }
-.extrema-history { margin-block: 0 12px; }
+.extrema-result { padding-block-start: 12px; border-top: 1px solid #c5cdd2; }
+.extrema-history { margin: 0; }
 .extrema-history summary { cursor: pointer; }
 .extrema-history-entry { margin-block: 12px; padding: 8px 12px; border-inline-start: 2px solid #678398; }
 .extrema-history-entry p { margin-block: 4px; }
 .extrema-history-entry h3 { margin: 0; font-size: 1em; }
 .extrema-history-entry details { margin-block: 4px; }
 
-.extrema-figure { width: min(100%, 410px); margin: 12px auto; }
+.extrema-figure { width: min(100%, 320px); margin: 0 auto; }
 .extrema-figure svg { display: block; width: 100%; height: auto; background: #fff; }
 .extrema-figure figcaption { text-align: center; font-size: .88em; }
 .extrema-plot text { fill: #162c3c; font-size: 14px; }
@@ -82,6 +141,5 @@
 .extrema-dot--open { fill: #fff; }
 
 @media (max-width: 390px) {
-  .extrema-flow > .math-textbook-stage { padding-inline: 10px; }
   .extrema-flow .extrema-choice-panel { padding-inline: 6px; }
 }

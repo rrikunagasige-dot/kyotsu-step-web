@@ -29,6 +29,7 @@ describe('math textbook catalog', () => {
       'acute-trig-14-21',
       'quadratic-functions-foundation',
       'quadratic-functions-extrema',
+      'quadratic-functions-equations-inequalities',
       'numbers-polynomials',
       'numbers-real',
       'numbers-inequalities',
@@ -179,6 +180,11 @@ describe('math textbook catalog', () => {
       'math-quadratic-extrema-basics',
       'math-quadratic-extrema-applications',
       'math-quadratic-extrema-review',
+      'math-quadratic-equations',
+      'math-quadratic-x-intersections',
+      'math-quadratic-inequalities',
+      'math-quadratic-equations-review',
+      'math-quadratic-line-intersections',
       'math-counting-c01',
       'math-counting-c03',
       'math-counting-c04',
@@ -278,21 +284,28 @@ it('gives the two counting sections independent learner cards and a basic contin
 
 describe('current chapter-2 entry contract', () => {
   const topics = mathTextbookEntryTopics.filter(topic => topic.chapterId === 'math-ch02-functions')
-  it('keeps the guide section titles and separates partial from planned content', () => {
+  it('keeps the guide section titles and the earlier partial-availability label', () => {
     expect(topics.map(topic => topic.label.ja)).toEqual(['関数とグラフ', '2次関数の最大・最小', '2次関数と方程式・不等式'])
-    expect(topics.map(topic => topic.availability)).toEqual(['partial', undefined, 'planned'])
+    expect(topics.map(topic => topic.availability)).toEqual(['partial', undefined, undefined])
     expect(topics[0].id).toBe('quadratic-functions-foundation')
     expect(topics[0].publishedLabel?.ja).toBe('関数の見方')
     expect(topics[0].unitIds).toEqual(['math-quadratic-qf01'])
     expect(mathTextbookTopicHasAllUnits(topics[0].id, ['math-quadratic-qf01'])).toBe(true)
     expect(mathTextbookTopicHasAllUnits(topics[0].id, [])).toBe(false)
   })
-  it('never opens a planned empty topic through vacuous every()', () => {
-    for (const topic of topics.slice(2)) {
-      expect(topic.unitIds).toEqual([])
-      expect(mathTextbookTopicHasAllUnits(topic.id, [])).toBe(false)
-      expect(mathTextbookTopicHasAllUnits(topic.id, ['math-quadratic-qf01'])).toBe(false)
-    }
+  it('opens the third title with all four required units and leaves the reference outside completion and next links', () => {
+    const topic = topics[2]
+    expect(topic.unitIds).toEqual(['math-quadratic-equations','math-quadratic-x-intersections','math-quadratic-inequalities','math-quadratic-equations-review'])
+    expect(topic.optionalUnitIds).toEqual(['math-quadratic-line-intersections'])
+    expect(mathTextbookTopicHasAllUnits(topic.id, [])).toBe(false)
+    expect(mathTextbookTopicHasAllUnits(topic.id, topic.unitIds.slice(0, 3))).toBe(false)
+    expect(mathTextbookTopicHasAllUnits(topic.id, topic.unitIds)).toBe(true)
+    const [first, second, third, last] = topic.unitIds
+    expect(mathTextbookNextUnitId(first)).toBe(second)
+    expect(mathTextbookNextUnitId(second)).toBe(third)
+    expect(mathTextbookNextUnitId(third)).toBe(last)
+    expect(mathTextbookNextUnitId(last)).toBeUndefined()
+    expect(mathTextbookNextUnitId(topic.optionalUnitIds![0])).toBeUndefined()
   })
   it('opens the extrema title only when all three units exist and continues in source order', () => {
     const topic = topics[1]

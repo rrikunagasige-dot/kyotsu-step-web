@@ -11,6 +11,7 @@ import { n10Presentation } from '../data/textbook/math/numbers/n10Lesson'
 import { GuidedMathReadingFlow } from '../components/textbook/GuidedMathReadingFlow'
 import { QuadraticExtremaReadingFlow } from '../components/textbook/QuadraticExtremaReadingFlow'
 import { quadraticExtremaProblemsByUnit } from '../data/textbook/math/quadratic/quadraticExtrema'
+import { quadraticEquationProblemsByUnit } from '../data/textbook/math/quadratic/quadraticEquations'
 import { AcuteTrigA1ReadingFlow } from '../components/textbook/AcuteTrigA1ReadingFlow'
 import { acuteTrigA1UnitId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
 import { AcuteTrigA4A5ReadingFlow } from '../components/textbook/AcuteTrigA4A5ReadingFlow'
@@ -44,7 +45,7 @@ import { TextbookFormula } from '../components/textbook/TextbookFormula'
 import { N0106SemanticText, isN0106DisplayUnit } from '../components/textbook/N0106SemanticText'
 import { ErrorState, ProgressBar, RaisedButton, StatusBadge } from '../components/ui/Primitives'
 import { textbookRepository } from '../repositories/textbookRepository'
-import { effectiveTextbookProgress, getTextbookChoices, isTextbookItemResolved, normalizeTextbookAnswer, QF01ProgressError, textbookSectionProgress, textbookUnitProgress, type TextbookAnswerRecord, type TextbookUnitProgress } from '../domain/textbook'
+import { effectiveTextbookProgress, getTextbookChoices, isQuadraticExtremaRevision2, isQuadraticExtremaLaterRevision, isTextbookItemResolved, normalizeTextbookAnswer, QF01ProgressError, textbookSectionProgress, textbookUnitProgress, type TextbookAnswerRecord, type TextbookUnitProgress } from '../domain/textbook'
 import type { TextbookItem, TextbookReadingBlock, TextbookReadingPart, TextbookSection, TextbookUnit } from '../domain/textbookSchema'
 import { useAppStore } from '../stores/useAppStore'
 import { useI18n } from '../i18n/runtime'
@@ -53,6 +54,10 @@ import { textbookDisplayLines } from '../domain/textbookDisplayLines'
 import { chapter1ChunkForUnitCode, chapter1Localized, chapter1NextUnit } from '../data/textbook/ch01/chapter1Architecture'
 import { mathTextbookNextUnitId, mathTextbookTopicForUnit } from '../data/textbook/math'
 import { partitionMathSetReadingFlow, requiredMathSetContext, partitionFirstThemeReadingFlow, requiredFirstThemeContext, firstThemeRecordedResults, firstThemeSourceView, isFirstThemeUnit } from '../data/textbook/math/presentation'
+
+function usesExtremaProgress(unit: TextbookUnit) {
+  return isQuadraticExtremaRevision2(unit) || isQuadraticExtremaLaterRevision(unit)
+}
 
 const n11GuidedPresentation = (n11LessonModule as unknown as { n11Presentation?: unknown }).n11Presentation
 
@@ -236,6 +241,8 @@ function readingLayoutProfile(unit: TextbookUnit, stageId: string): ReadingLayou
 }
 
 export function TextbookReadingFlow(props: ReadingFlowProps) {
+  const equations = quadraticEquationProblemsByUnit.get(props.unit.unitId)
+  if (equations) return <QuadraticExtremaReadingFlow {...props} guidedProblems={equations} />
   if (quadraticExtremaProblemsByUnit.has(props.unit.unitId)) return <QuadraticExtremaReadingFlow {...props} />
   if (props.unit.unitId === 'math-quadratic-qf01' && [3, 4, 5].includes(props.unit.revision)) return <GuidedMathReadingFlow key={props.unit.unitId + ':r' + props.unit.revision} {...props} presentation={qf01Revision3GuidedPresentation} readingPresentation={qf01ReadingPresentation} storageScope={'qf01-v' + props.unit.revision} />
   if (props.unit.unitId === 'math-quadratic-qf01' && (props.unit.revision === 1 || props.unit.revision === 2)) return <GuidedMathReadingFlow key={props.unit.unitId + ':r' + props.unit.revision} {...props} presentation={props.unit.revision === 2 ? qf01Revision2GuidedPresentation : qf01GuidedPresentation} transformationPresentation={props.unit.revision === 2 ? qf01TransformationPresentation : qf01PilotTransformationPresentation} storageScope={props.unit.revision === 2 ? 'qf01-v2' : 'qf01-v1'} />
@@ -861,7 +868,10 @@ function ActiveTextbookUnitPage() {
   const initializedUnitRef = useRef<string | null>(null)
   const savedProgress = useAppStore((state) => state.textbookProgress[unitId])
   const progressState = useMemo(() => {
-    try { return { progress: unit ? effectiveTextbookProgress(unit, savedProgress) : savedProgress, error: false } }
+    try {
+      const progress = unit ? effectiveTextbookProgress(unit, savedProgress) : savedProgress
+      return { progress, error: Boolean(unit && usesExtremaProgress(unit) && savedProgress && !progress) }
+    }
     catch (error) {
       if (unit?.unitId !== 'math-quadratic-qf01' || ![2, 3, 4, 5].includes(unit.revision)) throw error
       return { progress: undefined, error: true }
@@ -995,7 +1005,9 @@ function ActiveTextbookUnitPage() {
 
       {unit.unitId === 'math-quadratic-qf01' && unit.revision === 3 && <p><Link to="/learning/textbook/math-quadratic-qf01?archive=qf01-r2">以前の記録を見る</Link></p>}
       {qf01Revised && <p><Link to={'/learning/textbook/math-quadratic-qf01?archive=qf01-r' + (unit.revision - 1)}>以前の教材と記録を見る</Link></p>}
-      {progressState.error && <p role="alert" data-testid="qf01-progress-preserved-error">保存記録の対応を確認してください。以前の記録は変更していません。</p>}
+      {progressState.error && (usesExtremaProgress(unit)
+        ? <p role="alert" data-testid="qf2-progress-preserved-error">学習記録を引き継げなかったため、教材を閲覧用に開きました。元の記録は保存されています。</p>
+        : <p role="alert" data-testid="qf01-progress-preserved-error">保存記録の対応を確認してください。以前の記録は変更していません。</p>)}
       {qf01Revised && restartError && <p role="alert">学習記録を更新できませんでした。以前の記録は保持されています。</p>}
       <ProgressBar label={qf01Revision2 ? text('公開中の内容：解答の記録', '已公开内容：答题记录') : text('単元の進み具合', '单元进度')} value={summary.completed} max={summary.total} />
       {(unit.unitId === 'math-numbers-expressions-n12' || isFirstThemeUnit(unit.unitId) || unit.unitId === 'math-quadratic-qf01' && [3, 4, 5].includes(unit.revision)) && (
@@ -1074,7 +1086,9 @@ function ActiveTextbookUnitPage() {
               )}
 
               {nestedCode ? <N0910RevisionPage key={`${unit.unitId}-restart-${restartEpoch}`} code={nestedCode} embedded /> : section.readingFlow.length > 0
-                ? (progressState.error ? null : <TextbookReadingFlow originalMathLayout={originalMathLayout} key={`${unit.unitId}-${section.id}-restart-${restartEpoch}`} unit={unit} section={section} progress={progress} onSummaryReached={setMathSummaryReached} />)
+                ? (progressState.error
+                  ? usesExtremaProgress(unit) && <QuadraticExtremaReadingFlow unit={unit} section={section} readOnly />
+                  : <TextbookReadingFlow originalMathLayout={originalMathLayout} key={`${unit.unitId}-${section.id}-restart-${restartEpoch}`} unit={unit} section={section} progress={progress} onSummaryReached={setMathSummaryReached} />)
                 : null}
 
               {!continuousLesson && sectionComplete && !unitComplete && isLastVisible && index < unit.sections.length - 1 && (
@@ -1103,7 +1117,8 @@ function ActiveTextbookUnitPage() {
                 {qf01Revised ? 'まとめや前の段階の説明を読み直せます。' : qf01Revision2 ? text('公開中の解答の記録です。説明は前の段階から読み直せます。', '这是已公开内容的答题记录。可以从前面的阶段重读说明。') : unit.subject === 'math-1a'
                   ? unit.unitId === 'math-sets'
                     ? text('集合の表し方から、共通部分・和集合・部分集合・補集合・ド・モルガンの法則・数直線まで確認しました。', '已经学习了集合的表示、交集与并集、子集、补集、德摩根定律，以及数轴上的集合。')
-                    : nextMathUnitId && (unit.chapter?.chapterId === 'math-a-ch01-counting' || quadraticExtremaProblemsByUnit.has(unit.unitId))
+                    : nextMathUnitId && (unit.chapter?.chapterId === 'math-a-ch01-counting' || quadraticExtremaProblemsByUnit.has(unit.unitId)
+                      || quadraticEquationProblemsByUnit.has(unit.unitId))
                       ? text('この教材の内容を最後まで確認しました。「次へ」で次の教材を開けます。', '已经完成本教材。点击“继续”打开下一项学习内容。')
                       : text('この教材の内容を最後まで確認しました。学習設定へ戻ると、次に学ぶ内容を選べます。', '已经完成本教材。返回学习设置后可以选择下一项学习内容。')
                   : nextChapter1Unit

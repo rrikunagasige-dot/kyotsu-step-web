@@ -2,6 +2,7 @@ import { acuteTrigA1ChapterId, acuteTrigA1UnitId } from './geometry/acuteTrigA1L
 import { acuteTrigA4A5UnitId } from './geometry/acuteTrigA4A5Lesson'
 import { acuteTrigA2A3UnitId } from './geometry/acuteTrigA2A3Lesson'
 import { quadraticExtremaUnitIds } from './quadratic/quadraticExtrema'
+import { quadraticEquationUnitIds } from './quadratic/quadraticEquations'
 
 export type MathTextbookPracticeLink = {
   topicId: string
@@ -15,6 +16,7 @@ export type MathTextbookTopicCatalogEntry = {
   flow: { ja: string; zh: string }
   practiceLinks: readonly MathTextbookPracticeLink[]
   unitIds: readonly string[]
+  optionalUnitIds?: readonly string[]
   learnerHeadings: readonly string[]
   availability?: 'partial' | 'planned'
   publishedLabel?: { ja: string; zh: string }
@@ -67,6 +69,13 @@ export const mathTextbookTopics: readonly MathTextbookTopicCatalogEntry[] = [
     label: { ja: '2次関数の最大・最小', zh: '二次函数的最大值与最小值' },
     flow: { ja: 'グラフと定義域から最大・最小を考える', zh: '根据图像与定义域求最大值和最小值' },
     practiceLinks: [], unitIds: quadraticExtremaUnitIds, learnerHeadings: ['2次関数の最大・最小', '最大・最小の応用', '節末問題'],
+  },
+  {
+    id: 'quadratic-functions-equations-inequalities', chapterId: 'math-ch02-functions',
+    label: { ja: '2次関数と方程式・不等式', zh: '二次函数与方程、不等式' },
+    flow: { ja: '2次方程式 → x軸との共有点 → 2次不等式 → 節末問題', zh: '二次方程 → 与 x 轴的交点 → 二次不等式 → 节末习题' },
+    practiceLinks: [], unitIds: quadraticEquationUnitIds.slice(0,4), optionalUnitIds: quadraticEquationUnitIds.slice(4),
+    learnerHeadings: ['2次方程式','2次関数のグラフとx軸の共有点','2次不等式とその解','節末問題'],
   },
   {
     id: 'numbers-polynomials',
@@ -303,18 +312,11 @@ export const mathNumbersReviewUnitIds = mathTextbookTopics
   .flatMap((topic) => topic.unitIds)
 
 export function mathTextbookTopicForUnit(unitId: string) {
-  return mathTextbookTopics.find((topic) => topic.unitIds.includes(unitId))
+  return mathTextbookTopics.find((topic) => topic.unitIds.includes(unitId) || topic.optionalUnitIds?.includes(unitId))
 }
 
 
-export const mathTextbookEntryTopics: readonly MathTextbookTopicCatalogEntry[] = mathTextbookTopics.flatMap(topic => topic.id === 'quadratic-functions-extrema' ? [topic,
-  {
-    id: 'quadratic-functions-equations-inequalities', chapterId: 'math-ch02-functions',
-    label: { ja: '2次関数と方程式・不等式', zh: '二次函数与方程、不等式' },
-    flow: { ja: 'グラフと方程式・不等式の関係を見る', zh: '观察图像与方程、不等式的关系' },
-    availability: 'planned', practiceLinks: [], unitIds: [], learnerHeadings: [],
-  },
- ] : [topic])
+export const mathTextbookEntryTopics = mathTextbookTopics
 
 export function mathTextbookTopicHasAllUnits(topicId: string, availableUnitIds: readonly string[]) {
   const topic = mathTextbookEntryTopics.find((candidate) => candidate.id === topicId)

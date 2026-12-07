@@ -2,6 +2,15 @@ import qf01Revision2Archive from '../data/textbook/math/quadratic/qf01Revision2A
 import { mathQuadraticQF01Revision3Unit } from '../data/textbook/math/quadratic/qf01Lesson'
 import { mathQuadraticQF01Revision4Unit } from '../data/textbook/math/quadratic/qf01Revision4'
 import { mathQuadraticQF01Revision5Unit } from '../data/textbook/math/quadratic/qf01Revision5'
+import {
+  quadraticExtremaRevision1ProblemsByUnit,
+  quadraticExtremaRevision2ProblemsByUnit,
+  quadraticExtremaRevision3ProblemsByUnit,
+  quadraticExtremaRevision4ProblemsByUnit,
+  quadraticExtremaRevision5ProblemsByUnit,
+  quadraticExtremaRevision6ProblemsByUnit,
+  quadraticExtremaUnitIds,
+} from '../data/textbook/math/quadratic/quadraticExtrema'
 import * as w048N13Module from '../data/textbook/math/numbers/n13Lesson'
 import * as w048N14Module from '../data/textbook/math/numbers/n14Lesson'
 import type { NestedLedger } from './nestedLesson'
@@ -65,6 +74,12 @@ export type TextbookUnitProgress = {
   /** Exact revision 4 payload, including its older migrations and restart history. */
   qf01Revision4Snapshot?: string
   qf01Revision5ResetSnapshots?: string[]
+  quadraticExtremaRevision1Snapshot?: string
+  quadraticExtremaRevision2Snapshot?: string
+  quadraticExtremaRevision3Snapshot?: string
+  quadraticExtremaRevision4Snapshot?: string
+  quadraticExtremaRevision5Snapshot?: string
+  quadraticExtremaRevision6Snapshot?: string
   qf01ResetSnapshots?: Array<{ schemaVersion: 'qf01-reset-snapshot/1'; priorResetCount: number; hadResetSnapshots: boolean; serializedProgressWithoutResetSnapshots: string }>
   /** Full old revision records remain recoverable after an approved restart. */
   archivedRevisions?: Record<string, TextbookRevisionArchive>
@@ -509,8 +524,79 @@ function qf01Revision5Progress(unit: TextbookUnit, progress: TextbookUnitProgres
   return qf01Revision5Current(unit, migrated)
 }
 
+export function isQuadraticExtremaRevision2(unit: TextbookUnit) {
+  return unit.revision === 2 && quadraticExtremaUnitIds.some(id => id === unit.unitId)
+}
+
+export function isQuadraticExtremaRevision3(unit: TextbookUnit) {
+  return unit.revision === 3 && quadraticExtremaUnitIds.slice(1).some(id => id === unit.unitId)
+}
+
+export function isQuadraticExtremaRevision4(unit: TextbookUnit) {
+  return unit.revision === 4 && quadraticExtremaUnitIds.slice(1).some(id => id === unit.unitId)
+}
+
+export function isQuadraticExtremaLaterRevision(unit: TextbookUnit) {
+  return isQuadraticExtremaRevision3(unit) || isQuadraticExtremaRevision4(unit)
+    || ([5, 6, 7].includes(unit.revision) && unit.unitId === quadraticExtremaUnitIds[2])
+}
+
+function validExtremaProgress(unit: TextbookUnit, progress: TextbookUnitProgress, ids: ReadonlySet<string>) {
+  if (progress.unitId !== unit.unitId
+    || !Number.isFinite(progress.startedAt) || !Number.isFinite(progress.updatedAt)
+    || !progress.answers || typeof progress.answers !== 'object' || Array.isArray(progress.answers)) return false
+  return Object.entries(progress.answers).every(([id, record]) => ids.has(id) && record && record.itemId === id
+    && typeof record.value === 'string' && typeof record.isFirstCorrect === 'boolean'
+    && typeof record.resolved === 'boolean' && Number.isInteger(record.attemptCount)
+    && Number.isFinite(record.firstAnsweredAt) && Number.isFinite(record.lastAnsweredAt))
+}
+
+function extremaRevision2Progress(unit: TextbookUnit, progress: TextbookUnitProgress): TextbookUnitProgress | undefined {
+  if (![1, 2].includes(progress.unitRevision)) return undefined
+  const ids = new Set(unit.sections.flatMap(section => section.items.map(item => item.id))
+    .filter(id => progress.unitRevision === 2 || !id.includes('-r2-')))
+  if (!validExtremaProgress(unit, progress, ids)) return undefined
+  if (progress.unitRevision === 2) return progress
+  const { completedAt, ...prior } = progress
+  return {
+    ...prior, unitRevision: 2, migratedFromRevision: 1,
+    quadraticExtremaRevision1Snapshot: JSON.stringify(progress),
+    ...(completedAt !== undefined ? { previousRevisionCompletedAt: completedAt } : {}),
+  }
+}
+
+const extremaPreviousEditions = [undefined,
+  { problems: quadraticExtremaRevision1ProblemsByUnit, snapshotKey: 'quadraticExtremaRevision1Snapshot' },
+  { problems: quadraticExtremaRevision2ProblemsByUnit, snapshotKey: 'quadraticExtremaRevision2Snapshot' },
+  { problems: quadraticExtremaRevision3ProblemsByUnit, snapshotKey: 'quadraticExtremaRevision3Snapshot' },
+  { problems: quadraticExtremaRevision4ProblemsByUnit, snapshotKey: 'quadraticExtremaRevision4Snapshot' },
+  { problems: quadraticExtremaRevision5ProblemsByUnit, snapshotKey: 'quadraticExtremaRevision5Snapshot' },
+  { problems: quadraticExtremaRevision6ProblemsByUnit, snapshotKey: 'quadraticExtremaRevision6Snapshot' },
+] as const
+
+function extremaLaterRevisionProgress(unit: TextbookUnit, progress: TextbookUnitProgress): TextbookUnitProgress | undefined {
+  if (!Number.isInteger(progress.unitRevision) || progress.unitRevision > unit.revision) return undefined
+  const currentIds = new Set(unit.sections.flatMap(section => section.items.map(item => item.id)))
+  if (progress.unitRevision === unit.revision) return validExtremaProgress(unit, progress, currentIds) ? progress : undefined
+  const previousEdition = extremaPreviousEditions[progress.unitRevision]
+  const previousProblems = previousEdition?.problems.get(unit.unitId)
+  if (!previousEdition || !previousProblems) return undefined
+  const previousIds = new Set(previousProblems.flatMap(problem => problem.decisions.map(({ item }) => item.id)))
+  if (!validExtremaProgress(unit, progress, previousIds)) return undefined
+
+  const { completedAt, ...prior } = progress
+  return {
+    ...prior, unitRevision: unit.revision, migratedFromRevision: progress.unitRevision,
+    answers: Object.fromEntries(Object.entries(progress.answers).filter(([id]) => currentIds.has(id))),
+    [previousEdition.snapshotKey]: JSON.stringify(progress),
+    ...(completedAt !== undefined ? { previousRevisionCompletedAt: completedAt } : {}),
+  }
+}
+
 export function effectiveTextbookProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined): TextbookUnitProgress | undefined {
   if (!progress) return undefined
+  if (isQuadraticExtremaRevision2(unit)) return extremaRevision2Progress(unit, progress)
+  if (isQuadraticExtremaLaterRevision(unit)) return extremaLaterRevisionProgress(unit, progress)
   if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 5) return qf01Revision5Progress(unit, progress)
   if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 4) return qf01Revision4Progress(unit, progress)
   if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 3) return qf01Revision3Progress(unit, progress)
@@ -1488,6 +1574,15 @@ export function effectiveTextbookProgress(unit: TextbookUnit, progress: Textbook
 
 /** N12 v3 reset keeps old archived revisions, but clears all v3 active answers. */
 export function resetTextbookUnitProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined, now: number): TextbookUnitProgress | undefined {
+  if (progress && (isQuadraticExtremaRevision2(unit) || isQuadraticExtremaLaterRevision(unit))) {
+    const current = effectiveTextbookProgress(unit, progress)
+    if (!current) return progress
+    const { completedAt, archivedRevisions, ...archive } = current
+    return {
+      ...archive, startedAt: now, updatedAt: now, answers: {},
+      archivedRevisions: { ...archivedRevisions, [`${unit.revision}-reset-${now}`]: { ...archive, completedAt } },
+    }
+  }
   if (unit.unitId === 'math-quadratic-qf01' && unit.revision === 5) {
     qf01Revision5Contract(unit)
     const current = progress ? qf01Revision5Progress(unit, progress) : undefined
@@ -1588,8 +1683,10 @@ export function answerTextbookItem(progress: TextbookUnitProgress | undefined, u
   const isQf01 = unit.unitId === 'math-quadratic-qf01' && unit.revision === 2
   if (isQf01) { qf01Contract(unit); qf01Need(Number.isFinite(now) && now >= 0 && unit.requiredInteractionRefs!.includes(item.id)); const target = unit.sections.flatMap(s => s.items).find(i => i.id === item.id); qf01Need(target && JSON.stringify(target) === JSON.stringify(item)); qf01Need([item.answer,...item.acceptedAnswers,...item.choices ?? []].some(v => normalizeTextbookAnswer(v) === normalizeTextbookAnswer(value))) }
   const currentProgress = effectiveTextbookProgress(unit, progress)
+  const extremaLaterRevision = isQuadraticExtremaLaterRevision(unit)
+  if (progress && !currentProgress && (isQuadraticExtremaRevision2(unit) || extremaLaterRevision)) return progress
   const previous = currentProgress?.answers[item.id]
-  if (isTextbookItemResolved(item, previous)) return isQf01 ? currentProgress! : progress!
+  if (isTextbookItemResolved(item, previous)) return isQf01 || extremaLaterRevision ? currentProgress! : progress!
   if (isQf01) qf01Need(now >= (previous?.lastAnsweredAt ?? currentProgress?.updatedAt ?? 0))
 
   const correct = isTextbookAnswerCorrect(item, value)
@@ -1623,6 +1720,18 @@ export function answerTextbookItem(progress: TextbookUnitProgress | undefined, u
     ...(currentProgress?.migratedFromRevision !== undefined ? { migratedFromRevision: currentProgress.migratedFromRevision } : {}),
     ...(currentProgress?.previousRevisionCompletedAt !== undefined ? { previousRevisionCompletedAt: currentProgress.previousRevisionCompletedAt } : {}),
     ...(currentProgress?.archivedRevisions ? { archivedRevisions: currentProgress.archivedRevisions } : {}),
+    ...(currentProgress?.quadraticExtremaRevision1Snapshot !== undefined
+      ? { quadraticExtremaRevision1Snapshot: currentProgress.quadraticExtremaRevision1Snapshot } : {}),
+    ...(currentProgress?.quadraticExtremaRevision2Snapshot !== undefined
+      ? { quadraticExtremaRevision2Snapshot: currentProgress.quadraticExtremaRevision2Snapshot } : {}),
+    ...(currentProgress?.quadraticExtremaRevision3Snapshot !== undefined
+      ? { quadraticExtremaRevision3Snapshot: currentProgress.quadraticExtremaRevision3Snapshot } : {}),
+    ...(currentProgress?.quadraticExtremaRevision4Snapshot !== undefined
+      ? { quadraticExtremaRevision4Snapshot: currentProgress.quadraticExtremaRevision4Snapshot } : {}),
+    ...(currentProgress?.quadraticExtremaRevision5Snapshot !== undefined
+      ? { quadraticExtremaRevision5Snapshot: currentProgress.quadraticExtremaRevision5Snapshot } : {}),
+    ...(currentProgress?.quadraticExtremaRevision6Snapshot !== undefined
+      ? { quadraticExtremaRevision6Snapshot: currentProgress.quadraticExtremaRevision6Snapshot } : {}),
     ...(completed ? { completedAt: currentProgress?.completedAt ?? now } : {}),
   }
 }

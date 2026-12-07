@@ -1,0 +1,45 @@
+name: Quadratic equations and inequalities candidate
+
+on:
+  push:
+    branches:
+      - work/quadratic-equations-preflight-20261207
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    env:
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch the approved N07 design revision
+        run: git fetch --no-tags --depth=1 origin e6fc1017f3ce8f5cdce6102720b32afdc73f652b
+      - name: Test the math catalog and saved records
+        run: pnpm exec vitest run src/data/textbook/math src/domain/textbook.test.ts src/domain/textbookSchema.test.ts src/repositories --testTimeout=30000 --maxWorkers=2
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify the built app at four widths
+        run: node tools/release/qf3-equations-browser.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadratic-equations-verification
+          path: qf3-evidence/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadratic-equations-release-payload
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error

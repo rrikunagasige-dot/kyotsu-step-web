@@ -461,6 +461,14 @@ export function LearningSetupPage() {
                               </div>
                               {topic.availability !== 'partial' && <span className="textbook-unit-percent">{percent}%</span>}
                             </Link>
+                            {topic.optionalUnitIds?.map(unitId => {
+                              const unit = textbookUnits.find(item => item.unitId === unitId)
+                              return unit && <Link className="text-button" key={unitId}
+                                data-testid={'math-textbook-reference-'+unitId}
+                                to={'/learning/textbook/'+unitId}>
+                                {text(unit.title,'参考：抛物线与直线的交点')}
+                              </Link>
+                            })}
                           </Fragment>
                         )
                       })}

@@ -62,9 +62,12 @@ export const quadraticEquationsReview: EquationProblem[] = [
   ]),
   review('3','接する条件から係数と接点を求める','放物線が $x$ 軸に接するような定数 $m$ と、そのときの接点の座標を求めましょう。',
     'y=4x^2+2(m-1)x-m+4','$m=-5$ の接点は $(\\frac32,0)$、$m=3$ の接点は $(-\\frac12,0)$ です。',[
-    ['tangent','共有点が一つになるとき、判別式はいくつになりますか。','D=~',['0','1','−1'],'接点は重解に対応します。',
-      undefined,undefined,[['横軸上にある接点では $y=0$ です。放物線の式に入れると、接点の横座標を表す方程式ができます。','4x^2+2(m-1)x-m+4=0'],
-        [discriminantSignGuide]]],
+    ['height','接点は $x$ 軸上です。接点の縦座標はいくつですか。','y=~',['0','1','−1'],
+      '縦座標は横軸からの高さを表します。',
+      [['$y=0$ を放物線の式に代入して、接点の横座標を表す方程式を作ります。','4x^2+2(m-1)x-m+4=0']]],
+    ['tangent','共有点が一つになるとき、判別式はいくつになりますか。','D=~',['0','1','−1'],
+      '解の公式で、根号の項が分子に足されても引かれても、同じ値になる場合を考えます。',
+      [[discriminantSignGuide]],undefined,[['共有点が一つということは、解の公式で二つの符号が同じ根を与えるということです。']]],
     ['reduced','判別式 $D$ から4をくくります。括弧の中の定数項を選びましょう。','D=4[m^2+2m+(~)]',['−15','15','−16'],
       '平方から出る1と、分配で出る $-16$ を足します。',undefined,undefined,
       [['接点では $y=0$ の方程式が重解をもちます。二次係数は4、一次係数は $2(m-1)$、定数項は $-m+4$ です。これらを判別式に代入します。','D=b^2-4ac'],
@@ -83,7 +86,8 @@ export const quadraticEquationsReview: EquationProblem[] = [
     ['first-square-sign','一次項が $-12x$ と一致するように、平方の括弧に入る符号を選びましょう。','(2x~3)^2=0',
       ['−','＋','×'],'平方の交差項は、括弧の中の二項の積の2倍です。',
       [['選んだ符号で交差項を確かめます。','2(2x)(-3)=-12x']],undefined,
-      [['元の方程式の一次項と定数項に $m=-5$ を入れます。','4x^2+2(-5-1)x-(-5)+4=4x^2-12x+9=0'],
+      [['元の一次係数と定数項に $m=-5$ を代入します。','2(-5-1)=-12\\qquad -(-5)+4=9'],
+        ['二次係数4と、求めた一次係数・定数項を元の方程式に戻します。','4x^2-12x+9=0'],
         ['括弧の定数を $s$ とすると、交差項は次の形です。','2(2x)s']]],
     ['first','平方の括弧を0と置いて、最初の接点の横座標を求めましょう。','x=~',
       ['\\frac32','-\\frac32','\\frac23'].map(mathOption),'$2x-3=0$ を解きます。',undefined,undefined,
@@ -91,11 +95,11 @@ export const quadraticEquationsReview: EquationProblem[] = [
     ['second-square-sign','一次項が $4x$ と一致するように、平方の括弧に入る符号を選びましょう。','(2x~1)^2=0',
       ['＋','−','×'],'元の一次項の符号と、平方から生じる交差項の符号を比べます。',
       [['選んだ符号で交差項を確かめます。','2(2x)(1)=4x']],undefined,
-      [['今度は元の方程式の一次項と定数項に $m=3$ を入れます。','4x^2+2(3-1)x-3+4=4x^2+4x+1=0']]],
+      [['今度は元の一次係数と定数項に $m=3$ を代入します。','2(3-1)=4\\qquad -3+4=1'],
+        ['二次係数4と、求めた一次係数・定数項を元の方程式に戻します。','4x^2+4x+1=0']]],
     ['second','平方の括弧を0と置いて、次の接点の横座標を求めましょう。','x=~',
       ['-\\frac12','\\frac12','-2'].map(mathOption),'$2x+1=0$ を解きます。',undefined,undefined,
       [['括弧を0と置き、両辺から1を引きます。','2x+1=0\\qquad 2x=-1']]],
-    ['height','$x$ 軸上の接点の縦座標を求めましょう。','y=~',['0','1','−1'],'曲線が接している直線は $x$ 軸です。'],
   ]),
   inequality({id:'s4-1',label:'節末4 (1)',unit:3,given:'(x-1)(x+4)<14',curve:[1,3,-18],sign:'inside',closed:false,labels:['−6','3'],
     solution:'-6<x<3',choices:['-6\\le x\\le3','x<-6\\text{ または }3<x'],
@@ -247,7 +251,8 @@ function reference(
   ]
   return {unit:4,id:'qf3-reference-'+id,label:'参考 問1 ('+id+')',title:'方程式を連立して放物線と直線の共有点を求める',
     question:'放物線と直線の共有点の座標を求めましょう。',given:'y='+parabola+'\\qquad y='+line,result,steps,
-    figures:[{after:'vertical-'+points.length,a,b,c,line:[slope,intercept],description:result.replaceAll('$','')}]}
+    figures:[{after:'vertical-'+points.length,a,b,c,line:[slope,intercept],
+      description:'実線は放物線、破線は直線です。'+(tangent ? '両者が接する位置を点で示します。' : '放物線と直線の共有点を点で示します。')}]}
 }
 
 export const quadraticEquationsReferences:EquationProblem[]=[

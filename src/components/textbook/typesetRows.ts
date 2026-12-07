@@ -55,7 +55,7 @@ function wrap(source: string, width: number, measure: MathMeasure): string[] {
   return terms.flatMap(term => measure(term) <= width || split(term, 'terms', true).length === 1 ? [term] : wrap(term, width, measure))
 }
 
-export function typesetRows(source: string, width: number, measure: MathMeasure, keepEquationStart = false): TypesetPlan {
+export function typesetRows(source: string, width: number, measure: MathMeasure, keepEquationStart = false, keepTerminalZero = false): TypesetPlan {
   if (source.includes('\\begin{array}')) {
     const content = source.replace(/\\begin\{array\}\{[^}]+\}|\\end\{array\}|\\hline/g, '')
     return { rows: [], independent: true, table: content.split('\\\\').filter(Boolean).map(row => row.split('&')) }
@@ -75,7 +75,17 @@ export function typesetRows(source: string, width: number, measure: MathMeasure,
     const [lhs, rhs, ...rest] = terms
     const startWidth = measure(lhs) + measure('=') + 8
     if (startWidth + measure(rhs) <= width) rows.push({ lhs, rhs, latex: lhs + '=' + rhs, kind: 'equation', group })
-    else if (keepEquationStart && lhs && split(rhs, 'addends').every((term, index) => measure(term) <= width - (index === 0 ? startWidth : 18))) {
+    else if (keepTerminalZero && lhs && rhs.trim() === '0' && !rest.length) {
+      const lines = wrap(lhs, width - 18 - measure('=0'), measure)
+      const final = lines.pop()!
+      if (measure(final + '=0') + (lines.length ? 18 : 0) <= width) {
+        lines.forEach((latex, i) => rows.push({ latex, kind: i ? 'continuation' : 'expression', group }))
+        rows.push({ latex: final + '=0', kind: lines.length ? 'continuation' : 'expression', group })
+      } else {
+        addExpression(lhs, group)
+        rows.push({ lhs: '', rhs, latex: '=' + rhs, kind: 'equation', group })
+      }
+    } else if (keepEquationStart && lhs && split(rhs, 'addends').every((term, index) => measure(term) <= width - (index === 0 ? startWidth : 18))) {
       const [first, ...addends] = split(rhs, 'addends')
       rows.push({ lhs, rhs: first, latex: lhs + '=' + first, kind: 'equation', group })
       for (const latex of addends) rows.push({ latex, kind: 'continuation', group })

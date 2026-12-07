@@ -9,6 +9,7 @@ type Inequality = {
   roots?: readonly [string, string]
   explicitEndpointSteps?: boolean
   afterBoundary?: readonly EquationStep[]
+  figureAfter?: string
 }
 
 export function inequality(s: Inequality): EquationProblem {
@@ -46,7 +47,7 @@ export function inequality(s: Inequality): EquationProblem {
   return {
     unit:s.unit ?? 2,id:'qf3-'+s.id,label:s.label,title:'境界と不等号から解の範囲を求める',
     question:'次の2次不等式を解きましょう。',given:s.given,result:'元の不等式の解は '+(/^\\text\{[^}]+\}$/.test(s.solution) ? s.solution.slice(6,-1) : '$'+s.solution+'$')+' です。',
-    figures:[{after:s.bound[0],description:curveLabel+shape,a,b,c,sign:s.sign,closed:s.closed,labels:s.labels,
+    figures:[{after:s.figureAfter ?? s.bound[0],description:curveLabel+shape,a,b,c,sign:s.sign,closed:s.closed,labels:s.labels,
       solutionAfter:'interval',solution:d === 0 ? '接点で左辺が0になります。接点の左右では左辺が正です。' : explanation}],
     steps:[...(s.lead ?? []),bound,...(s.afterBoundary ?? []),
       ...(s.explicitEndpointSteps ? [
@@ -342,9 +343,10 @@ export const quadraticInequalityProblems: EquationProblem[] = [
       [['二次係数は $a=1>0$ なので上に開きます。軸との共有点が0個なら、放物線全体が軸より上にあります。']]]}),
   inequality({id:'30-6',label:'問30 (6)',given:'x^2+2x+3\\le0',curve:[1,2,3],sign:'none',closed:true,
     solution:'\\text{解なし}',choices:['\\text{すべての実数}','x=0'],
+    figureAfter:'check-at-zero',
     lead:[['discriminant','判別式を計算しましょう。','D=2^2-4\\cdot1\\cdot3=~',['−8','8','−12'],'$4$ から二次係数と定数の積の4倍を引きます。']],
     bound:['boundary','この判別式から、共有点の個数を選びましょう。',undefined,['0','1','2'],'負の数の実数平方根はありません。',
-      [['$a=1>0$ で上に開き、$D<0$ で軸を横切りません。軸の上と下のどちらにあるか、次に $x=0$ で確かめます。']]],
+      [['直前に求めた判別式の符号を、実数解の個数に結び付けます。']]],
     afterBoundary:[
       ['check-at-zero','軸と交わらないことを確かめたので、左辺がどちら側にあるかを $x=0$ で調べましょう。','0^2+2\\cdot0+3=~',
         numbers(3,0,-3),'$x$ に0を代入すると、二次項と一次項はいずれも0になります。',

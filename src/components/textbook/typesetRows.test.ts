@@ -45,4 +45,11 @@ describe('approved logical mathematical rows', () => {
     const p = typesetRows('\\begin{array}{c|r}種類&結果\\\\\\hline 二次&-2x^2\\end{array}', 280, measure)
     expect(p.table).toEqual([['種類', '結果'], [' 二次', '-2x^2']])
   })
+  it('keeps a wrapped final zero together with the last addend on the selected textbook equations', () => {
+    const source = 'x^2+2mx+3(m+6)=0'
+    expect(typesetRows(source, 112, measure, true).rows.at(-1)?.latex).toBe('=0')
+    const joined = typesetRows(source, 112, measure, true, true).rows.map(row => row.latex)
+    expect(joined.at(-1)).toBe('+3(m+6)=0')
+    expect(joined.join('')).toBe(source)
+  })
 })

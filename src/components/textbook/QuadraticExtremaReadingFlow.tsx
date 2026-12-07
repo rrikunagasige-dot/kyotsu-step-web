@@ -201,7 +201,8 @@ function Formula({ expression, id, unitId, layout, slot }: {
     : exponentSlot ? expression.replace('^{~}', '§0§') : expression.replace('~', '§0§')
   const body = <TypesetFormula source={toLatex(hasSlot ? slottedExpression : expression)} sourceId={id} unitId={unitId}
     alignmentGroup={group} parts={hasSlot ? [<span className={exponentSlot ? "reading-formula-wrap-group extrema-exponent-slot" : "reading-formula-wrap-group"}>{choice}</span>] : undefined}
-    itemIds={hasSlot ? itemIds : undefined} keepEquationStart />
+    itemIds={hasSlot ? itemIds : undefined} keepEquationStart
+    keepTerminalZero={id === 'qf3-25-given' || id.startsWith('qf3-s3-')} />
   return <div className="extrema-equation">
     {number === undefined ? body : <NumberedEquation number={number} logical>{body}</NumberedEquation>}
   </div>

@@ -67,9 +67,14 @@ it('P-021の全240判断のID、正答、完了日と保存回答を保持する
     const approvedItems = new Map(quadraticEquationProblemsByUnit.get(unit.unitId)!.flatMap(({ id }) =>
       priorSteps.get(id)!.map(([key, answer]) => [id + '-' + key, answer] as const)))
     const originalItems = section.items.filter(item => approvedItems.has(item.id))
-    expect(originalItems.map(item => [item.id, item.answer])).toEqual([...approvedItems])
-    const original = { ...unit, revision: unit.revision - 1, sections: [{ ...section, items: originalItems }] }
-    const oldProgress = originalItems.reduce<ReturnType<typeof effectiveTextbookProgress>>(
+    const moved = 'qf3-s3-height'
+    expect(originalItems.filter(item => item.id !== moved).map(item => [item.id, item.answer]))
+      .toEqual([...approvedItems].filter(([id]) => id !== moved))
+    const oldById = new Map(originalItems.map(item => [item.id, item]))
+    const oldOrder = [...approvedItems.keys()].map(id => oldById.get(id)!)
+    expect(oldOrder.map(item => [item.id, item.answer])).toEqual([...approvedItems])
+    const original = { ...unit, revision: unit.revision - 1, sections: [{ ...section, items: oldOrder }] }
+    const oldProgress = oldOrder.reduce<ReturnType<typeof effectiveTextbookProgress>>(
       (saved, item, i) => answerTextbookItem(saved, original, item, item.answer, i + 1), undefined)!
     expect(oldProgress.completedAt).toBeDefined()
     const snapshot = JSON.stringify(oldProgress)
@@ -94,7 +99,7 @@ it('P-021の全240判断のID、正答、完了日と保存回答を保持する
     for (const [id, saved] of Object.entries(oldProgress.answers)) expect(current.answers[id]).toEqual(saved)
 
     if (unit.revision === 3) {
-      const firstEditionItems = originalItems.filter(item => !p021Additions.has(item.id))
+      const firstEditionItems = oldOrder.filter(item => !p021Additions.has(item.id))
       const firstEdition = { ...original, revision: 1, sections: [{ ...section, items: firstEditionItems }] }
       const firstSaved = answerTextbookItem(undefined, firstEdition, firstEditionItems[0], firstEditionItems[0].answer, 1)
       const direct = effectiveTextbookProgress(unit, firstSaved)!
@@ -113,6 +118,30 @@ it('問28(3)と問29(3)では右辺を打ち消す数を答える前に示さな
     expect(step.item.answer).toBe(answer)
     expect(step.prompt).not.toContain(answer)
     expect(step.beforeRows).toBeUndefined()
+  }
+})
+
+it('節末3は縦座標と判別式の順に判断し、問30(6)は代入前に図で上下を明かさない', () => {
+  const review = quadraticEquationProblemsByUnit.get(quadraticEquationUnits[3].unitId)!.find(problem => problem.id === 'qf3-s3')!
+  const [height, discriminant] = review.decisions
+  expect([height.item.id, discriminant.item.id]).toEqual(['qf3-s3-height', 'qf3-s3-tangent'])
+  expect(height.beforeRows).toBeUndefined()
+  expect(height.afterRows?.[0]?.[1]).toBe('4x^2+2(m-1)x-m+4=0')
+  expect(JSON.stringify(discriminant.beforeRows)).not.toContain('0なら')
+  expect(discriminant.afterRows?.[0]?.[0]).toContain('0なら')
+  const inequality = quadraticEquationProblemsByUnit.get(quadraticEquationUnits[2].unitId)!.find(problem => problem.id === 'qf3-30-6')!
+  expect(inequality.figures?.[0]?.after).toBe('check-at-zero')
+  expect(inequality.figures?.[0]?.solutionAfter).toBe('interval')
+})
+
+it('任意参考の図注は図の見方を伝え、結論の座標を重複表示しない', () => {
+  const references = quadraticEquationProblemsByUnit.get(quadraticEquationUnits[4].unitId)!
+  expect(references).toHaveLength(2)
+  for (const reference of references) {
+    const figure = reference.figures?.[0]
+    expect(figure?.description).toContain('実線は放物線、破線は直線')
+    expect(figure?.description).not.toMatch(/\d/)
+    expect(reference.id + '-' + figure?.after).toBe(reference.decisions.at(-1)?.item.id)
   }
 })
 

@@ -21,7 +21,7 @@ if (localBase) {
 const origin = localBase ? 'http://qf3-preview.test/kyotsu-step-web/' : 'http://127.0.0.1:' + port + '/kyotsu-step-web/'
 const widths = [320, 390, 430, 1440]
 const representativeImages = localBase && process.env.QF3_LOCAL_REPRESENTATIVE_IMAGES === '1'
-  ? new Set(['qf3-19-1', 'qf3-20-1', 'qf3-26-3', 'qf3-27-2', 'qf3-32-2', 'qf3-s2', 'qf3-s3', 'qf3-reference-2'])
+  ? new Set(['qf3-19-1', 'qf3-25', 'qf3-27-2', 'qf3-30-6', 'qf3-32-2', 'qf3-s3', 'qf3-reference-1', 'qf3-reference-2'])
   : undefined
 const storageKey = 'kyotsu-step-gate3-math-20261023'
 const referenceFactors = ['qf3-reference-1-factor', 'qf3-reference-2-factor']
@@ -49,7 +49,7 @@ const server = await createServer({
   root, server: { middlewareMode: true }, appType: 'custom',
   optimizeDeps: { noDiscovery: true, include: [] },
 })
-const { model, savedExtrema, previousQf3 } = await (async () => {
+const { model, savedExtrema, previousCases } = await (async () => {
   try {
     const { quadraticEquationProblemsByUnit, quadraticEquationUnits } = await server.ssrLoadModule('/src/data/textbook/math/quadratic/quadraticEquations.ts')
     const { quadraticExtremaUnits } = await server.ssrLoadModule('/src/data/textbook/math/quadratic/quadraticExtrema.ts')
@@ -71,14 +71,28 @@ const { model, savedExtrema, previousQf3 } = await (async () => {
       unit.sections[0].items.slice(0, 2).reduce((progress, item, i) =>
         answerTextbookItem(progress, unit, item, item.answer, 1000 + i), undefined),
     ]))
-    const unit = quadraticEquationUnits[0]
-    const previousUnit = { ...unit, revision: unit.revision - 1 }
-    const oldKeys = ['factors', 'condition', 'left-root', 'right-root']
-    const previousQf3 = oldKeys.reduce((progress, key, index) => {
-      const item = unit.sections[0].items.find(({ id }) => id === 'qf3-19-1-' + key)
-      return answerTextbookItem(progress, previousUnit, item, item.answer, 2000 + index)
-    }, undefined)
-    return { model, savedExtrema, previousQf3 }
+    const savedCase = (unitIndex, problem, preserved, unanswered, earlierProblems = []) => {
+      const unit = quadraticEquationUnits[unitIndex]
+      const prior = { ...unit, revision: unit.revision - (earlierProblems.length ? 0 : 1) }
+      const items = unit.sections[0].items
+      const earlier = earlierProblems.flatMap(id => items.filter(item => item.id.startsWith(id + '-')))
+      const nextIds = unanswered.map(key => problem + '-' + key)
+      const restoredId = problem + '-' + preserved[0]
+      const oldItems = [...earlier, ...preserved.map(key => items.find(({ id }) => id === problem + '-' + key))]
+      assert(oldItems.every(Boolean))
+      const record = oldItems.reduce((progress, item, index) => answerTextbookItem(progress, prior, item, item.answer, 2000 + index), undefined)
+      return { unit: unit.unitId, record, restoredId, next: nextIds.map(id => {
+        const item = items.find(item => item.id === id)
+        return { id, answer: item.answer }
+      }) }
+    }
+    const previousCases = [
+      savedCase(0, 'qf3-19-1', ['factors', 'condition', 'left-root', 'right-root'],
+        ['constant-product', 'linear-sum', 'trial-one-fifteen', 'trial-three-five']),
+      savedCase(3, 'qf3-s3', ['tangent'], ['height'], ['qf3-s1-1', 'qf3-s1-2', 'qf3-s2']),
+      savedCase(4, 'qf3-reference-1', ['factor', 'combine'], ['normalize-linear', 'factor-trial-sum']),
+    ]
+    return { model, savedExtrema, previousCases }
   } finally {
     await server.close()
   }
@@ -139,12 +153,19 @@ async function answerProblem(stage, problem, width) {
     const alternative = () => Array.from(root.querySelectorAll('details')).find(detail =>
       detail.querySelector(':scope > summary')?.textContent === '別の解き方',
     )
+    const standaloneZero = () => [...root.querySelectorAll(
+      '[data-typeset-source="qf3-25-given"] .typeset-line, [data-typeset-source^="qf3-s3-"] .typeset-line',
+    )].some(row => [...row.querySelectorAll('annotation')].map(annotation => annotation.textContent).join('').trim() === '=0')
     verify(!alternative(), '別解が先に表示された')
     let factorSave
     for (const [index, step] of problem.steps.entries()) {
       const key = step.id.slice(problem.id.length + 1)
       const slot = await wait(() => find('textbook-item-' + step.id), step.id + ' 空欄')
       verify(insideViewport(slot), step.id + ' 空欄が枠外')
+      if (step.id === 'qf3-s3-tangent') {
+        verify(find('resolved-qf3-s3-height'), '縦座標を判別式より先に確定していない')
+        verify(!root.innerText.includes('0なら重解'), '判別式の対応表が正答より先に表示された')
+      }
       const next = problem.steps[index + 1]
       if (next) verify(!find('textbook-item-' + next.id), next.id + ' 前の判断に答える前に表示された')
       const factor = referenceFactors.includes(step.id)
@@ -176,17 +197,21 @@ async function answerProblem(stage, problem, width) {
         verify(!option.querySelector('.katex-error') && option.scrollWidth <= option.clientWidth + 3,
           step.id + ' 数式候補が枠外')
       }
-      if (index === 0 || ['interval', 'endpoint', 'combine', 'range', 'roots'].includes(key)) {
+      if (index === 0 || ['interval', 'endpoint', 'combine', 'range', 'roots', 'tangent', 'check-at-zero'].includes(key)) {
         const wrong = button(step.choices.find(value => value !== step.answer))
         verify(wrong, step.id + ' 誤答候補がない')
         wrong.click()
         await wait(() => find('textbook-hint-' + step.id), step.id + ' 誤答後のヒントがない')
         verify(!find('resolved-' + step.id), step.id + ' 誤答で先へ進んだ')
+        if (newFigure) verify(!figure(key), step.id + ' 誤答後に図が先に表示された')
       }
       const correct = button(step.answer)
       verify(correct && insideViewport(correct), step.id + ' 正答候補が枠外')
       correct.click()
       const filled = await wait(() => find('resolved-' + step.id), step.id + ' 正答が反映されない')
+      if (step.id === 'qf3-s3-tangent') {
+        verify(root.innerText.includes('0なら重解'), '判別式の正答後の対応表がない')
+      }
       if (next) await wait(() => find('textbook-item-' + next.id), next.id + ' 前の正答後に表示されない')
       await window.qf3CheckEquationAlignment(filled, width + 'px ' + step.id + ' 正答直後', factor)
       if (factor) factorSave = localStorage.getItem(storageKey)
@@ -200,6 +225,8 @@ async function answerProblem(stage, problem, width) {
         if (problem.id.startsWith('qf3-reference-')) {
           const points = problem.id.endsWith('-1') ? 2 : 1
           verify(shown.querySelectorAll('svg .extrema-dot').length === points, step.id + ' 共有点の数')
+          const caption = shown.querySelector('figcaption')?.innerText ?? ''
+          verify(caption.includes('実線は放物線') && !caption.includes('共有点は'), step.id + ' 図注で結論の座標を重複表示した')
         }
       }
       if (reveal) {
@@ -209,6 +236,7 @@ async function answerProblem(stage, problem, width) {
       }
     }
     const conclusion = await wait(() => find('qf2-problem-result'), '結論がない')
+    verify(!standaloneZero(), '末尾の =0 が単独行になった')
     verify(conclusion.innerText.trim() && !root.querySelector('.katex-error'), '結論または数式を表示できない')
     verify(Array.from(root.querySelectorAll('.extrema-equation,.extrema-figure')).every(node =>
       node.scrollWidth <= node.clientWidth + 3,
@@ -254,31 +282,29 @@ async function verifyResumedFactor(browser, width, unit, factor, saved) {
   }
 }
 
-async function verifyPreviousQf3(browser, width) {
-  const unit = model[0].unit
+async function verifyPreviousQf3(browser, width, prior, prerequisiteProgress) {
+  const { unit, record, restoredId, next } = prior
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'ja-JP' })
   try {
     await installLocalArtifact(context)
-    await context.addInitScript(({ storageKey, savedExtrema, previousQf3, unit }) => {
-      localStorage.setItem(storageKey, JSON.stringify({
-        version: 1, state: { textbookProgress: { ...savedExtrema, [unit]: previousQf3 } },
+    await context.addInitScript(({ storageKey, prerequisiteProgress, record, unit }) => {
+      if (!localStorage.getItem(storageKey)) localStorage.setItem(storageKey, JSON.stringify({
+        version: 1, state: { textbookProgress: { ...prerequisiteProgress, [unit]: record } },
       }))
-    }, { storageKey, savedExtrema, previousQf3, unit })
+    }, { storageKey, prerequisiteProgress, record, unit })
     const page = await context.newPage()
     await page.goto(origin + '#/learning/textbook/' + unit)
-    for (const [key, answer] of [
-      ['constant-product', '−15'], ['linear-sum', '−2'], ['trial-one-fifteen', '−14'], ['trial-three-five', '−2'],
-    ]) {
-      const slot = page.getByTestId('textbook-item-qf3-19-1-' + key)
+    for (const { id, answer } of next) {
+      const slot = page.getByTestId('textbook-item-' + id)
       await slot.waitFor()
-      assert.equal(await page.getByTestId('resolved-qf3-19-1-factors').count(), 0)
+      assert.equal(await page.getByTestId('resolved-' + restoredId).count(), 0)
       await slot.click()
-      await page.getByTestId('inline-choice-panel-qf3-19-1-' + key).getByRole('button', { name: answer, exact: true }).click()
+      await page.getByTestId('inline-choice-panel-' + id).getByRole('button', { name: answer, exact: true }).click()
     }
-    await page.getByTestId('resolved-qf3-19-1-factors').waitFor()
+    await page.getByTestId('resolved-' + restoredId).waitFor()
     const saved = await page.evaluate(({ storageKey, unit }) =>
       JSON.parse(localStorage.getItem(storageKey)).state.textbookProgress[unit], { storageKey, unit })
-    for (const [id, record] of Object.entries(previousQf3.answers)) assert.deepEqual(saved.answers[id], record)
+    for (const [id, old] of Object.entries(record.answers)) assert.deepEqual(saved.answers[id], old)
   } finally {
     await context.close()
   }
@@ -391,7 +417,7 @@ async function verifyWidth(browser, width) {
     assert.equal(outcomes.reduce((total, outcome) => total + outcome.count, 0),
       model.flatMap(({ problems }) => problems).reduce((total, problem) => total + problem.steps.length, 0))
     assert.equal(captures.length, representativeImages ? representativeImages.size * 2 : 112)
-    await verifyPreviousQf3(browser, width)
+    for (const prior of previousCases) await verifyPreviousQf3(browser, width, prior, restored)
     return { width, outcomes, captures }
   } finally {
     await context.close()

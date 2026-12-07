@@ -9,6 +9,9 @@ import { createServer } from 'vite'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const dist = join(root, 'dist')
+const evidenceDir = join(root, 'qf3-evidence')
+const imagesDir = join(evidenceDir, 'images')
+await mkdir(imagesDir, { recursive: true })
 const port = process.env.QF3_QA_PORT ?? '4506'
 const origin = 'http://127.0.0.1:' + port + '/kyotsu-step-web/'
 const widths = [320, 390, 430, 1440]
@@ -67,6 +70,12 @@ async function answerProblem(stage, problem, width) {
       verify(value, message)
       return value
     }
+    const verifyFractions = () => {
+      for (const fraction of root.querySelectorAll('mfrac')) {
+        const denominator = fraction.children[1]?.textContent.trim()
+        verify(denominator && denominator !== '{', '分母に波括弧が描画された')
+      }
+    }
     const insideViewport = node => {
       const rect = node.getBoundingClientRect()
       return rect.left >= -1 && rect.right <= document.documentElement.clientWidth + 1
@@ -96,6 +105,7 @@ async function answerProblem(stage, problem, width) {
       }
       slot.click()
       const panel = await wait(() => find('inline-choice-panel-' + step.id), step.id + ' 候補欄')
+      verifyFractions()
       const button = value => Array.from(panel.querySelectorAll('button')).find(candidate =>
         candidate.getAttribute('aria-label') === (step.names[value] ?? value),
       )
@@ -138,6 +148,10 @@ async function answerProblem(stage, problem, width) {
       }
     }
     const conclusion = await wait(() => find('qf2-problem-result'), '結論がない')
+    verifyFractions()
+    const denominators = Array.from(conclusion.querySelectorAll('mfrac'), node => node.children[1]?.textContent.trim())
+    if (problem.id === 'qf3-20-1') verify(denominators.includes('2'), 'まとめの分母 2 がない')
+    if (problem.id === 'qf3-23') verify(denominators.includes('12'), 'まとめの分母 12 がない')
     verify(conclusion.innerText.trim() && !root.querySelector('.katex-error'), '結論または数式を表示できない')
     verify(Array.from(root.querySelectorAll('.extrema-equation,.extrema-figure')).every(node =>
       node.scrollWidth <= node.clientWidth + 3,
@@ -155,6 +169,30 @@ async function answerProblem(stage, problem, width) {
   }, { problem, width })
 }
 
+async function captureStage(stage, width, unit, problem, state) {
+  const name = width + '-' + problem + '-' + state + '.png'
+  const page = stage.page()
+  const scroll = await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY }))
+  let bytes
+  try {
+    await page.evaluate(() => window.scrollTo({ left: 0, top: 0, behavior: 'instant' }))
+    const clip = await stage.evaluate(element => {
+      const bounds = element.getBoundingClientRect()
+      return { x: bounds.left, y: bounds.top, width: bounds.width, height: bounds.height }
+    })
+    assert(clip.x >= 0 && clip.y >= 0 && clip.width > 0 && clip.height > 0)
+    bytes = await page.screenshot({
+      path: join(imagesDir, name),
+      fullPage: true,
+      clip,
+      animations: 'disabled',
+    })
+  } finally {
+    await page.evaluate(({ x, y }) => window.scrollTo({ left: x, top: y, behavior: 'instant' }), scroll)
+  }
+  return { path: 'images/' + name, sha256: sha256(bytes), width, unit, problem, state }
+}
+
 async function verifyWidth(browser, width) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'ja-JP' })
   try {
@@ -168,13 +206,17 @@ async function verifyWidth(browser, width) {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     const outcomes = []
+    const captures = []
     for (const [index, { unit, problems }] of model.entries()) {
       if (index === 0 || index === 4) await page.goto(origin + '#/learning/textbook/' + unit)
       let count = 0
       for (const [position, problem] of problems.entries()) {
         const stage = page.getByTestId('math-textbook-stage-' + problem.id)
         await stage.waitFor({ state: 'visible' })
+        await page.evaluate(() => document.fonts.ready.then(() => true))
+        captures.push(await captureStage(stage, width, unit, problem.id, 'initial'))
         count += await answerProblem(stage, problem, width)
+        captures.push(await captureStage(stage, width, unit, problem.id, 'filled'))
         if (position + 1 < problems.length) {
           await stage.getByTestId('math-textbook-next-stage').evaluate(button => button.click())
         }
@@ -211,7 +253,8 @@ async function verifyWidth(browser, width) {
     for (const [unit, progress] of Object.entries(savedExtrema)) assert.deepEqual(restored[unit], progress)
     assert.deepEqual(errors, [])
     assert.equal(outcomes.reduce((total, outcome) => total + outcome.count, 0), 236)
-    return { width, outcomes }
+    assert.equal(captures.length, 112)
+    return { width, outcomes, captures }
   } finally {
     await context.close()
   }
@@ -248,9 +291,7 @@ try {
   }
   files.sort((left, right) => left.path.localeCompare(right.path))
   assert.equal(files.length, 258)
-  const dir = join(root, 'qf3-evidence')
-  await mkdir(dir, { recursive: true })
-  await writeFile(join(dir, 'verification.json'), JSON.stringify({
+  await writeFile(join(evidenceDir, 'verification.json'), JSON.stringify({
     status: 'PASS', source: process.env.GITHUB_SHA ? revision : null, localBase: process.env.GITHUB_SHA ? null : revision,
     entrySha256: sha256(entry), results: runs.map(result => result.value),
     preservedSavedUnits: Object.keys(savedExtrema), files,

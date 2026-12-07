@@ -86,7 +86,7 @@ describe('P005 source coverage and real lesson contracts', () => {
     expect(checked).toContain('n10-16')
     expect(checked).toContain('ne02-10')
     expect(checked).toContain('ne02-12')
-    expect(normalizeTextbookMath('\\frac{\\sqrt{10}+\\sqrt2}{2}')).toContain('\\{2\\}')
+    expect(normalizeTextbookMath('\\frac{\\sqrt{10}+\\sqrt2}{2}')).toBe('\\frac{\\sqrt{10}+\\sqrt2}{2}')
   })
 
 })

@@ -27,7 +27,7 @@ jobs:
       - name: Fetch the approved N07 design revision
         run: git fetch --no-tags --depth=1 origin e6fc1017f3ce8f5cdce6102720b32afdc73f652b
       - name: Test the math catalog and saved records
-        run: pnpm exec vitest run src/data/textbook/math src/domain/textbook.test.ts src/domain/textbookSchema.test.ts src/repositories --testTimeout=30000 --maxWorkers=2
+        run: pnpm exec vitest run src/data/textbook/math src/domain/textbookMath.test.ts src/domain/textbook.test.ts src/domain/textbookSchema.test.ts src/repositories --testTimeout=30000 --maxWorkers=2
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - name: Verify the built app at four widths

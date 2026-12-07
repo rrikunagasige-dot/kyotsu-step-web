@@ -1,3 +1,4 @@
+import katex from 'katex'
 import { describe, expect, it } from 'vitest'
 import { normalizeTextbookMath, splitTextbookInlineMath } from './textbookMath'
 
@@ -113,6 +114,23 @@ describe('textbook math normalization', () => {
     expect(normalizeTextbookMath('A={1,4}')).toBe('A=\\{1,4\\}')
     expect(normalizeTextbookMath('{A}')).toBe('\\{A\\}')
     expect(normalizeTextbookMath('\\{1,4\\}')).toBe('\\{1,4\\}')
+  })
+
+  it.each([
+    ['x=\\frac{1\\pm\\sqrt{13}}{2}', '<mn>2</mn>'],
+    ['m>-\\frac1{12}', '<mn>12</mn>'],
+    ['x=\\frac{-b\\pm\\sqrt{D}}{2a}', '<mrow><mn>2</mn><mi>a</mi></mrow>'],
+    ['\\tfrac 1 {64}', '<mn>64</mn>'],
+  ])('preserves the complete fraction arguments in %s', (source, denominator) => {
+    const normalized = normalizeTextbookMath(source)
+    expect(normalized).toBe(source)
+    const markup = katex.renderToString(normalized, { output: 'mathml', throwOnError: true })
+    expect(markup).toContain(denominator + '</mfrac>')
+  })
+
+  it('still escapes a finite-set literal beside a fraction', () => {
+    expect(normalizeTextbookMath('A={1,4},x=\\frac{\\sqrt{2}}{2}'))
+      .toBe('A=\\{1,4\\},x=\\frac{\\sqrt{2}}{2}')
   })
 
   it('does not alter TeX groups inside the paired real-line choice', () => {

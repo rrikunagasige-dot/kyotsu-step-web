@@ -61,13 +61,49 @@ function normalizeUnicodeRadicals(value: string) {
   return result
 }
 
+function fractionArgumentGroups(source: string): Set<number> {
+  const groups = new Set<number>()
+
+  for (const command of source.matchAll(/\\[dt]?frac(?![A-Za-z])/g)) {
+    let cursor = command.index + command[0].length
+    for (let argument = 0; argument < 2; argument += 1) {
+      while (cursor < source.length && /\s/.test(source[cursor])) cursor += 1
+      if (source[cursor] !== '{') {
+        // An unbraced argument is one TeX token, as in \frac1{12}.
+        const control = source.slice(cursor).match(/^\\(?:[A-Za-z]+|.)/)
+        cursor += control?.[0].length ?? 1
+        continue
+      }
+
+      groups.add(cursor)
+      let depth = 1
+      cursor += 1
+      while (cursor < source.length && depth > 0) {
+        const token = source[cursor]
+        if (token === '\\') {
+          const control = source.slice(cursor).match(/^\\(?:[A-Za-z]+|.)/)
+          cursor += control?.[0].length ?? 1
+          continue
+        }
+        if (token === '{') depth += 1
+        if (token === '}') depth -= 1
+        cursor += 1
+      }
+    }
+  }
+
+  return groups
+}
+
 export function normalizeTextbookMath(value: string) {
   let next = stripTextbookMarkdown(value)
 
   // Plain finite-set literals like {1,4} need escaped TeX braces.
   // Never reinterpret grouping braces used by LaTeX commands (\\overline{A},
   // \\sqrt{2}, \\frac{a}{b}, etc.) or superscripts/subscripts as sets.
+  const fractionGroups = fractionArgumentGroups(next)
   next = next.replace(/\{([\-0-9A-Za-z,+\s]+)\}/g, (match, members: string, offset: number, source: string) => {
+    if (fractionGroups.has(offset)) return match
     const before = source.slice(0, offset)
     if (before.endsWith('\\') || /\\[A-Za-z]+\*?$/.test(before) || /[_^]$/.test(before)) return match
     // A two-argument TeX command has a second group after the first closing brace.

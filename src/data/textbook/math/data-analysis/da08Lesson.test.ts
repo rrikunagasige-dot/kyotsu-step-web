@@ -9,12 +9,12 @@ const svg = (name: string) => readFileSync(`public/assets/math/textbook/data-ana
 
 describe('DA08 the idea of hypothesis testing', () => {
   it('uses the approved answers, choices and error-specific hints', () => {
-    expect(unit.revision).toBe(2)
+    expect(unit.revision).toBe(3)
     expect(section.items.map(item => item.answer)).toEqual([
       '各回の表の確率は1/2で、互いに独立', '結果を知る前', '4', '1/16', 'この基準では棄却せず、判断を保留する',
-      '1/32なので棄却する', '100パーセントポイント', '1通り',
+      '1/32なので棄却する', '100パーセントポイント', '1通り', '70', '帰無仮説を棄却する',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 3, 4, 4, 4])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 3, 4, 4, 4, 3, 3])
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
@@ -52,8 +52,18 @@ describe('DA08 the idea of hypothesis testing', () => {
     expect(index('card-rule')).toBeLessThan(index('card-counts'))
     expect(index('card-counts')).toBeLessThan(index('ask-da08-06'))
     expect(index('ask-da08-06')).toBeLessThan(index('card-rates'))
-    expect(index('allocation-example')).toBeLessThan(index('ask-da08-07'))
-    expect(index('ask-da08-07')).toBeLessThan(index('allocation-result'))
+    const allocationSequence = [
+      'da08-07-choose-four', 'da08-07-observed-difference', 'allocation-example', 'ask-da08-07',
+      'da08-07-general-probability', 'ask-da08-r035-allocation-total', 'da08-07-allocation-total',
+      'da08-07-probability', 'da08-07-rule', 'ask-da08-r035-test-decision', 'da08-07-threshold',
+      'explain-da08-r035-test-decision', 'allocation-result',
+    ]
+    for (const [position, id] of allocationSequence.entries()) {
+      expect(index(id)).toBeGreaterThan(position ? index(allocationSequence[position - 1]) : -1)
+    }
+    expect(formula('da08-07-allocation-total')).toEqual([
+      { type: 'math', latex: 'N=' }, { type: 'choice', itemId: 'da08-r035-allocation-total' },
+    ])
     expect(svg('card-counts')).not.toMatch(/100%|パーセントポイント/)
     expect(svg('allocation-example')).not.toMatch(/1\/70|棄却/)
   })

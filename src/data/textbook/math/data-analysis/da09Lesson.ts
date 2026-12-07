@@ -225,27 +225,74 @@ const rawDa09Unit = {
       },
       {
         id: 'explain-da09-03', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'text', text: "xの平均は2です。2倍して5を足した後の平均を求め、その平均を新しいxから引きます。" },
+          { type: 'text', text: "三つの組の横の値は1、2、3なので、元の平均は2です。すべての横の値を2倍して5を足したので、平均にも同じ変換をします。" },
+        ],
+      },
+      {
+        id: 'da09-03-original-mean', type: 'formula', derivationId: 'da09-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\bar{x}&=\\frac{1+2+3}{3}\\\\&=2\\end{aligned}" },
         ],
       },
       {
         id: 'da09-03-mean', type: 'formula', derivationId: 'da09-03-calculation', parts: [
-          { type: 'math', latex: "2\\cdot2+5=9" },
+          { type: 'math', latex: "\\begin{aligned}\\overline{x'}&=2\\bar{x}+5\\\\&=2\\cdot2+5\\\\&=9\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da09-03-deviation-intro', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
+          { type: 'text', text: "新しい横の値は" },
+          { type: 'math', latex: "x'=2x+5" },
+          { type: 'text', text: "、その平均は9です。新しい偏差を求めるので、新しい値から今求めた平均9を引きます。" },
         ],
       },
       {
         id: 'da09-03-deviation', type: 'formula', derivationId: 'da09-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&(2x+5)-9\\\\&=2x-4\\\\&=2(x-2)\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}x'-\\overline{x'}&=(2x+5)-9\\\\&=2x-4\\\\&=2(x-2)\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da09-03-deviation-pair', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
+          { type: 'text', text: "括弧の" },
+          { type: 'math', latex: "x-2" },
+          { type: 'text', text: "が元の横の偏差なので、新しい偏差は元の2倍です。元の横と縦の偏差をそれぞれ" },
+          { type: 'math', latex: "d_x" },
+          { type: 'text', text: "、" },
+          { type: 'math', latex: "d_y" },
+          { type: 'text', text: "とします。縦の値は変えていないので、その偏差はそのままです。" },
+        ],
+      },
+      {
+        id: 'da09-03-deviation-square', type: 'formula', derivationId: 'da09-03-calculation', parts: [
+          { type: 'math', latex: "(2d_x)^2=4d_x^2" },
+        ],
+      },
+      {
+        id: 'da09-03-deviation-product', type: 'formula', derivationId: 'da09-03-calculation', parts: [
+          { type: 'math', latex: "(2d_x)d_y=2d_xd_y" },
         ],
       },
       {
         id: 'da09-03-dispersion', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'text', text: "新しい偏差は元の2倍です。二乗は4倍、yの偏差を掛けた値は2倍です。したがってxの分散は4倍、共分散は2倍、xの標準偏差は2倍です。" },
+          { type: 'text', text: "横の偏差の二乗の平均が横の分散なので、横の分散は4倍です。同じ組の横と縦の偏差の積の平均が共分散なので、共分散は2倍です。横の標準偏差は横の分散の平方根なので2倍です。" },
+        ],
+      },
+      {
+        id: 'da09-03-correlation-intro', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
+          { type: 'math', latex: "s_x" },
+          { type: 'text', text: "、" },
+          { type: 'math', latex: "s_y" },
+          { type: 'text', text: "を元の横・縦の標準偏差、" },
+          { type: 'math', latex: "s_{xy}" },
+          { type: 'text', text: "を元の共分散とします。元の相関係数を" },
+          { type: 'math', latex: "r" },
+          { type: 'text', text: "、変換後の相関係数を" },
+          { type: 'math', latex: "r^\\prime" },
+          { type: 'text', text: "とします。" },
         ],
       },
       {
         id: 'da09-03-correlation', type: 'formula', derivationId: 'da09-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{2s_{xy}}{(2s_x)s_y}\\\\&=\\frac{s_{xy}}{s_xs_y}\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}r^\\prime&=\\frac{2s_{xy}}{(2s_x)s_y}\\\\&=\\frac{s_{xy}}{s_xs_y}\\\\&=r\\end{aligned}" },
         ],
       },
       {

@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa12Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da12',
-  revision: 2,
+  revision: 3,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -68,63 +68,80 @@ const rawDa12Unit = {
         exampleFrameId: 'da12-example-mean-distance',
       },
       {
-        id: 'da12-01-mean', type: 'formula', derivationId: 'da12-01-preparation', parts: [
+        id: 'da12-01-mean', type: 'formula', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-preparation', parts: [
           { type: 'math', latex: "\\begin{aligned}&\\frac{1+1+7}{3}\\\\&=\\frac93\\\\&=3\\end{aligned}" },
         ],
       },
       {
-        id: 'da12-01-distance-rule', type: 'paragraph', derivationId: 'da12-01-calculation', parts: [
+        id: 'da12-01-distance-rule', type: 'paragraph', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-calculation', parts: [
           { type: 'text', text: "平均の3を基準にします。3からの距離は、3との差の絶対値で表します。" },
         ],
       },
       {
-        id: 'da12-01-first-distance', type: 'formula', derivationId: 'da12-01-calculation', parts: [
+        id: 'da12-01-first-distance', type: 'formula', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-calculation', parts: [
           { type: 'math', latex: "\\lvert1-3\\rvert=" },
           { type: 'choice', itemId: 'da12-r012-distance-from-one' },
         ],
       },
       {
-        id: 'explain-da12-r012-distance-from-one', type: 'paragraph', derivationId: 'da12-01-calculation', parts: [
+        id: 'explain-da12-r012-distance-from-one', type: 'paragraph', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-calculation', parts: [
           { type: 'text', text: "点1は二つあるので、距離2を二回使います。点7までの距離も求めます。" },
         ],
       },
       {
-        id: 'da12-01-distance-from-seven', type: 'formula', derivationId: 'da12-01-calculation', parts: [
+        id: 'da12-01-distance-from-seven', type: 'formula', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-calculation', parts: [
           { type: 'math', latex: "\\lvert7-3\\rvert=4" },
         ],
       },
       {
-        id: 'da12-01-average-setup', type: 'formula', derivationId: 'da12-01-calculation', parts: [
+        id: 'da12-01-average-setup', type: 'formula', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-calculation', parts: [
           { type: 'math', latex: "\\dfrac{2+2+4}{3}" },
         ],
       },
       {
-        id: 'ask-da12-01', type: 'paragraph', derivationId: 'da12-01-calculation', parts: [
+        id: 'ask-da12-01', type: 'paragraph', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-calculation', parts: [
           { type: 'text', text: "1、1、7の平均は3です。3からの距離の平均はいくつですか？" },
           { type: 'choice', itemId: 'da12-01' },
         ],
       },
       {
-        id: 'explain-da12-01', type: 'paragraph', derivationId: 'da12-01-calculation', parts: [
+        id: 'explain-da12-01', type: 'paragraph', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-calculation', parts: [
           { type: 'text', text: "基準3との差の絶対値を取ります。" },
         ],
       },
       {
-        id: 'da12-01-distances', type: 'formula', derivationId: 'da12-01-calculation', parts: [
+        id: 'da12-01-distances', type: 'formula', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}|1-3|&=2\\\\|1-3|&=2\\\\|7-3|&=4\\end{aligned}" },
         ],
       },
       {
-        id: 'da12-01-average', type: 'formula', derivationId: 'da12-01-calculation', parts: [
+        id: 'da12-01-average', type: 'formula', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}&\\frac{2+2+4}{3}\\\\&=\\frac83\\end{aligned}" },
         ],
       },
       {
-        id: 'da12-01-result', type: 'paragraph', derivationId: 'da12-01-calculation', parts: [
+        id: 'da12-01-result', type: 'paragraph', exampleFrameId: 'da12-example-mean-distance', derivationId: 'da12-01-calculation', parts: [
           { type: 'text', text: "平均からの距離を三つの値で平均したので、これは絶対偏差の平均です。" },
         ],
       },
-      { id: 'distance-from-three', type: 'figure', figureId: 'distance-from-three' },
+      { id: 'distance-from-three', type: 'figure', exampleFrameId: 'da12-example-mean-distance', figureId: 'distance-from-three' },
+      {
+        id: 'da12-02-distance-intro', type: 'paragraph', derivationId: 'da12-02-calculation', parts: [
+          { type: 'text', text: "基準を1に替えます。三つの記録は1、1、7です。各値から基準1を引き、絶対値を取ります。値1の記録は二件なので、その距離も二件分を数えます。" },
+        ],
+      },
+      {
+        id: 'da12-02-distance-mean', type: 'paragraph', derivationId: 'da12-02-calculation', parts: [
+          { type: 'text', text: "基準1からの距離の平均を" },
+          { type: 'math', latex: "D_1" },
+          { type: 'text', text: "とします。3件の距離を足して3で割ります。" },
+        ],
+      },
+      {
+        id: 'da12-02-distance-setup', type: 'formula', derivationId: 'da12-02-calculation', parts: [
+          { type: 'math', latex: "D_1=\\frac{|1-1|+|1-1|+|7-1|}{3}" },
+        ],
+      },
       {
         id: 'ask-da12-02', type: 'paragraph', parts: [
           { type: 'text', text: "基準を1に移すと、1からの距離の平均はいくつですか？" },
@@ -133,12 +150,17 @@ const rawDa12Unit = {
       },
       {
         id: 'explain-da12-02', type: 'paragraph', derivationId: 'da12-02-calculation', parts: [
-          { type: 'text', text: "基準を1にすると、距離は0、0、6です。" },
+          { type: 'text', text: "値1の二件はいずれも基準と同じで、値7は基準より6大きいので、距離は0、0、6です。" },
+        ],
+      },
+      {
+        id: 'da12-02-distances', type: 'formula', derivationId: 'da12-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}|1-1|&=0\\\\|7-1|&=6\\end{aligned}" },
         ],
       },
       {
         id: 'da12-02-average', type: 'formula', derivationId: 'da12-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{0+0+6}{3}\\\\&=\\frac63\\\\&=2\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}D_1&=\\frac{0+0+6}{3}\\\\&=\\frac63\\\\&=2\\end{aligned}" },
         ],
       },
       {
@@ -165,67 +187,87 @@ const rawDa12Unit = {
       },
       {
         id: 'da12-03-square-rule', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', parts: [
-          { type: 'text', text: "それぞれの距離を先に二乗し、出た三つの値を平均します。" },
+          { type: 'text', text: "基準1から値7までの距離は6です。この距離を二乗するといくつですか？" },
         ],
       },
       {
-        id: 'da12-03-first-square', type: 'formula', derivationId: 'da12-03-calculation', parts: [
+        id: 'da12-03-first-square', type: 'formula', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
           { type: 'math', latex: "6^2=" },
           { type: 'choice', itemId: 'da12-r012-six-squared' },
         ],
       },
       {
-        id: 'explain-da12-r012-six-squared', type: 'paragraph', derivationId: 'da12-03-calculation', parts: [
-          { type: 'text', text: "基準3、基準1の順に、三つの距離を二乗して平均する式を作ります。" },
+        id: 'explain-da12-r012-six-squared', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
+          { type: 'text', text: "基準3からの各距離を二乗した値の平均を" },
+          { type: 'math', latex: "M_3" },
+          { type: 'text', text: "、基準1からの各距離を二乗した値の平均を" },
+          { type: 'math', latex: "M_1" },
+          { type: 'text', text: "とします。" },
         ],
       },
       {
-        id: 'da12-03-base-three-setup', type: 'formula', derivationId: 'da12-03-calculation', parts: [
-          { type: 'math', latex: "\\dfrac{2^2+2^2+4^2}{3}" },
+        id: 'ask-da12-r035-squared-sum', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
+          { type: 'text', text: "基準3からの距離を一つずつ二乗してから足すと、分子はどの式になりますか？" },
+          { type: 'choice', itemId: 'da12-r035-squared-sum' },
         ],
       },
       {
-        id: 'da12-03-base-one-setup', type: 'formula', derivationId: 'da12-03-calculation', parts: [
-          { type: 'math', latex: "\\dfrac{0^2+0^2+6^2}{3}" },
+        id: 'explain-da12-r035-squared-sum', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
+          { type: 'text', text: "基準3では、二乗した距離の和を記録の件数3で割ります。" },
         ],
       },
       {
-        id: 'ask-da12-03', type: 'paragraph', derivationId: 'da12-03-calculation', parts: [
+        id: 'da12-03-base-three-setup', type: 'formula', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "M_3=\\dfrac{2^2+2^2+4^2}{3}" },
+        ],
+      },
+      {
+        id: 'da12-03-base-one-setup-intro', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
+          { type: 'text', text: "基準1でも同じ三つの記録を使うので、分母は3です。" },
+        ],
+      },
+      {
+        id: 'da12-03-base-one-setup', type: 'formula', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "M_1=\\dfrac{0^2+0^2+6^2}{3}" },
+        ],
+      },
+      {
+        id: 'ask-da12-03', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
           { type: 'text', text: "基準からの距離を二乗して平均すると、基準3と基準1ではどちらが小さいですか？" },
           { type: 'choice', itemId: 'da12-03' },
         ],
       },
       {
-        id: 'explain-da12-03', type: 'paragraph', derivationId: 'da12-03-calculation', parts: [
+        id: 'explain-da12-03', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
           { type: 'text', text: "基準3の場合は、距離2、2、4を先に二乗してから平均します。" },
         ],
       },
       {
-        id: 'da12-03-base-three', type: 'formula', derivationId: 'da12-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{2^2+2^2+4^2}{3}\\\\&=\\frac{4+4+16}{3}\\\\&=8\\end{aligned}" },
+        id: 'da12-03-base-three', type: 'formula', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}M_3&=\\frac{2^2+2^2+4^2}{3}\\\\&=\\frac{4+4+16}{3}\\\\&=8\\end{aligned}" },
         ],
       },
       {
-        id: 'da12-03-base-one-intro', type: 'paragraph', derivationId: 'da12-03-calculation', parts: [
+        id: 'da12-03-base-one-intro', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
           { type: 'text', text: "基準1の場合の距離0、0、6も、同じ手順で計算します。" },
         ],
       },
       {
-        id: 'da12-03-base-one', type: 'formula', derivationId: 'da12-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{0^2+0^2+6^2}{3}\\\\&=\\frac{0+0+36}{3}\\\\&=12\\end{aligned}" },
+        id: 'da12-03-base-one', type: 'formula', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}M_1&=\\frac{0^2+0^2+6^2}{3}\\\\&=\\frac{0+0+36}{3}\\\\&=12\\end{aligned}" },
         ],
       },
       {
-        id: 'da12-03-compare', type: 'formula', derivationId: 'da12-03-calculation', parts: [
-          { type: 'math', latex: "8<12" },
+        id: 'da12-03-compare', type: 'formula', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
+          { type: 'math', latex: "M_3<M_1" },
         ],
       },
       {
-        id: 'da12-03-result', type: 'paragraph', derivationId: 'da12-03-calculation', parts: [
-          { type: 'text', text: "この例の二乗した距離の平均は、基準3のほうが小さくなります。距離の測り方に応じて、適した基準が変わります。" },
+        id: 'da12-03-result', type: 'paragraph', exampleFrameId: 'da12-example-squared-distance', derivationId: 'da12-03-calculation', parts: [
+          { type: 'text', text: "二乗した距離の平均は基準3のほうが小さく、絶対値で測った距離の平均は基準1のほうが小さくなりました。距離の測り方に応じて、適した基準が変わります。" },
         ],
       },
-      { id: 'mean-comparison', type: 'figure', figureId: 'mean-comparison' },
+      { id: 'mean-comparison', type: 'figure', exampleFrameId: 'da12-example-squared-distance', figureId: 'mean-comparison' },
       { id: 'choose-measure', type: 'heading', text: "知りたいことに合わせて指標を選ぶ" },
       {
         id: 'ask-da12-04', type: 'paragraph', parts: [
@@ -281,7 +323,7 @@ const rawDa12Unit = {
       },
       {
         id: 'da12-r012-six-squared', label: "距離を二乗する",
-        prompt: "6を二乗するといくつですか？", answer: "36", answerType: 'number',
+        prompt: "基準1から値7までの距離は6です。この距離を二乗するといくつですか？", answer: "36", answerType: 'number',
         purpose: 'representation-link', scaffoldLevel: 'medium',
         choices: ["36", "6", "12"],
         wrongChoiceHints: {
@@ -289,6 +331,17 @@ const rawDa12Unit = {
           "12": "二乗は同じ数を二つ掛けます。6に掛ける数を確認しましょう。",
         },
         hints: ["6の二乗を、6と6の積で考えましょう。"],
+      },
+      {
+        id: 'da12-r035-squared-sum', label: "二乗した距離の和を選ぶ",
+        prompt: "基準3からの距離を一つずつ二乗してから足すと、分子はどの式になりますか？", answer: "2^2+2^2+4^2", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["2^2+2^2+4^2", "(2+2+4)^2", "2+2+4"],
+        wrongChoiceHints: {
+          "(2+2+4)^2": "足し算の前に、距離を一つずつ二乗します。",
+          "2+2+4": "これは距離の和です。二乗した距離の和を作りましょう。",
+        },
+        hints: ["三つの距離に、それぞれ同じ操作をします。"],
       },
       {
         id: 'da12-03', label: "距離の二乗の平均を比べる",

@@ -107,23 +107,16 @@ const rawDa11Unit = {
       },
       {
         id: 'explain-da11-02', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正後は五つの点すべてが" },
-          { type: 'math', latex: '\\mathord{y=2x}' },
-          { type: 'text', text: "上に並びます。横の記録を" },
+          { type: 'text', text: "横の記録を" },
           { type: 'math', latex: 'x' },
           { type: 'text', text: "、縦の記録を" },
           { type: 'math', latex: 'y' },
-          { type: 'text', text: "とし、同じ横の値の行を訂正前後で比べます。中央値を読むときは、縦の値を小さい順に並べます。" },
-        ],
-      },
-      {
-        id: 'da11-02-median', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\text{訂正前}&\\quad 2,4,8,10,16\\\\\\text{訂正後}&\\quad 2,4,6,8,10\\end{aligned}" },
+          { type: 'text', text: "とします。同じ組を保ったまま、平均から偏差を求め、分散と標準偏差を計算します。同じ組の偏差を使って共分散を求め、相関係数を確かめます。" },
         ],
       },
       {
         id: 'da11-02-mean-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "中央値は訂正前が8、訂正後が6です。平均は五件の合計を5で割ります。訂正前の縦の値を元の組の順に足します。" },
+          { type: 'text', text: "平均は五件の合計を5で割ります。訂正前の縦の値を元の組の順に足します。" },
         ],
       },
       {
@@ -133,7 +126,7 @@ const rawDa11Unit = {
       },
       {
         id: 'da11-02-mean', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: '\\frac{40}{5}=8' },
+          { type: 'math', latex: '\\bar y_{\\text{前}}=\\frac{40}{5}=8' },
         ],
       },
       {
@@ -148,7 +141,7 @@ const rawDa11Unit = {
       },
       {
         id: 'da11-02-mean-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: '\\frac{30}{5}=6' },
+          { type: 'math', latex: '\\bar y_{\\text{後}}=\\frac{30}{5}=6' },
         ],
       },
       {
@@ -302,7 +295,31 @@ const rawDa11Unit = {
       },
       {
         id: 'da11-02-result', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正後の係数は1です。訂正後の点が一直線に並ぶ図と一致します。" },
+          { type: 'text', text: "訂正後の相関係数は1です。訂正後の5点は " },
+          { type: 'math', latex: '\\mathord{y=2x}' },
+          { type: 'text', text: " 上に並びます。" },
+        ],
+      },
+      {
+        id: 'da11-r038-median-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "縦の値の中央の位置も比べます。中央値は、縦の値を小さい順に並べたときの中央です。" },
+        ],
+      },
+      {
+        id: 'da11-02-median', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\text{訂正前}&\\quad 2,4,8,10,16\\\\\\text{訂正後}&\\quad 2,4,6,8,10\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da11-r038-median-result', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "今回は5件なので、小さい順に並べた3番目が中央値です。この例では、中央値も平均と同じ8から6に変わります。相関係数の計算では、先に求めた平均から各値の偏差を取りました。" },
+        ],
+      },
+      {
+        id: 'da11-r038-result-figure-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "次の散布図で、訂正後の5点が " },
+          { type: 'math', latex: '\\mathord{y=2x}' },
+          { type: 'text', text: " 上に並ぶことを、相関係数が1という計算結果と照らし合わせましょう。" },
         ],
       },
       { id: 'scatter-after-answer', type: 'figure', exampleFrameId: 'da11-example-correction', figureId: 'scatter-after-answer' },

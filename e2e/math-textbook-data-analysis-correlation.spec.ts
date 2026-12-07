@@ -3,6 +3,7 @@ import { mathDataAnalysisDa06Unit } from '../src/data/textbook/math/data-analysi
 
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da06'
 const items = mathDataAnalysisDa06Unit.sections[0].items
+const squareMeanComparison = 'da06-r038-square-mean-comparison'
 const figureChanges = [
   { id: 'da06-r025-b-y-coordinate', before: [], after: 'complete-products' },
   { id: 'da06-03', before: [], after: 'positive-rescale' },
@@ -16,6 +17,11 @@ const approvedDisplay: Record<string, Record<string, ExpectedDisplay>> = {
   'da06-02': {
     "1": ["1"],
     "1/3": ["\\dfrac{1}{3}"],
+  },
+  [squareMeanComparison]: {
+    '2-2r\\geq0': ['2-2r\\geq0'],
+    '2-2r\\leq0': ['2-2r\\leq0'],
+    '2-2r=0': ['2-2r=0'],
   },
   'da06-09': {
     'rは1以下': ['r\\leq1'],
@@ -74,6 +80,12 @@ for (const distractor of [0, 1, 2]) {
       expect(await line.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
     }
 
+    const addition = 'da06-r038-adding-to-both-sides'
+    const expectBoundsHidden = async () => {
+      for (const id of ['da06-09-upper', 'da06-09-lower', 'square-sum-and-bound']) {
+        await expect(formula(id)).toHaveCount(0)
+      }
+    }
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da05')
       await activate(item('da05-01'))
@@ -91,6 +103,16 @@ for (const distractor of [0, 1, 2]) {
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
       if (next) await expect(item(next.id)).toHaveCount(0)
+      if (question.id === squareMeanComparison) {
+        await assertFits('square-difference-mean')
+        await expect(formula(addition)).toHaveCount(0)
+        await expectBoundsHidden()
+      }
+      if (question.id === 'da06-09') {
+        await assertFits(addition)
+        await expect(formula(addition).locator('math mtr')).toHaveCount(3)
+        await expectBoundsHidden()
+      }
       if (question.id === 'da06-09' || question.id === 'da06-10') {
         const prompt = item(question.id).locator('xpath=ancestor::p[1]')
         await expect(prompt.locator('math annotation').filter({ hasText: '\\mathord{(u-v)^2}' })).toHaveCount(1)
@@ -191,7 +213,10 @@ for (const distractor of [0, 1, 2]) {
           await expectApprovedDisplay(card, parts)
           expect(await card.locator('strong').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
         }
-        if (distractor === 0) await panel.screenshot({ path: testInfo.outputPath('r014-choice-' + question.id + '.png') })
+        if (distractor === 0) {
+          const prefix = question.id === squareMeanComparison ? 'r038-choice-' : 'r014-choice-'
+          await panel.screenshot({ path: testInfo.outputPath(prefix + question.id + '.png') })
+        }
       }
       if (question.id === 'da06-r007-denominator') {
         await assertFraction(panel.getByRole('button', { name: '2/3', exact: true }), '2', '3')
@@ -206,13 +231,15 @@ for (const distractor of [0, 1, 2]) {
         await assertFraction(panel.getByRole('button', { name: '3/4', exact: true }), '3', '4')
       }
       if (distractor === 0 && (index <= 5 || question.id.startsWith('da06-r027-')
-        || ['da06-r007-denominator', 'da06-04', 'da06-08', 'da06-09'].includes(question.id))) {
+        || ['da06-r007-denominator', 'da06-04', 'da06-08', squareMeanComparison, 'da06-09'].includes(question.id))) {
         const anchor = panel
         await anchor.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`before-${question.id}.png`) })
       }
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
       if (next) await expect(item(next.id)).toHaveCount(0)
+      if (question.id === squareMeanComparison) await expect(formula(addition)).toHaveCount(0)
+      if (question.id === squareMeanComparison || question.id === 'da06-09') await expectBoundsHidden()
       if (question.id === 'da06-r007-denominator') await expect(formula('ask-da06-04')).toHaveCount(0)
       if (question.id === 'da06-04') await expect(formula('da06-04-ratio')).toHaveCount(0)
       if (transition) await expect(figure(transition.after)).toHaveCount(0)
@@ -231,7 +258,10 @@ for (const distractor of [0, 1, 2]) {
       if (display) {
         const resolved = page.getByTestId('resolved-' + question.id)
         await expectApprovedDisplay(resolved, display[question.answer])
-        if (distractor === 0) await resolved.locator('..').screenshot({ path: testInfo.outputPath('r014-resolved-' + question.id + '.png') })
+        if (distractor === 0) {
+          const prefix = question.id === squareMeanComparison ? 'r038-resolved-' : 'r014-resolved-'
+          await resolved.locator('..').screenshot({ path: testInfo.outputPath(prefix + question.id + '.png') })
+        }
       }
       if (question.id === 'da06-r007-denominator') await assertFraction(answer, '2', '3')
       if (question.id === 'da06-04') {
@@ -239,6 +269,16 @@ for (const distractor of [0, 1, 2]) {
         await assertFits('da06-04-ratio')
         await expect(figure('compare-strength')).toBeVisible()
         if (distractor === 0) await formula('da06-04-ratio').screenshot({ path: testInfo.outputPath('after-da06-04.png') })
+      }
+      if (question.id === squareMeanComparison) {
+        await assertFits(addition)
+        await expectBoundsHidden()
+        await expect(item('da06-09')).toBeVisible()
+        if (distractor === 0) await formula(addition).screenshot({ path: testInfo.outputPath('r038-add-to-both-sides.png') })
+      }
+      if (question.id === 'da06-09') {
+        await assertFits('da06-09-upper')
+        await expect(formula('da06-09-upper').locator('math mtr')).toHaveCount(2)
       }
       if (distractor === 0 && question.id === 'da06-09') {
         const bound = page.getByTestId('textbook-formula-square-sum-and-bound')

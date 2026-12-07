@@ -13,6 +13,23 @@ const stagedFigures = new Map([
 ])
 const lateFigures = Array.from(stagedFigures.values()).flat()
 
+async function expectRegionalFormula(formula: Locator, operators: string[], trace: string) {
+  await expect(formula).toBeVisible()
+  await expect(formula.locator('math annotation')).toContainText(trace)
+  await expect(formula.locator('math mtable > mtr')).toHaveCount(operators.length)
+  const rowOperators = await formula.locator('math mtable > mtr').evaluateAll(rows =>
+    rows.map(row => row.lastElementChild?.querySelector('mo')?.textContent))
+  expect(rowOperators).toEqual(operators)
+  await expect(formula.locator('.katex-error')).toHaveCount(0)
+  const fit = await formula.evaluate(async element => {
+    await document.fonts.ready
+    const box = element.getBoundingClientRect()
+    const ink = element.querySelector('.katex-html')!.getBoundingClientRect()
+    return { overflow: element.scrollWidth - element.clientWidth, left: box.left - ink.left, right: ink.right - box.right }
+  })
+  expect(Math.max(fit.overflow, fit.left, fit.right)).toBeLessThanOrEqual(1)
+}
+
 for (const distractor of [0, 1, 2]) {
   test(`DA10 statistical inquiry, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
     const activate = async (target: Locator) => {
@@ -48,6 +65,36 @@ for (const distractor of [0, 1, 2]) {
     const akitaSetup = page.getByTestId('textbook-formula-da10-03-akita-setup')
     const hokkaido = page.getByTestId('textbook-formula-da10-03-hokkaido')
     const akita = page.getByTestId('textbook-formula-da10-03-akita')
+    const hokkaidoRate = page.getByTestId('textbook-formula-da10-04-hokkaido-rate')
+    const akitaRate = page.getByTestId('textbook-formula-da10-04-akita-rate')
+    const expectRatesHidden = async () => {
+      await expect(hokkaidoRate).toHaveCount(0)
+      await expect(akitaRate).toHaveCount(0)
+    }
+    const expectLossFormulas = async () => {
+      await expectRegionalFormula(hokkaido, ['=', '−', '='], 'D_H&=5{,}381{,}733')
+      await expectRegionalFormula(akita, ['=', '−', '='], 'D_A&=1{,}023{,}119')
+      await expect(hokkaido.locator('math mtable > mtr').last()).toContainText('157,119')
+      await expect(akita.locator('math mtable > mtr').last()).toContainText('63,617')
+      await expect(example.getByTestId('textbook-formula-da10-03-hokkaido')).toBeVisible()
+      await expect(example.getByTestId('textbook-formula-da10-03-akita')).toBeVisible()
+      await expect(example.locator('img[src$="/population-loss.svg"]')).toBeVisible()
+      await expect(example.getByRole('heading', { name: 'もとの人口に対する割合を比べる', exact: true })).toHaveCount(0)
+      await expect(example.getByTestId('textbook-item-da10-04')).toHaveCount(0)
+    }
+    const expectRateFormulas = async () => {
+      await expectRegionalFormula(hokkaidoRate, ['=', '≈', '=', '≈'], '&=2.92\\%')
+      await expectRegionalFormula(akitaRate, ['=', '≈', '=', '≈'], '&=6.22\\%')
+      await expect(hokkaidoRate.locator('math mfrac > *')).toHaveText(['157,119', '5,381,733'])
+      await expect(akitaRate.locator('math mfrac > *')).toHaveText(['63,617', '1,023,119'])
+      await expect(hokkaidoRate.locator('math mtable > mtr').last()).toContainText('2.9%')
+      await expect(akitaRate.locator('math mtable > mtr').last()).toContainText('6.2%')
+      const ordered = await akitaRate.evaluate(formula => {
+        const graphic = document.querySelector('img[src$="/population-loss-rate.svg"]')!
+        return Boolean(formula.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING)
+      })
+      expect(ordered).toBe(true)
+    }
     await expect(example).toHaveCount(0)
 
     for (const [index, question] of section.items.entries()) {
@@ -85,6 +132,7 @@ for (const distractor of [0, 1, 2]) {
       if (question.id === 'da10-04') {
         await expectLoaded(figure('population-loss'))
         await expect(page.getByText(/約6.2%/)).toHaveCount(0)
+        await expectRatesHidden()
       }
       const wrongButton = panel.getByRole('button', { name: wrong, exact: true })
       if (next) await expect(item(next.id)).toHaveCount(0)
@@ -107,6 +155,7 @@ for (const distractor of [0, 1, 2]) {
         await expect(akita).toHaveCount(0)
         await expect(figure('population-loss')).toHaveCount(0)
       }
+      if (question.id === 'da10-04') await expectRatesHidden()
       if (next) await expect(item(next.id)).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
@@ -123,10 +172,14 @@ for (const distractor of [0, 1, 2]) {
         if (distractor === 0) await screenshot(akitaSetup, 'population-setup')
       }
       if (question.id === 'da10-03') {
-        await expect(hokkaido.locator('math annotation')).toContainText('157{,}119')
-        await expect(akita.locator('math annotation')).toContainText('63{,}617')
+        await expectLossFormulas()
+        await expectRatesHidden()
         await expect(figure('population-loss-rate')).toHaveCount(0)
         if (distractor === 0) await screenshot(hokkaido, 'population-results')
+      }
+      if (question.id === 'da10-04') {
+        await expectRateFormulas()
+        if (distractor === 0) await screenshot(hokkaidoRate, 'population-rates')
       }
       for (const name of after) {
         const image = figure(name)
@@ -138,6 +191,10 @@ for (const distractor of [0, 1, 2]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
     await page.reload()
     await expect(page.getByTestId('resolved-da10-05')).toBeVisible()
+    await expectLossFormulas()
+    await expectRateFormulas()
+    await expectLoaded(figure('population-loss'))
+    await expectLoaded(figure('population-loss-rate'))
     await expectLoaded(figure('inquiry-summary'))
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))

@@ -240,7 +240,7 @@ const rawDa03Unit = {
       },
       { id: 'full-box', type: 'figure', figureId: 'full-box', exampleFrameId: 'da03-example-outlier-fences' },
       {
-        id: 'fence-rule', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
+        id: 'fence-rule', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
           { type: 'text', text: "箱の幅は " },
           { type: 'math', latex: "5.5-3.5=2" },
           { type: 'text', text: " です。左にも右にも使う距離を " },
@@ -249,43 +249,43 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'da03-06-distance-rule', type: 'formula', derivationId: 'da03-06-calculation', parts: [
+        id: 'da03-06-distance-rule', type: 'formula', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
           { type: 'math', latex: "d=1.5(Q_3-Q_1)" },
         ],
       },
       {
-        id: 'da03-06-distance', type: 'formula', derivationId: 'da03-06-calculation', parts: [
+        id: 'da03-06-distance', type: 'formula', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
           { type: 'math', latex: "d=1.5\\times2=" },
           { type: 'choice', itemId: 'da03-r005-fence-distance' },
         ],
       },
       {
-        id: 'da03-06-offset', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
+        id: 'da03-06-offset', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
           { type: 'text', text: "左へ進むと数は小さくなるので3.5から3を引き、右へ進むと数は大きくなるので5.5に3を足します。" },
         ],
       },
       {
-        id: 'da03-06-fence-inputs', type: 'formula', derivationId: 'da03-06-calculation', parts: [
+        id: 'da03-06-fence-inputs', type: 'formula', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}\\text{下側}\\quad&Q_1-d=3.5-3\\\\\\text{上側}\\quad&Q_3+d=5.5+3\\end{aligned}" },
         ],
       },
       {
-        id: 'ask-da03-06', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
+        id: 'ask-da03-06', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
           { type: 'text', text: "四分位範囲の1.5倍を箱の端から外側に取ると、外れ値の候補を探す境界はどこですか？" },
           { type: 'choice', itemId: 'da03-06' },
         ],
       },
       {
-        id: 'da03-06-fences', type: 'formula', derivationId: 'da03-06-calculation', parts: [
+        id: 'da03-06-fences', type: 'formula', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}3.5-3&=0.5\\\\5.5+3&=8.5\\end{aligned}" },
         ],
       },
       {
-        id: 'da03-06-result', type: 'paragraph', derivationId: 'da03-06-calculation', parts: [
+        id: 'da03-06-result', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
           { type: 'text', text: "0.5より小さい値、または8.5より大きい値を、外れ値の候補として調べます。" },
         ],
       },
-      { id: 'outlier-fences', type: 'figure', figureId: 'outlier-fences' },
+      { id: 'outlier-fences', type: 'figure', exampleFrameId: 'da03-example-outlier-fences', figureId: 'outlier-fences' },
       {
         id: 'ask-da03-07', type: 'paragraph', parts: [
           { type: 'text', text: "0.5より小さい値か8.5より大きい値のうち、元の記録にあるのはどれですか？" },

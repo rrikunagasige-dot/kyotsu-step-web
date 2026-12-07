@@ -20,12 +20,38 @@ describe('DA02 representative values', () => {
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
     expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id)).map(item => item.id))
-      .toEqual(['da02-r020-five-records', 'da02-r005-first-frequency'])
+      .toEqual(['da02-r020-five-records', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning'])
     expect(readingIds.slice(0, 2)).toEqual(['da02-r020-five-records', 'da02-01'])
-    expect(readingIds[readingIds.indexOf('da02-07') - 1]).toBe('da02-r005-first-frequency')
+    expect(readingIds.slice(readingIds.indexOf('da02-07') - 2, readingIds.indexOf('da02-07') + 1))
+      .toEqual(['da02-r005-first-frequency', 'da02-r037-subtotal-meaning', 'da02-07'])
     const example = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da02-example-class-mean')
-    expect(example.map(block => block.type)).toEqual(['heading', 'paragraph', 'figure'])
+    expect(example.map(block => block.id)).toEqual([
+      'da02-example-class-mean-heading', 'da02-example-class-mean-prompt', 'class-values-complete',
+      'da02-07-first-frequency-intro', 'da02-07-first-frequency', 'explain-da02-07',
+      'da02-07-third-class-product', 'ask-da02-r037-subtotal-meaning', 'explain-da02-r037-subtotal-meaning',
+      'da02-07-class-totals', 'da02-07-subtotals', 'da02-07-combined-total',
+      'da02-07-average-intro', 'ask-da02-07', 'da02-07-estimate',
+      'da02-07-mean', 'da02-07-result',
+    ])
+    expect(section.readingFlow[section.readingFlow.indexOf(example.at(-1)!) + 1]?.id).toBe('ask-da02-08')
     expect(example[2]).toMatchObject({ figureId: 'class-values-filled' })
+    expect(section.items.find(item => item.id === 'da02-r037-subtotal-meaning')).toMatchObject({
+      answer: 'その階級の5人分の通学時間の合計の見積もり',
+      choices: [
+        'その階級の5人分の通学時間の合計の見積もり',
+        'その階級の1人分の通学時間の見積もり',
+        'その階級の5人分の実際の通学時間の合計',
+      ],
+    })
+    expect(example.find(block => block.id === 'da02-07-third-class-product')).toMatchObject({
+      parts: [{ latex: '22.5\\times5' }],
+    })
+    expect(example.find(block => block.id === 'da02-07-combined-total')).toMatchObject({
+      parts: [{ latex: '\\begin{aligned}T&=25+52.5\\\\&\\quad+112.5+55\\\\&=245\\end{aligned}' }],
+    })
+    expect(example.find(block => block.id === 'da02-07-mean')).toMatchObject({
+      parts: [{ latex: '\\begin{aligned}M&=\\frac{T}{12}\\\\&=\\frac{245}{12}\\\\&=20.4166\\ldots\\\\&\\approx20.42\\end{aligned}' }],
+    })
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
@@ -36,7 +62,7 @@ describe('DA02 representative values', () => {
     const records = [1, 2, 2, 3, 17]
     const sum = records.reduce((total, value) => total + value, 0)
     const [totalChoice, meanChoice] = section.items
-    expect(unit.revision).toBe(3)
+    expect(unit.revision).toBe(4)
     expect(totalChoice.choices).toEqual([records.join('+'), [...new Set(records)].join('+')])
     expect(totalChoice.answer).toBe(records.join('+'))
     expect(sum).toBe(25)

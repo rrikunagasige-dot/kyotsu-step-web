@@ -34,10 +34,25 @@ describe('DA09 section practice and spreadsheets', () => {
     expect(index('ask-da09-02')).toBeLessThan(index('variance-check'))
     const example = section.readingFlow.slice(index('recover-score'), index('transform'))
     expect(example.every(block => 'exampleFrameId' in block && block.exampleFrameId === 'da09-example-variance')).toBe(true)
-    expect(index('ask-da09-03')).toBeLessThan(index('linear-transform'))
+    const transformSequence = [
+      'ask-da09-03', 'da09-03-original-mean', 'da09-03-mean', 'da09-03-deviation',
+      'da09-03-deviation-square', 'da09-03-deviation-product', 'da09-03-correlation', 'linear-transform',
+    ]
+    for (const [position, id] of transformSequence.entries()) {
+      expect(index(id)).toBeGreaterThan(position ? index(transformSequence[position - 1]) : -1)
+    }
+    expect(section.readingFlow[index('da09-03-mean')]).toMatchObject({
+      parts: [{ latex: expect.stringContaining("\\overline{x'}") }],
+    })
+    expect(section.readingFlow[index('da09-03-deviation')]).toMatchObject({
+      parts: [{ latex: expect.stringContaining("x'-\\overline{x'}&=(2x+5)-9") }],
+    })
     expect(index('rows-before')).toBeLessThan(index('ask-da09-04'))
     expect(index('ask-da09-04')).toBeLessThan(index('rows-sorted'))
-    for (const id of ['equation-steps', 'da09-01-cleared', 'da09-01-square', 'da09-01-expanded', 'da09-01-distributed']) {
+    for (const id of [
+      'equation-steps', 'da09-01-cleared', 'da09-01-square', 'da09-01-expanded', 'da09-01-distributed',
+      ...transformSequence.slice(1, -1),
+    ]) {
       const equation = section.readingFlow.find(block => block.id === id)
       if (equation?.type !== 'formula' || equation.parts[0].type !== 'math') throw new Error(`Missing equation ${id}`)
       expect(renderToString(equation.parts[0].latex, { throwOnError: true })).toContain('katex')

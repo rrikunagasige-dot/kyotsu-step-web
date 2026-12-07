@@ -33,7 +33,7 @@ const approvedDisplay: Record<string, Record<string, ExpectedDisplay>> = {
     "常に同じ": [null, "常に同じ"],
     "b倍": ["b", "倍"],
     "a²倍": ["a^2", "倍"],
-    "a倍": ["a", "倍"],
+    "a倍": ["a\\text{倍}", "倍"],
   },
   'da04-11': {
     "5/9倍": ["\\dfrac{5}{9}", "倍"],
@@ -72,6 +72,8 @@ for (const distractor of [0, 1, 2]) {
       await expect(line).toBeVisible()
       expect(await line.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
     }
+    const example = page.getByTestId('da04-example-affine-deviation')
+    const zeroDeviation = example.getByText('この式の形は、元の偏差が0のときも、偏差どうしを割らずに比べられます。', { exact: true })
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
 
     if (distractor === 0) {
@@ -97,7 +99,6 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da04-02') await expect(figure('deviations-table')).toBeVisible()
       if (question.id === 'da04-r006-shift-sign') {
-        const example = page.getByTestId('da04-example-affine-deviation')
         await expect(example.getByRole('heading')).toHaveText('例題5　値を変換すると偏差はどうなるか')
         await expect(figure('scaled-number-line')).toBeVisible()
         await expect(formula('da04-09-new-mean').locator('math mfrac')).toHaveCount(2)
@@ -106,6 +107,7 @@ for (const distractor of [0, 1, 2]) {
         await expectReadableFormula('da04-09-numeric-deviation')
         await expectReadableFormula('da04-09-shift-sign')
         await expect(formula('da04-09-after-shift')).toHaveCount(0)
+        await expect(formula('da04-09-coefficient-model')).toHaveCount(0)
         if (distractor === 0) {
           await example.screenshot({ path: testInfo.outputPath('da04-example-frame.png') })
           await formula('da04-09-numeric-deviation').screenshot({ path: testInfo.outputPath('da04-numeric-derivation.png') })
@@ -113,9 +115,13 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da04-09') {
         await expectReadableFormula('da04-09-after-shift')
+        await expectReadableFormula('da04-09-coefficient-model')
+        await expect(example.getByTestId('textbook-formula-da04-09-coefficient-model').locator('math annotation'))
+          .toHaveText('\\begin{aligned}c(x_i-m)&=cx_i-cm\\end{aligned}')
         if (distractor === 0) await formula('da04-09-after-shift').screenshot({ path: testInfo.outputPath('da04-cancel-shift.png') })
         await expect(formula('transformed-deviation')).toHaveCount(0)
         await expect(formula('transformed-spread')).toHaveCount(0)
+        await expect(zeroDeviation).toHaveCount(0)
       }
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
@@ -141,6 +147,11 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
+      if (question.id === 'da04-09') {
+        await expect(formula('transformed-deviation')).toHaveCount(0)
+        await expect(formula('transformed-spread')).toHaveCount(0)
+        await expect(zeroDeviation).toHaveCount(0)
+      }
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       if (display) {
@@ -150,6 +161,8 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da04-02') await expect(figure('deviations-table')).toHaveCount(0)
       if (question.id === 'da04-09') {
+        await expect(zeroDeviation).toBeVisible()
+        await expect(example.getByTestId('textbook-item-da04-10')).toHaveCount(0)
         for (const id of ['transformed-deviation', 'transformed-spread', 'da04-09-standard-deviation']) {
           await expectReadableFormula(id)
         }
@@ -172,6 +185,7 @@ for (const distractor of [0, 1, 2]) {
         await expect(anchor).toBeVisible()
         await expect(anchor).toHaveJSProperty('complete', true)
         expect(await anchor.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+        if (question.id === 'da04-10') await expect(example.locator('img[src$="/negative-scale.svg"]')).toHaveCount(0)
         if (distractor === 0) {
           await anchor.scrollIntoViewIfNeeded()
           await page.screenshot({ path: testInfo.outputPath(`after-${question.id}.png`) })

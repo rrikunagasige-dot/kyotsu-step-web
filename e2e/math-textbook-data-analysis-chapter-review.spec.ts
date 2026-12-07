@@ -45,6 +45,25 @@ for (const distractor of [0, 1, 2]) {
     const before = example.getByTestId('textbook-formula-da11-02-r-before')
     const afterCorrection = example.getByTestId('textbook-formula-da11-02-r-after')
     const deviations = example.getByTestId('textbook-formula-da11-02-deviations')
+    const median = example.getByTestId('textbook-formula-da11-02-median')
+    const graphNote = example.getByText('次の散布図で、訂正後の5点が', { exact: true })
+    const resultFigure = figure('scatter-after-answer')
+    const expectMedianAndResultFigureHidden = async () => {
+      await expect(median).toHaveCount(0)
+      await expect(graphNote).toHaveCount(0)
+      await expect(resultFigure).toHaveCount(0)
+    }
+    const expectMedianAndResultFigure = async () => {
+      await expect(median.locator('math mtr')).toHaveCount(2)
+      await expect(graphNote).toBeVisible()
+      const paragraph = graphNote.locator('xpath=ancestor::p[1]')
+      await expect(paragraph.locator('math annotation')).toHaveText('\\mathord{y=2x}')
+      await expect(paragraph).toContainText('相関係数が1')
+      expect(await paragraph.evaluate(element => Boolean(
+        element.closest('[data-derivation-id]')?.nextElementSibling?.querySelector('img[src$="/scatter-after-answer.svg"]'),
+      ))).toBe(true)
+      await expectLoaded(resultFigure)
+    }
     await expect(example).toHaveCount(0)
     for (const name of initialFigures) await expectLoaded(figure(name))
     for (const name of lateFigures) await expect(figure(name)).toHaveCount(0)
@@ -64,13 +83,21 @@ for (const distractor of [0, 1, 2]) {
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
       const wrongButton = panel.getByRole('button', { name: wrong, exact: true })
       if (next) await expect(item(next.id)).toHaveCount(0)
-      if (question.id === previousMean) await expect(deviations).toHaveCount(0)
+      if (question.id === previousMean) {
+        await expect(deviations).toHaveCount(0)
+        await expect(example.getByTestId('textbook-formula-da11-02-mean').locator('math annotation'))
+          .toHaveText('\\bar y_{\\text{前}}=\\frac{40}{5}=8')
+        await expect(example.getByTestId('textbook-formula-da11-02-mean-after').locator('math annotation'))
+          .toHaveText('\\bar y_{\\text{後}}=\\frac{30}{5}=6')
+      }
+      if (question.id === previousMean || question.id === changedFactor) await expectMedianAndResultFigureHidden()
       await expect(explanationText).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
       await activate(wrongButton)
       if (question.id === previousMean) await expect(deviations).toHaveCount(0)
+      if (question.id === previousMean || question.id === changedFactor) await expectMedianAndResultFigureHidden()
       if (question.id === changedFactor) {
         await expect(before).toHaveCount(0)
         await expect(afterCorrection).toHaveCount(0)
@@ -109,6 +136,7 @@ for (const distractor of [0, 1, 2]) {
         if (distractor === 0) await screenshot(item(previousMean), 'before-previous-mean')
       }
       if (question.id === previousMean) {
+        await expectMedianAndResultFigureHidden()
         await expect(deviations.locator('math mtr')).toHaveCount(6)
         await expect(example.getByTestId('textbook-formula-da11-r028-deviation-before')).toBeVisible()
         await expect(example.getByTestId('textbook-formula-da11-r028-deviation-after')).toBeVisible()
@@ -120,7 +148,8 @@ for (const distractor of [0, 1, 2]) {
       if (question.id === changedFactor) {
         await expect(before.locator('math mtr')).toHaveCount(3)
         await expect(afterCorrection.locator('math mtr')).toHaveCount(3)
-        await expect(example.locator('img[src$="/scatter-after-answer.svg"]')).toBeVisible()
+        await expectMedianAndResultFigure()
+        if (distractor === 0) await screenshot(graphNote, 'r038-da11-result-figure-intro')
         await expect(example.locator('img[src$="/cumulative-graph.svg"]')).toHaveCount(0)
         await expect(page.locator('[data-equation-number]')).toHaveCount(0)
         const overflowing = await example.locator('[data-testid^="textbook-formula-"]').evaluateAll(async formulas => {
@@ -141,6 +170,7 @@ for (const distractor of [0, 1, 2]) {
     await page.reload()
     await expect(page.getByTestId('resolved-da11-04')).toBeVisible()
     await expect(figure('scatter-before-answer')).toBeVisible()
+    await expectMedianAndResultFigure()
     await expectLoaded(figure('cumulative-table'))
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))

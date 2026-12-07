@@ -68,12 +68,24 @@ describe('DA11 chapter review', () => {
     expect(index('scatter-before-answer')).toBeLessThan(index('ask-da11-02'))
     expect(index('ask-da11-02')).toBeLessThan(index('da11-correction-example-heading'))
     expect(section.readingFlow[index('scatter-before-answer')]).not.toHaveProperty('hideAfterItemId')
+    expect(index('da11-02-mean')).toBeLessThan(index('da11-r028-x-mean'))
+    expect(index('da11-02-mean-after')).toBeLessThan(index('da11-r028-x-mean'))
     expect(index('da11-r028-x-mean')).toBeLessThan(index('da11-r028-deviation-hole'))
+    expect(section.readingFlow[index('da11-02-mean')]).toMatchObject({
+      parts: [{ type: 'math', latex: '\\bar y_{\\text{前}}=\\frac{40}{5}=8' }],
+    })
+    expect(section.readingFlow[index('da11-02-mean-after')]).toMatchObject({
+      parts: [{ type: 'math', latex: '\\bar y_{\\text{後}}=\\frac{30}{5}=6' }],
+    })
     expect(index('da11-r028-deviation-hole')).toBeLessThan(index('da11-r028-deviation-before'))
     expect(index('da11-r028-deviation-after')).toBeLessThan(index('da11-02-deviations'))
     expect(index('da11-02-covariance')).toBeLessThan(index('ask-da11-r021-changed-factor'))
     expect(index('ask-da11-r021-changed-factor')).toBeLessThan(index('da11-02-r-before'))
-    expect(index('da11-02-r-after')).toBeLessThan(index('scatter-after-answer'))
+    expect(index('da11-02-r-after')).toBeLessThan(index('da11-r038-median-intro'))
+    expect(index('da11-r038-median-intro')).toBeLessThan(index('da11-02-median'))
+    expect(index('da11-02-median')).toBeLessThan(index('da11-r038-median-result'))
+    expect(index('da11-r038-median-result')).toBeLessThan(index('da11-r038-result-figure-intro'))
+    expect(index('da11-r038-result-figure-intro')).toBe(index('scatter-after-answer') - 1)
     expect(index('cumulative-graph')).toBeLessThan(index('ask-da11-03'))
     expect(index('ask-da11-03')).toBeLessThan(index('cumulative-table'))
     const example = section.readingFlow.slice(index('da11-correction-example-heading'), index('read-cumulative'))

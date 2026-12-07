@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa06Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da06',
-  revision: 4,
+  revision: 5,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -625,6 +625,37 @@ const rawDa06Unit = {
         ],
       },
       {
+        id: 'da06-r038-nonnegative-intro', type: 'paragraph', derivationId: 'da06-09-preparation', parts: [
+          { type: 'text', text: "一組ごとに、" },
+          { type: 'math', latex: 'u-v' },
+          { type: 'text', text: " を二乗した値は0以上です。0以上の数を平均した値も0以上になります。" },
+        ],
+      },
+      {
+        id: 'ask-da06-r038-square-mean-comparison', type: 'paragraph', parts: [
+          { type: 'text', text: "標準偏差がいずれも正のデータでは、どの場合も必ず成り立つ関係はどれですか？" },
+          { type: 'choice', itemId: 'da06-r038-square-mean-comparison' },
+        ],
+      },
+      {
+        id: 'explain-da06-r038-square-mean-comparison', type: 'paragraph', derivationId: 'da06-09-upper-preparation', parts: [
+          { type: 'math', latex: 'r' },
+          { type: 'text', text: " を含む項を右側にまとめるため、両辺に " },
+          { type: 'math', latex: '2r' },
+          { type: 'text', text: " を加えます。同じ量を両辺に加えても、不等号の向きはそのままです。" },
+        ],
+      },
+      {
+        id: 'da06-r038-adding-to-both-sides', type: 'formula', derivationId: 'da06-09-upper-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}2-2r&\\geq0\\\\2-2r+2r&\\geq0+2r\\\\2&\\geq2r\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da06-r038-divide', type: 'paragraph', derivationId: 'da06-09-upper-preparation', parts: [
+          { type: 'text', text: "両辺を正の2で割ります。このとき不等号の向きはそのままです。" },
+        ],
+      },
+      {
         id: 'ask-da06-09', type: 'paragraph', parts: [
           { type: 'text', text: "両方の偏差をそれぞれの標準偏差で割った値を " },
           { type: 'math', latex: 'u,v' },
@@ -640,12 +671,13 @@ const rawDa06Unit = {
       },
       {
         id: 'explain-da06-09', type: 'paragraph', derivationId: 'da06-09-calculation', parts: [
-          { type: 'text', text: "各組で二乗はゼロ以上なので、その平均もゼロ以上です。両辺に2rを加えてから正の2で割ると、上限が求まります。" },
+          { type: 'math', latex: 'r' },
+          { type: 'text', text: " が左に来るように書き直します。" },
         ],
       },
       {
         id: 'da06-09-upper', type: 'formula', derivationId: 'da06-09-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}2-2r&\\geq0\\\\2r&\\leq2\\\\r&\\leq1\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}2r&\\leq2\\\\r&\\leq1\\end{aligned}" },
         ],
       },
       {
@@ -894,6 +926,18 @@ const rawDa06Unit = {
           "＋2": "変わる二つの量の比を計算しましょう。",
         },
         hints: ["分子は−2倍、分母は2倍になります。倍率の比を求めましょう。"],
+      },
+      {
+        id: 'da06-r038-square-mean-comparison', label: "二乗の平均を0と比べる",
+        prompt: "標準偏差がいずれも正のデータでは、どの場合も必ず成り立つ関係はどれですか？",
+        answer: '2-2r\\geq0', answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ['2-2r\\geq0', '2-2r\\leq0', '2-2r=0'],
+        wrongChoiceHints: {
+          '2-2r\\leq0': "二乗した値は0か正の値になります。平均を0と比べましょう。",
+          '2-2r=0': "0以上の平均には、0になる場合と正になる場合があります。",
+        },
+        hints: ["展開した式は、一組ずつ差を二乗した値の平均でした。"],
       },
       {
         id: 'da06-09', label: "平方の非負性から範囲を導く",

@@ -38,6 +38,29 @@ describe('DA10 statistical inquiry', () => {
     expect(setup).toMatchObject({ type: 'formula', parts: [{ type: 'math', latex: '1{,}023{,}119-959{,}502' }] })
     expect(section.readingFlow.indexOf(setup!)).toBeLessThan(before)
     expect(section.readingFlow.findIndex(block => block.id === 'da10-03-hokkaido')).toBeGreaterThan(before)
+    const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
+    const sequence = [
+      'census-population', 'da10-counts-read-source', 'da10-03-hokkaido-hole', 'da10-03-akita-setup',
+      'ask-da10-03', 'da10-03-hokkaido', 'da10-03-akita', 'population-loss',
+      'ask-da10-04', 'da10-04-hokkaido-rate', 'da10-04-rounded-rate', 'da10-04-akita-rate', 'population-loss-rate',
+    ]
+    for (const [position, id] of sequence.entries()) {
+      expect(index(id)).toBeGreaterThan(position ? index(sequence[position - 1]) : -1)
+    }
+    expect(section.readingFlow[index('da10-03-hokkaido')]).toMatchObject({
+      parts: [{ latex: expect.stringContaining('D_H&=5{,}381{,}733\\\\&\\quad-5{,}224{,}614') }],
+    })
+    expect(section.readingFlow[index('da10-03-akita')]).toMatchObject({
+      parts: [{ latex: expect.stringContaining('D_A&=1{,}023{,}119\\\\&\\quad-959{,}502') }],
+    })
+    for (const [region, fraction, rounded] of [
+      ['hokkaido', 'r_H&=\\frac{157{,}119}{5{,}381{,}733}', '\\approx0.0292\\\\&=2.92\\%\\\\&\\approx2.9\\%'],
+      ['akita', 'r_A&=\\frac{63{,}617}{1{,}023{,}119}', '\\approx0.0622\\\\&=6.22\\%\\\\&\\approx6.2\\%'],
+    ]) {
+      const block = section.readingFlow[index('da10-04-' + region + '-rate')]
+      expect(block).toMatchObject({ parts: [{ latex: expect.stringContaining(fraction) }] })
+      expect(block).toMatchObject({ parts: [{ latex: expect.stringContaining(rounded) }] })
+    }
     const census = svg('census-population')
     for (const value of ['2015年', '2020年', '5,381,733', '5,224,614', '1,023,119', '959,502', '10月1日']) {
       expect(census).toContain(value)
@@ -52,6 +75,8 @@ describe('DA10 statistical inquiry', () => {
     const rates = counts.map((count, index) => 100 * count / before[index])
     expect(counts).toEqual([157_119, 63_617])
     expect(rates.map(rate => rate.toFixed(1))).toEqual(['2.9', '6.2'])
+    expect(rates.map(rate => rate.toFixed(2))).toEqual(['2.92', '6.22'])
+    expect(counts.map((count, index) => (count / before[index]).toFixed(4))).toEqual(['0.0292', '0.0622'])
     expect(counts[0]).toBeGreaterThan(counts[1])
     expect(rates[0]).toBeLessThan(rates[1])
     const widths = (chart: string) => Array.from(svg(chart).matchAll(/<rect x="96" y="\d+" width="([\d.]+)" height="27"/g), match => Number(match[1]))

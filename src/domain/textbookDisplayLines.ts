@@ -42,6 +42,11 @@ const da02AverageDisplay = new Map([
 export type TextbookChoiceDisplayPart = { math: string } | { text: string }
 
 const dataAnalysisChoiceParts = new Map<string, ReadonlyMap<string, readonly TextbookChoiceDisplayPart[]>>([
+  ['da02-r037-subtotal-meaning', new Map<string, readonly TextbookChoiceDisplayPart[]>([
+    ["その階級の5人分の通学時間の合計の見積もり", [{ text: "その階級の" }, { text: "5人分の" }, { text: "通学時間の" }, { text: "合計の見積もり" }]],
+    ["その階級の1人分の通学時間の見積もり", [{ text: "その階級の" }, { text: "1人分の" }, { text: "通学時間の" }, { text: "見積もり" }]],
+    ["その階級の5人分の実際の通学時間の合計", [{ text: "その階級の" }, { text: "5人分の" }, { text: "実際の" }, { text: "通学時間の合計" }]],
+  ])],
   ['da04-03', new Map<string, readonly TextbookChoiceDisplayPart[]>([
     ["(4＋0＋4)÷3", [{ math: "\\dfrac{4+0+4}{3}" }]],
     ["(−2＋0＋2)÷3", [{ math: "\\dfrac{-2+0+2}{3}" }]],
@@ -63,7 +68,7 @@ const dataAnalysisChoiceParts = new Map<string, ReadonlyMap<string, readonly Tex
     ["常に同じ", [{ text: "常に同じ" }]],
     ["b倍", [{ math: "b" }, { text: "倍" }]],
     ["a²倍", [{ math: "a^2" }, { text: "倍" }]],
-    ["a倍", [{ math: "a" }, { text: "倍" }]],
+    ["a倍", [{ math: "a\\text{倍}" }]],
   ])],
   ['da04-11', new Map<string, readonly TextbookChoiceDisplayPart[]>([
     ["5/9倍", [{ math: "\\dfrac{5}{9}" }, { text: "倍" }]],

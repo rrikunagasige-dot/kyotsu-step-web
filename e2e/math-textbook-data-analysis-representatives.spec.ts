@@ -14,9 +14,21 @@ for (const distractor of [0, 1, 2]) {
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
     const firstStage = 'da02-r020-five-records'
+    const subtotalStage = 'da02-r037-subtotal-meaning'
     const introduction = page.getByTestId('da02-example-five-records')
     const total = introduction.getByTestId('textbook-formula-mean-sum')
     const mean = introduction.getByTestId('textbook-formula-ask-da02-01')
+    const groupedExample = page.getByTestId('da02-example-class-mean')
+    const thirdClassProduct = groupedExample.getByTestId('textbook-formula-da02-07-third-class-product')
+    const classTotals = groupedExample.getByTestId('textbook-formula-da02-07-class-totals')
+    const groupedTotal = groupedExample.getByTestId('textbook-formula-da02-07-combined-total')
+    const groupedMean = groupedExample.getByTestId('textbook-formula-da02-07-mean')
+    const expectAlignedRelations = async (formula: Locator, relationCount: number) => {
+      const positions = await formula.locator('.katex-html .mrel').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left))
+      expect(positions).toHaveLength(relationCount)
+      expect(Math.max(...positions) - Math.min(...positions)).toBeLessThanOrEqual(1)
+      expect(await formula.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+    }
     const originals = page.getByText(/20、15、28、12、22、16、24、14、20、25、21、19/)
     const transitions = [
       { id: 'da02-02', before: 'median-before', after: 'median-after' },
@@ -55,12 +67,20 @@ for (const distractor of [0, 1, 2]) {
       }
 
       if (question.id === 'da02-r005-first-frequency') {
-        await expect(page.getByTestId('da02-example-class-mean').locator('img[src$="/class-values-filled.svg"]')).toBeVisible()
-        await expect(page.getByTestId('textbook-formula-da02-07-class-totals')).toHaveCount(0)
+        await expect(groupedExample.locator('img[src$="/class-values-filled.svg"]')).toBeVisible()
+        await expect(thirdClassProduct).toHaveCount(0)
+        await expect(classTotals).toHaveCount(0)
+      }
+      if (question.id === subtotalStage) {
+        await expect(thirdClassProduct.locator('math annotation')).toHaveText('22.5\\times5')
+        await expect(classTotals).toHaveCount(0)
+        await expect(groupedTotal).toHaveCount(0)
       }
       if (question.id === 'da02-07') {
-        await expect(page.getByTestId('textbook-formula-da02-07-class-totals')).toBeVisible()
-        await expect(page.getByTestId('textbook-formula-da02-07-mean')).toHaveCount(0)
+        await expect(classTotals).toBeVisible()
+        await expect(groupedMean).toHaveCount(0)
+        await expect(groupedTotal.locator('math mtr')).toHaveText(['T=25+52.5', '+112.5+55', '=245'])
+        await expectAlignedRelations(groupedTotal, 2)
       }
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices!.length)
@@ -71,6 +91,24 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da02-r005-first-frequency') {
         await expect(panel.getByText('度数分布表で、階級値12.5分と同じ行の人数を読もう。', { exact: true })).toBeVisible()
+      }
+      if (question.id === subtotalStage) {
+        for (const option of await panel.locator('.reading-choice-option > strong').all()) {
+          expect(await option.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+        }
+        const estimates = panel.locator('.reading-choice-option > strong > span').filter({ hasText: '見積もり' })
+        await expect(estimates).toHaveCount(2)
+        for (const word of await estimates.all()) await expect(word).toHaveCSS('white-space', 'nowrap')
+        if (page.viewportSize()?.width === 320) {
+          const numbers = await panel.locator('.reading-choice-option > span').evaluateAll(nodes =>
+            nodes.map(node => ({ left: node.getBoundingClientRect().left, top: node.getBoundingClientRect().top }))
+          )
+          expect(numbers).toHaveLength(3)
+          for (let index = 1; index < numbers.length; index++) {
+            expect(Math.abs(numbers[index].left - numbers[0].left)).toBeLessThanOrEqual(1)
+            expect(numbers[index].top).toBeGreaterThan(numbers[index - 1].top)
+          }
+        }
       }
       if (question.id === 'da02-07') {
         await expect(panel.locator('.reading-choice-options--math-wide')).toBeVisible()
@@ -90,7 +128,7 @@ for (const distractor of [0, 1, 2]) {
           expect(await option.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
         }
       }
-      if (distractor === 0 && ['da02-02', 'da02-06', 'da02-r005-first-frequency', 'da02-07'].includes(question.id)) {
+      if (distractor === 0 && ['da02-02', 'da02-06', 'da02-r005-first-frequency', subtotalStage, 'da02-07'].includes(question.id)) {
         await panel.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`before-${question.id}.png`) })
       }
@@ -101,6 +139,11 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
+      if (question.id === subtotalStage) {
+        await expect(classTotals).toHaveCount(0)
+        await expect(groupedTotal).toHaveCount(0)
+      }
+      if (question.id === 'da02-07') await expect(groupedMean).toHaveCount(0)
       if (question.id === firstStage) {
         await expect(total).toHaveCount(0)
         await expect(mean).toHaveCount(0)
@@ -124,6 +167,9 @@ for (const distractor of [0, 1, 2]) {
       if (question.id === 'da02-07') {
         const resolved = page.getByTestId('resolved-da02-07')
         await expect(resolved.locator('math mfrac > :nth-child(2)')).toHaveText('12')
+        await expect(groupedMean.locator('math mfrac > :nth-child(1)')).toHaveText(['T', '245'])
+        await expect(groupedMean.locator('math mfrac > :nth-child(2)')).toHaveText(['12', '12'])
+        await expectAlignedRelations(groupedMean, 4)
         if (distractor === 0) await resolved.locator('..').screenshot({ path: testInfo.outputPath('r014-resolved-da02-07.png') })
       }
 
@@ -158,6 +204,9 @@ for (const distractor of [0, 1, 2]) {
     await page.reload()
     await expect(total.locator('math mtr')).toHaveText(['S=1+2+2+3+17', '=25'])
     await expect(mean.getByTestId('resolved-da02-01')).toHaveText('5')
+    await expect(groupedExample.getByTestId('resolved-' + subtotalStage)).toHaveText(
+      items.find(question => question.id === subtotalStage)!.answer
+    )
     await expect(page.getByTestId('resolved-da02-07').locator('math mfrac > :nth-child(2)')).toHaveText('12')
     await expect(page.getByTestId('resolved-da02-09')).toBeVisible()
     page.once('dialog', dialog => dialog.accept())

@@ -10,8 +10,9 @@ const mean = (numbers: number[]) => numbers.reduce((sum, number) => sum + number
 
 describe('DA12 choosing a measure of spread', () => {
   it('uses the approved choices and supplies individual and retry hints', () => {
-    expect(section.items.map(item => item.answer)).toEqual(['2', '8/3', '2', '36', '基準3の方が小さい', '中央値と四分位範囲'])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([3, 2, 3, 3, 4, 4])
+    expect(section.items.map(item => item.answer)).toEqual(['2', '8/3', '2', '36', '2^2+2^2+4^2', '基準3の方が小さい', '中央値と四分位範囲'])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([3, 2, 3, 3, 3, 4, 4])
+    expect(section.items.find(item => item.id === 'da12-r035-squared-sum')?.answerType).toBe('formula')
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
@@ -41,16 +42,21 @@ describe('DA12 choosing a measure of spread', () => {
       if (block.type !== 'paragraph' && block.type !== 'formula') return []
       return block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
     })
+    const position = (id: string) => section.readingFlow.findIndex(block => block.id === id)
+    expect(position('da12-02-distance-setup')).toBeGreaterThan(position('distance-from-three'))
+    expect(position('da12-02-distance-setup')).toBeLessThan(position('ask-da12-02'))
+    expect(position('da12-03-base-three-setup')).toBeGreaterThan(position('ask-da12-r035-squared-sum'))
+    expect(position('da12-03-base-one-setup')).toBeLessThan(position('ask-da12-03'))
     expect(milestones).toEqual([
       'points-and-center', 'da12-r012-distance-from-one', 'da12-01', 'distance-from-three', 'da12-02',
-      'distance-from-one', 'da12-r012-six-squared', 'da12-03', 'mean-comparison', 'da12-04',
+      'distance-from-one', 'da12-r012-six-squared', 'da12-r035-squared-sum', 'da12-03', 'mean-comparison', 'da12-04',
     ])
   })
 
   it('allows a direct review link and preserves the published and setup catalogs', async () => {
     expect(await textbookRepository.getById(unit.unitId)).toEqual(unit)
     expect(unit.status).toBe('review')
-    expect(unit.revision).toBe(2)
+    expect(unit.revision).toBe(3)
     expect((await textbookRepository.listPublished()).map(entry => entry.unitId)).not.toContain(unit.unitId)
     expect((await textbookRepository.listLearningSetup()).map(entry => entry.unitId)).not.toContain(unit.unitId)
   })

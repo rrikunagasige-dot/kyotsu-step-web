@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToString } from 'katex'
 import { describe, expect, it } from 'vitest'
-import { getTextbookChoices, isDataAnalysisGuidedItem } from '../../../../domain/textbook'
+import { getTextbookChoices, isDataAnalysisGuidedItem, isTextbookAnswerCorrect } from '../../../../domain/textbook'
 import { normalizeTextbookMath } from '../../../../domain/textbookMath'
 import { textbookDisplayLines } from '../../../../domain/textbookDisplayLines'
 import { textbookRepository } from '../../../../repositories/textbookRepository'
@@ -19,7 +19,8 @@ function correlation(xs: number[], ys: number[]) {
 }
 
 describe('DA06 covariance and correlation', () => {
-  it('preserves ten ordered original decisions and counts the eight guided steps separately', () => {
+  it('preserves ten ordered original decisions and counts the nine guided steps separately', () => {
+    expect(unit.revision).toBe(5)
     const original = section.items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
     expect(original.map(item => item.answer)).toEqual([
       '1', '1/3', '100倍になる', '1/2', '−0.9', '0になり、相関係数を定義できない', '同じ値', '−1/2', 'rは1以下', 'すべて0',
@@ -34,6 +35,10 @@ describe('DA06 covariance and correlation', () => {
       expect.objectContaining({ id: 'da06-r007-denominator', choices: ['2/3', '4/9', '√(2/3)'], answer: '2/3' }),
       expect.objectContaining({ id: 'da06-r027-negative-mean-sign', choices: ['+', '−'], answer: '+' }),
       expect.objectContaining({ id: 'da06-r027-negative-sd-factor', choices: ['2', '−2', '4'], answer: '2' }),
+      expect.objectContaining({
+        id: 'da06-r038-square-mean-comparison', answerType: 'formula',
+        choices: ['2-2r\\geq0', '2-2r\\leq0', '2-2r=0'], answer: '2-2r\\geq0',
+      }),
     ])
     const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
@@ -81,6 +86,13 @@ describe('DA06 covariance and correlation', () => {
     expect(blockIndex('complete-products')).toBeLessThan(blockIndex('da06-pair-count'))
     expect(reading[blockIndex('da06-pair-count')]).toMatchObject({ denominatorChoiceId: 'da06-r025-pair-count' })
     expect(reading[blockIndex('da06-04-x-variance')]).toMatchObject({ exampleFrameId: 'da06-example-correlation' })
+    const boundOrder = [
+      'square-difference-mean', 'ask-da06-r038-square-mean-comparison', 'da06-r038-adding-to-both-sides',
+      'ask-da06-09', 'da06-09-upper', 'da06-09-lower', 'ask-da06-10',
+    ].map(blockIndex)
+    for (const [index, position] of boundOrder.entries()) {
+      expect(position).toBeGreaterThan(boundOrder[index - 1] ?? -1)
+    }
     for (const label of ['A', 'B', 'C']) expect(figure('centered-original')).toContain('>' + label + '</text>')
     expect(figure('complete-products')).toMatch(/x="350.5" y="75"[^>]*>1<\/text>/)
     expect(section.figures).toHaveLength(8)
@@ -103,10 +115,22 @@ describe('DA06 covariance and correlation', () => {
       'da06-08-deviation', 'da06-r027-negative-covariance', 'da06-r027-negative-variance',
       'da06-r027-negative-sd', 'da06-r027-negative-r-setup', 'da06-08-ratio',
       'standardized-deviations', 'da06-09-u-square', 'da06-09-uv',
-      'standardized-moments', 'square-difference-mean', 'da06-09-upper', 'da06-09-square-sum',
+      'standardized-moments', 'square-difference-mean', 'da06-r038-adding-to-both-sides',
+      'da06-09-upper', 'da06-09-square-sum',
       'da06-09-lower', 'square-sum-and-bound', 'da06-10-zero-mean', 'da06-10-negative-mean', 'da06-10-line',
     ])
     for (const formula of latex) expect(renderToString(formula, { throwOnError: true })).toContain('katex')
+  })
+
+  it('renders and grades the inequality choices using the existing formula path', () => {
+    const item = section.items.find(candidate => candidate.id === 'da06-r038-square-mean-comparison')!
+    const operators = ['≥', '≤', '=']
+    for (const [index, choice] of item.choices!.entries()) {
+      const [latex] = textbookDisplayLines(item.id, choice)
+      const math = renderToString(normalizeTextbookMath(latex), { throwOnError: true, strict: 'error' })
+      expect(math).toContain('<mo>' + operators[index] + '</mo>')
+      expect(isTextbookAnswerCorrect(item, choice)).toBe(index === 0)
+    }
   })
 
   it('renders the original and added fraction choices with their math markup', () => {

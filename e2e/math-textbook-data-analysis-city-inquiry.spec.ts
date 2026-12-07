@@ -42,6 +42,10 @@ for (const distractor of [0, 1, 2]) {
     await expect(page.getByRole('heading', { name: '都市を変えて同じ問いを調べる', exact: true })).toBeVisible()
     for (const name of lateFigures) await expect(figure(name)).toHaveCount(0)
     const scatterQuestion = '札幌市と名古屋市の散布図（各12点）と一致する説明はどれですか？'
+    const measurementSources = [
+      page.getByText('気象庁の月別観測値では、毎日の最高気温を、その月ごとに平均します。単位は℃です。', { exact: true }),
+      page.getByText(/総務省統計局『家計調査』第4-1表では、二人以上の調査世帯について/),
+    ]
     const spreadsheetSteps = [
       '1行目を見出し、A列を月とし、1月から12月までを2行目から13行目に並べます。',
       '札幌市はB列に気温、C列に支出を置きます。',
@@ -73,6 +77,18 @@ for (const distractor of [0, 1, 2]) {
       if (next) await expect(item(next.id)).toHaveCount(0)
       await expect(explanationText).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
+      if (question.id === 'da13-02') {
+        for (const source of measurementSources) await expect(source).toBeVisible()
+        await expect(item(question.id)).toHaveAccessibleName(question.prompt)
+        const sourceAndQuestion = measurementSources[0].or(measurementSources[1])
+          .or(page.getByText(question.prompt, { exact: true }))
+        const order = await sourceAndQuestion.allTextContents()
+        expect(order).toHaveLength(3)
+        expect(order[0]).toContain('気象庁')
+        expect(order[1]).toContain('家計調査')
+        expect(order[2]).toBe(question.prompt)
+        if (distractor === 0) await screenshot(measurementSources[0], 'da13-sources-before-selection')
+      }
       if (question.id === 'da13-04') {
         await expect(page.getByText(scatterQuestion, { exact: true })).toBeVisible()
         await expect(item(question.id)).toHaveAccessibleName(scatterQuestion)
@@ -82,6 +98,9 @@ for (const distractor of [0, 1, 2]) {
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
       await activate(wrongButton)
+      if (question.id === 'da13-02') {
+        for (const source of measurementSources) await expect(source).toBeVisible()
+      }
       if (question.id === 'da13-04') await expectHiddenCalculation()
       if (next) await expect(item(next.id)).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
@@ -94,6 +113,9 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       await expect(explanationText).toBeVisible()
+      if (question.id === 'da13-02') {
+        for (const source of measurementSources) await expect(source).toBeVisible()
+      }
       if (question.id === 'da13-03') await expectHiddenCalculation()
       if (question.id === 'da13-04') {
         await expect(figure('city-plots')).toHaveCount(0)
@@ -124,6 +146,7 @@ for (const distractor of [0, 1, 2]) {
     await expect(page.getByTestId('textbook-unit-complete')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
     await page.reload()
+    for (const source of measurementSources) await expect(source).toBeVisible()
     await expect(page.getByTestId('resolved-da13-05')).toBeVisible()
     await expectLoaded(figure('city-correlations'))
     await expect(page.getByText('=CORREL(B2:B13,C2:C13)', { exact: true })).toBeVisible()

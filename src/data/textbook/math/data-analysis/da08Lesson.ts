@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa08Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da08',
-  revision: 2,
+  revision: 3,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -110,19 +110,19 @@ const rawDa08Unit = {
         ],
       },
       {
-        id: 'da08-03-model', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+        id: 'da08-03-model', type: 'paragraph', exampleFrameId: 'da08-example-four-tosses', derivationId: 'da08-03-calculation', parts: [
           { type: 'text', text: "公平と仮定するので、各回で表が出る確率は " },
           { type: 'math', latex: "\\frac12" },
           { type: 'text', text: " です。独立なので、それまでの結果がどうであっても、次の回で表が出る確率は同じです。4回とも表になる確率は、各回の表の確率を掛け合わせて求めます。" },
         ],
       },
       {
-        id: 'da08-03-product', type: 'formula', derivationId: 'da08-03-calculation', parts: [
+        id: 'da08-03-product', type: 'formula', exampleFrameId: 'da08-example-four-tosses', derivationId: 'da08-03-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}&\\frac12\\cdot\\frac12\\cdot\\frac12\\cdot\\frac12\\\\&=\\left(\\frac12\\right)^k\\end{aligned}" },
         ],
       },
       {
-        id: 'da08-03-exponent-prompt', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+        id: 'da08-03-exponent-prompt', type: 'paragraph', exampleFrameId: 'da08-example-four-tosses', derivationId: 'da08-03-calculation', parts: [
           { type: 'text', text: "同じ " },
           { type: 'math', latex: "\\frac12" },
           { type: 'text', text: " を何個掛け合わせたかを指数 " },
@@ -131,40 +131,40 @@ const rawDa08Unit = {
         ],
       },
       {
-        id: 'da08-03-exponent-hole', type: 'formula', derivationId: 'da08-03-calculation', parts: [
+        id: 'da08-03-exponent-hole', type: 'formula', exampleFrameId: 'da08-example-four-tosses', derivationId: 'da08-03-calculation', parts: [
           { type: 'math', latex: "k=" },
           { type: 'choice', itemId: 'da08-r008-coin-exponent' },
         ],
       },
       {
-        id: 'explain-da08-r008-coin-exponent', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+        id: 'explain-da08-r008-coin-exponent', type: 'paragraph', exampleFrameId: 'da08-example-four-tosses', derivationId: 'da08-03-calculation', parts: [
           { type: 'text', text: "2分の1を4個掛け合わせるので " },
           { type: 'math', latex: "\\left(\\frac12\\right)^4" },
           { type: 'text', text: " です。" },
         ],
       },
       {
-        id: 'ask-da08-03', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+        id: 'ask-da08-03', type: 'paragraph', exampleFrameId: 'da08-example-four-tosses', derivationId: 'da08-03-calculation', parts: [
           { type: 'text', text: "公平・独立なら、4回とも表になる確率はいくらですか？" },
           { type: 'choice', itemId: 'da08-03' },
         ],
       },
       {
-        id: 'explain-da08-03', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+        id: 'explain-da08-03', type: 'paragraph', exampleFrameId: 'da08-example-four-tosses', derivationId: 'da08-03-calculation', parts: [
           { type: 'text', text: "2分の1の4乗を計算し、百分率で表します。" },
         ],
       },
       {
-        id: 'da08-03-four-probability', type: 'formula', derivationId: 'da08-03-calculation', parts: [
+        id: 'da08-03-four-probability', type: 'formula', exampleFrameId: 'da08-example-four-tosses', derivationId: 'da08-03-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}\\left(\\frac12\\right)^4&=\\frac1{16}\\\\&=0.0625\\\\&=6.25\\%\\end{aligned}" },
         ],
       },
       {
-        id: 'da08-03-result', type: 'paragraph', derivationId: 'da08-03-calculation', parts: [
+        id: 'da08-03-result', type: 'paragraph', exampleFrameId: 'da08-example-four-tosses', derivationId: 'da08-03-calculation', parts: [
           { type: 'text', text: "樹形図では、同じ確率の16通りのうち、すべて表になるのは1通りです。" },
         ],
       },
-      { id: 'four-tosses', type: 'figure', figureId: 'four-tosses' },
+      { id: 'four-tosses', type: 'figure', exampleFrameId: 'da08-example-four-tosses', figureId: 'four-tosses' },
       {
         id: 'ask-da08-04', type: 'paragraph', parts: [
           { type: 'text', text: "6.25%を5%の基準と比べて、どんな判断をしますか？" },
@@ -267,6 +267,11 @@ const rawDa08Unit = {
           { type: 'text', text: "くじでは、この70通りはすべて同様に確からしいと考えます。" },
         ],
       },
+      {
+        id: 'da08-07-observed-difference', type: 'paragraph', derivationId: 'da08-07-preparation', parts: [
+          { type: 'text', text: "カードありの達成割合から、カードなしの達成割合を引いた値を差とします。観測結果は、カードありが100%、なしが0%なので、差は100パーセントポイントです。どちらの達成割合も0%から100%ですから、この向きにこれ以上大きな差は出ません。カードありの4人が全員達成した割り付けを数えましょう。" },
+        ],
+      },
       { id: 'allocation-example', type: 'figure', figureId: 'allocation-example' },
       {
         id: 'ask-da08-07', type: 'paragraph', parts: [
@@ -276,14 +281,37 @@ const rawDa08Unit = {
       },
       {
         id: 'explain-da08-07', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
-          { type: 'text', text: "同様に確からしい70通りの割り付けのうち、達成した4人全員がカードありの組に入るのは1通りです。" },
+          { type: 'text', text: "達成者4人がすべてカードありの組に入るのは1通りです。この1通りが、観測と同じ100パーセントポイント差に当たります。" },
         ],
       },
       {
         id: 'da08-07-probability-intro', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
-          { type: 'text', text: "帰無仮説の下で、カードあり側に観測された差と同じか、それ以上の差が出る確率を" },
+          { type: 'text', text: "帰無仮説のもとで、カードありの達成割合からカードなしの達成割合を引いた差が、観測と同じかそれ以上になる確率を" },
           { type: 'math', latex: "p" },
+          { type: 'text', text: "、全割り付けの通り数を" },
+          { type: 'math', latex: "N" },
           { type: 'text', text: "とします。" },
+        ],
+      },
+      {
+        id: 'da08-07-general-probability', type: 'formula', derivationId: 'da08-07-calculation', parts: [
+          { type: 'math', latex: "p=\\dfrac{1}{N}" },
+        ],
+      },
+      {
+        id: 'ask-da08-r035-allocation-total', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
+          { type: 'text', text: "確率の分母に入れる割り付けの総数は何通りですか？" },
+        ],
+      },
+      {
+        id: 'da08-07-allocation-total', type: 'formula', derivationId: 'da08-07-calculation', parts: [
+          { type: 'math', latex: "N=" },
+          { type: 'choice', itemId: 'da08-r035-allocation-total' },
+        ],
+      },
+      {
+        id: 'explain-da08-r035-allocation-total', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
+          { type: 'text', text: "同様に確からしい割り付けは全部で70通りなので、分母は70です。" },
         ],
       },
       {
@@ -292,19 +320,30 @@ const rawDa08Unit = {
         ],
       },
       {
+        id: 'da08-07-rule', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
+          { type: 'text', text: "この実験では、この向きで観測結果と同じかそれ以上の差が出る確率が5%以下なら帰無仮説を棄却すると、先に決めました。" },
+        ],
+      },
+      {
+        id: 'ask-da08-r035-test-decision', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
+          { type: 'text', text: "約1.43%を5%と比べると、事前の基準ではどう判断しますか？" },
+          { type: 'choice', itemId: 'da08-r035-test-decision' },
+        ],
+      },
+      {
         id: 'da08-07-threshold', type: 'formula', derivationId: 'da08-07-calculation', parts: [
           { type: 'math', latex: "1.43\\%<5\\%" },
         ],
       },
       {
-        id: 'da08-07-result', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
-          { type: 'text', text: "確率は約1.43%です。事前に決めた片側5%以下の基準により、この架空の比較では帰無仮説を棄却します。" },
+        id: 'explain-da08-r035-test-decision', type: 'paragraph', derivationId: 'da08-07-calculation', parts: [
+          { type: 'text', text: "約1.43%は5%以下なので、事前の基準に従い、帰無仮説を棄却します。カードの有無が結果に影響しないと仮定すると、この向きの差は起こりにくいと分かります。" },
         ],
       },
       { id: 'allocation-result', type: 'figure', figureId: 'allocation-result' },
       {
         id: 'follow-up', type: 'paragraph', parts: [
-          { type: 'text', text: "別の集団や課題でも同じような差が出るでしょうか。次の実験で、何をそろえて比べるか考えましょう。" },
+          { type: 'text', text: "別の集団や課題でも同じような差が出るかは、新たな実験で確かめます。" },
         ],
       },
     ],
@@ -426,6 +465,28 @@ const rawDa08Unit = {
           "70通り": "ほかの割り付けでは、達成者が二組に分かれる場合があります。",
         },
         hints: ["8人からカードを受け取る4人を選びます。条件を満たす4人組を探しましょう。"],
+      },
+      {
+        id: 'da08-r035-allocation-total', label: "割り付けの総数を分母に入れる",
+        prompt: "確率の分母に入れる割り付けの総数は何通りですか？", answer: "70", answerType: 'number',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["70", "8", "4"],
+        wrongChoiceHints: {
+          "8": "8は調査した人数です。くじで4人を選ぶ組の作り方を数えました。",
+          "4": "4は一つの組の人数です。カードありの組を何通り作れるかを見ましょう。",
+        },
+        hints: ["同様に確からしい割り付けの全体を分母にします。"],
+      },
+      {
+        id: 'da08-r035-test-decision', label: "事前の基準で判断する",
+        prompt: "約1.43%を5%と比べると、事前の基準ではどう判断しますか？", answer: "帰無仮説を棄却する", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["帰無仮説を棄却する", "棄却せずに判断を保留する", "カードの効果が確実だと結論づける"],
+        wrongChoiceHints: {
+          "棄却せずに判断を保留する": "この確率は、棄却する条件「5%以下」に入るでしょうか。",
+          "カードの効果が確実だと結論づける": "この基準が決めるのは、帰無仮説を棄却するかどうかです。",
+        },
+        hints: ["先に決めた基準と、今求めた確率を比べましょう。"],
       },
     ],
   }],

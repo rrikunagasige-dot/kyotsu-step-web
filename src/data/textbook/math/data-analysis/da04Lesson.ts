@@ -424,17 +424,17 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'da04-09-numeric-intro', type: 'paragraph', derivationId: 'da04-09-preparation', parts: [
+        id: 'da04-09-numeric-intro', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
           { type: 'text', text: "値5も平均9も、元の数を2倍して同じ1を足した結果です。" },
         ],
       },
       {
-        id: 'da04-09-numeric-deviation', type: 'formula', derivationId: 'da04-09-preparation', parts: [
+        id: 'da04-09-numeric-deviation', type: 'formula', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
           { type: 'math', latex: "\\begin{aligned}5-9&=(2\\cdot2+1)\\\\&\\quad{}-(2\\cdot4+1)\\\\&=2\\cdot2-2\\cdot4\\\\&\\quad{}+1-1\\\\&=-4\\end{aligned}" },
         ],
       },
       {
-        id: 'transform-mean', type: 'paragraph', derivationId: 'da04-09-preparation', parts: [
+        id: 'transform-mean', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
           { type: 'text', text: "元の " },
           { type: 'math', latex: "n" },
           { type: 'text', text: " 個の値を " },
@@ -453,31 +453,31 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'da04-09-new-mean', type: 'formula', derivationId: 'da04-09-preparation', parts: [
+        id: 'da04-09-new-mean', type: 'formula', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
           { type: 'math', latex: "\\small \\begin{aligned}&\\frac{a(x_1+\\cdots+x_n)+nb}{n}\\\\&=a\\frac{x_1+\\cdots+x_n}{n}+b\\\\&=am+b\\end{aligned}" },
         ],
       },
       {
-        id: 'da04-09-shift-prompt', type: 'paragraph', derivationId: 'da04-09-preparation', parts: [
+        id: 'da04-09-shift-prompt', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
           { type: 'text', text: "変換後の値から変換後の平均を引きます。後ろの括弧を外すと、最後の " },
           { type: 'math', latex: "b" },
           { type: 'text', text: " の前はどちらの符号ですか？" },
         ],
       },
       {
-        id: 'da04-09-parentheses', type: 'formula', derivationId: 'da04-09-preparation', parts: [
+        id: 'da04-09-parentheses', type: 'formula', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
           { type: 'math', latex: "(ax_i+b)-(am+b)" },
         ],
       },
       {
-        id: 'da04-09-shift-sign', type: 'formula', derivationId: 'da04-09-preparation', parts: [
+        id: 'da04-09-shift-sign', type: 'formula', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
           { type: 'math', latex: "ax_i+b-am" },
           { type: 'choice', itemId: 'da04-r006-shift-sign' },
           { type: 'math', latex: "b" },
         ],
       },
       {
-        id: 'da04-09-cancel-shift', type: 'paragraph', derivationId: 'da04-09-preparation', parts: [
+        id: 'da04-09-cancel-shift', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
           { type: 'text', text: "値と平均の両方に " },
           { type: 'math', latex: "b" },
           { type: 'text', text: " が足されているので、差では " },
@@ -486,52 +486,80 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'da04-09-after-shift', type: 'formula', derivationId: 'da04-09-preparation', parts: [
+        id: 'da04-09-after-shift', type: 'formula', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
           { type: 'math', latex: "\\begin{aligned}&ax_i+b-am-b\\\\&=ax_i-am\\end{aligned}" },
         ],
       },
       {
-        id: 'ask-da04-09', type: 'paragraph', parts: [
+        id: 'da04-09-multiplier-intro', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
+          { type: 'text', text: "変換前の偏差は、元の値から元の平均を引いた " },
+          { type: 'math', latex: "x_i-m" },
+          { type: 'text', text: " です。変換後の偏差が " },
+          { type: 'math', latex: "c(x_i-m)" },
+          { type: 'text', text: " の形になれば、倍率は " },
+          { type: 'math', latex: "c" },
+          { type: 'text', text: " です。" },
+        ],
+      },
+      {
+        id: 'da04-09-coefficient-model', type: 'formula', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}c(x_i-m)&=cx_i-cm\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-09-coefficient-compare', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-preparation', parts: [
+          { type: 'text', text: "残った二項と、" },
+          { type: 'math', latex: "c" },
+          { type: 'text', text: " を括弧の中に掛けた二項を見比べましょう。" },
+        ],
+      },
+      {
+        id: 'ask-da04-09', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', parts: [
           { type: 'text', text: "一般に y＝ax＋b とすると、yの偏差はxの偏差の何倍になりますか？" },
           { type: 'choice', itemId: 'da04-09' },
         ],
       },
       {
-        id: 'explain-da04-09', type: 'paragraph', derivationId: 'da04-09-calculation', parts: [
+        id: 'explain-da04-09', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-calculation', parts: [
           { type: 'text', text: "残った二つの項から共通の " },
           { type: 'math', latex: "a" },
           { type: 'text', text: " をくくり出します。" },
         ],
       },
       {
-        id: 'transformed-deviation', type: 'formula', derivationId: 'da04-09-calculation', parts: [
+        id: 'transformed-deviation', type: 'formula', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-calculation', parts: [
           { type: 'math', latex: "ax_i-am=a(x_i-m)" },
         ],
       },
       {
-        id: 'da04-09-variance-intro', type: 'paragraph', derivationId: 'da04-09-calculation', parts: [
+        id: 'da04-09-zero-deviation', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-calculation', parts: [
+          { type: 'text', text: "この式の形は、元の偏差が0のときも、偏差どうしを割らずに比べられます。" },
+        ],
+      },
+      {
+        id: 'da04-09-variance-intro', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-calculation', parts: [
           { type: 'text', text: "変換前と変換後の標準偏差をそれぞれ " },
           { type: 'math', latex: "s_x,s_y" },
           { type: 'text', text: " とします。変換後の偏差を一つずつ二乗して、その平均を求めます。" },
         ],
       },
       {
-        id: 'transformed-spread', type: 'formula', derivationId: 'da04-09-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}s_y^2&=\\frac{1}{n}\\sum_{i=1}^{n}[a(x_i-m)]^2\\\\&=a^2\\left(\\frac{1}{n}\\sum_{i=1}^{n}(x_i-m)^2\\right)\\\\&=a^2s_x^2\\end{aligned}" },
+        id: 'transformed-spread', type: 'formula', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}s_y^2&=\\frac{1}{n}\\sum_{i=1}^{n}[a(x_i-m)]^2\\\\&=\\frac{a^2}{n}\\sum_{i=1}^{n}(x_i-m)^2\\\\&=a^2s_x^2\\end{aligned}" },
         ],
       },
       {
-        id: 'da04-09-root-intro', type: 'paragraph', derivationId: 'da04-09-calculation', parts: [
+        id: 'da04-09-root-intro', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-calculation', parts: [
           { type: 'text', text: "標準偏差は分散の非負の平方根です。元の標準偏差もゼロ以上です。" },
         ],
       },
       {
-        id: 'da04-09-standard-deviation', type: 'formula', derivationId: 'da04-09-calculation', parts: [
+        id: 'da04-09-standard-deviation', type: 'formula', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-calculation', parts: [
           { type: 'math', latex: "\\begin{aligned}s_y&=\\sqrt{a^2s_x^2}\\\\&=\\sqrt{a^2}\\,s_x\\\\&=|a|s_x\\end{aligned}" },
         ],
       },
       {
-        id: 'da04-09-result', type: 'paragraph', derivationId: 'da04-09-calculation', parts: [
+        id: 'da04-09-result', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', derivationId: 'da04-09-calculation', parts: [
           { type: 'text', text: "分散はaの二乗倍、標準偏差はaの絶対値倍です。aが負なら、0でない偏差の符号は逆になります。元の偏差が0なら、変換後の偏差も0です。aが0ならすべての値がbになり、分散も標準偏差も0になります。" },
         ],
       },
@@ -706,7 +734,7 @@ const rawDa04Unit = {
         wrongChoiceHints: {
           "b倍": "bは値と平均の両方に加わります。",
           "a²倍": "二乗するのは、偏差を出した次の段階です。",
-          "常に同じ": "値の間隔がa倍になったとき、平均からの差を考えましょう。",
+          "常に同じ": "残った二項と、仮の係数を掛けて展開した二項を見比べましょう。",
         },
         hints: ["yの平均はam＋bです。ax＋bからam＋bを引いてまとめましょう。"],
       },

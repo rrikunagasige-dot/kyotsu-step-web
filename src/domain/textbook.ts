@@ -187,27 +187,30 @@ const chapter5GuidedItemIds = new Map<string, ReadonlySet<string>>([
     'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum',
     'da01-r016-cumulative-total', 'da01-r016-cumulative-meaning',
   ])],
-  ['math-data-analysis-da02', new Set(['da02-r020-five-records', 'da02-r005-first-frequency'])],
+  ['math-data-analysis-da02', new Set(['da02-r020-five-records', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning'])],
   ['math-data-analysis-da03', new Set(['da03-r005-fence-distance'])],
   ['math-data-analysis-da04', new Set(['da04-r006-shift-sign'])],
   ['math-data-analysis-da06', new Set([
     'da06-r025-a-x-coordinate', 'da06-r025-a-x-deviation', 'da06-r025-b-y-coordinate',
     'da06-r025-pair-count', 'da06-r007-denominator',
     'da06-r027-positive-mean', 'da06-r027-negative-mean-sign', 'da06-r027-negative-sd-factor',
+    'da06-r038-square-mean-comparison',
   ])],
-  ['math-data-analysis-da08', new Set(['da08-r008-coin-exponent'])],
+  ['math-data-analysis-da08', new Set(['da08-r008-coin-exponent', 'da08-r035-allocation-total', 'da08-r035-test-decision'])],
   ['math-data-analysis-da09', new Set(['da09-r021-linear-term'])],
   ['math-data-analysis-da11', new Set(['da11-r028-previous-y-mean', 'da11-r021-changed-factor'])],
   ['math-data-analysis-da10', new Set(['da10-r011-hokkaido-2020'])],
-  ['math-data-analysis-da12', new Set(['da12-r012-distance-from-one', 'da12-r012-six-squared'])],
+  ['math-data-analysis-da12', new Set(['da12-r012-distance-from-one', 'da12-r012-six-squared', 'da12-r035-squared-sum'])],
 ])
 
-const chapter5RevisionThreeUnits = new Set(['math-data-analysis-da01', 'math-data-analysis-da02', 'math-data-analysis-da06', 'math-data-analysis-da11'])
-const chapter5RevisionFourUnit = 'math-data-analysis-da06'
+const chapter5RevisionThreeUnits = new Set(['math-data-analysis-da01', 'math-data-analysis-da02', 'math-data-analysis-da06', 'math-data-analysis-da08', 'math-data-analysis-da11', 'math-data-analysis-da12'])
+const chapter5RevisionFourUnits = new Set(['math-data-analysis-da02', 'math-data-analysis-da06'])
+const chapter5RevisionFiveUnit = 'math-data-analysis-da06'
 
 const chapter5SupportsGuidedProgress = (unit: TextbookUnit) =>
   unit.revision === 2 || (unit.revision === 3 && chapter5RevisionThreeUnits.has(unit.unitId))
-  || (unit.revision === 4 && unit.unitId === chapter5RevisionFourUnit)
+  || (unit.revision === 4 && chapter5RevisionFourUnits.has(unit.unitId))
+  || (unit.revision === 5 && unit.unitId === chapter5RevisionFiveUnit)
 
 export function isDataAnalysisGuidedItem(unit: TextbookUnit, itemId: string): boolean {
   return chapter5SupportsGuidedProgress(unit) && (chapter5GuidedItemIds.get(unit.unitId)?.has(itemId) ?? false)
@@ -216,35 +219,21 @@ export function isDataAnalysisGuidedItem(unit: TextbookUnit, itemId: string): bo
 export function effectiveTextbookProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined): TextbookUnitProgress | undefined {
   if (!progress) return undefined
   if (progress.unitRevision === unit.revision) return progress
-  if (unit.revision === 4 && unit.unitId === chapter5RevisionFourUnit
-    && progress.unitId === unit.unitId && [1, 2, 3].includes(progress.unitRevision)) {
-    const prior = effectiveTextbookProgress({ ...unit, revision: 3 }, progress)
+  if (unit.revision >= 3 && chapter5SupportsGuidedProgress(unit)
+    && progress.unitId === unit.unitId && Number.isInteger(progress.unitRevision)
+    && progress.unitRevision >= 1 && progress.unitRevision < unit.revision) {
+    const previousRevision = unit.revision - 1
+    const prior = effectiveTextbookProgress({ ...unit, revision: previousRevision }, progress)
     if (!prior) return undefined
     const { archivedRevisions, ...archive } = prior
     return {
       ...archive,
-      unitRevision: 4,
+      unitRevision: unit.revision,
       completedAt: undefined,
       answers: { ...archive.answers },
-      migratedFromRevision: 3,
+      migratedFromRevision: previousRevision,
       previousRevisionCompletedAt: archive.completedAt ?? archive.previousRevisionCompletedAt,
-      archivedRevisions: { ...archivedRevisions, '3': archive },
-    }
-  }
-
-  if (unit.revision === 3 && chapter5RevisionThreeUnits.has(unit.unitId)
-    && progress.unitId === unit.unitId && (progress.unitRevision === 1 || progress.unitRevision === 2)) {
-    const prior = effectiveTextbookProgress({ ...unit, revision: 2 }, progress)
-    if (!prior) return undefined
-    const { archivedRevisions, ...archive } = prior
-    return {
-      ...archive,
-      unitRevision: 3,
-      completedAt: undefined,
-      answers: { ...archive.answers },
-      migratedFromRevision: 2,
-      previousRevisionCompletedAt: archive.completedAt ?? archive.previousRevisionCompletedAt,
-      archivedRevisions: { ...archivedRevisions, '2': archive },
+      archivedRevisions: { ...archivedRevisions, [String(previousRevision)]: archive },
     }
   }
 

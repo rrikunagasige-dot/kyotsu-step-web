@@ -24,7 +24,13 @@ describe('DA03 spread and quartiles', () => {
       .toEqual(['da03-r005-fence-distance'])
     expect(readingIds[readingIds.indexOf('da03-06') - 1]).toBe('da03-r005-fence-distance')
     const example = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da03-example-outlier-fences')
-    expect(example.map(block => block.type)).toEqual(['heading', 'paragraph', 'figure'])
+    expect(example.map(block => block.id)).toEqual([
+      'da03-example-outlier-fences-heading', 'da03-example-outlier-fences-prompt', 'full-box',
+      'fence-rule', 'da03-06-distance-rule', 'da03-06-distance',
+      'da03-06-offset', 'da03-06-fence-inputs', 'ask-da03-06',
+      'da03-06-fences', 'da03-06-result', 'outlier-fences',
+    ])
+    expect(section.readingFlow[section.readingFlow.indexOf(example.at(-1)!) + 1]?.id).toBe('ask-da03-07')
     expect(example[2]).toMatchObject({ figureId: 'full-box' })
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())

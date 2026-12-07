@@ -14,6 +14,14 @@ const stagedFigures = new Map([
 const lateFigures = Array.from(stagedFigures.values()).flat()
 
 const firstQuestion = section.items[0]
+const transformFormulas = [
+  { id: 'original-mean', rows: 2, equality: ['=', '='], trace: '\\frac{1+2+3}{3}' },
+  { id: 'mean', rows: 3, equality: ['=', '=', '='], trace: '&=2\\cdot2+5' },
+  { id: 'deviation', rows: 3, equality: ['=', '=', '='], trace: '&=2(x-2)' },
+  { id: 'deviation-square', rows: 0, equality: [], trace: '(2d_x)^2=4d_x^2' },
+  { id: 'deviation-product', rows: 0, equality: [], trace: '(2d_x)d_y=2d_xd_y' },
+  { id: 'correlation', rows: 3, equality: ['=', '=', '='], trace: '\\frac{2s_{xy}}{(2s_x)s_y}' },
+] as const
 
 async function expectVarianceEquation(target: Locator) {
   const math = target.locator('math')
@@ -35,6 +43,37 @@ for (const distractor of [0, 1, 2]) {
     }
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
+    const transformFormula = (id: string) => page.getByTestId(`textbook-formula-da09-03-${id}`)
+    const expectTransformHidden = async () => {
+      for (const { id } of transformFormulas) await expect(transformFormula(id)).toHaveCount(0)
+    }
+    const expectTransformDerivation = async () => {
+      for (const { id, rows, equality, trace } of transformFormulas) {
+        const formula = transformFormula(id)
+        await expect(formula).toBeVisible()
+        await expect(formula.locator('math annotation')).toContainText(trace)
+        await expect(formula.locator('math mtable > mtr')).toHaveCount(rows)
+        if (rows > 0) {
+          const rowOperators = await formula.locator('math mtable > mtr').evaluateAll(lines =>
+            lines.map(line => line.lastElementChild?.querySelector('mo')?.textContent))
+          expect(rowOperators).toEqual(equality)
+        }
+        await expect(formula.locator('.katex-error')).toHaveCount(0)
+        const fit = await formula.evaluate(async element => {
+          await document.fonts.ready
+          const box = element.getBoundingClientRect()
+          const ink = element.querySelector('.katex-html')!.getBoundingClientRect()
+          return { overflow: element.scrollWidth - element.clientWidth, left: box.left - ink.left, right: ink.right - box.right }
+        })
+        expect(Math.max(fit.overflow, fit.left, fit.right)).toBeLessThanOrEqual(1)
+      }
+      await expect(transformFormula('correlation').locator('math mfrac > :nth-child(2)')).toHaveText(['(2sx)sy', 'sxsy'])
+      const ordered = await transformFormula('correlation').evaluate(formula => {
+        const graphic = document.querySelector('img[src$="/linear-transform.svg"]')!
+        return Boolean(formula.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING)
+      })
+      expect(ordered).toBe(true)
+    }
     const screenshot = async (anchor: Locator, name: string) => {
       await anchor.scrollIntoViewIfNeeded()
       await page.screenshot({ path: testInfo.outputPath(`${name}.png`) })
@@ -83,6 +122,7 @@ for (const distractor of [0, 1, 2]) {
       const wrongButton = panel.getByRole('button', { name: wrong, exact: true })
       if (next) await expect(item(next.id)).toHaveCount(0)
       await expect(explanationText).toHaveCount(0)
+      if (question.id === 'da09-03') await expectTransformHidden()
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
@@ -108,6 +148,7 @@ for (const distractor of [0, 1, 2]) {
         await expect(factored).toHaveCount(0)
       }
       if (question.id === linearTerm) await expect(factored).toHaveCount(0)
+      if (question.id === 'da09-03') await expectTransformHidden()
       if (next) await expect(item(next.id)).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
@@ -157,6 +198,10 @@ for (const distractor of [0, 1, 2]) {
         })
         expect(overflowing).toEqual([])
       }
+      if (question.id === 'da09-03') {
+        await expectTransformDerivation()
+        if (distractor === 0) await screenshot(transformFormula('deviation'), 'transformed-deviation')
+      }
       if (question.id === 'da09-04') {
         await expect(reference).toBeVisible()
         if (distractor === 0) await screenshot(reference, 'after-spreadsheet-reference')
@@ -172,6 +217,8 @@ for (const distractor of [0, 1, 2]) {
     await page.reload()
     await expect(page.getByTestId('resolved-da09-04')).toBeVisible()
     await expectVarianceEquation(page.getByTestId('resolved-da09-01'))
+    await expectTransformDerivation()
+    await expectLoaded(figure('linear-transform'))
     await expectLoaded(figure('rows-sorted'))
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))

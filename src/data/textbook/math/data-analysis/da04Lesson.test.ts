@@ -65,13 +65,22 @@ describe('DA04 variance and standard deviation', () => {
       'da04-07-mean', 'da04-07-deviations', 'da04-07-variance',
       'da04-08-mean', 'da04-08-deviations', 'da04-08-variance', 'da04-08-standard-deviation',
       'da04-09-numeric-deviation', 'da04-09-new-mean', 'da04-09-parentheses', 'da04-09-shift-sign',
-      'da04-09-after-shift', 'transformed-deviation', 'transformed-spread', 'da04-09-standard-deviation',
+      'da04-09-after-shift', 'da04-09-coefficient-model', 'transformed-deviation', 'transformed-spread', 'da04-09-standard-deviation',
       'da04-10-mean', 'da04-10-deviations', 'da04-11-conversion', 'da04-11-deviations',
     ])
     for (const formula of latex) expect(renderToString(formula, { throwOnError: true })).toContain('katex')
     expect(section.readingFlow.find(block => block.id === 'da04-09-shift-sign')).toMatchObject({
       parts: [{ type: 'math', latex: 'ax_i+b-am' }, { type: 'choice', itemId: 'da04-r006-shift-sign' }, { type: 'math', latex: 'b' }],
     })
+    const frame = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da04-example-affine-deviation')
+    const start = frame.findIndex(block => block.id === 'da04-09-after-shift')
+    expect(frame.slice(start).map(block => block.id)).toEqual([
+      'da04-09-after-shift', 'da04-09-multiplier-intro', 'da04-09-coefficient-model', 'da04-09-coefficient-compare',
+      'ask-da04-09', 'explain-da04-09', 'transformed-deviation', 'da04-09-zero-deviation', 'da04-09-variance-intro',
+      'transformed-spread', 'da04-09-root-intro', 'da04-09-standard-deviation', 'da04-09-result',
+    ])
+    expect(frame[start + 2]).toMatchObject({ parts: [{ latex: '\\begin{aligned}c(x_i-m)&=cx_i-cm\\end{aligned}' }] })
+    expect(section.readingFlow[section.readingFlow.indexOf(frame.at(-1)!) + 1]?.id).toBe('ask-da04-10')
     const proof = section.readingFlow.find(block => block.type === 'formula' && block.id === 'variance-identity-line')
     expect(proof).toMatchObject({ derivationId: 'da04-variance-expand' })
     const proofLatex = proof?.type === 'formula' && proof.parts[0].type === 'math' ? proof.parts[0].latex : ''

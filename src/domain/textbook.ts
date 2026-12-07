@@ -604,16 +604,19 @@ export function effectiveTextbookProgress(unit: TextbookUnit, progress: Textbook
   // N09/N10 constructor revisions are migrated only by the source-bound Store bridge.
   if (unit.constructionLessonVersion === 'n0910/1') return progress.unitId === unit.unitId && progress.unitRevision === unit.revision ? progress : undefined
   if (progress.unitRevision === unit.revision) return progress
-  if (unit.revision === 2 && progress.unitRevision === 1 && progress.unitId === unit.unitId &&
-    (unit.unitId === 'math-quadratic-equations' || unit.unitId === 'math-quadratic-inequalities' ||
-      unit.unitId === 'math-quadratic-equations-review')) {
+  const quadraticEquationRevisionLimit =
+    unit.unitId === 'math-quadratic-equations' || unit.unitId === 'math-quadratic-inequalities' ||
+    unit.unitId === 'math-quadratic-equations-review' ? 3 :
+      unit.unitId === 'math-quadratic-x-intersections' || unit.unitId === 'math-quadratic-line-intersections' ? 2 : 0
+  if (unit.revision <= quadraticEquationRevisionLimit && progress.unitRevision >= 1 &&
+    progress.unitRevision < unit.revision && progress.unitId === unit.unitId) {
     const { archivedRevisions, completedAt, ...previous } = progress
     return {
       ...previous,
-      unitRevision: 2,
-      migratedFromRevision: 1,
+      unitRevision: unit.revision,
+      migratedFromRevision: progress.unitRevision,
       answers: { ...previous.answers },
-      archivedRevisions: { ...archivedRevisions, '1': { ...previous, completedAt } },
+      archivedRevisions: { ...archivedRevisions, [progress.unitRevision]: { ...previous, completedAt } },
       ...(completedAt !== undefined ? { previousRevisionCompletedAt: completedAt } : {}),
     }
   }

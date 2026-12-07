@@ -10,11 +10,11 @@ export const quadraticEquationUnitIds = [
 ] as const
 
 const units = [
-  { title: '2次方程式', pages: [66, 67, 68, 69, 70, 71], role: 'concept', revision: 2 },
-  { title: '2次関数のグラフと x 軸の共有点', pages: [72, 73], role: 'concept', revision: 1 },
-  { title: '2次不等式とその解', pages: [75, 76, 77, 78, 79], role: 'concept', revision: 2 },
-  { title: '節末問題', pages: [80], role: 'review', revision: 2 },
-  { title: '参考 放物線と直線の共有点', pages: [74], role: 'concept', revision: 1 },
+  { title: '2次方程式', pages: [66, 67, 68, 69, 70, 71], role: 'concept', revision: 3 },
+  { title: '2次関数のグラフと x 軸の共有点', pages: [72, 73], role: 'concept', revision: 2 },
+  { title: '2次不等式とその解', pages: [75, 76, 77, 78, 79], role: 'concept', revision: 3 },
+  { title: '節末問題', pages: [80], role: 'review', revision: 3 },
+  { title: '参考 放物線と直線の共有点', pages: [74], role: 'concept', revision: 2 },
 ] as const
 
 function decision(problemId: string, title: string, step: EquationStep, scaffoldLevel: TextbookItem['scaffoldLevel']) {

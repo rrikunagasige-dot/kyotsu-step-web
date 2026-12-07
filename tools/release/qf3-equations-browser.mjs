@@ -20,6 +20,9 @@ if (localBase) {
 }
 const origin = localBase ? 'http://qf3-preview.test/kyotsu-step-web/' : 'http://127.0.0.1:' + port + '/kyotsu-step-web/'
 const widths = [320, 390, 430, 1440]
+const representativeImages = localBase && process.env.QF3_LOCAL_REPRESENTATIVE_IMAGES === '1'
+  ? new Set(['qf3-19-1', 'qf3-20-1', 'qf3-26-3', 'qf3-27-2', 'qf3-32-2', 'qf3-s2', 'qf3-s3', 'qf3-reference-2'])
+  : undefined
 const storageKey = 'kyotsu-step-gate3-math-20261023'
 const referenceFactors = ['qf3-reference-1-factor', 'qf3-reference-2-factor']
 const entry = await readFile(join(dist, 'index.html'), 'utf8')
@@ -46,9 +49,9 @@ const server = await createServer({
   root, server: { middlewareMode: true }, appType: 'custom',
   optimizeDeps: { noDiscovery: true, include: [] },
 })
-const { model, savedExtrema } = await (async () => {
+const { model, savedExtrema, previousQf3 } = await (async () => {
   try {
-    const { quadraticEquationProblemsByUnit } = await server.ssrLoadModule('/src/data/textbook/math/quadratic/quadraticEquations.ts')
+    const { quadraticEquationProblemsByUnit, quadraticEquationUnits } = await server.ssrLoadModule('/src/data/textbook/math/quadratic/quadraticEquations.ts')
     const { quadraticExtremaUnits } = await server.ssrLoadModule('/src/data/textbook/math/quadratic/quadraticExtrema.ts')
     const { answerTextbookItem } = await server.ssrLoadModule('/src/domain/textbook.ts')
     const model = Array.from(quadraticEquationProblemsByUnit, ([unit, problems]) => ({
@@ -68,7 +71,14 @@ const { model, savedExtrema } = await (async () => {
       unit.sections[0].items.slice(0, 2).reduce((progress, item, i) =>
         answerTextbookItem(progress, unit, item, item.answer, 1000 + i), undefined),
     ]))
-    return { model, savedExtrema }
+    const unit = quadraticEquationUnits[0]
+    const previousUnit = { ...unit, revision: unit.revision - 1 }
+    const oldKeys = ['factors', 'condition', 'left-root', 'right-root']
+    const previousQf3 = oldKeys.reduce((progress, key, index) => {
+      const item = unit.sections[0].items.find(({ id }) => id === 'qf3-19-1-' + key)
+      return answerTextbookItem(progress, previousUnit, item, item.answer, 2000 + index)
+    }, undefined)
+    return { model, savedExtrema, previousQf3 }
   } finally {
     await server.close()
   }
@@ -135,6 +145,8 @@ async function answerProblem(stage, problem, width) {
       const key = step.id.slice(problem.id.length + 1)
       const slot = await wait(() => find('textbook-item-' + step.id), step.id + ' 空欄')
       verify(insideViewport(slot), step.id + ' 空欄が枠外')
+      const next = problem.steps[index + 1]
+      if (next) verify(!find('textbook-item-' + next.id), next.id + ' 前の判断に答える前に表示された')
       const factor = referenceFactors.includes(step.id)
       if (factor) await window.qf3CheckEquationAlignment(slot, width + 'px ' + step.id + ' 未回答', true)
       const newFigure = problem.figures.find(candidate => candidate.after === key)
@@ -175,12 +187,12 @@ async function answerProblem(stage, problem, width) {
       verify(correct && insideViewport(correct), step.id + ' 正答候補が枠外')
       correct.click()
       const filled = await wait(() => find('resolved-' + step.id), step.id + ' 正答が反映されない')
+      if (next) await wait(() => find('textbook-item-' + next.id), next.id + ' 前の正答後に表示されない')
       await window.qf3CheckEquationAlignment(filled, width + 'px ' + step.id + ' 正答直後', factor)
       if (factor) factorSave = localStorage.getItem(storageKey)
       if (problem.id.startsWith('qf3-reference-') && key === 'combine') {
         const decision = filled.closest('.extrema-decision')
-        const count = problem.id.endsWith('-1') ? 3 : 4
-        verify(decision.querySelectorAll(':scope > .extrema-step').length === count, step.id + ' 正答後の整理が欠けた')
+        verify(decision.querySelectorAll(':scope > .extrema-step').length === 2, step.id + ' 括弧展開より先に整理結果を表示した')
       }
       if (newFigure) {
         const shown = await wait(() => figure(key), step.id + ' 正答後に図がない')
@@ -242,6 +254,36 @@ async function verifyResumedFactor(browser, width, unit, factor, saved) {
   }
 }
 
+async function verifyPreviousQf3(browser, width) {
+  const unit = model[0].unit
+  const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'ja-JP' })
+  try {
+    await installLocalArtifact(context)
+    await context.addInitScript(({ storageKey, savedExtrema, previousQf3, unit }) => {
+      localStorage.setItem(storageKey, JSON.stringify({
+        version: 1, state: { textbookProgress: { ...savedExtrema, [unit]: previousQf3 } },
+      }))
+    }, { storageKey, savedExtrema, previousQf3, unit })
+    const page = await context.newPage()
+    await page.goto(origin + '#/learning/textbook/' + unit)
+    for (const [key, answer] of [
+      ['constant-product', '−15'], ['linear-sum', '−2'], ['trial-one-fifteen', '−14'], ['trial-three-five', '−2'],
+    ]) {
+      const slot = page.getByTestId('textbook-item-qf3-19-1-' + key)
+      await slot.waitFor()
+      assert.equal(await page.getByTestId('resolved-qf3-19-1-factors').count(), 0)
+      await slot.click()
+      await page.getByTestId('inline-choice-panel-qf3-19-1-' + key).getByRole('button', { name: answer, exact: true }).click()
+    }
+    await page.getByTestId('resolved-qf3-19-1-factors').waitFor()
+    const saved = await page.evaluate(({ storageKey, unit }) =>
+      JSON.parse(localStorage.getItem(storageKey)).state.textbookProgress[unit], { storageKey, unit })
+    for (const [id, record] of Object.entries(previousQf3.answers)) assert.deepEqual(saved.answers[id], record)
+  } finally {
+    await context.close()
+  }
+}
+
 async function captureStage(stage, width, unit, problem, state) {
   const name = width + '-' + problem + '-' + state + '.png'
   const page = stage.page()
@@ -290,9 +332,10 @@ async function verifyWidth(browser, width) {
         const stage = page.getByTestId('math-textbook-stage-' + problem.id)
         await stage.waitFor({ state: 'visible' })
         await page.evaluate(() => document.fonts.ready.then(() => true))
-        captures.push(await captureStage(stage, width, unit, problem.id, 'initial'))
+        const capture = !representativeImages || representativeImages.has(problem.id)
+        if (capture) captures.push(await captureStage(stage, width, unit, problem.id, 'initial'))
         const result = await answerProblem(stage, problem, width)
-        captures.push(await captureStage(stage, width, unit, problem.id, 'filled'))
+        if (capture) captures.push(await captureStage(stage, width, unit, problem.id, 'filled'))
         count += result.count
         if (result.factorSave) factorSaves.set(problem.id + '-factor', result.factorSave)
         if (position + 1 < problems.length) {
@@ -345,8 +388,10 @@ async function verifyWidth(browser, width) {
     )
     for (const [unit, progress] of Object.entries(savedExtrema)) assert.deepEqual(restored[unit], progress)
     assert.deepEqual(errors, [])
-    assert.equal(outcomes.reduce((total, outcome) => total + outcome.count, 0), 240)
-    assert.equal(captures.length, 112)
+    assert.equal(outcomes.reduce((total, outcome) => total + outcome.count, 0),
+      model.flatMap(({ problems }) => problems).reduce((total, problem) => total + problem.steps.length, 0))
+    assert.equal(captures.length, representativeImages ? representativeImages.size * 2 : 112)
+    await verifyPreviousQf3(browser, width)
     return { width, outcomes, captures }
   } finally {
     await context.close()

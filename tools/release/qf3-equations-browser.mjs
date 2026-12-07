@@ -16,6 +16,7 @@ const port = process.env.QF3_QA_PORT ?? '4506'
 const origin = 'http://127.0.0.1:' + port + '/kyotsu-step-web/'
 const widths = [320, 390, 430, 1440]
 const storageKey = 'kyotsu-step-gate3-math-20261023'
+const referenceFactors = ['qf3-reference-1-factor', 'qf3-reference-2-factor']
 const entry = await readFile(join(dist, 'index.html'), 'utf8')
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
@@ -55,8 +56,31 @@ const { model, savedExtrema } = await (async () => {
 assert.deepEqual(model.map(({ problems }) => problems.length), [17, 3, 23, 11, 2])
 assert.equal(Object.keys(savedExtrema).length, 3)
 
+function installEquationAlignmentCheck() {
+  window.qf3CheckEquationAlignment = async (element, description, required = false) => {
+    const row = element.closest('.typeset-line--equation')
+    if (!row && !required) return
+    const left = row?.querySelector('.typeset-left > .typeset-cell-content')
+    const relation = row?.querySelector('.typeset-relation .katex')
+    const right = row?.querySelector('.typeset-right > .typeset-cell-content')
+    if (!left || !relation || !right) throw Error(description + ' 等式の列が見つからない')
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const lhs = left.getBoundingClientRect()
+    const eq = relation.getBoundingClientRect()
+    const rhs = right.getBoundingClientRect()
+    const overlap = Math.max(lhs.right - eq.left, eq.right - rhs.left)
+    if (overlap > 0.5) throw Error(description + ' 等号と数式が ' + overlap.toFixed(2) + 'px 重なる')
+    if (required) {
+      const frame = row.closest('.extrema-equation').getBoundingClientRect()
+      if (lhs.left < frame.left - 1 || rhs.right > frame.right + 1 || rhs.right <= rhs.left) {
+        throw Error(description + ' 等式が枠外か、右辺の表示がない')
+      }
+    }
+  }
+}
+
 async function answerProblem(stage, problem, width) {
-  return stage.evaluate(async (root, { problem, width }) => {
+  return stage.evaluate(async (root, { problem, width, referenceFactors, storageKey }) => {
     const find = id => root.querySelector('[data-testid="' + id + '"]')
     const verify = (condition, message) => {
       if (!condition) throw Error(width + 'px ' + problem.id + ' ' + message)
@@ -86,10 +110,13 @@ async function answerProblem(stage, problem, width) {
       detail.querySelector(':scope > summary')?.textContent === '別の解き方',
     )
     verify(!alternative(), '別解が先に表示された')
+    let factorSave
     for (const [index, step] of problem.steps.entries()) {
       const key = step.id.slice(problem.id.length + 1)
       const slot = await wait(() => find('textbook-item-' + step.id), step.id + ' 空欄')
       verify(insideViewport(slot), step.id + ' 空欄が枠外')
+      const factor = referenceFactors.includes(step.id)
+      if (factor) await window.qf3CheckEquationAlignment(slot, width + 'px ' + step.id + ' 未回答', true)
       const newFigure = problem.figures.find(candidate => candidate.after === key)
       if (newFigure) verify(!figure(key), step.id + ' 図が先に表示された')
       const reveal = problem.figures.find(candidate => candidate.solutionAfter === key && candidate.solution)
@@ -128,6 +155,8 @@ async function answerProblem(stage, problem, width) {
       verify(correct && insideViewport(correct), step.id + ' 正答候補が枠外')
       correct.click()
       const filled = await wait(() => find('resolved-' + step.id), step.id + ' 正答が反映されない')
+      await window.qf3CheckEquationAlignment(filled, width + 'px ' + step.id + ' 正答直後', factor)
+      if (factor) factorSave = localStorage.getItem(storageKey)
       if (problem.id.startsWith('qf3-reference-') && key === 'combine') {
         const decision = filled.closest('.extrema-decision')
         const count = problem.id.endsWith('-1') ? 3 : 4
@@ -148,6 +177,10 @@ async function answerProblem(stage, problem, width) {
       }
     }
     const conclusion = await wait(() => find('qf2-problem-result'), '結論がない')
+    verify(conclusion.innerText.trim() && !root.querySelector('.katex-error'), '結論または数式を表示できない')
+    verify(Array.from(root.querySelectorAll('.extrema-equation,.extrema-figure')).every(node =>
+      node.scrollWidth <= node.clientWidth + 3,
+    ), '数式または図が枠外')
     verifyFractions()
     const denominators = Array.from(conclusion.querySelectorAll('mfrac'), node => node.children[1]?.textContent.trim())
     if (problem.id === 'qf3-20-1') verify(denominators.includes('2'), 'まとめの分母 2 がない')
@@ -165,8 +198,27 @@ async function answerProblem(stage, problem, width) {
         !node.querySelector('.katex-error') && node.scrollWidth <= node.clientWidth + 3,
       ), '別解の数式が枠外')
     }
-    return problem.steps.length
-  }, { problem, width })
+    return { count: problem.steps.length, factorSave }
+  }, { problem, width, referenceFactors, storageKey })
+}
+
+async function verifyResumedFactor(browser, width, unit, factor, saved) {
+  assert(saved, factor + ' 途中の保存がない')
+  const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'ja-JP' })
+  try {
+    await context.addInitScript(installEquationAlignmentCheck)
+    await context.addInitScript(({ storageKey, saved }) => {
+      if (!localStorage.getItem(storageKey)) localStorage.setItem(storageKey, saved)
+    }, { storageKey, saved })
+    const page = await context.newPage()
+    await page.goto(origin + '#/learning/textbook/' + unit)
+    const answer = page.getByTestId('resolved-' + factor)
+    await answer.waitFor({ state: 'visible' })
+    await answer.evaluate((element, description) => window.qf3CheckEquationAlignment(element, description, true),
+      width + 'px ' + factor + ' 途中再開')
+  } finally {
+    await context.close()
+  }
 }
 
 async function captureStage(stage, width, unit, problem, state) {
@@ -196,6 +248,7 @@ async function captureStage(stage, width, unit, problem, state) {
 async function verifyWidth(browser, width) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'ja-JP' })
   try {
+    await context.addInitScript(installEquationAlignmentCheck)
     await context.addInitScript(({ storageKey, savedExtrema }) => {
       if (!localStorage.getItem(storageKey)) {
         localStorage.setItem(storageKey, JSON.stringify({ version: 1, state: { textbookProgress: savedExtrema } }))
@@ -210,13 +263,16 @@ async function verifyWidth(browser, width) {
     for (const [index, { unit, problems }] of model.entries()) {
       if (index === 0 || index === 4) await page.goto(origin + '#/learning/textbook/' + unit)
       let count = 0
+      const factorSaves = new Map()
       for (const [position, problem] of problems.entries()) {
         const stage = page.getByTestId('math-textbook-stage-' + problem.id)
         await stage.waitFor({ state: 'visible' })
         await page.evaluate(() => document.fonts.ready.then(() => true))
         captures.push(await captureStage(stage, width, unit, problem.id, 'initial'))
-        count += await answerProblem(stage, problem, width)
+        const result = await answerProblem(stage, problem, width)
         captures.push(await captureStage(stage, width, unit, problem.id, 'filled'))
+        count += result.count
+        if (result.factorSave) factorSaves.set(problem.id + '-factor', result.factorSave)
         if (position + 1 < problems.length) {
           await stage.getByTestId('math-textbook-next-stage').evaluate(button => button.click())
         }
@@ -235,6 +291,21 @@ async function verifyWidth(browser, width) {
         await detail.locator(':scope > details > summary').evaluate(button => button.click())
         await detail.getByTestId('qf2-history-conclusion').waitFor({ state: 'attached' })
         assert.equal(await detail.getByRole('button').count(), 0)
+        if (index === 4) {
+          assert.equal(factorSaves.size, referenceFactors.length)
+          for (const factor of referenceFactors) {
+            const record = history.getByTestId('recorded-results-' + factor.replace(/-factor$/, ''))
+            const disclosure = record.locator(':scope > details')
+            if (await disclosure.getAttribute('open') === null) {
+              await disclosure.locator(':scope > summary').evaluate(button => button.click())
+            }
+            const answer = record.getByTestId('resolved-' + factor)
+            await answer.waitFor({ state: 'visible' })
+            await answer.evaluate(
+              (element, description) => window.qf3CheckEquationAlignment(element, description, true), width + 'px ' + factor + ' 完了履歴')
+            await verifyResumedFactor(browser, width, unit, factor, factorSaves.get(factor))
+          }
+        }
         await history.locator(':scope > summary').evaluate(button => button.click())
       }
       const next = page.getByTestId('textbook-next-unit')

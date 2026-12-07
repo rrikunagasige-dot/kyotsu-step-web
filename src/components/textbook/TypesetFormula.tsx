@@ -43,6 +43,7 @@ export function TypesetFormula({ source, sourceId, unitId, parts = noParts, item
   const plan = layout?.source === source ? layout.plan : initial
   const group = alignmentGroup ?? typesettingGroup(unitId, sourceId)
   const snapshot = useRef('')
+  const observeSlots = useRef<() => void>(undefined)
   useLayoutEffect(() => {
     const node = root.current
     if (!node) return
@@ -61,11 +62,16 @@ export function TypesetFormula({ source, sourceId, unitId, parts = noParts, item
           if (/^§[az]\d+§$/.test(part)) continue
           const choice = /^§(\d+)§$/.exec(part)
           if (choice) {
-            const id = itemIds[Number(choice[1])]
-            const actual = id ? node.querySelector<HTMLElement>('[data-testid="textbook-item-' + id + '"]') : null
-            const clone = actual?.cloneNode(true) as HTMLElement | undefined
-            if (clone) { clone.removeAttribute('data-testid'); clone.removeAttribute('id'); clone.tabIndex = -1; probe.append(clone) }
-            else { const blank = document.createElement('span'); blank.className = 'reading-formula-choice'; blank.textContent = '選択'; probe.append(blank) }
+            const slot = node.querySelector<HTMLElement>('[data-typeset-slot="' + choice[1] + '"]')
+            const sample = document.createElement('span')
+            if (slot) {
+              sample.style.width = slot.getBoundingClientRect().width + 'px'
+              sample.style.flexShrink = '0'
+            } else {
+              sample.className = 'reading-formula-choice'
+              sample.textContent = '選択'
+            }
+            probe.append(sample)
           } else {
             const span = document.createElement('span')
             span.className = 'reading-formula-math'
@@ -95,10 +101,20 @@ export function TypesetFormula({ source, sourceId, unitId, parts = noParts, item
     }
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(requestResizeUpdate)
     observer?.observe(node)
+    let observedSlots = new Set<Element>()
+    observeSlots.current = () => {
+      const slots = new Set(node.querySelectorAll('[data-typeset-slot]'))
+      for (const slot of observedSlots) if (!slots.has(slot)) observer?.unobserve(slot)
+      for (const slot of slots) if (!observedSlots.has(slot)) observer?.observe(slot)
+      observedSlots = slots
+    }
     void document.fonts?.ready.then(update)
-    return () => { alive = false; observer?.disconnect(); if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame); dimensions.delete(node) }
-  }, [source, sourceId, itemIds, keepEquationStart])
-  useLayoutEffect(() => { if (root.current) alignGroup(root.current) }, [layout])
+    return () => { alive = false; observeSlots.current = undefined; observer?.disconnect(); if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame); dimensions.delete(node) }
+  }, [source, sourceId, keepEquationStart])
+  useLayoutEffect(() => {
+    observeSlots.current?.()
+    if (root.current) alignGroup(root.current)
+  }, [source, sourceId, keepEquationStart, layout])
 
   let answerIndex: number | undefined
   const marked = new Set<number>()
@@ -107,7 +123,7 @@ export function TypesetFormula({ source, sourceId, unitId, parts = noParts, item
     if (start) { answerIndex = Number(start[1]); return null }
     if (/^§z\d+§$/.test(part)) { answerIndex = undefined; return null }
     const choice = /^§(\d+)§$/.exec(part)
-    if (choice) return <span key={i}>{parts[Number(choice[1])]}</span>
+    if (choice) return <span key={i} data-typeset-slot={choice[1]}>{parts[Number(choice[1])]}</span>
     const id = answerIndex !== undefined && !marked.has(answerIndex) ? itemIds[answerIndex] : undefined
     if (answerIndex !== undefined && id) marked.add(answerIndex)
     return <span className="reading-formula-math" data-testid={id ? 'resolved-' + id : undefined} key={i}><InlineMath math={math(part)} /></span>

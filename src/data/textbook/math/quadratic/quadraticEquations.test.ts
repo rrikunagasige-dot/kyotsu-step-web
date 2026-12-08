@@ -172,3 +172,18 @@ for (const unit of quadraticEquationUnits) {
     })
   }
 }
+
+
+it.each([
+  ['qf3-27-3', 'x=\\frac{-b\\pm\\sqrt D}{2a}', 'x=\\frac{-1\\pm\\sqrt{17}}{2\\cdot1}'],
+  ['qf3-27-4', 'x=\\frac{-b\'\\pm\\sqrt E}{a}', 'x=\\frac{-(-1)\\pm\\sqrt7}{2}'],
+  ['qf3-27-6', 'x=\\frac{-b\\pm\\sqrt D}{2a}', 'x=\\frac{-5\\pm\\sqrt{13}}{2\\cdot1}'],
+  ['qf3-30-2', 'x=\\frac{-b\'\\pm\\sqrt E}{a}', 'x=\\frac{-(-2)\\pm\\sqrt6}{1}'],
+])('%sの境界は公式と係数を先に、数値代入の結果を選択後に出す', (id, symbolicFormula, substitutedFormula) => {
+  const inequalities = quadraticEquationUnits[2]
+  const problem = quadraticEquationProblemsByUnit.get(inequalities.unitId)!.find(candidate => candidate.id === id)!
+  const boundary = problem.decisions.find(({ item }) => item.id === id + '-boundary')!
+  expect(boundary.expression).toBe('x=~')
+  expect(boundary.beforeRows?.map(row => row[1])).toEqual([symbolicFormula])
+  expect(boundary.afterRows?.[0]?.[1]).toBe(substitutedFormula)
+})

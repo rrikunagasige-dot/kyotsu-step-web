@@ -102,9 +102,9 @@ function crossings(id: string,label: string,given: string,[a,b,c]:Curve,
 }
 
 const boundary = (expression: string, correct: string, wrongA: string, wrongB: string,
-  before?: EquationStep[7]): EquationStep =>
+  before?: EquationStep[7], after?: EquationStep[5]): EquationStep =>
   ['boundary','境界では左辺が0です。対応する2次方程式を解き、境界の入力を選びましょう。',expression,
-    [correct,wrongA,wrongB].map(mathOption),'方程式の根は解の範囲を区切る入力です。元の不等式がその点を含むかは、このあと考えます。',undefined,undefined,before]
+    [correct,wrongA,wrongB].map(mathOption),'方程式の根は解の範囲を区切る入力です。元の不等式がその点を含むかは、このあと考えます。',after,undefined,before]
 
 const positiveA = (expression: string, sign: '＜' | '≥' | '≤' | '＞'): EquationStep => {
   const other={'＜':'＞','＞':'＜','≥':'≤','≤':'≥'}[sign]
@@ -224,7 +224,8 @@ export const quadraticInequalityProblems: EquationProblem[] = [
       ['numerator-sign','一次係数は $b=1$ です。解の公式の分子に入れる、その反対の数を選びましょう。','-b=-(1)=~',
         numbers(-1,1,0),'解の公式の分子は $-b$ から始まります。']],
     bound:boundary('x=~','\\frac{-1\\pm\\sqrt{17}}2','\\frac{1\\pm\\sqrt{17}}2','-1\\pm\\sqrt{17}',
-      [['$a=1$、$b=1$、$D=17$ を解の公式に当てはめます。','x=\\frac{-b\\pm\\sqrt D}{2a}=\\frac{-1\\pm\\sqrt{17}}{2\\cdot1}']])}),
+      [['$a=1$、$b=1$、$D=17$ を解の公式に当てはめます。','x=\\frac{-b\\pm\\sqrt D}{2a}']],
+      [['分母の $2\\cdot1$ を2にします。符号を二通りに分けると、二つの境界が得られます。','x=\\frac{-1\\pm\\sqrt{17}}{2\\cdot1}']])}),
   inequality({id:'27-4',label:'問27 (4)',given:'2x^2-2x-3\\le0',curve:[2,-2,-3],sign:'inside',closed:true,
     solution:'\\frac{1-\\sqrt7}2\\le x\\le\\frac{1+\\sqrt7}2',choices:['\\frac{1-\\sqrt7}2<x<\\frac{1+\\sqrt7}2','x\\le\\frac{1-\\sqrt7}2\\text{ または }\\frac{1+\\sqrt7}2\\le x'],
     lead:[
@@ -233,7 +234,8 @@ export const quadraticInequalityProblems: EquationProblem[] = [
       ['discriminant','短縮した公式で使う $E$ を求めましょう。','E=(-1)^2-2\\cdot(-3)=~',numbers(7,-5,13),'定数項と二次係数の積を引きます。',
       undefined,undefined,[['二次係数 $a=2$、一次係数の半分 $b\'=-1$、定数項 $c=-3$ を使います。',"E=(b')^2-ac"]]]],
     bound:boundary('x=~','\\frac{1\\pm\\sqrt7}2','\\frac{-1\\pm\\sqrt7}2','\\frac{1\\pm\\sqrt7}4',
-      [['$a=2$、$b\'=-1$、$E=7$ を短縮公式に入れます。','x=\\frac{-b\'\\pm\\sqrt E}{a}=\\frac{-(-1)\\pm\\sqrt7}{2}']])}),
+      [['$a=2$、$b\'=-1$、$E=7$ を短縮公式に入れます。','x=\\frac{-b\'\\pm\\sqrt E}{a}']],
+      [['一次係数の半分 $b\'=-1$ を符号ごと入れると、分子の $-(-1)$ は1になります。','x=\\frac{-(-1)\\pm\\sqrt7}{2}']])}),
   inequality({id:'27-5',label:'問27 (5)',given:'-x^2+6x-5>0',curve:[1,-6,5],sign:'inside',closed:false,labels:['1','5'],
     explicitEndpointSteps:true,
     solution:'1<x<5',choices:['1\\le x\\le5','x<1\\text{ または }5<x'],
@@ -252,7 +254,8 @@ export const quadraticInequalityProblems: EquationProblem[] = [
         numbers(12,25,-12),'ここで使うのは二次係数と定数項です。'],
       ['discriminant','一次係数の二乗から、確定した積を引きましょう。','D=5^2-12=~',numbers(13,37,-13),'後ろの積を二乗の値から引きます。']],
     bound:boundary('x=~','\\frac{-5\\pm\\sqrt{13}}2','\\frac{5\\pm\\sqrt{13}}2','-5\\pm\\sqrt{13}',
-      [['両辺に $-1$ を掛けた後の式から得た $a=1$、$b=5$、$D=13$ を使います。','x=\\frac{-b\\pm\\sqrt D}{2a}=\\frac{-5\\pm\\sqrt{13}}{2\\cdot1}']])}),
+      [['両辺に $-1$ を掛けた後の式から得た $a=1$、$b=5$、$D=13$ を使います。','x=\\frac{-b\\pm\\sqrt D}{2a}']],
+      [['変形後の係数を代入します。分子は $-b=-5$、分母の $2\\cdot1$ は2です。','x=\\frac{-5\\pm\\sqrt{13}}{2\\cdot1}']])}),
   inequality({id:'28-1',label:'問28 (1)',given:'x^2+10x+25\\ge0',curve:[1,10,25],sign:'all',closed:true,labels:['−5'],
     solution:'\\text{すべての実数}',choices:['x=-5','\\text{解なし}'],
     lead:[['square','一次係数を半分にし、平方の括弧に入る数を選びましょう。','(x+~)^2',['5','10','25'],'一次係数は括弧の中の数の2倍です。',
@@ -316,7 +319,8 @@ export const quadraticInequalityProblems: EquationProblem[] = [
       ['negative-half','根の公式の分子に入る $-b\'$ を求めましょう。',"-b'=-(-2)=~",
         numbers(2,-2,4),'$b\'$ を符号ごと入れてから、反対の数にします。']],
     bound:boundary('x=~','2\\pm\\sqrt6','-2\\pm\\sqrt6','2\\pm\\sqrt2',
-      [['$a=1$、$b\'=-2$、$E=6$ を短縮公式に入れます。','x=\\frac{-b\'\\pm\\sqrt E}{a}=\\frac{-(-2)\\pm\\sqrt6}{1}']])}),
+      [['$a=1$、$b\'=-2$、$E=6$ を短縮公式に入れます。','x=\\frac{-b\'\\pm\\sqrt E}{a}']],
+      [['前の段で求めた $-b\'=2$ を使います。分母は1なので、分子の値がそのまま二つの境界になります。','x=\\frac{-(-2)\\pm\\sqrt6}{1}']])}),
   inequality({id:'30-3',label:'問30 (3)',given:'4x-x^2\\ge4',curve:[1,-4,4],sign:'single',closed:true,labels:['2'],
     solution:'x=2',choices:['\\text{すべての実数}','\\text{解なし}'],
     lead:[['move','両辺から4を引きます。左辺の定数項を符号ごと選びましょう。','-x^2+4x~\\ge0',['−4','4','0'],'右辺を0にします。'],

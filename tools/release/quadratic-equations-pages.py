@@ -16,36 +16,36 @@ from zipfile import ZipFile
 
 REPOSITORY = 'rrikunagasige-dot/kyotsu-step-web'
 REPOSITORY_ID = 1391122224
-CANDIDATE = 'f85c78130358dc7a3cf4577628e014dcaa04d6d5'
-MAIN = '3bcf2c27fe3891e86fdbd658833965ec33b26f04'
+CANDIDATE = 'f7b802024b3e1d74c485c7a69a3b7668716240e1'
+MAIN = '579dcf95dc82a71ea47e7d79c6621c3dd705481a'
 BRANCH = 'work/quadratic-equations-preflight-20261207'
-PREVIOUS = '8dc5a12df3ca2ddd40c30c826493f7842a24c6da'
-PREVIOUS_MANIFEST = '21edd07065bb120dbfc3b93729cb604078a151bb72b207ca46152f128f1cc100'
-RUN = 47806379848
-ARTIFACT = 16053497349
-QA = 16052204531
-PAYLOAD_HASH = 'dbe5e861d652ad2b12197bd5a04a08da413618472b7d9fac7299dc60253cdf06'
-QA_HASH = 'abf4f82eb41efd016303d86687937b62b74f8278adea4517a5a3d44146d26401'
-REPORT_HASH = '9c0b2ff577d51bcaa0d146dc26cf7c2aa1b966facfc531ba64394b955f159317'
-ENTRY_HASH = 'af95863692c961926316fbb794fb506eb381f73b18d3fbe417857b9400ff0ef4'
+PREVIOUS = 'f85c78130358dc7a3cf4577628e014dcaa04d6d5'
+PREVIOUS_MANIFEST = '33cf0ead8e3d3f0d7bc82066ce93087946cf4e4b558975d9d65dbaa9d1669b6e'
+RUN = 47985070848
+ARTIFACT = 16135116401
+QA = 16135006629
+PAYLOAD_HASH = '679eba520da09e615bd6313b2ce861c8738659f2eae9b9afae02f7658cdd2d81'
+QA_HASH = '3ff2e300bc6aa1f2eae82cdbb6870be131ca3aa7eede1c5130b2dd1d7260df49'
+REPORT_HASH = 'e20332688b2e3f05cd33d3f3f013712dd27f318142898047cbdbc59be40bdfdb'
+ENTRY_HASH = '16cc497ac9dbe6ca37a1bafd9b17f8cf99d815dda05168686f1d1734bf2e4b43'
 SITE = 'https://rrikunagasige-dot.github.io/kyotsu-step-web/'
 STORAGE = 'kyotsu-step-gate3-math-20261023'
 RUNS = {
     RUN: ('quadratic-equations-preflight', CANDIDATE),
-    47806379696: ('transformation-ci', CANDIDATE),
-    47806379926: ('n08-transformation-ci', CANDIDATE),
+    47877219554: ('transformation-ci', '1d85d4c11f76ff73afefc4c8f01f8cef06e95387'),
+    47877219002: ('n08-transformation-ci', '1d85d4c11f76ff73afefc4c8f01f8cef06e95387'),
 }
-PUBLISHER_PATHS = {'.github/workflows/quadratic-equations-pages.yml', 'tools/release/quadratic-equations-pages.py'}
+PUBLISHER_PATHS = {'tools/release/quadratic-equations-pages.py'}
 ARTIFACTS = {
-    ARTIFACT: ('quadratic-equations-release-payload', 15695396, PAYLOAD_HASH),
-    QA: ('quadratic-equations-verification', 36291920, QA_HASH),
+    ARTIFACT: ('quadratic-equations-release-payload', 15703801, PAYLOAD_HASH),
+    QA: ('quadratic-equations-verification', 46543825, QA_HASH),
 }
 UNIT_COUNTS = {
-    'math-quadratic-equations': (17, 79),
-    'math-quadratic-x-intersections': (3, 9),
-    'math-quadratic-inequalities': (23, 93),
-    'math-quadratic-equations-review': (11, 46),
-    'math-quadratic-line-intersections': (2, 9),
+    'math-quadratic-equations': (17, 97),
+    'math-quadratic-x-intersections': (3, 12),
+    'math-quadratic-inequalities': (23, 121),
+    'math-quadratic-equations-review': (11, 60),
+    'math-quadratic-line-intersections': (2, 13),
 }
 
 
@@ -135,13 +135,16 @@ def release_info(raw, publisher_sha):
     current = json.loads(raw)
     require(matched(current, dict(sourceSHA=PREVIOUS, source_sha=PREVIOUS, workflowSHA=MAIN, storageKey=STORAGE))
             and len(current['units']) == 16 and current['geometryA4A5'] and current['countingChapter']
-            and current['qf01']['decisions'] == 48 and current['quadraticExtrema']['sourceSHA'] == PREVIOUS,
+            and current['qf01']['decisions'] == 48 and current['quadraticExtrema']['sourceSHA'] == '8dc5a12df3ca2ddd40c30c826493f7842a24c6da',
             'Unexpected prior release or protected catalog')
     require(bool(re.fullmatch('[a-f0-9]{40}', publisher_sha)), 'Publisher commit missing')
-    require('quadraticEquations' not in current, 'Unexpected existing Quadratic Equations metadata')
+    previous_title = current.get('quadraticEquations', {})
+    require(matched(previous_title, dict(sourceSHA=PREVIOUS, problems=56, decisions=236))
+            and previous_title.get('routes') == {unit: '#/learning/textbook/' + unit for unit in UNIT_COUNTS},
+            'Unexpected prior Quadratic Equations release')
     return {**current, 'sourceSHA': CANDIDATE, 'source_sha': CANDIDATE, 'workflowSHA': publisher_sha,
             'quadraticEquations': dict(routes={unit: '#/learning/textbook/' + unit for unit in UNIT_COUNTS},
-                                       problems=56, decisions=236, sourceSHA=CANDIDATE, runId=RUN, attempt=1,
+                                       problems=56, decisions=303, sourceSHA=CANDIDATE, runId=RUN, attempt=1,
                                        artifactId=ARTIFACT, artifactSHA256=PAYLOAD_HASH,
                                        browserReportSHA256=REPORT_HASH, previousSourceSHA=PREVIOUS)}
 

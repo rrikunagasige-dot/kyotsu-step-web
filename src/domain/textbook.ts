@@ -77,7 +77,10 @@ function stableShuffle(values: string[], seed: string) {
 }
 
 export function getTextbookChoices(unit: TextbookUnit, item: TextbookItem) {
-  const desiredCount = item.scaffoldLevel === 'strong' ? 2 : item.scaffoldLevel === 'medium' ? 3 : 4
+  const isDeviationMeanChoice = unit.unitId === 'math-data-analysis-da06' && item.id === 'da06-r039-a-x-mean'
+  const desiredCount = isDeviationMeanChoice || item.scaffoldLevel === 'medium'
+    ? 3
+    : item.scaffoldLevel === 'strong' ? 2 : 4
 
   if (item.choices?.length) {
     const distractors = item.choices.filter(
@@ -181,6 +184,14 @@ function migrateN09ToRevision2(progress: TextbookUnitProgress): TextbookUnitProg
   }
 }
 
+const da06UnitId = 'math-data-analysis-da06'
+const da06RevisionFiveGuides = new Set([
+  'da06-r025-a-x-coordinate', 'da06-r025-a-x-deviation', 'da06-r025-b-y-coordinate',
+  'da06-r025-pair-count', 'da06-r007-denominator',
+  'da06-r027-positive-mean', 'da06-r027-negative-mean-sign', 'da06-r027-negative-sd-factor',
+  'da06-r038-square-mean-comparison',
+])
+
 const chapter5GuidedItemIds = new Map<string, ReadonlySet<string>>([
   ['math-data-analysis-da01', new Set([
     'da01-r004-b-first', 'da01-r004-b-second', 'da01-r004-b-sum', 'da01-r004-b-total',
@@ -190,12 +201,7 @@ const chapter5GuidedItemIds = new Map<string, ReadonlySet<string>>([
   ['math-data-analysis-da02', new Set(['da02-r020-five-records', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning'])],
   ['math-data-analysis-da03', new Set(['da03-r005-fence-distance'])],
   ['math-data-analysis-da04', new Set(['da04-r006-shift-sign'])],
-  ['math-data-analysis-da06', new Set([
-    'da06-r025-a-x-coordinate', 'da06-r025-a-x-deviation', 'da06-r025-b-y-coordinate',
-    'da06-r025-pair-count', 'da06-r007-denominator',
-    'da06-r027-positive-mean', 'da06-r027-negative-mean-sign', 'da06-r027-negative-sd-factor',
-    'da06-r038-square-mean-comparison',
-  ])],
+  [da06UnitId, da06RevisionFiveGuides],
   ['math-data-analysis-da08', new Set(['da08-r008-coin-exponent', 'da08-r035-allocation-total', 'da08-r035-test-decision'])],
   ['math-data-analysis-da09', new Set(['da09-r021-linear-term'])],
   ['math-data-analysis-da11', new Set(['da11-r028-previous-y-mean', 'da11-r021-changed-factor'])],
@@ -205,15 +211,30 @@ const chapter5GuidedItemIds = new Map<string, ReadonlySet<string>>([
 
 const chapter5RevisionThreeUnits = new Set(['math-data-analysis-da01', 'math-data-analysis-da02', 'math-data-analysis-da06', 'math-data-analysis-da08', 'math-data-analysis-da11', 'math-data-analysis-da12'])
 const chapter5RevisionFourUnits = new Set(['math-data-analysis-da02', 'math-data-analysis-da06'])
-const chapter5RevisionFiveUnit = 'math-data-analysis-da06'
+const da06RetiredGuides = new Set([
+  'da06-r025-a-x-coordinate', 'da06-r025-a-x-deviation', 'da06-r025-b-y-coordinate',
+])
+const da06RevisionSixGuides = new Set([
+  ...[...da06RevisionFiveGuides].filter(id => !da06RetiredGuides.has(id)),
+  'da06-r039-a-x-mean', 'da06-r039-a-product-factor', 'da06-r039-zero-axes',
+  'da06-r039-positive-factor', 'da06-r039-reciprocal', 'da06-r039-constant-x-sd',
+  'da06-r039-swapped-factor', 'da06-r039-positive-sum',
+])
 
 const chapter5SupportsGuidedProgress = (unit: TextbookUnit) =>
   unit.revision === 2 || (unit.revision === 3 && chapter5RevisionThreeUnits.has(unit.unitId))
   || (unit.revision === 4 && chapter5RevisionFourUnits.has(unit.unitId))
-  || (unit.revision === 5 && unit.unitId === chapter5RevisionFiveUnit)
+  || (unit.unitId === da06UnitId && (unit.revision === 5 || unit.revision === 6))
+
+function chapter5GuidesFor(unit: TextbookUnit) {
+  if (!chapter5SupportsGuidedProgress(unit)) return undefined
+  return unit.unitId === da06UnitId && unit.revision === 6
+    ? da06RevisionSixGuides
+    : chapter5GuidedItemIds.get(unit.unitId)
+}
 
 export function isDataAnalysisGuidedItem(unit: TextbookUnit, itemId: string): boolean {
-  return chapter5SupportsGuidedProgress(unit) && (chapter5GuidedItemIds.get(unit.unitId)?.has(itemId) ?? false)
+  return chapter5GuidesFor(unit)?.has(itemId) ?? false
 }
 
 export function effectiveTextbookProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined): TextbookUnitProgress | undefined {
@@ -230,7 +251,9 @@ export function effectiveTextbookProgress(unit: TextbookUnit, progress: Textbook
       ...archive,
       unitRevision: unit.revision,
       completedAt: undefined,
-      answers: { ...archive.answers },
+      answers: unit.unitId === da06UnitId && unit.revision === 6
+        ? Object.fromEntries(Object.entries(archive.answers).filter(([id]) => !da06RetiredGuides.has(id)))
+        : { ...archive.answers },
       migratedFromRevision: previousRevision,
       previousRevisionCompletedAt: archive.completedAt ?? archive.previousRevisionCompletedAt,
       archivedRevisions: { ...archivedRevisions, [String(previousRevision)]: archive },
@@ -751,8 +774,8 @@ export function textbookUnitProgress(unit: TextbookUnit, progress: TextbookUnitP
 }
 
 export function dataAnalysisGuidedProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined) {
-  const guidedIds = chapter5GuidedItemIds.get(unit.unitId)
-  if (!chapter5SupportsGuidedProgress(unit) || !guidedIds) return undefined
+  const guidedIds = chapter5GuidesFor(unit)
+  if (!guidedIds) return undefined
   const currentProgress = effectiveTextbookProgress(unit, progress)
   const original = { completed: 0, total: 0 }
   const guided = { completed: 0, total: 0 }

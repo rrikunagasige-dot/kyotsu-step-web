@@ -373,6 +373,20 @@ a { color: inherit; }
 .textbook-reading-flow { display: grid; gap: 1rem; padding: clamp(.9rem, 2vw, 1.35rem); border: 2px solid var(--color-border); background: var(--color-paper); }
 .reading-subheading { margin: 1rem 0 .1rem; padding: .55rem .7rem; border-left: 5px solid var(--color-primary); background: var(--color-section); font-size: 1.05rem; }
 .reading-subheading:first-child { margin-top: 0; }
+.reading-subheading--example {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem .55rem;
+}
+.reading-example-label {
+  padding: .08rem .3rem;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+.reading-example-title { min-width: 0; max-width: 100%; text-wrap: balance; }
+.reading-heading-phrase { white-space: nowrap; }
 .reading-note { padding: .7rem .8rem; border: 1px solid var(--color-primary); background: var(--color-section); color: var(--color-muted); font-size: .82rem; line-height: 1.65; }
 .reading-paragraph { margin: 0; font-size: 1rem; line-height: 2.05; }
 .reading-paragraph > span { display: inline; }
@@ -453,7 +467,9 @@ button.reading-inline-blank:hover { background: var(--color-section); }
 .reading-choice-option > strong { overflow-wrap: anywhere; font-size: .88rem; }
 .reading-choice-option > small { color: var(--color-muted); font-weight: 700; }
 /* Math textbook P-003: keep each long mathematical alternative intact. */
-.reading-choice-options--math-wide { grid-template-columns: minmax(0, 1fr); }
+.reading-choice-options--math-wide,
+.reading-choice-options--single { grid-template-columns: minmax(0, 1fr); }
+.reading-choice-options--single .reading-choice-option > strong { text-wrap: balance; }
 .reading-choice-options--math-wide .reading-choice-option { grid-template-columns: 30px minmax(0, 1fr); }
 .reading-choice-formula-lines { display: grid; min-width: 0; width: 100%; gap: .3rem; font-weight: 500; }
 .reading-choice-formula-line { display: block; min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; white-space: nowrap; overflow-wrap: normal; line-height: 1.7; }
@@ -1017,6 +1033,10 @@ button.math-theme-link {
 .reading-da01-axis.reading-formula-line {
   white-space: normal;
 }
+
+.reading-aligned-axis .axis-cell--left { text-align: right; }
+.reading-aligned-axis .axis-cell--right,
+.reading-aligned-axis .axis-equation--wrap .axis-cell--left { text-align: left; }
 
 .reading-da01-axis .reading-da01-fraction {
   display: inline-grid;

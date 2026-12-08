@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test'
+import { mathDataAnalysisDa06Unit } from '../src/data/textbook/math/data-analysis/da06Lesson'
 import { mathDataAnalysisDa07Unit } from '../src/data/textbook/math/data-analysis/da07Lesson'
 
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da07'
@@ -33,8 +34,10 @@ for (const distractor of [0, 1, 2]) {
 
     if (distractor === 0) {
       await page.goto(previousRoute)
-      for (const [id, answer] of [['da06-r025-a-x-coordinate', '1'], ['da06-r025-a-x-deviation', '−1'], ['da06-01', '1']]) {
-        await activate(item(id))
+      for (const id of ['da06-r039-a-x-mean', 'da06-r039-a-product-factor', 'da06-01']) {
+        const { answer } = mathDataAnalysisDa06Unit.sections[0].items.find(question => question.id === id)!
+        const slot = item(id)
+        await activate(slot.and(page.getByRole('button')).or(slot.getByRole('button')))
         await activate(page.getByTestId('inline-choice-panel-' + id).getByRole('button', { name: answer, exact: true }))
       }
       await expect(page.getByTestId('resolved-da06-01')).toBeVisible()

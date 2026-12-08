@@ -150,41 +150,58 @@ it.each([1, 2, 3])('keeps DA02 revision %i answers and reopens only the added ju
   expect(completed.answers[original.id]).toEqual(saved.answers[original.id])
 })
 
-it('keeps the DA06 revision 2 denominator, attempts and old completion through revision 5', () => {
+it.each([
+  { revision: 2, retained: 1 },
+  { revision: 3, retained: 2 },
+  { revision: 4, retained: 5 },
+  { revision: 5, retained: 6 },
+])('moves DA06 revision $revision to revision 6 without grading retired guides', ({ revision, retained }) => {
   const lesson = mathDataAnalysisDa06Unit
   const section = lesson.sections[0]
-  const added = section.items.filter(item => /^da06-r02[57]-/.test(item.id) || item.id === 'da06-r038-square-mean-comparison')
-  const oldItems = section.items.filter(item => !added.includes(item))
-  const old = { ...lesson, revision: 2, sections: [{ ...section, items: oldItems }] }
+  const guideIntroducedAt: Record<string, number> = {
+    'da06-r007-denominator': 2,
+    'da06-r025-pair-count': 3,
+    'da06-r027-positive-mean': 4,
+    'da06-r027-negative-mean-sign': 4,
+    'da06-r027-negative-sd-factor': 4,
+    'da06-r038-square-mean-comparison': 5,
+  }
+  const retired = [
+    { id: 'da06-r025-a-x-coordinate', answer: '1', choices: ['1', '2'] },
+    { id: 'da06-r025-a-x-deviation', answer: '−1', choices: ['−1', '1', '0'] },
+    { id: 'da06-r025-b-y-coordinate', answer: '3', choices: ['3', '2', '1'] },
+  ].map(item => ({ ...section.items[0], ...item }))
+  const oldItems = section.items.filter(item => !isDataAnalysisGuidedItem(lesson, item.id)
+    || (guideIntroducedAt[item.id] ?? 6) <= revision)
+  if (revision >= 3) oldItems.push(...retired)
+  const old = { ...lesson, revision, sections: [{ ...section, items: oldItems }] }
   const denominator = oldItems.find(item => item.id === 'da06-r007-denominator')!
   const wrong = answerTextbookItem(undefined, old, denominator, '4/9', 1)
   const prior = oldItems.reduce((progress, item, index) =>
     answerTextbookItem(progress, old, item, item.answer, index + 2), wrong)
   const current = effectiveTextbookProgress(lesson, prior)!
-  expect(current.unitRevision).toBe(5)
-  expect(current.answers).toEqual(prior.answers)
-  expect(current.archivedRevisions?.['2']).toEqual(prior)
+  expect(current.unitRevision).toBe(6)
+  expect(current.answers[denominator.id]).toEqual(prior.answers[denominator.id])
+  expect(current.archivedRevisions?.[String(revision)]).toEqual(prior)
   expect(current.previousRevisionCompletedAt).toBe(prior.completedAt)
   expect(current.completedAt).toBeUndefined()
-  expect(dataAnalysisGuidedProgress(lesson, current)?.guided).toEqual({ completed: 1, total: 9 })
-
-  const updated = added.reduce((progress, item, index) =>
+  for (const item of retired) expect(current.answers[item.id]).toBeUndefined()
+  expect(Object.keys(current.answers)).toHaveLength(10 + retained)
+  expect(dataAnalysisGuidedProgress(lesson, current)?.guided).toEqual({ completed: retained, total: 14 })
+  const pending = section.items.filter(item => !isTextbookItemResolved(item, current.answers[item.id]))
+  expect(pending[0].id).toBe('da06-r039-a-x-mean')
+  const updated = pending.reduce((progress, item, index) =>
     answerTextbookItem(progress, lesson, item, item.answer, index + 40), current)
-  expect(updated.completedAt).toBe(47)
-  expect(updated.answers[denominator.id]).toEqual(prior.answers[denominator.id])
-  expect(updated.archivedRevisions?.['2']).toEqual(prior)
+  expect(updated.completedAt).toBe(39 + pending.length)
+  expect(updated.archivedRevisions?.[String(revision)]).toEqual(prior)
 })
-
 it.each([
-  { lesson: mathDataAnalysisDa06Unit, revision: 3, prefix: 'da06-r027-', retained: 5, total: 9 },
-  { lesson: mathDataAnalysisDa06Unit, revision: 4, prefix: 'da06-r038-', retained: 8, total: 9 },
   { lesson: mathDataAnalysisDa08Unit, revision: 2, prefix: 'da08-r035-', retained: 1, total: 3 },
   { lesson: mathDataAnalysisDa11Unit, revision: 2, prefix: 'da11-r028-', retained: 1, total: 2 },
   { lesson: mathDataAnalysisDa12Unit, revision: 2, prefix: 'da12-r035-', retained: 2, total: 3 },
 ])('retains all answers from revision $revision of $lesson.unitId', ({ lesson, revision, prefix, retained, total }) => {
   const section = lesson.sections[0]
-  const added = section.items.filter(item => item.id.startsWith(prefix)
-    || (lesson.unitId === mathDataAnalysisDa06Unit.unitId && item.id === 'da06-r038-square-mean-comparison'))
+  const added = section.items.filter(item => item.id.startsWith(prefix))
   const oldItems = section.items.filter(item => !added.includes(item))
   const old = { ...lesson, revision, sections: [{ ...section, items: oldItems }] }
   const first = oldItems[0]

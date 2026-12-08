@@ -20,10 +20,13 @@ type Props = {
   activeItemId?: string | null
 }
 
-function Da01AxisFormula({ block, rows, plan }: { block: FormulaBlock; rows: AxisMathRow[]; plan: NeutralFramePlan }) {
+function Da01AxisFormula({ block, rows, plan, alignTerms = false }: {
+  block: FormulaBlock; rows: AxisMathRow[]; plan: NeutralFramePlan; alignTerms?: boolean
+}) {
   const [envelope, setEnvelope] = useState<FrameEnvelope>()
   return (
-    <div className="reading-formula-line reading-da01-axis n08-axis-reader" data-testid={'textbook-formula-' + block.id} data-latex-status="ok">
+    <div className={'reading-formula-line reading-da01-axis n08-axis-reader' + (alignTerms ? ' reading-aligned-axis' : '')}
+      data-testid={'textbook-formula-' + block.id} data-latex-status="ok">
       <NeutralFrameProbe plan={plan} onMeasure={setEnvelope} />
       {envelope && <ConstructionMathRow id={block.id} rows={rows} envelope={envelope} number={block.equationNumber} />}
     </div>
@@ -38,7 +41,15 @@ function Da01DenominatorFormula({ block, section, progress, onOpen, activeItemId
   const record = progress?.answers[item.id]
   const resolved = isTextbookItemResolved(item, record)
   const centerDenominator = block.exampleFrameId === 'da06-example-covariance'
-  const slot = resolved
+  const leftLatex = block.denominatorLeftLatex
+  const slot = leftLatex
+    ? <span className="reading-da01-denominator-slot" data-testid={(resolved ? 'resolved-' : 'textbook-item-') + item.id}
+        style={centerDenominator ? { display: 'grid', justifyItems: 'center' } : undefined}>
+        <MathAxisSlot parentId={block.id} partId={item.id} label={item.prompt} panelId={'inline-choice-panel-' + item.id}
+          valueLatex={resolved ? normalizeTextbookMath(item.answer) : undefined}
+          editable={!resolved} active={activeItemId === item.id} wrong={!resolved && Boolean(record)} onActivate={() => onOpen(item.id)} />
+      </span>
+    : resolved
     ? <span data-testid={'resolved-' + item.id}><InlineMath math={normalizeTextbookMath(record?.value ?? item.answer)} /></span>
     : <span className="reading-da01-denominator-slot" data-testid={'textbook-item-' + item.id}
         style={centerDenominator ? { display: 'grid', justifyItems: 'center' } : undefined}>
@@ -49,22 +60,84 @@ function Da01DenominatorFormula({ block, section, progress, onOpen, activeItemId
     <span><InlineMath math={numerator.latex} /></span>
     <span>{slot}</span>
   </span>
-  const phantomRelation = '\\phantom{=}'
+  const relation = leftLatex ? '=' : '\\phantom{=}'
+  const fractionPlan: NeutralFramePlan['left'] = [[{ kind: 'math', latex: numerator.latex }],
+    [{ kind: 'part', partRef: item.id, candidates: item.choices ?? [item.answer] }]]
   const plan: NeutralFramePlan = {
     id: block.id,
-    left: [[{ kind: 'math', latex: numerator.latex }],
-      [{ kind: 'part', partRef: item.id, candidates: item.choices ?? [item.answer] }]],
-    relation: [[{ kind: 'math', latex: phantomRelation }]],
-    right: [],
+    left: leftLatex ? [[{ kind: 'math', latex: leftLatex }]] : fractionPlan,
+    relation: [[{ kind: 'math', latex: relation }]],
+    right: leftLatex ? fractionPlan : [],
   }
   const rows: AxisMathRow[] = [{
     id: block.id + '-row',
     sourceNodeId: block.id,
-    left: fraction,
-    relation: <InlineMath math={phantomRelation} />,
-    right: null,
+    left: leftLatex ? <InlineMath math={leftLatex} /> : fraction,
+    relation: <InlineMath math={relation} />,
+    right: leftLatex ? fraction : null,
   }]
-  return <Da01AxisFormula block={block} rows={rows} plan={plan} />
+  return <Da01AxisFormula block={block} rows={rows} plan={plan} alignTerms={Boolean(leftLatex)} />
+}
+
+/** Connect a lesson's math parts to the existing fixed-width construction rows. */
+function ReadingAxisFormula({ block, section, progress, onOpen, activeItemId }: Props) {
+  const plan: NeutralFramePlan = { id: block.id, left: [], relation: [], right: [] }
+  const rows: AxisMathRow[] = []
+  let unresolved = false
+
+  const renderCell = (indexes: number[], key: 'left' | 'right') => {
+    const widthParts: NeutralFramePlan['left'][number] = []
+    const content = indexes.map(index => {
+      const part = block.parts[index]
+      if (part.type === 'math') {
+        widthParts.push({ kind: 'math', latex: part.latex })
+        if (part.latex === '\\quad') {
+          return <span key={index} aria-hidden="true"><InlineMath math={part.latex} /></span>
+        }
+        return <InlineMath key={index} math={part.latex} />
+      }
+      if (part.type !== 'choice') return null
+      const item = section.items.find(candidate => candidate.id === part.itemId)
+      if (!item) return null
+      const record = progress?.answers[item.id]
+      const resolved = isTextbookItemResolved(item, record)
+      const choiceLatex = (value: string) => {
+        const display = dataAnalysisChoiceDisplay(item.id, value)?.[0]
+        const latex = display && 'math' in display ? display.math : textbookDisplayLines(item.id, value)[0] ?? value
+        return /[ぁ-んァ-ン一-龯]/.test(latex) && !latex.includes('\\')
+          ? '\\text{' + latex + '}'
+          : normalizeTextbookMath(latex)
+      }
+      widthParts.push({ kind: 'part', partRef: item.id, candidates: (item.choices ?? [item.answer]).map(choiceLatex) })
+      if (!resolved) unresolved = true
+      return (
+        <span data-testid={(resolved ? 'resolved-' : 'textbook-item-') + item.id} key={index}>
+          <MathAxisSlot parentId={block.id} partId={item.id} label={item.prompt} panelId={'inline-choice-panel-' + item.id}
+            valueLatex={resolved ? choiceLatex(item.answer) : undefined} editable={!resolved}
+            active={activeItemId === item.id} wrong={!resolved && Boolean(record)} onActivate={() => onOpen(item.id)} />
+        </span>
+      )
+    })
+    plan[key].push(widthParts)
+    return content
+  }
+
+  for (const [index, row] of (block.axisRows ?? []).entries()) {
+    if (unresolved) break
+    const relation = row.relation ? normalizeTextbookMath(row.relation) : '\\phantom{=}'
+    plan.relation.push([{ kind: 'math', latex: relation }])
+    rows.push({
+      id: block.id + '-row-' + (index + 1),
+      sourceNodeId: block.id,
+      left: renderCell(row.left, 'left'),
+      relation: <InlineMath math={relation} />,
+      right: renderCell(row.right, 'right'),
+      continuation: row.continuation,
+      hasSlots: [...row.left, ...row.right].some(index => block.parts[index].type === 'choice'),
+    })
+  }
+
+  return <Da01AxisFormula block={unresolved ? { ...block, equationNumber: undefined } : block} rows={rows} plan={plan} alignTerms />
 }
 
 // Only the explicitly numbered DA01 blocks use aligned display rows.
@@ -118,6 +191,7 @@ function isSolvedUnitCoefficientBeforeX(
 export function TextbookFormula(props: Props) {
   const { block, section, progress, onOpen } = props
   if (block.denominatorChoiceId) return <Da01DenominatorFormula {...props} />
+  if (block.axisRows) return <ReadingAxisFormula {...props} />
   const firstPart = block.parts[0]
   if (block.equationNumber !== undefined && firstPart?.type === 'math') {
     return <Da01NumberedFormula block={block} latex={firstPart.latex} />

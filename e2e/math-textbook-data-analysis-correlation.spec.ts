@@ -1,11 +1,17 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { mathDataAnalysisDa06Unit } from '../src/data/textbook/math/data-analysis/da06Lesson'
+import { answerTextbookItem } from '../src/domain/textbook'
 
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da06'
 const items = mathDataAnalysisDa06Unit.sections[0].items
 const squareMeanComparison = 'da06-r038-square-mean-comparison'
+const progressiveEquations: Record<string, { block: string; before: number; after: number }> = {
+  'da06-r039-a-x-mean': { block: 'da06-a-x-deviation', before: 1, after: 3 },
+  'da06-r039-a-product-factor': { block: 'da06-01-product', before: 1, after: 3 },
+  'da06-r027-negative-mean-sign': { block: 'da06-r027-negative-sign', before: 2, after: 4 },
+}
 const figureChanges = [
-  { id: 'da06-r025-b-y-coordinate', before: [], after: 'complete-products' },
+  { id: 'da06-r039-zero-axes', before: [], after: 'complete-products' },
   { id: 'da06-03', before: [], after: 'positive-rescale' },
   { id: 'da06-07', before: [], after: 'axes-swapped' },
   { id: 'da06-08', before: [], after: 'negative-rescale' },
@@ -67,9 +73,22 @@ for (const distractor of [0, 1, 2]) {
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const item = (id: string) => {
       const slot = page.getByTestId('textbook-item-' + id)
-      return id === 'da06-r025-pair-count' ? slot.getByRole('button') : slot
+      return slot.and(page.getByRole('button')).or(slot.getByRole('button'))
     }
     const formula = (id: string) => page.getByTestId(`textbook-formula-${id}`)
+    const rowPosition = (block: Locator, itemId: string) => block.evaluate(async (element, id) => {
+      await document.fonts.ready
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+      const frame = element.getBoundingClientRect()
+      const firstRelation = element.querySelector('[data-axis-row] [data-axis-cell="relation"] [data-axis-baseline]')
+      const slot = element.querySelector('[data-axis-slot="' + id + '"]')
+      const slotBaseline = slot?.querySelector(':scope > [data-axis-baseline]')
+      if (!firstRelation || !slot || !slotBaseline) throw new Error('Missing equation row or slot for ' + id)
+      const relationBox = firstRelation.getBoundingClientRect()
+      const slotBox = slot.getBoundingClientRect()
+      return [relationBox.left - frame.left, relationBox.top - frame.top,
+        slotBox.left - frame.left, slotBaseline.getBoundingClientRect().top - frame.top]
+    }, itemId)
     const assertFraction = async (choice: Locator, numerator: string, denominator: string) => {
       await expect(choice.locator('math mfrac > :nth-child(1)')).toHaveText(numerator)
       await expect(choice.locator('math mfrac > :nth-child(2)')).toHaveText(denominator)
@@ -78,6 +97,23 @@ for (const distractor of [0, 1, 2]) {
       const line = formula(id)
       await expect(line).toBeVisible()
       expect(await line.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+    }
+    const assertEquationNumber = async (id: string, number: string) => {
+      const block = formula(id)
+      const label = block.locator('[data-equation-number="' + number + '"]')
+      await expect(label).toBeVisible()
+      await expect(label).toHaveText('(' + number + ')')
+      const placement = await label.evaluate(node => {
+        const group = node.closest('[data-axis-group]')!
+        const finalRow = group.querySelector('[data-construction-number-anchor]')!
+        const mark = node.getBoundingClientRect()
+        const row = finalRow.getBoundingClientRect()
+        if (node.classList.contains('axis-number--below')) return mark.top >= row.bottom - 1
+        const markerBaseline = node.querySelector('[data-axis-number-baseline]')!.getBoundingClientRect().top
+        const rowBaselines = Array.from(finalRow.querySelectorAll('[data-axis-cell="relation"] [data-axis-baseline]'))
+        return Math.abs(markerBaseline - rowBaselines.at(-1)!.getBoundingClientRect().top) <= 1
+      })
+      expect(placement).toBe(true)
     }
 
     const addition = 'da06-r038-adding-to-both-sides'
@@ -102,6 +138,11 @@ for (const distractor of [0, 1, 2]) {
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
+      const staged = progressiveEquations[question.id]
+      const stagedFormula = staged ? formula(staged.block) : null
+      const stagedRows = stagedFormula?.locator('[data-axis-row]')
+      if (staged && stagedRows) await expect(stagedRows).toHaveCount(staged.before)
+      const beforePosition = stagedFormula ? await rowPosition(stagedFormula, question.id) : []
       if (next) await expect(item(next.id)).toHaveCount(0)
       if (question.id === squareMeanComparison) {
         await assertFits('square-difference-mean')
@@ -110,36 +151,50 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da06-09') {
         await assertFits(addition)
-        await expect(formula(addition).locator('math mtr')).toHaveCount(3)
+        await expect(formula(addition).locator('[data-axis-row]')).toHaveCount(2)
         await expectBoundsHidden()
       }
-      if (question.id === 'da06-09' || question.id === 'da06-10') {
+      if (question.id === 'da06-10') {
         const prompt = item(question.id).locator('xpath=ancestor::p[1]')
-        await expect(prompt.locator('math annotation').filter({ hasText: '\\mathord{(u-v)^2}' })).toHaveCount(1)
+        await expect(prompt.locator('math msup')).toHaveText('(u−v)2')
       }
       if (index < 4) {
         await expect(figure('centered-original')).toBeVisible()
         await expect(figure('complete-products')).toHaveCount(0)
       }
-      if (question.id === 'da06-r025-a-x-coordinate') {
+      if (question.id === 'da06-r039-a-x-mean') {
         await expect(formula('da06-a-y-deviation')).toHaveCount(0)
         await expect(figure('centered-original')).toHaveAttribute('alt', /A\(1,1\)、B\(2,3\)、C\(3,2\)/)
-        await assertFits('da06-a-x-coordinate')
+        await assertFits('da06-a-x-deviation')
+        const example = page.getByTestId('da06-example-covariance')
+        await expect(example.getByText('例題', { exact: true })).toBeVisible()
+        await expect(example.getByText('解法', { exact: true })).toBeVisible()
+        await expect(item(question.id)).toHaveAccessibleName('Aの横の値から引く量を表す記号はどれですか？')
+        const slot = (await item(question.id).boundingBox())!
+        expect(slot.width).toBeGreaterThanOrEqual(44)
+        expect(slot.height).toBeGreaterThanOrEqual(44)
       }
-      if (question.id === 'da06-r025-a-x-deviation') await assertFits('da06-a-x-deviation')
+      if (question.id === 'da06-r039-a-product-factor') await assertFits('da06-01-product')
+      if (question.id === 'da06-03') {
+        const prompt = item(question.id).locator('xpath=ancestor::p[1]')
+        await expect(prompt).toContainText('どの組にも共通する倍率を平均の外に出すと、共分散は何倍になりますか？')
+        await expect(prompt).not.toContainText('100')
+        await expect(formula('da06-03-covariance')).toHaveCount(0)
+      }
       if (question.id === 'da06-r027-positive-mean') {
-        await expect(page.getByTestId('da06-example-positive-rescale').locator('math annotation')
-          .filter({ hasText: /^x'=100x$/ })).toHaveCount(1)
-        await assertFits('da06-r027-positive-mean-setup')
+        await expect(page.getByTestId('da06-example-positive-rescale'))
+          .toContainText('元の横の値1、2、3を100倍すると、100、200、300になります。縦の値は変えません。')
+        await expect(formula('da06-r027-positive-mean').locator('.axis-frame math annotation')
+          .filter({ hasText: /^\\frac\{100\+200\+300\}\{3\}$/ })).toHaveCount(1)
         await assertFits('da06-r027-positive-mean')
         await expect(formula('da06-r027-positive-mean-result')).toHaveCount(0)
       }
       if (question.id === 'da06-r027-negative-mean-sign') {
         const example = page.getByTestId('da06-example-negative-rescale')
         await expect(example.locator('math annotation').filter({ hasText: /^x'=-2x\+5$/ })).toHaveCount(1)
-        const heading = example.getByRole('heading')
-        await expect(heading).toHaveText('横の値を−2倍して5を足す')
-        expect(await heading.evaluate(async element => {
+        const heading = example.getByRole('heading', { name: /横の値を−2倍して5を足す/ })
+        const title = heading.getByText('横の値を−2倍して5を足す', { exact: true })
+        expect(await title.evaluate(async element => {
           await document.fonts.ready
           const text = element.firstChild!
           const range = document.createRange()
@@ -152,9 +207,9 @@ for (const distractor of [0, 1, 2]) {
           }
           return [...lineLengths.values()].at(-1)
         })).toBeGreaterThan(1)
-        await assertFits('da06-r027-negative-substitute')
+        await assertFits('da06-r039-negative-mean-general')
         await assertFits('da06-r027-negative-sign')
-        await expect(formula('da06-08-deviation')).toHaveCount(0)
+        await expect(formula('da06-r027-negative-variance')).toHaveCount(0)
       }
       if (question.id === 'da06-r027-negative-sd-factor') {
         await assertFits('da06-r027-negative-variance')
@@ -165,7 +220,6 @@ for (const distractor of [0, 1, 2]) {
         await assertFits('da06-a-y-deviation')
         await assertFits('da06-01-product')
       }
-      if (question.id === 'da06-r025-b-y-coordinate') await assertFits('da06-b-y-coordinate')
       if (question.id === 'da06-r025-pair-count') {
         await expect(figure('complete-products')).toBeVisible()
         await assertFits('da06-b-calculation')
@@ -186,15 +240,15 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da06-r007-denominator') {
         const example = page.getByTestId('da06-example-correlation')
-        const heading = example.getByRole('heading')
-        await expect(heading).toHaveText('例題6　標準偏差から相関係数を求める')
-        const phrase = heading.getByText('相関係数を求める', { exact: true })
-        expect(await phrase.evaluate(element => element.getClientRects().length)).toBe(1)
+        const heading = example.getByRole('heading', { name: /標準偏差から相関係数を求める/ })
+        await expect(heading.getByText('例題6', { exact: true })).toBeVisible()
+        await assertEquationNumber('da06-r039-sxy-definition', '3')
+        await assertEquationNumber('r-definition', '4')
         expect(await heading.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
         await assertFits('da06-04-x-variance')
         await assertFits('da06-04-y-variance')
         await assertFits('da06-04-standard-deviations')
-        await assertFits('da06-04-denominator-hole')
+        await assertFits('da06-04-denominator')
         await expect(formula('ask-da06-04')).toHaveCount(0)
         if (distractor === 0) await example.screenshot({ path: testInfo.outputPath('da06-example-frame.png') })
       }
@@ -225,6 +279,10 @@ for (const distractor of [0, 1, 2]) {
         await assertFraction(radical, '2', '3')
         await expect(radical.locator('math msqrt')).toHaveCount(1)
       }
+      if (question.id === 'da06-r039-reciprocal') {
+        await assertFraction(panel.getByRole('button', { name: '\\frac{3}{2}', exact: true }), '3', '2')
+        await expect(formula('ask-da06-04')).toHaveCount(0)
+      }
       if (question.id === 'da06-04') {
         await assertFraction(panel.getByRole('button', { name: '1/2', exact: true }), '1', '2')
         await assertFraction(panel.getByRole('button', { name: '1/3', exact: true }), '1', '3')
@@ -237,6 +295,7 @@ for (const distractor of [0, 1, 2]) {
         await page.screenshot({ path: testInfo.outputPath(`before-${question.id}.png`) })
       }
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
+      if (staged && stagedRows) await expect(stagedRows).toHaveCount(staged.before)
       if (next) await expect(item(next.id)).toHaveCount(0)
       if (question.id === squareMeanComparison) await expect(formula(addition)).toHaveCount(0)
       if (question.id === squareMeanComparison || question.id === 'da06-09') await expectBoundsHidden()
@@ -251,9 +310,19 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       const answer = page.getByTestId(`resolved-${question.id}`)
       await expect(answer).toBeVisible()
+      if (staged && stagedFormula && stagedRows) {
+        await expect(stagedRows).toHaveCount(staged.after)
+        const afterPosition = await rowPosition(stagedFormula, question.id)
+        for (const [index, position] of afterPosition.entries()) {
+          expect(Math.abs(position - beforePosition[index]), `${question.id} equation offset ${index}`).toBeLessThanOrEqual(1)
+        }
+      }
+      if (question.id === 'da06-07') {
+        expect(await answer.evaluate(element => element.getClientRects().length)).toBe(1)
+      }
       if (question.id === 'da06-r027-negative-mean-sign') {
         await expect(answer.locator('math mo')).toHaveText('+')
-        await assertFits('da06-08-deviation')
+        await assertFits('da06-r027-negative-sign')
       }
       if (display) {
         const resolved = page.getByTestId('resolved-' + question.id)
@@ -278,11 +347,11 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da06-09') {
         await assertFits('da06-09-upper')
-        await expect(formula('da06-09-upper').locator('math mtr')).toHaveCount(2)
+        await expect(formula('da06-09-upper').locator('[data-axis-row]')).toHaveCount(3)
       }
       if (distractor === 0 && question.id === 'da06-09') {
         const bound = page.getByTestId('textbook-formula-square-sum-and-bound')
-        await expect(bound.locator('.katex')).toHaveCount(1)
+        await expect(bound.locator('.axis-frame .katex')).not.toHaveCount(0)
         await bound.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath('after-da06-09.png') })
       }
@@ -309,7 +378,7 @@ for (const distractor of [0, 1, 2]) {
     await expect(page.getByTestId('resolved-da06-10')).toBeVisible()
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))
-    await expect(item('da06-r025-a-x-coordinate')).toBeVisible()
+    await expect(item('da06-r039-a-x-mean')).toBeVisible()
     await expect(item('da06-01')).toHaveCount(0)
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da05')
@@ -317,3 +386,45 @@ for (const distractor of [0, 1, 2]) {
     }
   })
 }
+
+test('R040 keeps an original saved answer behind its new factor decision', async ({ page }, testInfo) => {
+  const unit = mathDataAnalysisDa06Unit
+  const original = items.find(question => question.id === 'da06-01')!
+  const oldUnit = { ...unit, revision: 5 }
+  const saved = answerTextbookItem(undefined, oldUnit, original, original.answer, 1)
+  await page.addInitScript(({ unitId, saved }) => {
+    if (sessionStorage.getItem('da06-r040-seeded')) return
+    sessionStorage.setItem('da06-r040-seeded', 'yes')
+    localStorage.setItem('kyotsu-step-store', JSON.stringify({ state: { textbookProgress: { [unitId]: saved } }, version: 1 }))
+  }, { unitId: unit.unitId, saved })
+  await page.goto(route)
+
+  const open = (id: string) => page.getByTestId('textbook-item-' + id).getByRole('button').press('Enter')
+  const choose = (id: string, name: string) => page.getByTestId('inline-choice-panel-' + id)
+    .getByRole('button', { name, exact: true }).press('Enter')
+  const savedAnswer = page.getByTestId('resolved-da06-01')
+  await expect(savedAnswer).toHaveCount(0)
+  await open('da06-r039-a-x-mean')
+  await choose('da06-r039-a-x-mean', '\\bar x')
+  await open('da06-r039-a-product-factor')
+  await choose('da06-r039-a-product-factor', 'y_A')
+  await expect(savedAnswer).toHaveCount(0)
+
+  await page.reload()
+  await expect(savedAnswer).toHaveCount(0)
+  await open('da06-r039-a-product-factor')
+  await expect(page.getByTestId('textbook-hint-da06-r039-a-product-factor')).toContainText('元の座標と、平均との差を区別しましょう。')
+  await choose('da06-r039-a-product-factor', 'd_{Ay}')
+  const block = page.getByTestId('textbook-formula-da06-01-product')
+  await expect(block.locator('[data-axis-row]')).toHaveCount(3)
+  const spacer = block.locator('.axis-frame math annotation').filter({ hasText: /^\\quad$/ })
+  await expect(spacer).toHaveCount(1)
+  expect(await spacer.evaluate(element => Boolean(element.closest('[aria-hidden="true"]')))).toBe(true)
+  await expect(savedAnswer.locator('math annotation')).toHaveText('1')
+  await expect(page.getByTestId('textbook-item-da06-01')).toHaveCount(0)
+  await expect(page.getByTestId('textbook-item-da06-r039-zero-axes')).toBeVisible()
+  await page.reload()
+  await expect(savedAnswer).toBeVisible()
+  await block.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: testInfo.outputPath('r040-saved-original.png') })
+})

@@ -74,13 +74,21 @@ export const TextbookReadingPartSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('choice'), itemId: IdSchema }),
 ])
 
+const TextbookAxisRowSchema = z.object({
+  left: z.array(z.number().int().nonnegative()),
+  relation: z.string().min(1).optional(),
+  right: z.array(z.number().int().nonnegative()),
+  continuation: z.boolean().optional(),
+})
+
 export const TextbookReadingBlockSchema = z.discriminatedUnion('type', [
-  z.object({ id: IdSchema, type: z.literal('heading'), text: z.string().min(1), exampleFrameId: IdSchema.optional() }),
+  z.object({ id: IdSchema, type: z.literal('heading'), text: z.string().min(1), exampleFrameId: IdSchema.optional(), exampleLabel: z.string().min(1).optional() }),
   z.object({
     id: IdSchema,
     type: z.literal('marker'),
-    kind: z.enum(['example', 'proof', 'check', 'summary']),
+    kind: z.enum(['example', 'proof', 'check', 'summary', 'solution']),
     text: z.string().min(1),
+    exampleFrameId: IdSchema.optional(),
   }),
   z.object({
     id: IdSchema,
@@ -98,6 +106,8 @@ export const TextbookReadingBlockSchema = z.discriminatedUnion('type', [
     equationNumber: z.number().int().positive().optional(),
     exampleFrameId: IdSchema.optional(),
     denominatorChoiceId: IdSchema.optional(),
+    denominatorLeftLatex: z.string().min(1).optional(),
+    axisRows: z.array(TextbookAxisRowSchema).min(1).optional(),
   }),
   z.object({ id: IdSchema, type: z.literal('figure'), figureId: IdSchema, hideAfterItemId: IdSchema.optional(), exampleFrameId: IdSchema.optional() }),
   z.object({ id: IdSchema, type: z.literal('note'), text: z.string().min(1), derivationId: IdSchema.optional() }),
@@ -270,6 +280,14 @@ export const TextbookUnitSchema = TextbookUnitBaseSchema.superRefine((unit, cont
         const slots = block.parts.filter(part => part.type === 'choice')
         if (block.parts[0]?.type !== 'math' || slots.length !== 1 || slots[0].itemId !== block.denominatorChoiceId) {
           context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, 'denominatorChoiceId'], message: '先頭の分子と、指定した分母の穴が必要です' })
+        }
+      }
+      if (block.type === 'formula' && block.axisRows) {
+        const indexes = block.axisRows.flatMap(row => [...row.left, ...row.right])
+        const validParts = indexes.length === block.parts.length && new Set(indexes).size === indexes.length
+          && indexes.every(index => block.parts[index]?.type === 'math' || block.parts[index]?.type === 'choice')
+        if (!validParts || block.denominatorChoiceId) {
+          context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, 'axisRows'], message: '各数式と穴は、式列内で一度ずつ参照してください' })
         }
       }
       if (block.type === 'paragraph' || block.type === 'formula') {

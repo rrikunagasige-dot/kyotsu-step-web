@@ -118,8 +118,9 @@ function renderResolvedChoice(item: TextbookItem, record: TextbookAnswerRecord) 
   const displayParts = dataAnalysisChoiceDisplay(item.id, item.answer)
   const useCanonicalValue = varianceEquation || item.id === 'da12-01' || item.id === 'da02-07'
   const displayValue = useCanonicalValue ? item.answer : record.value
+  const keepAnswerTogether = item.id === 'da01-05' || item.id === 'da06-07'
   return (
-    <span className={`reading-inline-answer${item.id === 'da01-05' ? ' reading-inline-answer--quantity' : ''}`}
+    <span className={`reading-inline-answer${keepAnswerTogether ? ' reading-inline-answer--quantity' : ''}`}
       data-testid={`resolved-${item.id}`}
       style={varianceEquation ? { display: 'block', marginBlockStart: '.35rem' } : undefined}>
       {displayParts ? renderDataAnalysisChoiceParts(displayParts) : usesMathChoiceDisplay(item)
@@ -294,6 +295,8 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
   const wideMathChoices = unit.subject === 'math-1a'
     && activeItem !== undefined && usesMathChoiceDisplay(activeItem)
     && activeChoices.some(choice => choice.length > 27 || choice.includes('\\quad'))
+  const singleColumnChoices = unit.unitId === 'math-data-analysis-da06'
+    && (activeItem?.id.startsWith('da06-r039-') || activeItem?.id === 'da06-10')
   let activeHint: string | undefined
   if (activeItem && activeRecord && !isTextbookItemResolved(activeItem, activeRecord) && activeRecord.attemptCount > 0) {
     const lastAnswer = normalizeTextbookAnswer(activeRecord.value)
@@ -352,7 +355,8 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
           </div>
         )}
         <div
-          className={`reading-choice-options${wideMathChoices ? ' reading-choice-options--math-wide' : ''}`}
+          className={['reading-choice-options', wideMathChoices && 'reading-choice-options--math-wide',
+            singleColumnChoices && 'reading-choice-options--single'].filter(Boolean).join(' ')}
           role="group"
           aria-label={prompt}
         >
@@ -397,13 +401,25 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
 
   const renderBlock = (block: TextbookReadingBlock) => {
     if (block.type === 'heading') {
+      const splitAt = block.id === 'da06-example-correlation-heading' ? '相関係数'
+        : unit.unitId === 'math-data-analysis-da06' && block.id === 'unit-scale' ? '係数の範囲'
+        : ''
+      const phraseStart = splitAt ? block.text.indexOf(splitAt) : -1
+      const headingText = phraseStart > 0 ? <>
+        <span className="reading-heading-phrase">{block.text.slice(0, phraseStart)}</span><wbr />
+        <span className="reading-heading-phrase">{block.text.slice(phraseStart)}</span>
+      </> : block.text
+      if (block.exampleLabel) {
+        return (
+          <h3 className="reading-subheading reading-subheading--example" key={block.id}>
+            <span className="reading-example-label">{block.exampleLabel}</span>{' '}
+            <span className="reading-example-title">{headingText}</span>
+          </h3>
+        )
+      }
       const style = ['da03-example-outlier-fences-heading', 'da08-example-four-tosses-heading'].includes(block.id)
         ? { textWrap: 'balance' }
         : undefined
-      const phraseStart = block.id === 'da06-example-correlation-heading' ? block.text.indexOf('相関係数') : -1
-      const headingText = phraseStart < 0
-        ? block.text
-        : <>{block.text.slice(0, phraseStart)}<wbr /><span style={{ whiteSpace: 'nowrap' }}>{block.text.slice(phraseStart)}</span></>
       return <h3 className="reading-subheading" key={block.id} style={style}>{headingText}</h3>
     }
     if (block.type === 'marker') {
@@ -532,7 +548,7 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
         }
         rendered.push(
           <div className="reading-da01-example-frame" data-testid={frameId} role="group"
-            aria-label={block.type === 'heading' ? block.text : undefined} key={frameId}>
+            aria-label={block.type === 'heading' ? [block.exampleLabel, block.text].filter(Boolean).join(' ') : undefined} key={frameId}>
             {renderVisibleBlocks(frame, true)}
           </div>,
         )

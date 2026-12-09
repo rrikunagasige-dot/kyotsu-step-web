@@ -81,7 +81,7 @@ for (const distractor of [0, 1, 2]) {
     }
     const capture = async (name: string, anchor: Locator, offset = 160) => {
       const width = page.viewportSize()?.width
-      if (distractor !== 0 || (width !== 320 && width !== 1440)) return
+      if (distractor !== 0 || width === undefined) return
       await anchor.evaluate((element, offset) => {
         window.scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - offset), behavior: 'instant' })
       }, offset)

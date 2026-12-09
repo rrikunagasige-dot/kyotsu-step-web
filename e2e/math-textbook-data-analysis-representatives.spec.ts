@@ -223,6 +223,14 @@ for (const distractor of [0, 1, 2]) {
         await expect(table).toBeVisible()
         await expect(tableReveal).toHaveCount(0)
         await expect(midpointFrame.locator('.reading-example-label')).toHaveText('導入例')
+        const midpointTitle = midpointFrame.locator('.reading-example-title')
+        await expect(midpointTitle).toHaveText('平均の見積もりに使う階級値')
+        const headingLines = await midpointTitle.evaluate(element => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return new Set(Array.from(range.getClientRects(), rect => rect.top)).size
+        })
+        expect(headingLines).toBe(1)
         await expect(midpointFrame.locator('.reading-role-marker--solution')).toHaveText('解法')
         await expect(page.getByText(/20分以上25分未満の行には5人います/)).toBeVisible()
       }
@@ -262,6 +270,13 @@ for (const distractor of [0, 1, 2]) {
       for (const choice of question.choices!) await expect(panel.getByRole('button', { name: choice, exact: true })).toBeVisible()
       if (equation || question.id === undoStage || ['da02-03', 'da02-05', 'da02-06', 'da02-09'].includes(question.id)) {
         await capture(`before-${question.id}`, panel, 340)
+      }
+      if (question.id === newMeanStage) {
+        for (const choice of question.choices!) {
+          const option = panel.getByRole('button', { name: choice, exact: true })
+          await expect(option.locator('math annotation')).toHaveText(choice.replace('\\frac', '\\dfrac'))
+          await expect(option.locator('math mfrac > :nth-child(2)')).toHaveText('5')
+        }
       }
       if (question.id === firstStage) {
         for (const choice of question.choices!) {
@@ -396,7 +411,9 @@ for (const distractor of [0, 1, 2]) {
         await expect(groupedMean.locator('math mfrac > :nth-child(2)')).toHaveText(['12', '12'])
         await expect(groupedMean.locator('math mtr')).toHaveCount(2)
         await expectFormulaFits(groupedMean)
-        if (distractor === 0) await resolved.locator('..').screenshot({ path: testInfo.outputPath('r014-resolved-da02-07.png') })
+        const answeredPrompt = groupedExample.locator('.reading-block-with-choice').filter({ has: resolved })
+        await expect(answeredPrompt).toContainText('一人あたりの通学時間を求める式はどれですか？')
+        if (distractor === 0) await answeredPrompt.screenshot({ path: testInfo.outputPath('r014-resolved-da02-07.png') })
       }
 
       if (stage) {

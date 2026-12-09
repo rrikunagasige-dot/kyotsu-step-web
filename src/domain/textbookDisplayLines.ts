@@ -41,6 +41,11 @@ const da02AverageDisplay = new Map([
 export type TextbookChoiceDisplayPart = { math: string } | { text: string }
 
 const dataAnalysisChoiceParts = new Map<string, ReadonlyMap<string, readonly TextbookChoiceDisplayPart[]>>([
+  ['da02-r044-new-mean', new Map<string, readonly TextbookChoiceDisplayPart[]>([
+    ["\\frac{S'}{5}", [{ math: "\\dfrac{S'}{5}" }]],
+    ['\\frac{\\Delta S}{5}', [{ math: '\\dfrac{\\Delta S}{5}' }]],
+    ['\\frac{37}{5}', [{ math: '\\dfrac{37}{5}' }]],
+  ])],
   ['da02-r037-subtotal-meaning', new Map<string, readonly TextbookChoiceDisplayPart[]>([
     ["その階級の5人分の通学時間の合計の見積もり", [{ text: "その階級の" }, { text: "5人分の" }, { text: "通学時間の" }, { text: "合計の見積もり" }]],
     ["その階級の1人分の通学時間の見積もり", [{ text: "その階級の" }, { text: "1人分の" }, { text: "通学時間の" }, { text: "見積もり" }]],

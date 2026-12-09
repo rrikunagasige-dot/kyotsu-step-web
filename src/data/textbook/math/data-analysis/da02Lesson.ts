@@ -332,7 +332,7 @@ const rawDa02Unit = {
         ],
       },
       { id: 'extreme-comparison', type: 'figure', figureId: 'extreme-comparison', exampleFrameId: 'da02-example-change' },
-      { id: 'class-value-estimate', type: 'heading', exampleLabel: '導入例', text: '平均を見積もる準備　階級値を求める', exampleFrameId: 'da02-example-class-value' },
+      { id: 'class-value-estimate', type: 'heading', exampleLabel: '導入例', text: '平均の見積もりに使う階級値', exampleFrameId: 'da02-example-class-value' },
       {
         id: 'class-values-context', type: 'paragraph', exampleFrameId: 'da02-example-class-value', parts: [
           { type: 'text', text: '度数分布表から、このクラスの平均通学時間を見積もります。まず、各階級で一人分を何分として扱うかを決めます。' },

@@ -31,12 +31,11 @@ const dataAnalysisRatioDisplay = new Map([
   ['12/(3+5)', '\\dfrac{12}{3+5}'],
 ])
 
-const estimateWeightedNumerator = String.raw`\begin{gathered}12.5\times2+17.5\times3\\{}+22.5\times5+27.5\times2\end{gathered}`
 const da02AverageDisplay = new Map([
-  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷12', String.raw`\dfrac{${estimateWeightedNumerator}}{12}`],
-  ['(12.5＋17.5＋22.5＋27.5)÷4', String.raw`\dfrac{\begin{gathered}12.5+17.5\\{}+22.5+27.5\end{gathered}}{4}`],
-  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷4', String.raw`\dfrac{${estimateWeightedNumerator}}{4}`],
-  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷5', String.raw`\dfrac{${estimateWeightedNumerator}}{5}`],
+  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷12', '\\dfrac{T}{12}'],
+  ['(12.5＋17.5＋22.5＋27.5)÷4', '\\dfrac{\\text{階級値の合計}}{4}'],
+  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷4', '\\dfrac{T}{4}'],
+  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷5', '\\dfrac{T}{5}'],
 ])
 
 export type TextbookChoiceDisplayPart = { math: string } | { text: string }

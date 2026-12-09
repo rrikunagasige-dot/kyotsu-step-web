@@ -45,12 +45,12 @@ jobs:
         run: pnpm exec playwright test --config playwright.da05-final-review.config.ts --project "w$DA05_WIDTH"
       - name: Verify report and captures
         run: |
-          node -e "const s=require('./ci-evidence/chapter.json').stats; if(s.expected!==90 || s.skipped!==1 || s.unexpected || s.flaky) throw Error(JSON.stringify(s))"
+          node -e "const s=require('./ci-evidence/chapter.json').stats; if(s.expected!==91 || s.skipped!==1 || s.unexpected || s.flaky) throw Error(JSON.stringify(s))"
           test "$(find test-results -name 'r014-*.png' | wc -l)" -eq 24
           for capture in da05-07-recap-loading.png before-da06-r027-positive-mean.png before-da06-r027-negative-mean-sign.png before-da06-r027-negative-sd-factor.png before-previous-mean.png after-previous-mean.png before-da02-r037-subtotal-meaning.png before-da02-07.png da04-cancel-shift.png before-da06-r038-square-mean-comparison.png r038-add-to-both-sides.png r038-da11-result-figure-intro.png da13-sources-before-selection.png before-da06-r039-a-x-mean.png before-da06-r039-a-product-factor.png r040-saved-original.png; do
             test "$(find test-results -name "$capture" | wc -l)" -eq 1
           done
-          for capture in r041-$DA05_WIDTH-example-and-solution.png r041-$DA05_WIDTH-after-operation.png r041-$DA05_WIDTH-after-da02-09.png r042-before-da03-r042-upper-middle-positions.png r042-after-da03-09.png r042-before-da04-r042-shifted-deviation.png r042-after-da04-07.png r042-before-da09-r042-correlation-scale-denominator.png r042-after-da09-03.png r043-before-da08-r043-card-rate-difference-expression.png r043-retry-rate-expression.png r043-after-rate-calculation.png r043-after-rate-figure.png; do
+          for capture in r044-$DA05_WIDTH-example-and-solution.png r044-$DA05_WIDTH-after-operation.png r044-$DA05_WIDTH-after-da02-09.png r044-$DA05_WIDTH-before-da02-r044-new-mean.png r044-$DA05_WIDTH-after-da02-r044-new-mean.png r044-$DA05_WIDTH-before-da02-06.png r042-before-da03-r042-upper-middle-positions.png r042-after-da03-09.png r042-before-da04-r042-shifted-deviation.png r042-after-da04-07.png r042-before-da09-r042-correlation-scale-denominator.png r042-after-da09-03.png r043-before-da08-r043-card-rate-difference-expression.png r043-retry-rate-expression.png r043-after-rate-calculation.png r043-after-rate-figure.png; do
             test "$(find test-results -name "$capture" | wc -l)" -eq 1
           done
           git rev-parse HEAD > ci-evidence/commit.txt

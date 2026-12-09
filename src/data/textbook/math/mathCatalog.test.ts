@@ -234,7 +234,7 @@ describe('math textbook catalog', () => {
         'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum',
         'da01-r016-cumulative-total', 'da01-r016-cumulative-meaning',
         'da02-r020-five-records', 'da02-r041-equal-share-total', 'da02-r041-undo-five',
-        'da02-r041-sum-change', 'da02-r041-midpoint-expression', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning',
+        'da02-r041-sum-change', 'da02-r044-new-mean', 'da02-r041-midpoint-expression', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning',
         'da03-r005-fence-distance', 'da03-r042-upper-middle-positions',
         'da04-r042-shifted-deviation', 'da04-r006-shift-sign',
         'da06-r039-a-x-mean', 'da06-r039-a-product-factor', 'da06-r039-zero-axes', 'da06-r025-pair-count',

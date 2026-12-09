@@ -208,8 +208,8 @@ test('chapter five walks through all ninety decisions and restores independent p
   }
 
   expect(answers).toBe(90)
-  expect(guidedAnswers).toBe(47)
-  await expect(main.getByTestId('data-analysis-guided-progress')).toContainText('20/20')
+  expect(guidedAnswers).toBe(48)
+  await expect(main.getByTestId('data-analysis-guided-progress')).toContainText('21/21')
   await expect(relationships.getByTestId('data-analysis-guided-progress')).toContainText('14/14')
   await expect(judgment.getByTestId('data-analysis-guided-progress')).toContainText('10/10')
   await expect(relationships).toHaveAttribute('href', '#/learning/textbook/math-data-analysis-da05')
@@ -373,12 +373,13 @@ for (const { unit, original, figure } of comparisonRevisionCases) {
   })
 }
 
-for (const revision of [1, 2, 3, 4]) {
+for (const revision of [1, 2, 3, 4, 5]) {
   test('DA02 resumes completed revision ' + revision + ' at the added mean judgments', async ({ page }) => {
     test.skip(!reviewBuild, 'Uses the chapter review build')
     const unit = mathDataAnalysisDa02Unit
     const section = unit.sections[0]
-    const missing = section.items.filter(item => item.id.startsWith('da02-r041-')
+    const missing = section.items.filter(item => item.id === 'da02-r044-new-mean'
+      || (revision <= 4 && item.id.startsWith('da02-r041-'))
       || (revision <= 3 && item.id === 'da02-r037-subtotal-meaning')
       || (revision <= 2 && item.id === 'da02-r020-five-records')
       || (revision === 1 && item.id === 'da02-r005-first-frequency'))

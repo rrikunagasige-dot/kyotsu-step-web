@@ -195,6 +195,7 @@ const da02RevisionFiveGuides = new Set([
   ...da02RevisionFourGuides,
   'da02-r041-equal-share-total', 'da02-r041-undo-five', 'da02-r041-sum-change', 'da02-r041-midpoint-expression',
 ])
+const da02RevisionSixGuides = new Set([...da02RevisionFiveGuides, 'da02-r044-new-mean'])
 const da06RevisionFiveGuides = new Set([
   'da06-r025-a-x-coordinate', 'da06-r025-a-x-deviation', 'da06-r025-b-y-coordinate',
   'da06-r025-pair-count', 'da06-r007-denominator',
@@ -248,12 +249,13 @@ const chapter5SupportsGuidedProgress = (unit: TextbookUnit) =>
   unit.revision === 2 || (unit.revision === 3
     && (chapter5RevisionThreeUnits.has(unit.unitId) || chapter5RevisionThreeComparisonGuides.has(unit.unitId)))
   || (unit.revision === 4 && chapter5RevisionFourUnits.has(unit.unitId))
-  || (unit.unitId === da02UnitId && unit.revision === 5)
+  || (unit.unitId === da02UnitId && (unit.revision === 5 || unit.revision === 6))
   || (unit.unitId === da06UnitId && (unit.revision === 5 || unit.revision === 6))
 
 function chapter5GuidesFor(unit: TextbookUnit) {
   if (!chapter5SupportsGuidedProgress(unit)) return undefined
   if (unit.unitId === da02UnitId && unit.revision === 5) return da02RevisionFiveGuides
+  if (unit.unitId === da02UnitId && unit.revision === 6) return da02RevisionSixGuides
   if (unit.unitId === da08UnitId && unit.revision === 4) return da08RevisionFourGuides
   const comparisons = unit.revision === 3 ? chapter5RevisionThreeComparisonGuides.get(unit.unitId) : undefined
   if (comparisons) return comparisons

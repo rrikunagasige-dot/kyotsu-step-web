@@ -7,13 +7,12 @@ const firstStage = 'da02-r020-five-records'
 const equalShareStage = 'da02-r041-equal-share-total'
 const undoStage = 'da02-r041-undo-five'
 const changeStage = 'da02-r041-sum-change'
+const newMeanStage = 'da02-r044-new-mean'
 const midpointStage = 'da02-r041-midpoint-expression'
 const subtotalStage = 'da02-r037-subtotal-meaning'
 
 const resultBlocks: Record<string, string> = {
   'da02-03': 'even-median-calculation',
-  'da02-05': 'da02-05-means',
-  'da02-06': 'da02-06-midpoint-result',
   'da02-09': 'da02-09-means',
 }
 
@@ -22,6 +21,8 @@ const guidedEquationStages: Record<string, { block: string; before: number; afte
   [equalShareStage]: { block: 'da02-mean-share-total', before: 1, after: 1 },
   'da02-01': { block: 'ask-da02-01', before: 3, after: 3 },
   [changeStage]: { block: 'da02-05-change', before: 1, after: 2 },
+  [newMeanStage]: { block: 'da02-05-means', before: 1, after: 3 },
+  'da02-r005-first-frequency': { block: 'da02-07-first-frequency', before: 1, after: 2 },
   [midpointStage]: { block: 'da02-06-midpoint', before: 1, after: 2 },
 }
 
@@ -86,7 +87,7 @@ for (const distractor of [0, 1, 2]) {
         window.scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - offset), behavior: 'instant' })
       }, offset)
       await page.evaluate(() => document.fonts.ready)
-      await page.screenshot({ path: testInfo.outputPath(`r041-${width}-${name}.png`) })
+      await page.screenshot({ path: testInfo.outputPath(`r044-${width}-${name}.png`) })
     }
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
@@ -112,7 +113,6 @@ for (const distractor of [0, 1, 2]) {
     const geometry = new Map<string, Awaited<ReturnType<typeof measureEquation>>>()
     const evenMedianRule = page.getByText('記録が偶数個のときは、中央に並ぶ二つの値の中間を中央値とします。', { exact: true })
     const groupedExample = page.getByTestId('da02-example-class-mean')
-    const thirdClassProduct = groupedExample.getByTestId('textbook-formula-da02-07-third-class-product')
     const classTotals = groupedExample.getByTestId('textbook-formula-da02-07-class-totals')
     const groupedTotal = groupedExample.getByTestId('textbook-formula-da02-07-combined-total')
     const groupedMean = groupedExample.getByTestId('textbook-formula-da02-07-mean')
@@ -125,8 +125,16 @@ for (const distractor of [0, 1, 2]) {
     const originals = page.getByText(/20、15、28、12、22、16、24、14、20、25、21、19/)
     const transitions = [
       { id: 'da02-02', before: 'median-before', after: 'median-after' },
-      { id: 'da02-06', before: 'class-values-empty', after: 'class-values-filled' },
     ]
+
+    const comparisonFrame = page.getByTestId('da02-example-change')
+    const midpointFrame = page.getByTestId('da02-example-class-value')
+    const table = midpointFrame.locator('img[src$="/class-values-empty.svg"]')
+    const tableReveal = midpointFrame.getByAltText('階級値は上から12.5分、17.5分、22.5分、27.5分。')
+    const tablePosition = () => table.evaluate(element => {
+      const { x, y, width, height } = element.getBoundingClientRect()
+      return { x: x + window.scrollX, y: y + window.scrollY, width, height }
+    })
 
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da01')
@@ -192,30 +200,39 @@ for (const distractor of [0, 1, 2]) {
         await expect(formula('da02-even-median-center').locator('math annotation')).toContainText('\\underbrace{2')
       }
       if (question.id === changeStage) {
-        await expect(page.getByText(/合計から取り除く記録が17、代わりに加える記録が37/)).toBeVisible()
+        await expect(page.getByText(/合計から17を取り除き、37を加えます/)).toBeVisible()
         await expect(formula('da02-05-new-sum')).toHaveCount(0)
+        await expect(comparisonFrame.locator('.reading-example-label')).toHaveText('比較例')
+        await expect(comparisonFrame.locator('.reading-role-marker--solution')).toHaveText('解法')
       }
       if (question.id === 'da02-04') {
         await expect(page.getByText('最頻値', { exact: true })).toBeVisible()
         await expect(page.getByText(/一番よく出る値/).first()).toBeVisible()
       }
+      if (question.id === newMeanStage) {
+        await expect(renderedMath(formula('da02-05-new-sum')).locator('mtr')).toHaveText(["S′=25+ΔS", '=25+20=45'])
+        await expectFormulaFits(formula('da02-05-new-sum'))
+        await expectFormulaFits(formula('da02-05-old-mean'))
+        await expect(formula('da02-05-means').locator('.axis-frame [data-axis-row]')).toHaveCount(1)
+      }
       if (question.id === 'da02-05') {
-        const newTotal = formula('da02-05-new-sum')
-        await expect(newTotal).toBeVisible()
-        await expect(renderedMath(newTotal).locator('annotation').last()).toHaveText('45')
-        await expect(page.getByText(/平均値は合計と人数、中央値は小さい順の3番目を使います/)).toBeVisible()
+        await expect(page.getByText(/前後の3番目を見比べましょう/)).toBeVisible()
+        await expect(formula('da02-05-means').locator('.axis-frame [data-axis-row]').last().locator('math annotation').last()).toHaveText('9')
       }
       if (question.id === midpointStage) {
-        await expect(figure('class-values-empty')).toBeVisible()
-        await expect(figure('class-values-filled')).toHaveCount(0)
-        await expect(page.getByText(/左右の境界は20分と25分です/)).toBeVisible()
+        await expect(table).toBeVisible()
+        await expect(tableReveal).toHaveCount(0)
+        await expect(midpointFrame.locator('.reading-example-label')).toHaveText('導入例')
+        await expect(midpointFrame.locator('.reading-role-marker--solution')).toHaveText('解法')
+        await expect(page.getByText(/20分以上25分未満の行には5人います/)).toBeVisible()
       }
       if (question.id === 'da02-06') {
         await expect(formula('da02-06-midpoint').locator('.axis-frame [data-axis-row]').last().locator('math mfrac > *'))
           .toHaveText(['45', '2'])
       }
+      const tableBefore = question.id === 'da02-06' ? await tablePosition() : undefined
       if (question.id === 'da02-08') {
-        await expect(figure('class-values-filled')).toBeVisible()
+        await expect(groupedExample.locator('img[src$="/class-values-filled.svg"]')).toBeVisible()
       }
       if (question.id === 'da02-09') {
         await expect(originals).toBeVisible()
@@ -226,16 +243,16 @@ for (const distractor of [0, 1, 2]) {
 
       if (question.id === 'da02-r005-first-frequency') {
         await expect(groupedExample.locator('img[src$="/class-values-filled.svg"]')).toBeVisible()
-        await expect(thirdClassProduct).toHaveCount(0)
         await expect(classTotals).toHaveCount(0)
       }
       if (question.id === subtotalStage) {
-        await expect(thirdClassProduct.locator('math annotation')).toHaveText('22.5\\times5')
+        await expect(groupedExample.locator('.reading-role-marker--solution')).toHaveText('解法')
         await expect(classTotals).toHaveCount(0)
         await expect(groupedTotal).toHaveCount(0)
       }
       if (question.id === 'da02-07') {
         await expect(classTotals).toBeVisible()
+        await expect(groupedExample.locator('.reading-example-label')).toHaveText('例題3')
         await expect(groupedMean).toHaveCount(0)
         await expect(groupedTotal.locator('math mtr')).toHaveText(['T=25+52.5', '+112.5+55', '=245'])
         await expectAlignedRelations(groupedTotal, 2)
@@ -279,16 +296,20 @@ for (const distractor of [0, 1, 2]) {
           const denominator = choice.split('÷').at(-1)!
           const button = panel.getByRole('button', { name: choice, exact: true })
           await expect(button.locator('math mfrac > :nth-child(2)')).toHaveText(denominator)
-          if (choice === '(12.5＋17.5＋22.5＋27.5)÷4') {
-            const rows = button.locator('math mfrac > :nth-child(1) mtr')
-            await expect(rows).toHaveText(['12.5+17.5', '+22.5+27.5'])
-            expect(await button.locator('.reading-choice-formula-line').evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0)
-            if (distractor === 0) await panel.screenshot({ path: testInfo.outputPath('r014-choice-da02-07.png') })
-          }
+          const numerator = choice.includes('×') ? 'T' : '階級値の合計'
+          await expect(button.locator('math mfrac > :nth-child(1)')).toHaveText(numerator)
+          expect(await button.locator('.reading-choice-formula-line').evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0)
         }
-        for (const option of await panel.locator('.reading-choice-option > strong').all()) {
-          expect(await option.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+        const width = page.viewportSize()!.width
+        expect((await panel.boundingBox())!.height).toBeLessThan(width === 1440 ? 376.69 : 353.36)
+        const numbers = await panel.locator('.reading-choice-option > span').evaluateAll(nodes =>
+          nodes.map(node => ({ x: node.getBoundingClientRect().x, y: node.getBoundingClientRect().y })))
+        expect(numbers).toHaveLength(4)
+        for (const [index, position] of numbers.entries()) {
+          expect(Math.abs(position.x - numbers[0].x)).toBeLessThanOrEqual(1)
+          if (index > 0) expect(position.y).toBeGreaterThan(numbers[index - 1].y)
         }
+        if (distractor === 0) await panel.screenshot({ path: testInfo.outputPath('r014-choice-da02-07.png') })
       }
       if (distractor === 0 && ['da02-02', 'da02-06', 'da02-r005-first-frequency', subtotalStage, 'da02-07'].includes(question.id)) {
         await panel.scrollIntoViewIfNeeded()
@@ -301,6 +322,10 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
+      if (tableBefore) {
+        await expect(tableReveal).toHaveCount(0)
+        expect(await tablePosition()).toEqual(tableBefore)
+      }
       if (question.id === subtotalStage) {
         await expect(classTotals).toHaveCount(0)
         await expect(groupedTotal).toHaveCount(0)
@@ -345,12 +370,12 @@ for (const distractor of [0, 1, 2]) {
         await expect(renderedMath(result).locator('annotation').last()).toContainText('2.5')
         await expect(evenMedianRule).toBeVisible()
       }
-      if (question.id === 'da02-05' && result) {
-        await expect(renderedMath(result).locator('mfrac > :nth-child(1)')).toHaveText(['25', '45'])
-        await expect(renderedMath(result).locator('mfrac > :nth-child(2)')).toHaveText(['5', '5'])
-        await expect(figure('extreme-comparison')).toBeVisible()
+      if (question.id === 'da02-05') await expect(figure('extreme-comparison')).toBeVisible()
+      if (tableBefore) {
+        await expect(tableReveal).toBeVisible()
+        expect(await tablePosition()).toEqual(tableBefore)
+        await expect(midpointFrame.getByText('22.5分をこの行の5人それぞれの代表にします。')).toBeVisible()
       }
-      if (question.id === 'da02-06' && result) await expect(renderedMath(result).locator('annotation').last()).toContainText('22.5')
       if (question.id === 'da02-09' && result) {
         await expect(renderedMath(result).locator('mfrac > :nth-child(1)')).toHaveText(['U', '236', 'T', '245'])
         await expect(renderedMath(result).locator('mfrac > :nth-child(2)')).toHaveText(['12', '12', '12', '12'])
@@ -369,7 +394,8 @@ for (const distractor of [0, 1, 2]) {
         await expect(resolved.locator('math mfrac > :nth-child(2)')).toHaveText('12')
         await expect(groupedMean.locator('math mfrac > :nth-child(1)')).toHaveText(['T', '245'])
         await expect(groupedMean.locator('math mfrac > :nth-child(2)')).toHaveText(['12', '12'])
-        await expectAlignedRelations(groupedMean, 4)
+        await expect(groupedMean.locator('math mtr')).toHaveCount(2)
+        await expectFormulaFits(groupedMean)
         if (distractor === 0) await resolved.locator('..').screenshot({ path: testInfo.outputPath('r014-resolved-da02-07.png') })
       }
 
@@ -379,7 +405,7 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da02-08') await expect(originals).toBeVisible()
       if (distractor === 0 && ['da02-02', 'da02-05', 'da02-06', 'da02-09'].includes(question.id)) {
-        const anchor = figure(stage?.after ?? (question.id === 'da02-05' ? 'extreme-comparison' : 'mean-comparison'))
+        const anchor = figure(stage?.after ?? (question.id === 'da02-05' ? 'extreme-comparison' : question.id === 'da02-06' ? 'class-values-empty' : 'mean-comparison'))
         await expect(anchor).toBeVisible()
         await anchor.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`after-${question.id}.png`) })

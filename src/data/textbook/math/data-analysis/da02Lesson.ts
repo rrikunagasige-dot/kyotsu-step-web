@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa02Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da02',
-  revision: 5,
+  revision: 6,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -52,8 +52,18 @@ const rawDa02Unit = {
       {
         id: 'class-values-empty',
         src: '/assets/math/textbook/data-analysis/da02/class-values-empty.svg',
-        alt: "通学時間の度数表。10以上15未満は2人、15以上20未満は3人、20以上25未満は5人、25以上30未満は2人。階級値の列は空欄。",
+        alt: "通学時間の度数表。10以上15未満は2人、15以上20未満は3人、20以上25未満は5人、25以上30未満は2人。",
         overlays: [],
+        answerLayers: {
+          width: 408,
+          height: 232,
+          images: [{
+            id: 'class-values-reveal',
+            src: '/assets/math/textbook/data-analysis/da02/class-values-filled.svg',
+            alt: '階級値は上から12.5分、17.5分、22.5分、27.5分。',
+            afterItemIds: ['da02-06'],
+          }],
+        },
       },
       {
         id: 'class-values-filled',
@@ -238,20 +248,27 @@ const rawDa02Unit = {
           { type: 'text', text: "4が3回出ているので、最頻値は4です。同じ最多回数の値が複数なら、それぞれが最頻値になります。" },
         ],
       },
+      { id: 'da02-05-heading', type: 'heading', exampleLabel: '比較例', text: '最大の値を変える', exampleFrameId: 'da02-example-change' },
       {
-        id: 'compare-lists', type: 'paragraph', parts: [
-          { type: 'text', text: "変更前　1、2、2、3、17。変更後　1、2、2、3、37。前の四つの値は同じです。" },
+        id: 'compare-lists', type: 'paragraph', exampleFrameId: 'da02-example-change', parts: [
+          { type: 'text', text: '最大の値だけを17から37に変えます。平均値と中央値の変化を比べます。' },
         ],
       },
       {
-        id: 'da02-05-change-prompt', type: 'paragraph', derivationId: 'da02-05-calculation', parts: [
-          { type: 'text', text: '合計から取り除く記録が17、代わりに加える記録が37です。合計がどれだけ変わるかを' },
+        id: 'da02-05-records', type: 'formula', exampleFrameId: 'da02-example-change', parts: [
+          { type: 'math', latex: '\\begin{aligned}\\text{変更前}\\quad&1,\\,2,\\,2,\\,3,\\,17\\\\\\text{変更後}\\quad&1,\\,2,\\,2,\\,3,\\,37\\end{aligned}' },
+        ],
+      },
+      { id: 'da02-05-solution', type: 'marker', kind: 'solution', text: '解法', exampleFrameId: 'da02-example-change' },
+      {
+        id: 'da02-05-change-prompt', type: 'paragraph', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
+          { type: 'text', text: '合計から17を取り除き、37を加えます。合計の増加を' },
           { type: 'math', latex: '\\Delta S' },
           { type: 'text', text: 'とします。増えた分を表す式はどれですか？' },
         ],
       },
       {
-        id: 'da02-05-change', type: 'formula', derivationId: 'da02-05-calculation', axisRows: [
+        id: 'da02-05-change', type: 'formula', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', axisRows: [
           { left: [0], relation: '=', right: [1] },
           { left: [], relation: '=', right: [2], continuation: true },
         ], parts: [
@@ -261,67 +278,82 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'explain-da02-05', type: 'paragraph', derivationId: 'da02-05-calculation', parts: [
-          { type: 'text', text: '変更後の合計' },
+        id: 'explain-da02-05', type: 'paragraph', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
+          { type: 'text', text: '変更前の5人の合計は25です。変更後の合計を' },
           { type: 'math', latex: "S'" },
-          { type: 'text', text: 'は、元の合計25に増えた分を足します。' },
+          { type: 'text', text: 'とします。' },
         ],
       },
       {
-        id: 'da02-05-new-sum', type: 'formula', derivationId: 'da02-05-calculation', axisRows: [
+        id: 'da02-05-new-sum', type: 'formula', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
+          { type: 'math', latex: "\\begin{aligned}S'&=25+\\Delta S\\\\&=25+20=45\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da02-05-old-mean-caption', type: 'paragraph', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
+          { type: 'text', text: '変更前の平均値は、元の合計25を5で割って求めます。' },
+        ],
+      },
+      {
+        id: 'da02-05-old-mean', type: 'formula', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
+          { type: 'math', latex: '\\bar x=\\frac{25}{5}=5' },
+        ],
+      },
+      {
+        id: 'da02-05-new-mean-prompt', type: 'paragraph', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
+          { type: 'text', text: '人数は変わりません。変更後の平均値' },
+          { type: 'math', latex: "\\bar x'" },
+          { type: 'text', text: 'を求める式はどれですか？' },
+        ],
+      },
+      {
+        id: 'da02-05-means', type: 'formula', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', axisRows: [
           { left: [0], relation: '=', right: [1] },
           { left: [], relation: '=', right: [2], continuation: true },
+          { left: [], relation: '=', right: [3], continuation: true },
         ], parts: [
-          { type: 'math', latex: "S'" },
-          { type: 'math', latex: '25+20' },
-          { type: 'math', latex: '45' },
-        ],
-      },
-      {
-        id: 'ask-da02-05', type: 'paragraph', derivationId: 'da02-05-calculation', parts: [
-          { type: 'text', text: 'どちらも五人です。平均値は合計と人数、中央値は小さい順の3番目を使います。平均値と中央値はどうなりますか？' },
-          { type: 'choice', itemId: 'da02-05' },
-        ],
-      },
-      {
-        id: 'da02-05-means', type: 'formula', derivationId: 'da02-05-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-          { left: [3], relation: '=', right: [4] },
-          { left: [], relation: '=', right: [5], continuation: true },
-        ], parts: [
-          { type: 'math', latex: '\\text{変更前}\\quad\\bar x' },
-          { type: 'math', latex: '\\frac{25}{5}' },
-          { type: 'math', latex: '5' },
-          { type: 'math', latex: "\\text{変更後}\\quad\\bar x'" },
+          { type: 'math', latex: "\\bar x'" },
+          { type: 'choice', itemId: 'da02-r044-new-mean' },
           { type: 'math', latex: '\\frac{45}{5}' },
           { type: 'math', latex: '9' },
         ],
       },
       {
-        id: 'da02-05-result', type: 'paragraph', derivationId: 'da02-05-calculation', parts: [
-          { type: 'text', text: '前後の3番目はどちらも2です。平均値は5から9へ、中央値は2のままです。' },
+        id: 'ask-da02-05', type: 'paragraph', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
+          { type: 'text', text: '五つの値の中央値は、小さい方から' },
+          { type: 'math', latex: '(5+1)\\div2=3' },
+          { type: 'text', text: '番目です。前後の3番目を見比べましょう。平均値と中央値はどうなりますか？' },
+          { type: 'choice', itemId: 'da02-05' },
         ],
       },
-      { id: 'extreme-comparison', type: 'figure', figureId: 'extreme-comparison' },
-      { id: 'class-value-estimate', type: 'heading', text: "階級でまとめたデータから近い値を求める" },
       {
-        id: 'class-values-context', type: 'paragraph', parts: [
-          { type: 'text', text: "最初のクラスの通学時間を、度数分布表から考えます。区間内の値が分からないので、ここでは区間の真ん中で代表させます。" },
+        id: 'da02-05-result', type: 'paragraph', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
+          { type: 'text', text: '平均値は5から9に増えます。前後とも3番目は2なので、中央値は変わりません。' },
         ],
       },
-      { id: 'class-values-pending', type: 'figure', figureId: 'class-values-empty', hideAfterItemId: 'da02-06' },
+      { id: 'extreme-comparison', type: 'figure', figureId: 'extreme-comparison', exampleFrameId: 'da02-example-change' },
+      { id: 'class-value-estimate', type: 'heading', exampleLabel: '導入例', text: '平均を見積もる準備　階級値を求める', exampleFrameId: 'da02-example-class-value' },
       {
-        id: 'explain-da02-06', type: 'paragraph', derivationId: 'da02-06-calculation', parts: [
-          { type: 'text', text: '20分以上25分未満の階級を見ます。左右の境界は20分と25分です。真ん中には、二つの境界から同じだけ離れた位置を使います。その位置を' },
+        id: 'class-values-context', type: 'paragraph', exampleFrameId: 'da02-example-class-value', parts: [
+          { type: 'text', text: '度数分布表から、このクラスの平均通学時間を見積もります。まず、各階級で一人分を何分として扱うかを決めます。' },
+        ],
+      },
+      { id: 'class-values-pending', type: 'figure', figureId: 'class-values-empty', exampleFrameId: 'da02-example-class-value' },
+      {
+        id: 'da02-06-representative', type: 'paragraph', exampleFrameId: 'da02-example-class-value', parts: [
+          { type: 'text', text: '20分以上25分未満の行には5人います。一人ずつの時間は分からないので、両端から等しい距離にある真ん中の値を、5人それぞれの代表にします。' },
+        ],
+      },
+      { id: 'da02-06-solution', type: 'marker', kind: 'solution', text: '解法', exampleFrameId: 'da02-example-class-value' },
+      {
+        id: 'explain-da02-06', type: 'paragraph', exampleFrameId: 'da02-example-class-value', derivationId: 'da02-06-calculation', parts: [
+          { type: 'text', text: '真ん中を' },
           { type: 'math', latex: 'c' },
-          { type: 'text', text: '分とすると、' },
-          { type: 'math', latex: 'c' },
-          { type: 'text', text: 'を求める式はどれですか？' },
+          { type: 'text', text: '分とします。20分と25分の真ん中を求める式はどれですか？' },
         ],
       },
       {
-        id: 'da02-06-midpoint', type: 'formula', derivationId: 'da02-06-calculation', axisRows: [
+        id: 'da02-06-midpoint', type: 'formula', exampleFrameId: 'da02-example-class-value', derivationId: 'da02-06-calculation', axisRows: [
           { left: [0], relation: '=', right: [1] },
           { left: [], relation: '=', right: [2], continuation: true },
         ], parts: [
@@ -331,108 +363,91 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'ask-da02-06', type: 'paragraph', derivationId: 'da02-06-calculation', parts: [
-          { type: 'text', text: 'この階級の真ん中は何分ですか？' },
+        id: 'ask-da02-06', type: 'paragraph', exampleFrameId: 'da02-example-class-value', derivationId: 'da02-06-calculation', parts: [
+          { type: 'text', text: '階級の真ん中の値を' },
+          { type: 'term', text: '階級値' },
+          { type: 'text', text: 'といいます。この階級の階級値は何分ですか？' },
           { type: 'choice', itemId: 'da02-06' },
         ],
       },
       {
-        id: 'da02-06-midpoint-result', type: 'formula', derivationId: 'da02-06-calculation', parts: [
-          { type: 'math', latex: 'c=22.5' },
-        ],
-      },
-      {
-        id: 'da02-06-result', type: 'paragraph', derivationId: 'da02-06-calculation', parts: [
-          { type: 'text', text: "真ん中は22.5分です。区間を代表させるこの値を" },
-          { type: 'term', text: "階級値" },
-          { type: 'text', text: "といいます。" },
+        id: 'da02-06-result', type: 'paragraph', exampleFrameId: 'da02-example-class-value', derivationId: 'da02-06-calculation', parts: [
+          { type: 'text', text: '22.5分をこの行の5人それぞれの代表にします。' },
         ],
       },
       {
         id: 'da02-example-class-mean-heading', type: 'heading', exampleFrameId: 'da02-example-class-mean',
-        text: "例題3　階級値から平均を見積もる",
+        exampleLabel: '例題3', text: '階級値から平均通学時間を見積もる',
       },
       {
         id: 'da02-example-class-mean-prompt', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', parts: [
-          { type: 'text', text: "最初のクラスの通学時間を、度数分布表から見積もります。それぞれの階級に入る人の通学時間を、その階級値で代表させます。" },
+          { type: 'text', text: '階級値を一人分として、クラス全体の通学時間を見積もります。その合計から、一人あたりを求めましょう。' },
         ],
       },
       { id: 'class-values-complete', type: 'figure', figureId: 'class-values-filled', exampleFrameId: 'da02-example-class-mean' },
+      { id: 'da02-07-solution', type: 'marker', kind: 'solution', text: '解法', exampleFrameId: 'da02-example-class-mean' },
       {
         id: 'da02-07-first-frequency-intro', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "まず、10分以上15分未満の行を見ます。この行では1人の通学時間を12.5分と見積もります。12.5分を何人分として掛けますか？" },
+          { type: 'text', text: '最初の行の12.5分は、何人分ですか？' },
         ],
       },
       {
-        id: 'da02-07-first-frequency', type: 'formula', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'math', latex: "12.5\\times" },
+        id: 'da02-07-first-frequency', type: 'formula', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', axisRows: [
+          { left: [0], relation: '\\times', right: [1] },
+          { left: [], relation: '=', right: [2], continuation: true },
+        ], parts: [
+          { type: 'math', latex: '12.5' },
           { type: 'choice', itemId: 'da02-r005-first-frequency' },
-        ],
-      },
-      {
-        id: 'explain-da02-07', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "12.5分と見積もった2人の合計は25分です。次に、20分以上25分未満の行を見ます。階級値は22.5分、度数は5人です。" },
-        ],
-      },
-      {
-        id: 'da02-07-third-class-product', type: 'formula', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'math', latex: "22.5\\times5" },
+          { type: 'math', latex: '25' },
         ],
       },
       {
         id: 'ask-da02-r037-subtotal-meaning', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "表の20分以上25分未満の行で、22.5×5は何を表しますか？" },
+          { type: 'text', text: '20分以上25分未満の行では、' },
+          { type: 'math', latex: '22.5\\times5' },
+          { type: 'text', text: 'は何を表しますか？' },
           { type: 'choice', itemId: 'da02-r037-subtotal-meaning' },
         ],
       },
       {
-        id: 'explain-da02-r037-subtotal-meaning', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "22.5分を5人分として掛けた112.5分は、この階級の全員分の見積もりです。ほかの階級でも、その行の階級値と度数を掛けます。" },
-        ],
-      },
-      {
         id: 'da02-07-class-totals', type: 'formula', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}12.5\\times2&=25\\\\17.5\\times3&=52.5\\\\22.5\\times5&=112.5\\\\27.5\\times2&=55\\end{aligned}" },
+          { type: 'math', latex: '\\begin{aligned}12.5\\times2&=25\\\\17.5\\times3&=52.5\\\\22.5\\times5&=112.5\\\\27.5\\times2&=55\\end{aligned}' },
         ],
       },
       {
         id: 'da02-07-subtotals', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "4階級の全員分を合わせた通学時間の見積もりを " },
-          { type: 'math', latex: "T" },
-          { type: 'text', text: " とします。" },
+          { type: 'text', text: '4行を合わせた通学時間の見積もりを' },
+          { type: 'math', latex: 'T' },
+          { type: 'text', text: '分とします。' },
         ],
       },
       {
         id: 'da02-07-combined-total', type: 'formula', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}T&=25+52.5\\\\&\\quad+112.5+55\\\\&=245\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da02-07-average-intro', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "平均を見積もるには、各階級の全員分を足し、クラス全員の人数で割ります。表の四つの行と合計の行を見て、分子と分母の両方が合う式を選びましょう。" },
+          { type: 'math', latex: '\\begin{aligned}T&=25+52.5\\\\&\\quad+112.5+55\\\\&=245\\end{aligned}' },
         ],
       },
       {
         id: 'ask-da02-07', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "12.5、17.5、22.5、27.5分を階級値に使うとき、最初のクラスの平均を見積もる式はどれですか？" },
+          { type: 'math', latex: 'T' },
+          { type: 'text', text: 'はクラス全員分です。一人あたりの通学時間を求める式はどれですか？' },
           { type: 'choice', itemId: 'da02-07' },
         ],
       },
       {
         id: 'da02-07-estimate', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "推定した合計245分を、表の合計12人で割ります。1人あたりの推定時間を " },
-          { type: 'math', latex: "M" },
-          { type: 'text', text: " とします。" },
+          { type: 'text', text: '表の合計は12人です。一人あたりの見積もりを' },
+          { type: 'math', latex: 'M' },
+          { type: 'text', text: '分とすると、' },
         ],
       },
       {
         id: 'da02-07-mean', type: 'formula', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}M&=\\frac{T}{12}\\\\&=\\frac{245}{12}\\\\&=20.4166\\ldots\\\\&\\approx20.42\\end{aligned}" },
+          { type: 'math', latex: '\\begin{aligned}M&=\\frac{T}{12}=\\frac{245}{12}\\\\&=20.4166\\ldots\\approx20.42\\end{aligned}' },
         ],
       },
       {
         id: 'da02-07-result', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: "区間内の実際の通学時間を階級値で代表させたので、約20.42分は見積もりです。" },
+          { type: 'text', text: '平均通学時間は約20.42分です。' },
         ],
       },
       {
@@ -649,6 +664,18 @@ const rawDa02Unit = {
         hints: ['差の符号が、合計の増減に対応します。'],
       },
       {
+        id: 'da02-r044-new-mean', label: '変更後の合計から平均値を求める',
+        prompt: '変更後の平均値を求める式はどれですか？',
+        answer: "\\frac{S'}{5}", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ['\\frac{\\Delta S}{5}', "\\frac{S'}{5}", '\\frac{37}{5}'],
+        wrongChoiceHints: {
+          '\\frac{\\Delta S}{5}': 'ΔSは増えた分です。変更後の5人分の合計はどの記号でしたか。',
+          '\\frac{37}{5}': '37は一人の記録です。変更後の5人分を合わせた量を使いましょう。',
+        },
+        hints: ['5人の合計を5で割ると、一人分の平均値になります。'],
+      },
+      {
         id: 'da02-05', label: "大きな一つの値の影響を比べる",
         prompt: "1,2,2,3,17 の17だけを37に変えます。平均値と中央値はどうなりますか？",
         answer: "平均値は大きくなり、中央値は同じ", answerType: 'text',
@@ -673,7 +700,7 @@ const rawDa02Unit = {
         purpose: 'relation-selection', scaffoldLevel: 'medium',
         choices: ['\\frac{20+25}{2}', '\\frac{25-20}{2}', '20+25'],
         wrongChoiceHints: {
-          '\\frac{25-20}{2}': '差の半分は、左端から進む長さです。何分の位置かを考えましょう。',
+          '\\frac{25-20}{2}': '二つの端の差ではなく、二つの端の平均を考えましょう。',
           '20+25': '二つの境界を足した後、ちょうど中間にするにはどうしますか？',
         },
         hints: ['中央の左側と右側に同じ長さがあるか確かめましょう。'],
@@ -725,7 +752,7 @@ const rawDa02Unit = {
       },
       {
         id: 'da02-07', label: "人数を反映して平均を見積もる",
-        prompt: "12.5、17.5、22.5、27.5分を階級値に使うとき、最初のクラスの平均を見積もる式はどれですか？",
+        prompt: "Tはクラス全員分です。一人あたりの通学時間を求める式はどれですか？",
         answer: "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷12", answerType: 'text',
         purpose: 'relation-selection', scaffoldLevel: 'light',
         choices: [
@@ -735,9 +762,9 @@ const rawDa02Unit = {
           "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷5",
         ],
         wrongChoiceHints: {
-          "(12.5＋17.5＋22.5＋27.5)÷4": "各階級に同じ人数がいるか、度数を見ましょう。",
-          "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷4": "四つの行に何人分の記録がありますか。",
-          "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷5": "選んだ一つの階級の人数と、全体の人数を分けましょう。",
+          "(12.5＋17.5＋22.5＋27.5)÷4": "階級値だけの合計には、各階級の人数が反映されていません。",
+          "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷4": "4は階級の数です。一人あたりを求めるには、何を数えますか。",
+          "(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷5": "5人は20分以上25分未満の行の人数です。クラス全体の人数はどこにありますか。",
         },
         hints: ["階級値と人数を掛けてから足し、全体の人数で割りましょう。"],
       },

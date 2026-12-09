@@ -124,10 +124,11 @@ describe('Data analysis guided examples revision', () => {
   })
 })
 
-it.each([1, 2, 3, 4])('keeps DA02 revision %i answers and reopens only the added judgments', (revision) => {
+it.each([1, 2, 3, 4, 5])('keeps DA02 revision %i answers and reopens only the added judgments', (revision) => {
   const lesson = mathDataAnalysisDa02Unit
   const section = lesson.sections[0]
-  const added = section.items.filter(item => item.id.startsWith('da02-r041-')
+  const added = section.items.filter(item => item.id === 'da02-r044-new-mean'
+    || (revision <= 4 && item.id.startsWith('da02-r041-'))
     || (revision <= 3 && item.id === 'da02-r037-subtotal-meaning')
     || (revision <= 2 && item.id === 'da02-r020-five-records')
     || (revision === 1 && item.id === 'da02-r005-first-frequency'))
@@ -139,12 +140,12 @@ it.each([1, 2, 3, 4])('keeps DA02 revision %i answers and reopens only the added
   const saved = oldItems.reduce((progress, item, index) =>
     answerTextbookItem(progress, old, item, item.answer, index + 2), attempted)
   const migrated = effectiveTextbookProgress(lesson, saved)!
-  expect(migrated.unitRevision).toBe(5)
+  expect(migrated.unitRevision).toBe(6)
   expect(migrated.answers).toEqual(saved.answers)
   expect(migrated.archivedRevisions?.[String(revision)]).toEqual(saved)
   expect(migrated.previousRevisionCompletedAt).toBe(saved.completedAt)
   expect(migrated.completedAt).toBeUndefined()
-  expect(dataAnalysisGuidedProgress(lesson, migrated)?.guided).toEqual({ completed: revision - 1, total: 7 })
+  expect(dataAnalysisGuidedProgress(lesson, migrated)?.guided).toEqual({ completed: revision === 5 ? 7 : revision - 1, total: 8 })
   for (const item of added) expect(migrated.answers[item.id]).toBeUndefined()
   const completed = added.reduce((progress, item, index) =>
     answerTextbookItem(progress, lesson, item, item.answer, index + 30), migrated)
@@ -152,7 +153,7 @@ it.each([1, 2, 3, 4])('keeps DA02 revision %i answers and reopens only the added
   expect(completed.answers[original.id]).toEqual(saved.answers[original.id])
 })
 
-it('preserves an unresolved DA02 original answer when moving revision 4 to revision 5', () => {
+it('preserves an unresolved DA02 original answer when moving revision 4 to revision 6', () => {
   const unit = mathDataAnalysisDa02Unit
   const original = unit.sections[0].items.find(item => item.id === 'da02-01')!
   const saved = answerTextbookItem(undefined, { ...unit, revision: 4 }, original, '2', 7)

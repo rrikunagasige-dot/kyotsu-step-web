@@ -900,7 +900,7 @@ for (const example of continuousWorkedExamples) {
         elements.map(element => {
           const bounds = element.getBoundingClientRect()
           const visibleMath = Array.from(element.querySelectorAll('.katex-html .base'))
-            .filter(part => part.getClientRects().length > 0)
+            .filter(part => part.getClientRects().length > 0 && !part.closest('.axis-probe, .axis-envelope-probe'))
             .map(part => {
               const ink = part.getBoundingClientRect()
               return Math.max(bounds.left - ink.left, ink.right - bounds.right)

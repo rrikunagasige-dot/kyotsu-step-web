@@ -9,12 +9,16 @@ const svg = (name: string) => readFileSync(`public/assets/math/textbook/data-ana
 
 describe('DA08 the idea of hypothesis testing', () => {
   it('uses the approved answers, choices and error-specific hints', () => {
-    expect(unit.revision).toBe(3)
+    expect(unit.revision).toBe(4)
     expect(section.items.map(item => item.answer)).toEqual([
       '各回の表の確率は1/2で、互いに独立', '結果を知る前', '4', '1/16', 'この基準では棄却せず、判断を保留する',
-      '1/32なので棄却する', '100パーセントポイント', '1通り', '70', '帰無仮説を棄却する',
+      '1/32なので棄却する', '\\dfrac{4}{4}-\\dfrac{0}{4}', '100パーセントポイント', '1通り', '70', '帰無仮説を棄却する',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 3, 4, 4, 4, 3, 3])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 3, 4, 3, 4, 4, 3, 3])
+    const readingChoices = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
+      ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
+      : [])
+    expect(readingChoices).toEqual(section.items.map(item => item.id))
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
@@ -49,9 +53,26 @@ describe('DA08 the idea of hypothesis testing', () => {
     })
     expect(index('ask-da08-03')).toBeLessThan(index('four-tosses'))
     expect(index('ask-da08-05')).toBeLessThan(index('coin-comparison'))
-    expect(index('card-rule')).toBeLessThan(index('card-counts'))
-    expect(index('card-counts')).toBeLessThan(index('ask-da08-06'))
-    expect(index('ask-da08-06')).toBeLessThan(index('card-rates'))
+    const cardSequence = [
+      'card-rule', 'card-counts', 'da08-06-difference-setup', 'da08-06-difference-choice',
+      'da08-06-percentage-point', 'ask-da08-06', 'explain-da08-06', 'da08-06-rates',
+      'da08-06-without-card-intro', 'da08-06-without-card-rate', 'da08-06-rate-difference',
+      'da08-06-result', 'card-rates', 'fixed-outcomes',
+    ]
+    for (const [position, id] of cardSequence.entries()) {
+      expect(index(id)).toBeGreaterThan(position ? index(cardSequence[position - 1]) : -1)
+    }
+    expect(section.readingFlow[index('card-counts')]).not.toHaveProperty('hideAfterItemId')
+    expect(formula('da08-06-difference-choice')).toEqual([
+      { type: 'math', latex: 'D' }, { type: 'choice', itemId: 'da08-r043-card-rate-difference-expression' },
+    ])
+    expect(section.items.find(item => item.id === 'da08-r043-card-rate-difference-expression')).toMatchObject({
+      answerType: 'formula',
+      choices: ['\\dfrac{4}{4}-\\dfrac{0}{4}', '\\dfrac{4}{8}-\\dfrac{0}{8}', '\\dfrac{0}{4}-\\dfrac{4}{4}'],
+    })
+    expect(formula('da08-06-rates')).toMatchObject([{ latex: '\\frac{4}{4}' }, { latex: '1' }, { latex: '100\\%' }])
+    expect(formula('da08-06-without-card-rate')).toMatchObject([{ latex: '\\frac{0}{4}' }, { latex: '0' }, { latex: '0\\%' }])
+    expect(formula('da08-06-rate-difference')).toMatchObject([{ latex: 'D' }, { latex: '1-0' }, { latex: '1' }])
     const allocationSequence = [
       'da08-07-choose-four', 'da08-07-observed-difference', 'allocation-example', 'ask-da08-07',
       'da08-07-general-probability', 'ask-da08-r035-allocation-total', 'da08-07-allocation-total',

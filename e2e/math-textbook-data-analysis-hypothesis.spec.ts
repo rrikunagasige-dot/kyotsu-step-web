@@ -4,6 +4,17 @@ import { mathDataAnalysisDa08Unit } from '../src/data/textbook/math/data-analysi
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da08'
 const previousRoute = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da07'
 const section = mathDataAnalysisDa08Unit.sections[0]
+const rateExpression = 'da08-r043-card-rate-difference-expression'
+const rateDifference = 'da08-06'
+const rateChoices = [
+  { value: '\\dfrac{4}{4}-\\dfrac{0}{4}', numerators: ['4', '0'], denominators: ['4', '4'] },
+  { value: '\\dfrac{4}{8}-\\dfrac{0}{8}', numerators: ['4', '0'], denominators: ['8', '8'] },
+  { value: '\\dfrac{0}{4}-\\dfrac{4}{4}', numerators: ['0', '4'], denominators: ['4', '4'] },
+]
+const documentBounds = (element: Element) => {
+  const { x, y, width, height } = element.getBoundingClientRect()
+  return [x + window.scrollX, y + window.scrollY, width, height]
+}
 const allocationTotal = 'da08-r035-allocation-total'
 const testDecision = 'da08-r035-test-decision'
 const stagedFigures = new Map([
@@ -49,15 +60,23 @@ const expectApprovedDisplay = async (element: Locator, [math, ...labels]: Expect
 for (const distractor of [0, 1, 2]) {
   test(`DA08 hypothesis testing, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
     const activate = async (target: Locator) => {
-      if (isMobile) await target.tap()
-      else if (distractor === 0) await target.press('Enter')
-      else await target.click()
+      const nested = target.getByRole('button')
+      const control = await nested.count() === 1 ? nested : target
+      if (isMobile) await control.tap()
+      else if (distractor === 0) await control.press('Enter')
+      else await control.click()
     }
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
     const screenshot = async (anchor: Locator, name: string) => {
       await anchor.scrollIntoViewIfNeeded()
       await page.screenshot({ path: testInfo.outputPath(`${name}.png`) })
+    }
+    const captureRate = async (anchor: Locator, name: string, offset = 220) => {
+      if (distractor !== 0) return
+      await anchor.evaluate((element, offset) =>
+        window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - offset), offset)
+      await page.screenshot({ path: testInfo.outputPath(`r043-${name}.png`) })
     }
     const expectLoaded = async (image: Locator) => {
       await expect(image).toBeVisible()
@@ -83,6 +102,85 @@ for (const distractor of [0, 1, 2]) {
     const cardThreshold = page.getByTestId('textbook-formula-da08-07-threshold')
     const cardDecision = page.getByText('約1.43%は5%以下なので、事前の基準に従い、帰無仮説を棄却します。')
     const allocationTotalFormula = page.getByTestId('textbook-formula-da08-07-allocation-total')
+    const differenceChoice = page.getByTestId('textbook-formula-da08-06-difference-choice')
+    const cardCounts = figure('card-counts')
+    const ratesFigure = figure('card-rates')
+    const cardOnRate = page.getByTestId('textbook-formula-da08-06-rates')
+    const cardOffRate = page.getByTestId('textbook-formula-da08-06-without-card-rate')
+    const differenceResult = page.getByTestId('textbook-formula-da08-06-rate-difference')
+    const percentagePoint = page.getByText(/百分率で表し、その数値を引いた差の単位をパーセントポイント/)
+    const expectRatesHidden = async () => {
+      for (const element of [cardOnRate, cardOffRate, differenceResult, ratesFigure, figure('allocation-example')]) {
+        await expect(element).toHaveCount(0)
+      }
+    }
+    let countsBounds: number[] | undefined
+    let countsImage: Awaited<ReturnType<Locator['elementHandle']>> | undefined
+    const expectSameCounts = async (sameNode = true) => {
+      await expectLoaded(cardCounts)
+      if (sameNode) expect(await cardCounts.evaluate((current, initial) => current === initial, countsImage)).toBe(true)
+      const bounds = await cardCounts.evaluate(documentBounds)
+      bounds.forEach((value, index) => expect(Math.abs(value - countsBounds![index])).toBeLessThanOrEqual(1))
+    }
+    const measureDifference = async () => {
+      await expect(differenceChoice.locator('[data-axis-status="VERIFIED"]')).toBeVisible()
+      return differenceChoice.evaluate(async (element, id) => {
+        await document.fonts.ready
+        const frame = element.getBoundingClientRect()
+        const relation = element.querySelector('.axis-frame [data-axis-cell="relation"] .katex-html')!.getBoundingClientRect()
+        const slot = element.querySelector(`[data-axis-slot="${id}"]`)!
+        const hole = slot.getBoundingClientRect()
+        const baseline = slot.querySelector('[data-axis-baseline]')!.getBoundingClientRect()
+        const hit = slot.querySelector('button')?.getBoundingClientRect()
+        const ink = Array.from(element.querySelectorAll('.axis-frame .katex-html .base'), node => node.getBoundingClientRect())
+        return {
+          anchor: [relation.left - frame.left, relation.top - frame.top, hole.left - frame.left, baseline.top - frame.top, hole.width],
+          hit: hit ? [hit.width, hit.height] : undefined,
+          overflow: Math.max(element.scrollWidth - element.clientWidth, ...ink.map(rect =>
+            Math.max(frame.left - rect.left, rect.right - frame.right))),
+        }
+      }, rateExpression)
+    }
+    let differenceAnchor: number[] | undefined
+    const expectSameDifference = async () => {
+      const measured = await measureDifference()
+      measured.anchor.forEach((value, index) => expect(Math.abs(value - differenceAnchor![index])).toBeLessThanOrEqual(1))
+      expect(measured.overflow).toBeLessThanOrEqual(1)
+    }
+    const visibleMath = (formula: Locator) => formula.locator(':is(.axis-frame, .reading-formula-expression) math')
+    const expectRateResults = async () => {
+      for (const formula of [cardOnRate, cardOffRate, differenceResult]) {
+        await expect(formula.locator('[data-axis-status="VERIFIED"]')).toBeVisible()
+        const geometry = await formula.evaluate(element => {
+          const frame = element.getBoundingClientRect()
+          const parts = Array.from(element.querySelectorAll('.axis-frame .katex-html .base'), node => node.getBoundingClientRect())
+          const equals = Array.from(element.querySelectorAll('.axis-frame [data-axis-cell="relation"] .katex-html'),
+            node => node.getBoundingClientRect().left)
+          return { rowJitter: Math.max(...equals) - Math.min(...equals), rowCount: equals.length,
+            overflow: Math.max(element.scrollWidth - element.clientWidth, ...parts.map(rect =>
+              Math.max(frame.left - rect.left, rect.right - frame.right))) }
+        })
+        expect(geometry.rowCount).toBe(2)
+        expect(geometry.rowJitter).toBeLessThanOrEqual(1)
+        expect(geometry.overflow).toBeLessThanOrEqual(1)
+      }
+      for (const [formula, numerator, percent] of [[cardOnRate, '4', '100'], [cardOffRate, '0', '0']] as const) {
+        await expect(formula).toBeVisible()
+        await expect(visibleMath(formula).locator('mfrac > *')).toHaveText([numerator, '4'])
+        await expect(visibleMath(formula).locator('annotation').last()).toContainText(percent + '\\%')
+      }
+      await expect(visibleMath(differenceResult).locator('annotation').filter({ hasText: /1-0/ })).toHaveCount(1)
+      await expect(page.getByText(/観測された達成割合の差は100パーセントポイント/)).toBeVisible()
+      await expectLoaded(ratesFigure)
+      const figuresAndProofFollow = await cardCounts.evaluate(counts => {
+        const difference = document.querySelector('[data-testid="textbook-formula-da08-06-rate-difference"]')!
+        const rates = document.querySelector('img[src$="/card-rates.svg"]')!
+        const allocation = document.querySelector('img[src$="/allocation-example.svg"]')!
+        return [counts, difference, rates].every((node, index) =>
+          Boolean(node.compareDocumentPosition([difference, rates, allocation][index]) & Node.DOCUMENT_POSITION_FOLLOWING))
+      })
+      expect(figuresAndProofFollow).toBe(true)
+    }
     const symbolicProbability = page.getByTestId('textbook-formula-da08-07-general-probability')
     const expectCardProbability = async () => {
       const fraction = cardProbability.locator('math mfrac')
@@ -124,10 +222,27 @@ for (const distractor of [0, 1, 2]) {
         await expect(exponent.getByRole('button')).toHaveCount(0)
         await expect(probability).toHaveCount(0)
       }
-      if (question.id === 'da08-06') {
+      const isRateQuestion = [rateExpression, rateDifference].includes(question.id)
+      if (question.id === rateExpression) {
         await expect(page.getByText(cardRule)).toBeVisible()
-        await expectLoaded(figure('card-counts'))
+        await expectLoaded(cardCounts)
+        await expect(page.getByText(/一つの組の達成人数を、その組の人数で割って求めます/)).toBeVisible()
+        countsBounds = await cardCounts.evaluate(documentBounds)
+        countsImage = await cardCounts.elementHandle()
+        const initial = await measureDifference()
+        differenceAnchor = initial.anchor
+        for (const size of initial.hit ?? [0]) expect(size).toBeGreaterThanOrEqual(44)
+        expect(initial.overflow).toBeLessThanOrEqual(1)
+        await expect(percentagePoint).toHaveCount(0)
+        await expect(item(rateDifference)).toHaveCount(0)
       }
+      if (question.id === rateDifference) {
+        await expectSameCounts()
+        await expectSameDifference()
+        await expect(percentagePoint).toBeVisible()
+        await expect(differenceChoice.getByTestId('resolved-' + rateExpression).locator('math annotation')).toHaveText(rateChoices[0].value)
+      }
+      if (isRateQuestion) await expectRatesHidden()
       if (question.id === 'da08-07') {
         await expect(page.getByText('カードありの達成割合から、カードなしの達成割合を引いた値を差とします。')).toBeVisible()
         await expect(symbolicProbability).toHaveCount(0)
@@ -149,18 +264,47 @@ for (const distractor of [0, 1, 2]) {
       const panel = page.getByTestId(`inline-choice-panel-${question.id}`)
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
       const explanation = section.readingFlow.find(block => block.id === `explain-${question.id}`)
-      if (explanation?.type !== 'paragraph') throw new Error(`Missing explanation for ${question.id}`)
-      const firstPart = explanation.parts[0]
-      if (firstPart.type !== 'text') throw new Error(`Missing explanatory text for ${question.id}`)
-      const explanationText = page.getByText(firstPart.text, { exact: explanation.parts.length === 1 })
+      if (explanation?.type !== 'paragraph' && question.id !== rateExpression) {
+        throw new Error(`Missing explanation for ${question.id}`)
+      }
+      const firstPart = explanation?.type === 'paragraph' ? explanation.parts[0] : undefined
+      if (explanation?.type === 'paragraph' && firstPart?.type !== 'text') {
+        throw new Error(`Missing explanatory text for ${question.id}`)
+      }
+      const explanationText = firstPart?.type === 'text' && explanation?.type === 'paragraph'
+        ? page.getByText(firstPart.text, { exact: explanation.parts.length === 1 }) : undefined
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
       const wrongButton = panel.getByRole('button', { name: wrong, exact: true })
       if (next) await expect(item(next.id)).toHaveCount(0)
-      await expect(explanationText).toHaveCount(0)
+      if (explanationText) await expect(explanationText).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
+      if (question.id === rateExpression) {
+        for (const { value, numerators, denominators } of rateChoices) {
+          const choice = panel.getByRole('button', { name: value, exact: true })
+          await expectApprovedDisplay(choice, [value])
+          await expect(choice.locator('math mfrac > :nth-child(1)')).toHaveText(numerators)
+          await expect(choice.locator('math mfrac > :nth-child(2)')).toHaveText(denominators)
+          const digits = await choice.locator('.katex-html .mfrac .mord').evaluateAll(parts =>
+            parts.filter(node => node.children.length === 0 && /^[048]$/.test(node.textContent?.trim() ?? ''))
+              .map(node => ({ fontSize: Number.parseFloat(getComputedStyle(node).fontSize),
+                height: node.getBoundingClientRect().height })))
+          expect(digits).toHaveLength(4)
+          for (const digit of digits) {
+            expect(digit.fontSize).toBeGreaterThanOrEqual(12)
+            expect(digit.height).toBeGreaterThanOrEqual(12)
+          }
+          expect(await choice.locator('strong').evaluate(label => label.scrollWidth - label.clientWidth))
+            .toBeLessThanOrEqual(1)
+        }
+      }
+      if (isRateQuestion) {
+        await expectSameCounts()
+        await expectRatesHidden()
+        await captureRate(panel, `before-${question.id}`, 320)
+      }
       const display = approvedDisplay[question.id]
       if (display) {
         for (const [choice, parts] of Object.entries(display)) {
@@ -189,6 +333,12 @@ for (const distractor of [0, 1, 2]) {
       }
       await activate(wrongButton)
       await expectCardStage()
+      if (isRateQuestion) {
+        await expectSameCounts()
+        await expectSameDifference()
+        await expectRatesHidden()
+      }
+      if (question.id === rateExpression) await expect(percentagePoint).toHaveCount(0)
       if (question.id === 'da08-03' || question.id === 'da08-r008-coin-exponent') {
         await expect(probability).toHaveCount(0)
         await expect(threshold).toHaveCount(0)
@@ -198,6 +348,7 @@ for (const distractor of [0, 1, 2]) {
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(hint).toContainText(hintText)
+      if (question.id === rateExpression) await captureRate(hint, 'retry-rate-expression', 300)
       await activate(wrongButton)
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
@@ -209,7 +360,7 @@ for (const distractor of [0, 1, 2]) {
         await expectApprovedDisplay(resolved, display[question.answer])
         if (distractor === 0) await resolved.locator('..').screenshot({ path: testInfo.outputPath('r014-resolved-' + question.id + '.png') })
       }
-      await expect(explanationText).toBeVisible()
+      if (explanationText) await expect(explanationText).toBeVisible()
       if (question.id === 'da08-03') {
         const resolved = page.getByTestId('resolved-da08-03').locator('.katex-mathml mfrac')
         await expect(resolved.locator('> :nth-child(1)')).toHaveText('1')
@@ -224,7 +375,21 @@ for (const distractor of [0, 1, 2]) {
         await expect(threshold).toHaveCount(0)
         if (distractor === 0) await screenshot(probability, 'probability-calculation')
       }
-      if (question.id === 'da08-06') await expect(figure('card-counts')).toHaveCount(0)
+      if (question.id === rateExpression) {
+        await expectSameCounts()
+        await expectSameDifference()
+        await expect(percentagePoint).toBeVisible()
+        await expect(item(rateDifference)).toBeVisible()
+        await expectRatesHidden()
+        await captureRate(differenceChoice, 'after-rate-expression')
+      }
+      if (question.id === rateDifference) {
+        await expectSameCounts()
+        await expectSameDifference()
+        await expectRateResults()
+        await captureRate(cardOnRate, 'after-rate-calculation')
+        await captureRate(ratesFigure, 'after-rate-figure')
+      }
       if (question.id === 'da08-07') {
         await expect(allocationTotalFormula.getByTestId('textbook-item-' + allocationTotal)).toBeVisible()
         await expect(cardProbability.or(cardThreshold).or(cardDecision)).toHaveCount(0)
@@ -251,6 +416,10 @@ for (const distractor of [0, 1, 2]) {
       await expectApprovedDisplay(page.getByTestId('resolved-' + id), display[question.answer])
     }
     await expect(page.getByTestId('resolved-da08-07')).toBeVisible()
+    await expect(page.getByTestId('resolved-' + rateExpression)).toBeVisible()
+    await expectSameCounts(false)
+    await expectSameDifference()
+    await expectRateResults()
     await expect(page.getByTestId('resolved-' + allocationTotal)).toBeVisible()
     await expect(page.getByTestId('resolved-' + testDecision)).toBeVisible()
     await expectCardDecision()

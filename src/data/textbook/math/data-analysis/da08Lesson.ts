@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa08Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da08',
-  revision: 3,
+  revision: 4,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -224,7 +224,28 @@ const rawDa08Unit = {
           { type: 'text', text: "カードの有無は各人の達成結果に影響しない、と仮定します。カードありの達成割合が大きい方向を見ると決めます。この仮定のもとで、観測結果以上の差が出る確率が5%以下なら棄却します。" },
         ],
       },
-      { id: 'card-counts', type: 'figure', figureId: 'card-counts', hideAfterItemId: 'da08-06' },
+      { id: 'card-counts', type: 'figure', figureId: 'card-counts' },
+      {
+        id: 'da08-06-difference-setup', type: 'paragraph', derivationId: 'da08-06-preparation', parts: [
+          { type: 'text', text: "達成割合は、一つの組の達成人数を、その組の人数で割って求めます。先に、カードありの達成割合が大きい向きに注目すると決めました。カードありの割合からカードなしの割合を引いた差を " },
+          { type: 'math', latex: "D" },
+          { type: 'text', text: " とします。" },
+          { type: 'math', latex: "D" },
+          { type: 'text', text: " を求める式はどれですか？" },
+        ],
+      },
+      {
+        id: 'da08-06-difference-choice', type: 'formula', derivationId: 'da08-06-preparation',
+        axisRows: [{ left: [0], relation: '=', right: [1] }], parts: [
+          { type: 'math', latex: "D" },
+          { type: 'choice', itemId: 'da08-r043-card-rate-difference-expression' },
+        ],
+      },
+      {
+        id: 'da08-06-percentage-point', type: 'paragraph', derivationId: 'da08-06-preparation', parts: [
+          { type: 'text', text: "二つの割合を百分率で表し、その数値を引いた差の単位をパーセントポイントといいます。図の人数から、割合の差を求めましょう。" },
+        ],
+      },
       {
         id: 'ask-da08-06', type: 'paragraph', parts: [
           { type: 'text', text: "カードあり・なしの達成割合の差はどれですか？" },
@@ -233,22 +254,49 @@ const rawDa08Unit = {
       },
       {
         id: 'explain-da08-06', type: 'paragraph', derivationId: 'da08-06-calculation', parts: [
-          { type: 'text', text: "達成人数はカードありが4人、なしが0人です。どちらも各組の4人で割って百分率に直します。" },
+          { type: 'text', text: "カードありの組は、4人のうち4人が達成しました。" },
         ],
       },
       {
-        id: 'da08-06-rates', type: 'formula', derivationId: 'da08-06-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\frac44\\times100&=100\\\\\\frac04\\times100&=0\\end{aligned}" },
+        id: 'da08-06-rates', type: 'formula', derivationId: 'da08-06-calculation', axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [], relation: '=', right: [2], continuation: true },
+        ], parts: [
+          { type: 'math', latex: "\\frac{4}{4}" },
+          { type: 'math', latex: "1" },
+          { type: 'math', latex: "100\\%" },
         ],
       },
       {
-        id: 'da08-06-rate-difference', type: 'formula', derivationId: 'da08-06-calculation', parts: [
-          { type: 'math', latex: "100-0=100" },
+        id: 'da08-06-without-card-intro', type: 'paragraph', derivationId: 'da08-06-calculation', parts: [
+          { type: 'text', text: "カードなしの組は、4人のうち0人が達成しました。" },
+        ],
+      },
+      {
+        id: 'da08-06-without-card-rate', type: 'formula', derivationId: 'da08-06-calculation', axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [], relation: '=', right: [2], continuation: true },
+        ], parts: [
+          { type: 'math', latex: "\\frac{0}{4}" },
+          { type: 'math', latex: "0" },
+          { type: 'math', latex: "0\\%" },
+        ],
+      },
+      {
+        id: 'da08-06-rate-difference', type: 'formula', derivationId: 'da08-06-calculation', axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [], relation: '=', right: [2], continuation: true },
+        ], parts: [
+          { type: 'math', latex: "D" },
+          { type: 'math', latex: "1-0" },
+          { type: 'math', latex: "1" },
         ],
       },
       {
         id: 'da08-06-result', type: 'paragraph', derivationId: 'da08-06-calculation', parts: [
-          { type: 'text', text: "100%と0%の差は100パーセントポイントです。" },
+          { type: 'text', text: "二つの割合を百分率で表すと数値は100と0です。その差は " },
+          { type: 'math', latex: "100-0=100" },
+          { type: 'text', text: " なので、観測された達成割合の差は100パーセントポイントです。" },
         ],
       },
       { id: 'card-rates', type: 'figure', figureId: 'card-rates' },
@@ -431,6 +479,18 @@ const rawDa08Unit = {
           "硬貨が必ず表だと証明した": "公平な場合にもこの結果の確率は0ではありません。",
         },
         hints: ["(1/2)⁵と0.05を比べましょう。"],
+      },
+      {
+        id: 'da08-r043-card-rate-difference-expression', label: "各組の達成割合の差を表す式を選ぶ",
+        prompt: "達成割合の差を求める式はどれですか？",
+        answer: "\\dfrac{4}{4}-\\dfrac{0}{4}", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["\\dfrac{4}{4}-\\dfrac{0}{4}", "\\dfrac{4}{8}-\\dfrac{0}{8}", "\\dfrac{0}{4}-\\dfrac{4}{4}"],
+        wrongChoiceHints: {
+          "\\dfrac{4}{8}-\\dfrac{0}{8}": "8人は二組を合わせた人数です。それぞれの割合の分母になる人数を図で確認しましょう。",
+          "\\dfrac{0}{4}-\\dfrac{4}{4}": "最初の分数に、先に注目したカードありの組の割合を置きます。",
+        },
+        hints: ["図で各組の達成人数と、その組の人数を確かめましょう。『カードありからカードなしを引く』順です。"],
       },
       {
         id: 'da08-06', label: "達成割合の差を求める",

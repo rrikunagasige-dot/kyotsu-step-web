@@ -3,21 +3,114 @@ import { mathDataAnalysisDa02Unit } from '../src/data/textbook/math/data-analysi
 
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da02'
 const items = mathDataAnalysisDa02Unit.sections[0].items
+const firstStage = 'da02-r020-five-records'
+const equalShareStage = 'da02-r041-equal-share-total'
+const undoStage = 'da02-r041-undo-five'
+const changeStage = 'da02-r041-sum-change'
+const midpointStage = 'da02-r041-midpoint-expression'
+const subtotalStage = 'da02-r037-subtotal-meaning'
+
+const resultBlocks: Record<string, string> = {
+  'da02-03': 'even-median-calculation',
+  'da02-05': 'da02-05-means',
+  'da02-06': 'da02-06-midpoint-result',
+  'da02-09': 'da02-09-means',
+}
+
+const guidedEquationStages: Record<string, { block: string; before: number; after: number }> = {
+  [firstStage]: { block: 'ask-da02-five-records', before: 1, after: 2 },
+  [equalShareStage]: { block: 'da02-mean-share-total', before: 1, after: 1 },
+  'da02-01': { block: 'ask-da02-01', before: 3, after: 3 },
+  [changeStage]: { block: 'da02-05-change', before: 1, after: 2 },
+  [midpointStage]: { block: 'da02-06-midpoint', before: 1, after: 2 },
+}
+
+async function measureEquation(formula: Locator, itemId: string, rowCount: number) {
+  await expect(formula.locator('[data-axis-status="VERIFIED"]')).toBeVisible()
+  await expect(formula.locator('.axis-frame [data-axis-row]')).toHaveCount(rowCount)
+  const position = await formula.evaluate(async (element, itemId) => {
+    await document.fonts.ready
+    const outer = element.getBoundingClientRect()
+    const rows = Array.from(element.querySelectorAll('.axis-frame [data-axis-row]'))
+    const symbols = rows.map(row => {
+      const relation = row.querySelector('[data-axis-cell="relation"] .katex-html')!.getBoundingClientRect()
+      return { id: row.getAttribute('data-axis-row'), x: relation.left - outer.left, y: relation.top - outer.top }
+    })
+    const slot = element.querySelector(`[data-axis-slot="${itemId}"]`)!
+    const hole = slot.getBoundingClientRect()
+    const baseline = slot.querySelector('[data-axis-baseline]')!.getBoundingClientRect()
+    const button = slot.querySelector('button')?.getBoundingClientRect()
+    const ink = Array.from(element.querySelectorAll('.axis-frame .katex-html .base'), node => node.getBoundingClientRect())
+    return {
+      symbols,
+      hole: { x: hole.left - outer.left, baseline: baseline.top - outer.top, width: hole.width },
+      hit: button ? { width: button.width, height: button.height } : null,
+      overflow: Math.max(element.scrollWidth - element.clientWidth, ...ink.map(box =>
+        Math.max(outer.left - box.left, box.right - outer.right))),
+    }
+  }, itemId)
+  expect(position.overflow).toBeLessThanOrEqual(1)
+  if (position.hit) {
+    expect(position.hit.width).toBeGreaterThanOrEqual(44)
+    expect(position.hit.height).toBeGreaterThanOrEqual(44)
+  }
+  const relations = position.symbols.map(symbol => symbol.x)
+  expect(Math.max(...relations) - Math.min(...relations)).toBeLessThanOrEqual(1)
+  return position
+}
+
+function expectSameEquationAnchor(before: Awaited<ReturnType<typeof measureEquation>>, after: Awaited<ReturnType<typeof measureEquation>>) {
+  for (const [index, row] of before.symbols.entries()) {
+    expect(after.symbols[index].id).toBe(row.id)
+    expect(Math.abs(after.symbols[index].x - row.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(after.symbols[index].y - row.y)).toBeLessThanOrEqual(1)
+  }
+  expect(Math.abs(after.hole.x - before.hole.x)).toBeLessThanOrEqual(1)
+  expect(Math.abs(after.hole.baseline - before.hole.baseline)).toBeLessThanOrEqual(1)
+  expect(Math.abs(after.hole.width - before.hole.width)).toBeLessThanOrEqual(1)
+}
 
 for (const distractor of [0, 1, 2]) {
   test(`DA02 representative values, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
     const activate = async (target: Locator) => {
-      if (isMobile) await target.tap()
-      else if (distractor === 0) await target.press('Enter')
-      else await target.click()
+      const nestedButton = target.getByRole('button')
+      const control = await nestedButton.count() === 1 ? nestedButton : target
+      if (isMobile) await control.tap()
+      else if (distractor === 0) await control.press('Enter')
+      else await control.click()
+    }
+    const capture = async (name: string, anchor: Locator, offset = 160) => {
+      const width = page.viewportSize()?.width
+      if (distractor !== 0 || (width !== 320 && width !== 1440)) return
+      await anchor.evaluate((element, offset) => {
+        window.scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - offset), behavior: 'instant' })
+      }, offset)
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: testInfo.outputPath(`r041-${width}-${name}.png`) })
     }
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
-    const firstStage = 'da02-r020-five-records'
-    const subtotalStage = 'da02-r037-subtotal-meaning'
     const introduction = page.getByTestId('da02-example-five-records')
-    const total = introduction.getByTestId('textbook-formula-mean-sum')
-    const mean = introduction.getByTestId('textbook-formula-ask-da02-01')
+    const renderedMath = (block: Locator) => block.locator('.axis-frame, .reading-formula-expression').locator('math')
+    const formula = (id: string) => page.getByTestId(`textbook-formula-${id}`)
+    const total = formula('ask-da02-five-records')
+    const equalShare = formula('da02-mean-share-total')
+    const undoResult = formula('da02-mean-undo-result')
+    const mean = formula('ask-da02-01')
+    const expectFormulaFits = async (block: Locator) => {
+      await expect(block.locator(':is(.axis-frame, .reading-formula-expression) .katex-html').first()).toBeVisible()
+      const overflow = await block.evaluate(async element => {
+        await document.fonts.ready
+        const frame = element.getBoundingClientRect()
+        const ink = Array.from(element.querySelectorAll(':is(.axis-frame, .reading-formula-expression) .katex-html .base'),
+          node => node.getBoundingClientRect())
+        return Math.max(element.scrollWidth - element.clientWidth, ...ink.map(box =>
+          Math.max(frame.left - box.left, box.right - frame.right)))
+      })
+      expect(overflow).toBeLessThanOrEqual(1)
+    }
+    const geometry = new Map<string, Awaited<ReturnType<typeof measureEquation>>>()
+    const evenMedianRule = page.getByText('記録が偶数個のときは、中央に並ぶ二つの値の中間を中央値とします。', { exact: true })
     const groupedExample = page.getByTestId('da02-example-class-mean')
     const thirdClassProduct = groupedExample.getByTestId('textbook-formula-da02-07-third-class-product')
     const classTotals = groupedExample.getByTestId('textbook-formula-da02-07-class-totals')
@@ -44,8 +137,13 @@ for (const distractor of [0, 1, 2]) {
     }
     await page.goto(route)
     await expect(page.getByRole('heading', { name: 'データの代表値', exact: true })).toBeVisible()
-    await expect(introduction.getByRole('heading', { name: '導入例 五人の記録を等しく分ける' })).toBeVisible()
+    const exampleHeading = introduction.getByRole('heading', { name: '導入例 五人の記録を等しく分ける' })
+    await expect(exampleHeading.locator('.reading-example-label')).toHaveText('導入例')
+    await expect(exampleHeading.locator('.reading-example-title')).toHaveText('五人の記録を等しく分ける')
+    await expect(introduction.locator('.reading-role-marker--solution')).toHaveText('解法')
+    await expect(introduction.getByText(/合計を変えず、五人に同じ量ずつ分け直すと/)).toBeVisible()
     await expect(introduction.getByTestId(`textbook-item-${firstStage}`)).toBeVisible()
+    await capture('example-and-solution', exampleHeading, 82)
     for (const [index, question] of items.entries()) {
       const upcoming = items[index + 1]
       const stage = transitions.find(candidate => candidate.id === question.id)
@@ -61,9 +159,69 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da02-05') await expect(figure('extreme-comparison')).toHaveCount(0)
       if (question.id === 'da02-09') await expect(figure('mean-comparison')).toHaveCount(0)
+      const equation = guidedEquationStages[question.id]
+      const result = resultBlocks[question.id] ? formula(resultBlocks[question.id]) : undefined
+      if (result) await expect(result).toHaveCount(0)
+      const initialPosition = equation ? await measureEquation(formula(equation.block), question.id, equation.before) : undefined
       if (question.id === firstStage) {
-        await expect(total).toHaveCount(0)
+        await expect(equalShare).toHaveCount(0)
+        await expect(undoResult).toHaveCount(0)
         await expect(mean).toHaveCount(0)
+      }
+      if (question.id === equalShareStage) {
+        await expect(total.locator('.axis-frame [data-axis-row]')).toHaveCount(2)
+        await expect(introduction.getByText(/五人分を合わせると、分け直す前の合計/)).toBeVisible()
+        await expect(undoResult).toHaveCount(0)
+      }
+      if (question.id === undoStage) {
+        await expect(equalShare.getByTestId(`resolved-${equalShareStage}`)).toBeVisible()
+        await expect(undoResult).toHaveCount(0)
+        await expect(mean).toHaveCount(0)
+      }
+      if (question.id === 'da02-01') {
+        await expect(undoResult).toBeVisible()
+        await expectFormulaFits(undoResult)
+        await expect(mean.locator('.axis-frame math mfrac > :nth-child(1)')).toHaveText(['S', '25'])
+        await expect(mean.locator('.axis-frame math mfrac > :nth-child(2)')).toHaveText(['5', '5'])
+        await expect(introduction.getByText('平均値', { exact: true })).toHaveCount(0)
+      }
+
+      if (question.id === 'da02-03') {
+        await expect(page.getByText(/左右の端を一つずつ除くと/)).toBeVisible()
+        await expect(evenMedianRule).toHaveCount(0)
+        await expect(formula('da02-even-median-center').locator('math annotation')).toContainText('\\underbrace{2')
+      }
+      if (question.id === changeStage) {
+        await expect(page.getByText(/合計から取り除く記録が17、代わりに加える記録が37/)).toBeVisible()
+        await expect(formula('da02-05-new-sum')).toHaveCount(0)
+      }
+      if (question.id === 'da02-04') {
+        await expect(page.getByText('最頻値', { exact: true })).toBeVisible()
+        await expect(page.getByText(/一番よく出る値/).first()).toBeVisible()
+      }
+      if (question.id === 'da02-05') {
+        const newTotal = formula('da02-05-new-sum')
+        await expect(newTotal).toBeVisible()
+        await expect(renderedMath(newTotal).locator('annotation').last()).toHaveText('45')
+        await expect(page.getByText(/平均値は合計と人数、中央値は小さい順の3番目を使います/)).toBeVisible()
+      }
+      if (question.id === midpointStage) {
+        await expect(figure('class-values-empty')).toBeVisible()
+        await expect(figure('class-values-filled')).toHaveCount(0)
+        await expect(page.getByText(/左右の境界は20分と25分です/)).toBeVisible()
+      }
+      if (question.id === 'da02-06') {
+        await expect(formula('da02-06-midpoint').locator('.axis-frame [data-axis-row]').last().locator('math mfrac > *'))
+          .toHaveText(['45', '2'])
+      }
+      if (question.id === 'da02-08') {
+        await expect(figure('class-values-filled')).toBeVisible()
+      }
+      if (question.id === 'da02-09') {
+        await expect(originals).toBeVisible()
+        await expect(renderedMath(formula('da02-09-record-totals')).locator('annotation').last()).toHaveText('113')
+        await expect(renderedMath(formula('da02-09-record-total-after')).locator('annotation').last()).toHaveText('123')
+        await expect(renderedMath(formula('da02-09-record-sum')).locator('annotation').last()).toHaveText('236')
       }
 
       if (question.id === 'da02-r005-first-frequency') {
@@ -84,6 +242,10 @@ for (const distractor of [0, 1, 2]) {
       }
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices!.length)
+      for (const choice of question.choices!) await expect(panel.getByRole('button', { name: choice, exact: true })).toBeVisible()
+      if (equation || question.id === undoStage || ['da02-03', 'da02-05', 'da02-06', 'da02-09'].includes(question.id)) {
+        await capture(`before-${question.id}`, panel, 340)
+      }
       if (question.id === firstStage) {
         for (const choice of question.choices!) {
           await expect(panel.getByRole('button', { name: choice, exact: true }).locator('math annotation')).toHaveText(choice)
@@ -144,22 +306,60 @@ for (const distractor of [0, 1, 2]) {
         await expect(groupedTotal).toHaveCount(0)
       }
       if (question.id === 'da02-07') await expect(groupedMean).toHaveCount(0)
-      if (question.id === firstStage) {
-        await expect(total).toHaveCount(0)
-        await expect(mean).toHaveCount(0)
+      if (equation && initialPosition) {
+        expectSameEquationAnchor(initialPosition, await measureEquation(formula(equation.block), question.id, equation.before))
       }
+      if (question.id === firstStage || question.id === undoStage) await expect(mean).toHaveCount(0)
+      if (question.id === undoStage) await expect(undoResult).toHaveCount(0)
+      if (question.id === changeStage) await expect(formula('da02-05-new-sum')).toHaveCount(0)
+      if (result) await expect(result).toHaveCount(0)
+      if (question.id === 'da02-03') await expect(evenMedianRule).toHaveCount(0)
+      if (stage) await expect(figure(stage.after)).toHaveCount(0)
+      if (question.id === 'da02-05') await expect(figure('extreme-comparison')).toHaveCount(0)
+      if (question.id === 'da02-09') await expect(figure('mean-comparison')).toHaveCount(0)
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
+      if (equation && initialPosition) {
+        expectSameEquationAnchor(initialPosition, await measureEquation(formula(equation.block), question.id, equation.after))
+        geometry.set(question.id, initialPosition)
+        await capture(`after-${question.id}`, formula(equation.block), 220)
+      }
       if (question.id === firstStage) {
-        await expect(total.locator('math mtr')).toHaveText(['S=1+2+2+3+17', '=25'])
-        const equals = await total.locator('.katex-html .mrel').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left))
-        expect(equals).toHaveLength(2)
-        expect(Math.abs(equals[0] - equals[1])).toBeLessThanOrEqual(1)
-        expect(await total.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
-        await expect(mean.locator('math annotation')).toHaveText('\\bar{x}=25\\div5=')
+        await expect(total.locator('.axis-frame [data-axis-row]').last().locator('math annotation')).toHaveText(['=', '25'])
+        await expect(introduction.locator('.axis-frame math annotation').filter({ hasText: /^1\+2\+2\+3\+17$/ })).toHaveCount(1)
+        await expect(introduction.getByText('値が同じでも、記録した人が違えばそれぞれ一人分です。', { exact: true })).toBeVisible()
+        await expect(mean).toHaveCount(0)
+      }
+      if (question.id === undoStage) {
+        await expect(renderedMath(undoResult).locator('mfrac > :nth-child(2)')).toHaveText(['5', '5'])
+        await capture('after-operation', undoResult, 190)
+      }
+      if (result) {
+        await expect(result).toBeVisible()
+        await expectFormulaFits(result)
+        await capture(`after-${question.id}`, result, 180)
+      }
+      if (question.id === 'da02-03' && result) {
+        await expect(renderedMath(result).locator('mfrac > :nth-child(1)')).toHaveText(['2+3', '5'])
+        await expect(renderedMath(result).locator('mfrac > :nth-child(2)')).toHaveText(['2', '2'])
+        await expect(renderedMath(result).locator('annotation').last()).toContainText('2.5')
+        await expect(evenMedianRule).toBeVisible()
+      }
+      if (question.id === 'da02-05' && result) {
+        await expect(renderedMath(result).locator('mfrac > :nth-child(1)')).toHaveText(['25', '45'])
+        await expect(renderedMath(result).locator('mfrac > :nth-child(2)')).toHaveText(['5', '5'])
+        await expect(figure('extreme-comparison')).toBeVisible()
+      }
+      if (question.id === 'da02-06' && result) await expect(renderedMath(result).locator('annotation').last()).toContainText('22.5')
+      if (question.id === 'da02-09' && result) {
+        await expect(renderedMath(result).locator('mfrac > :nth-child(1)')).toHaveText(['U', '236', 'T', '245'])
+        await expect(renderedMath(result).locator('mfrac > :nth-child(2)')).toHaveText(['12', '12', '12', '12'])
+        await expect(renderedMath(result).locator('annotation').filter({ hasText: /19\.67/ })).toHaveCount(1)
+        await expect(renderedMath(result).locator('annotation').filter({ hasText: /20\.42/ })).toHaveCount(1)
+        await expect(figure('mean-comparison')).toBeVisible()
       }
       if (question.id === 'da02-01') {
-        await expect(mean.getByTestId('resolved-da02-01')).toHaveText('5')
+        await expect(mean.getByTestId('resolved-da02-01').locator('math annotation')).toHaveText('5')
         await expect(introduction.getByText('平均値', { exact: true })).toBeVisible()
         await expect(introduction.locator('img[src$="/median-before.svg"]')).toHaveCount(0)
         await expect(figure('median-before')).toBeVisible()
@@ -202,8 +402,16 @@ for (const distractor of [0, 1, 2]) {
       })
     }
     await page.reload()
-    await expect(total.locator('math mtr')).toHaveText(['S=1+2+2+3+17', '=25'])
-    await expect(mean.getByTestId('resolved-da02-01')).toHaveText('5')
+    for (const [id, before] of geometry) {
+      const equation = guidedEquationStages[id]
+      expectSameEquationAnchor(before, await measureEquation(formula(equation.block), id, equation.after))
+    }
+    await expect(mean.getByTestId('resolved-da02-01').locator('math annotation')).toHaveText('5')
+    for (const id of [equalShareStage, undoStage, changeStage, midpointStage]) {
+      await expect(page.getByTestId('resolved-' + id)).toBeVisible()
+    }
+    for (const id of Object.values(resultBlocks)) await expect(formula(id)).toBeVisible()
+    await expect(evenMedianRule).toBeVisible()
     await expect(groupedExample.getByTestId('resolved-' + subtotalStage)).toHaveText(
       items.find(question => question.id === subtotalStage)!.answer
     )
@@ -212,6 +420,8 @@ for (const distractor of [0, 1, 2]) {
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))
     await expect(item(firstStage)).toBeVisible()
+    await expect(item(equalShareStage)).toHaveCount(0)
+    await expect(item(undoStage)).toHaveCount(0)
     await expect(item('da02-01')).toHaveCount(0)
     await expect(item('da02-02')).toHaveCount(0)
     if (distractor === 0) {

@@ -20,8 +20,13 @@ describe('DA02 representative values', () => {
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
     expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id)).map(item => item.id))
-      .toEqual(['da02-r020-five-records', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning'])
-    expect(readingIds.slice(0, 2)).toEqual(['da02-r020-five-records', 'da02-01'])
+      .toEqual([
+        'da02-r020-five-records', 'da02-r041-equal-share-total', 'da02-r041-undo-five',
+        'da02-r041-sum-change', 'da02-r041-midpoint-expression', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning',
+      ])
+    expect(readingIds.slice(0, 4)).toEqual([
+      'da02-r020-five-records', 'da02-r041-equal-share-total', 'da02-r041-undo-five', 'da02-01',
+    ])
     expect(readingIds.slice(readingIds.indexOf('da02-07') - 2, readingIds.indexOf('da02-07') + 1))
       .toEqual(['da02-r005-first-frequency', 'da02-r037-subtotal-meaning', 'da02-07'])
     const example = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da02-example-class-mean')
@@ -61,19 +66,40 @@ describe('DA02 representative values', () => {
   it('counts each of the five records before opening the mean calculation', () => {
     const records = [1, 2, 2, 3, 17]
     const sum = records.reduce((total, value) => total + value, 0)
-    const [totalChoice, meanChoice] = section.items
-    expect(unit.revision).toBe(4)
+    const [totalChoice, shareTotal, inverseOperation, meanChoice] = section.items
+    expect(unit.revision).toBe(5)
     expect(totalChoice.choices).toEqual([records.join('+'), [...new Set(records)].join('+')])
     expect(totalChoice.answer).toBe(records.join('+'))
     expect(sum).toBe(25)
+    expect(shareTotal.answer).toBe('5\\bar x')
+    expect(inverseOperation.answer).toBe('両辺を5で割る')
     expect(meanChoice.answer).toBe(String(sum / records.length))
     const frame = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da02-example-five-records')
-    expect(frame.map(block => block.id)).toEqual([
-      'mean-and-median', 'intro', 'ask-da02-five-records', 'explain-da02-five-records',
-      'mean-sum', 'mean-share', 'ask-da02-01', 'explain-da02-01',
-    ])
-    expect(frame[4]).toMatchObject({ parts: [{ latex: '\\begin{aligned}S&=1+2+2+3+17\\\\&=25\\end{aligned}' }] })
-    expect(section.readingFlow[section.readingFlow.indexOf(frame[7]) + 1]).toMatchObject({ figureId: 'median-before' })
+    expect(frame[0]).toMatchObject({ exampleLabel: '導入例', text: '五人の記録を等しく分ける' })
+    expect(frame.some(block => block.type === 'marker' && block.kind === 'solution')).toBe(true)
+    expect(frame.filter(block => block.type === 'formula').flatMap(block => block.parts)
+      .some(part => part.type === 'math' && part.latex.includes(totalChoice.answer))).toBe(false)
+    expect(section.readingFlow[section.readingFlow.indexOf(frame.at(-1)!) + 1]).toMatchObject({ figureId: 'median-before' })
+  })
+
+  it('places the grounds for later decisions before the original question and the conclusion after it', () => {
+    const flow = section.readingFlow
+    for (const sequence of [
+      ['da02-mean-share-total', 'ask-da02-r041-undo-five', 'da02-mean-undo-result', 'ask-da02-01'],
+      ['da02-even-median-center', 'ask-da02-03', 'even-median-calculation'],
+      ['da02-05-change', 'da02-05-new-sum', 'ask-da02-05', 'da02-05-means', 'extreme-comparison'],
+      ['class-values-pending', 'da02-06-midpoint', 'ask-da02-06', 'da02-06-midpoint-result', 'class-values-complete'],
+      ['original-records', 'da02-09-record-totals', 'da02-09-record-sum', 'ask-da02-09', 'da02-09-means', 'mean-comparison'],
+    ]) {
+      const indexes = sequence.map(id => flow.findIndex(block => block.id === id))
+      for (const [index, position] of indexes.entries()) expect(position).toBeGreaterThan(indexes[index - 1] ?? -1)
+    }
+    const change = section.items.find(item => item.id === 'da02-r041-sum-change')
+    const midpoint = section.items.find(item => item.id === 'da02-r041-midpoint-expression')
+    expect(change?.answer).toBe('37-17')
+    expect(midpoint?.answer).toBe('\\frac{20+25}{2}')
+    expect((25 + (37 - 17)) / 5).toBe(9)
+    expect((20 + 25) / 2).toBe(22.5)
   })
 
   it('rereads the DA01 observations and checks the grouped estimate', () => {

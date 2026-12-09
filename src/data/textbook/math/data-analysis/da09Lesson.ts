@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa09Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da09',
-  revision: 2,
+  revision: 3,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -207,58 +207,98 @@ const rawDa09Unit = {
       { id: 'variance-check', type: 'figure', exampleFrameId: 'da09-example-variance', figureId: 'variance-check' },
       { id: 'transform', type: 'heading', text: "片方の変量を換える" },
       {
-        id: 'transform-start', type: 'paragraph', parts: [
-          { type: 'text', text: "横の値を" },
+        id: 'transform-start', type: 'paragraph', derivationId: 'da09-03-preparation', parts: [
+          { type: 'text', text: "元の組は " },
+          { type: 'math', latex: "(1,1),(2,3),(3,2)" },
+          { type: 'text', text: " です。横の値だけを " },
           { type: 'math', latex: "\\mathord{x'=2x+5}" },
-          { type: 'text', text: "に換えます。同じ行にある" },
-          { type: 'math', latex: 'y' },
-          { type: 'text', text: "はそのまま使います。" },
+          { type: 'text', text: " に換えると、横の記録は7、9、11になります。" },
+        ],
+      },
+      {
+        id: 'da09-03-original-mean', type: 'formula', derivationId: 'da09-03-preparation', axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [], relation: '=', right: [2], continuation: true },
+        ], parts: [
+          { type: 'math', latex: "\\bar x" },
+          { type: 'math', latex: "\\frac{1+2+3}{3}" },
+          { type: 'math', latex: "2" },
+        ],
+      },
+      {
+        id: 'da09-03-mean', type: 'formula', derivationId: 'da09-03-preparation', axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [], relation: '=', right: [2], continuation: true },
+        ], parts: [
+          { type: 'math', latex: "\\overline{x'}" },
+          { type: 'math', latex: "\\frac{7+9+11}{3}" },
+          { type: 'math', latex: "9" },
+        ],
+      },
+      {
+        id: 'da09-03-deviation-intro', type: 'paragraph', derivationId: 'da09-03-preparation', parts: [
+          { type: 'text', text: "横の偏差は、横の記録から同じ列の平均を引いた差です。変更後の横の偏差を表す式はどれですか？" },
+        ],
+      },
+      {
+        id: 'da09-03-deviation', type: 'formula', derivationId: 'da09-03-preparation', axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [], relation: '=', right: [2], continuation: true },
+          { left: [], relation: '=', right: [3], continuation: true },
+          { left: [], relation: '=', right: [4], continuation: true },
+        ], parts: [
+          { type: 'math', latex: "d_x'" },
+          { type: 'choice', itemId: 'da09-r042-transformed-x-deviation' },
+          { type: 'math', latex: "2x-4" },
+          { type: 'math', latex: "2(x-2)" },
+          { type: 'math', latex: "2d_x" },
+        ],
+      },
+      {
+        id: 'da09-03-deviation-pair', type: 'paragraph', derivationId: 'da09-03-denominator-preparation', parts: [
+          { type: 'text', text: "括弧の " },
+          { type: 'math', latex: "x-2" },
+          { type: 'text', text: " は元の横の偏差 " },
+          { type: 'math', latex: "d_x" },
+          { type: 'text', text: " です。縦の値と縦の平均はそのままなので、縦の偏差 " },
+          { type: 'math', latex: "d_y" },
+          { type: 'text', text: " はそのままです。横と縦の元の標準偏差を " },
+          { type: 'math', latex: "s_x,s_y" },
+          { type: 'text', text: " とします。横の新しい標準偏差は、" },
+          { type: 'math', latex: "2d_x" },
+          { type: 'text', text: " を組ごとに二乗し、平均して平方根を取ったものです。" },
+        ],
+      },
+      {
+        id: 'da09-03-standard-deviation-setup', type: 'formula', derivationId: 'da09-03-denominator-preparation', parts: [
+          { type: 'math', latex: "s_x'=\\sqrt{\\overline{(2d_x)^2}}" },
+        ],
+      },
+      {
+        id: 'da09-03-denominator-prompt', type: 'paragraph', derivationId: 'da09-03-denominator-preparation', parts: [
+          { type: 'text', text: "この式の上線は、三つの組について平均することを表します。新しい標準偏差の積 " },
+          { type: 'math', latex: "s_x's_y'" },
+          { type: 'text', text: " を、元の " },
+          { type: 'math', latex: "s_x,s_y" },
+          { type: 'text', text: " で表すとどれですか？" },
+        ],
+      },
+      {
+        id: 'da09-03-denominator-choice', type: 'formula', derivationId: 'da09-03-denominator-preparation',
+        axisRows: [{ left: [0], relation: '=', right: [1] }], parts: [
+          { type: 'math', latex: "s_x's_y'" },
+          { type: 'choice', itemId: 'da09-r042-correlation-scale-denominator' },
+        ],
+      },
+      {
+        id: 'da09-03-statistics-reminder', type: 'paragraph', derivationId: 'da09-03-denominator-preparation', parts: [
+          { type: 'text', text: "分散は偏差の二乗の平均、共分散は同じ組の偏差の積の平均です。相関係数では、共分散を二つの標準偏差の積で割ります。" },
         ],
       },
       {
         id: 'ask-da09-03', type: 'paragraph', parts: [
-          { type: 'text', text: "元の3組(1,1)、(2,3)、(3,2)の" },
-          { type: 'math', latex: 'x' },
-          { type: 'text', text: "を上の式で換えます。横の値の分散、共分散、相関係数はどう変わりますか？" },
+          { type: 'text', text: "横の値の分散、共分散、相関係数はどう変わりますか？" },
           { type: 'choice', itemId: 'da09-03' },
-        ],
-      },
-      {
-        id: 'explain-da09-03', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'text', text: "三つの組の横の値は1、2、3なので、元の平均は2です。すべての横の値を2倍して5を足したので、平均にも同じ変換をします。" },
-        ],
-      },
-      {
-        id: 'da09-03-original-mean', type: 'formula', derivationId: 'da09-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\bar{x}&=\\frac{1+2+3}{3}\\\\&=2\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da09-03-mean', type: 'formula', derivationId: 'da09-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\overline{x'}&=2\\bar{x}+5\\\\&=2\\cdot2+5\\\\&=9\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da09-03-deviation-intro', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'text', text: "新しい横の値は" },
-          { type: 'math', latex: "x'=2x+5" },
-          { type: 'text', text: "、その平均は9です。新しい偏差を求めるので、新しい値から今求めた平均9を引きます。" },
-        ],
-      },
-      {
-        id: 'da09-03-deviation', type: 'formula', derivationId: 'da09-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}x'-\\overline{x'}&=(2x+5)-9\\\\&=2x-4\\\\&=2(x-2)\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da09-03-deviation-pair', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'text', text: "括弧の" },
-          { type: 'math', latex: "x-2" },
-          { type: 'text', text: "が元の横の偏差なので、新しい偏差は元の2倍です。元の横と縦の偏差をそれぞれ" },
-          { type: 'math', latex: "d_x" },
-          { type: 'text', text: "、" },
-          { type: 'math', latex: "d_y" },
-          { type: 'text', text: "とします。縦の値は変えていないので、その偏差はそのままです。" },
         ],
       },
       {
@@ -273,31 +313,54 @@ const rawDa09Unit = {
       },
       {
         id: 'da09-03-dispersion', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'text', text: "横の偏差の二乗の平均が横の分散なので、横の分散は4倍です。同じ組の横と縦の偏差の積の平均が共分散なので、共分散は2倍です。横の標準偏差は横の分散の平方根なので2倍です。" },
+          { type: 'text', text: "各組で共通の倍率は、平均の外に出せます。元の共分散を " },
+          { type: 'math', latex: "s_{xy}" },
+          { type: 'text', text: " とします。" },
+        ],
+      },
+      {
+        id: 'da09-03-scaled-statistics', type: 'formula', derivationId: 'da09-03-calculation', axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [2], relation: '=', right: [3] },
+          { left: [4], relation: '=', right: [5] },
+          { left: [], relation: '=', right: [6], continuation: true },
+          { left: [7], relation: '=', right: [8] },
+        ], parts: [
+          { type: 'math', latex: "(s_x')^2" },
+          { type: 'math', latex: "4s_x^2" },
+          { type: 'math', latex: "s_{xy}'" },
+          { type: 'math', latex: "2s_{xy}" },
+          { type: 'math', latex: "s_x'" },
+          { type: 'math', latex: "\\sqrt{4s_x^2}" },
+          { type: 'math', latex: "2s_x" },
+          { type: 'math', latex: "s_y'" },
+          { type: 'math', latex: "s_y" },
         ],
       },
       {
         id: 'da09-03-correlation-intro', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'math', latex: "s_x" },
-          { type: 'text', text: "、" },
-          { type: 'math', latex: "s_y" },
-          { type: 'text', text: "を元の横・縦の標準偏差、" },
-          { type: 'math', latex: "s_{xy}" },
-          { type: 'text', text: "を元の共分散とします。元の相関係数を" },
+          { type: 'text', text: "このデータでは両方の標準偏差が正なので、相関係数の分母が0になりません。元の相関係数を " },
           { type: 'math', latex: "r" },
-          { type: 'text', text: "、変換後の相関係数を" },
+          { type: 'text', text: "、変換後の相関係数を " },
           { type: 'math', latex: "r^\\prime" },
-          { type: 'text', text: "とします。" },
+          { type: 'text', text: " とします。" },
         ],
       },
       {
-        id: 'da09-03-correlation', type: 'formula', derivationId: 'da09-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}r^\\prime&=\\frac{2s_{xy}}{(2s_x)s_y}\\\\&=\\frac{s_{xy}}{s_xs_y}\\\\&=r\\end{aligned}" },
+        id: 'da09-03-correlation', type: 'formula', derivationId: 'da09-03-calculation', axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [], relation: '=', right: [2], continuation: true },
+          { left: [], relation: '=', right: [3], continuation: true },
+        ], parts: [
+          { type: 'math', latex: "r'" },
+          { type: 'math', latex: "\\frac{2s_{xy}}{(2s_x)s_y}" },
+          { type: 'math', latex: "\\frac{s_{xy}}{s_xs_y}" },
+          { type: 'math', latex: "r" },
         ],
       },
       {
         id: 'da09-03-result', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'text', text: "相関係数では分子と分母にある2を約分できるので、元と同じ値です。" },
+          { type: 'text', text: "分子と分母に共通の2が消え、相関係数は同じです。" },
         ],
       },
       { id: 'linear-transform', type: 'figure', figureId: 'linear-transform' },
@@ -373,6 +436,29 @@ const rawDa09Unit = {
           "0と6の両方": "式と最初の条件を別々に確かめましょう。",
         },
         hints: ["方程式を満たす候補から、4より大きいものを選びます。"],
+      },
+      {
+        id: 'da09-r042-transformed-x-deviation', label: "変更後の横の偏差を表す",
+        prompt: "変更後の横の偏差を表す式はどれですか？", answer: "(2x+5)-9", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["(2x+5)-9", "(2x+5)-2", "9-(2x+5)"],
+        wrongChoiceHints: {
+          "(2x+5)-2": "2は元の横の平均です。変換した三つの平均を見ましょう。",
+          "9-(2x+5)": "偏差は記録から平均を引きます。引く順番を確認しましょう。",
+        },
+        hints: ["変換した横の値と、その三つの平均を使います。"],
+      },
+      {
+        id: 'da09-r042-correlation-scale-denominator', label: "変更後の標準偏差の積を表す",
+        prompt: "新しい標準偏差の積を、元の横と縦の標準偏差で表すとどれですか？",
+        answer: "(2s_x)s_y", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["(2s_x)s_y", "(4s_x)s_y", "(2s_x)(2s_y)"],
+        wrongChoiceHints: {
+          "(4s_x)s_y": "分散の4倍をそのまま使う前に、平方根を取ります。",
+          "(2s_x)(2s_y)": "縦の記録はどの値も変えていません。",
+        },
+        hints: ["標準偏差は分散の平方根です。横と縦で変えた値を確かめましょう。"],
       },
       {
         id: 'da09-03', label: "変換後の分散・共分散・相関係数を比べる",

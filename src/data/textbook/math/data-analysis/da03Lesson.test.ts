@@ -11,6 +11,7 @@ const figure = (name: string) => readFileSync(resolve(process.cwd(), 'public/ass
 
 describe('DA03 spread and quartiles', () => {
   it('registers ten original choices in order and a first hint for every distractor', () => {
+    expect(unit.revision).toBe(3)
     expect(original.map(item => item.answer)).toEqual([
       '12回', '3.5回', '5.5回', '2回', '4.5', '0.5と8.5', '14だけ', '2と6',
       '範囲は小さくなり、四分位範囲は同じ', '元の記録や測定した状況を確かめる',
@@ -21,7 +22,7 @@ describe('DA03 spread and quartiles', () => {
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
     expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id)).map(item => item.id))
-      .toEqual(['da03-r005-fence-distance'])
+      .toEqual(['da03-r005-fence-distance', 'da03-r042-upper-middle-positions'])
     expect(readingIds[readingIds.indexOf('da03-06') - 1]).toBe('da03-r005-fence-distance')
     const example = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da03-example-outlier-fences')
     expect(example.map(block => block.id)).toEqual([
@@ -36,6 +37,28 @@ describe('DA03 spread and quartiles', () => {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
     }
+  })
+
+  it('asks for the upper middle positions before comparing the two datasets', () => {
+    const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
+    const sequence = [
+      'change-largest', 'da03-09-halves', 'ask-da03-r042-upper-middle-positions',
+      'da03-09-compare-positions', 'ask-da03-09', 'da03-09-ranges', 'da03-09-quartiles',
+      'da03-09-fixed-iqr', 'compare-boxes',
+    ]
+    const positions = sequence.map(index)
+    expect(positions[0]).toBeGreaterThanOrEqual(0)
+    expect(positions).toEqual([...new Set(positions)].sort((a, b) => a - b))
+    expect(section.items.find(item => item.id === 'da03-r042-upper-middle-positions')).toMatchObject({
+      answer: '2番目と3番目',
+      choices: ['2番目と3番目', '1番目と2番目', '3番目と4番目'],
+    })
+    expect(section.readingFlow[index('da03-09-quartiles')]).toMatchObject({
+      parts: [
+        { latex: 'Q_1' }, { latex: '\\frac{3+4}{2}' }, { latex: '3.5' },
+        { latex: 'Q_3' }, { latex: '\\frac{5+6}{2}' }, { latex: '5.5' },
+      ],
+    })
   })
 
   it('retains both reference figures before the correct-answer result figure', () => {

@@ -6,6 +6,10 @@ const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da09'
 const previousRoute = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da08'
 const section = mathDataAnalysisDa09Unit.sections[0]
 const linearTerm = 'da09-r021-linear-term'
+const transformedDeviation = 'da09-r042-transformed-x-deviation'
+const correlationDenominator = 'da09-r042-correlation-scale-denominator'
+const transformQuestion = 'da09-03'
+const transformGuides = [transformedDeviation, correlationDenominator]
 const stagedFigures = new Map([
   ['da09-02', ['variance-check']],
   ['da09-03', ['linear-transform', 'rows-before']],
@@ -14,14 +18,7 @@ const stagedFigures = new Map([
 const lateFigures = Array.from(stagedFigures.values()).flat()
 
 const firstQuestion = section.items[0]
-const transformFormulas = [
-  { id: 'original-mean', rows: 2, equality: ['=', '='], trace: '\\frac{1+2+3}{3}' },
-  { id: 'mean', rows: 3, equality: ['=', '=', '='], trace: '&=2\\cdot2+5' },
-  { id: 'deviation', rows: 3, equality: ['=', '=', '='], trace: '&=2(x-2)' },
-  { id: 'deviation-square', rows: 0, equality: [], trace: '(2d_x)^2=4d_x^2' },
-  { id: 'deviation-product', rows: 0, equality: [], trace: '(2d_x)d_y=2d_xd_y' },
-  { id: 'correlation', rows: 3, equality: ['=', '=', '='], trace: '\\frac{2s_{xy}}{(2s_x)s_y}' },
-] as const
+const transformFormulas = ['original-mean', 'mean', 'deviation', 'deviation-square', 'deviation-product', 'correlation'] as const
 
 async function expectVarianceEquation(target: Locator) {
   const math = target.locator('math')
@@ -37,40 +34,89 @@ async function expectVarianceEquation(target: Locator) {
 for (const distractor of [0, 1, 2]) {
   test(`DA09 section practice and spreadsheets, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
     const activate = async (target: Locator) => {
-      if (isMobile) await target.tap()
-      else if (distractor === 0) await target.press('Enter')
-      else await target.click()
+      const nested = target.getByRole('button')
+      const control = await nested.count() === 1 ? nested : target
+      if (isMobile) await control.tap()
+      else if (distractor === 0) await control.press('Enter')
+      else await control.click()
     }
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
     const transformFormula = (id: string) => page.getByTestId(`textbook-formula-da09-03-${id}`)
-    const expectTransformHidden = async () => {
-      for (const { id } of transformFormulas) await expect(transformFormula(id)).toHaveCount(0)
+    const rendered = (formula: Locator) => formula.locator('.axis-frame, .reading-formula-expression')
+    const expectFinalTransformHidden = async () => {
+      for (const id of ['deviation-square', 'deviation-product', 'scaled-statistics', 'correlation']) {
+        await expect(transformFormula(id)).toHaveCount(0)
+      }
+      for (const id of ['linear-transform', 'rows-before']) await expect(figure(id)).toHaveCount(0)
+    }
+    const formulaForGuide = (id: string) => {
+      const block = section.readingFlow.find(block => block.type === 'formula'
+        && block.parts.some(part => part.type === 'choice' && part.itemId === id))!
+      return page.getByTestId('textbook-formula-' + block.id)
+    }
+    const expectReadable = async (formula: Locator) => {
+      await expect(rendered(formula).locator('.katex-html').first()).toBeVisible()
+      await expect(formula.locator('.katex-error')).toHaveCount(0)
+      const overrun = await formula.evaluate(async element => {
+        await document.fonts.ready
+        const box = element.getBoundingClientRect()
+        const ink = Array.from(element.querySelectorAll(':is(.axis-frame, .reading-formula-expression) .katex-html .base'),
+          node => node.getBoundingClientRect())
+        return Math.max(element.scrollWidth - element.clientWidth, ...ink.map(rect =>
+          Math.max(box.left - rect.left, rect.right - box.right)))
+      })
+      expect(overrun).toBeLessThanOrEqual(1)
+    }
+    const measureGuide = async (id: string) => {
+      const formula = formulaForGuide(id)
+      await expect(formula.locator('[data-axis-status="VERIFIED"]')).toBeVisible()
+      return formula.evaluate(async (element, id) => {
+        await document.fonts.ready
+        const outer = element.getBoundingClientRect()
+        const rows = Array.from(element.querySelectorAll('.axis-frame [data-axis-row]'), row => {
+          const relation = row.querySelector('[data-axis-cell="relation"] .katex-html')!.getBoundingClientRect()
+          return { id: row.getAttribute('data-axis-row'), xy: [relation.left - outer.left, relation.top - outer.top] }
+        })
+        const slot = element.querySelector(`[data-axis-slot="${id}"]`)!
+        const hole = slot.getBoundingClientRect()
+        const baseline = slot.querySelector('[data-axis-baseline]')!.getBoundingClientRect()
+        const hit = slot.querySelector('button')?.getBoundingClientRect()
+        return { rows, hole: [hole.left - outer.left, baseline.top - outer.top, hole.width],
+          hit: hit ? [hit.width, hit.height] : undefined }
+      }, id)
+    }
+    const guideAnchors = new Map<string, Awaited<ReturnType<typeof measureGuide>>>()
+    const expectSameGuide = async (id: string) => {
+      const initial = guideAnchors.get(id)!
+      const actual = await measureGuide(id)
+      for (const [index, row] of initial.rows.entries()) {
+        expect(actual.rows[index].id).toBe(row.id)
+        actual.rows[index].xy.forEach((value, i) => expect(Math.abs(value - row.xy[i])).toBeLessThanOrEqual(1))
+      }
+      actual.hole.forEach((value, index) => expect(Math.abs(value - initial.hole[index])).toBeLessThanOrEqual(1))
     }
     const expectTransformDerivation = async () => {
-      for (const { id, rows, equality, trace } of transformFormulas) {
-        const formula = transformFormula(id)
-        await expect(formula).toBeVisible()
-        await expect(formula.locator('math annotation')).toContainText(trace)
-        await expect(formula.locator('math mtable > mtr')).toHaveCount(rows)
-        if (rows > 0) {
-          const rowOperators = await formula.locator('math mtable > mtr').evaluateAll(lines =>
-            lines.map(line => line.lastElementChild?.querySelector('mo')?.textContent))
-          expect(rowOperators).toEqual(equality)
-        }
-        await expect(formula.locator('.katex-error')).toHaveCount(0)
-        const fit = await formula.evaluate(async element => {
-          await document.fonts.ready
-          const box = element.getBoundingClientRect()
-          const ink = element.querySelector('.katex-html')!.getBoundingClientRect()
-          return { overflow: element.scrollWidth - element.clientWidth, left: box.left - ink.left, right: ink.right - box.right }
-        })
-        expect(Math.max(fit.overflow, fit.left, fit.right)).toBeLessThanOrEqual(1)
-      }
-      await expect(transformFormula('correlation').locator('math mfrac > :nth-child(2)')).toHaveText(['(2sx)sy', 'sxsy'])
+      for (const id of transformFormulas) await expectReadable(transformFormula(id))
+      const originalMean = rendered(transformFormula('original-mean'))
+      const transformedMean = rendered(transformFormula('mean'))
+      await expect(originalMean.locator('math mfrac > :nth-child(1)')).toHaveText('1+2+3')
+      await expect(originalMean.locator('math mfrac > :nth-child(2)')).toHaveText('3')
+      await expect(transformedMean.locator('math mfrac > :nth-child(1)')).toHaveText('7+9+11')
+      await expect(transformedMean.locator('math mfrac > :nth-child(2)')).toHaveText('3')
+      await expect(rendered(transformFormula('deviation')).locator('math annotation')
+        .filter({ hasText: /2x-4/ })).toHaveCount(1)
+      await expect(rendered(transformFormula('deviation-square')).locator('math annotation')
+        .filter({ hasText: /4d/ })).toHaveCount(1)
+      await expect(rendered(transformFormula('deviation-product')).locator('math annotation')).toContainText('=2d_x')
+      await expectReadable(transformFormula('scaled-statistics'))
+      await expect(rendered(transformFormula('correlation')).locator('math mfrac > :nth-child(2)'))
+        .toHaveText(['(2sx)sy', 'sxsy'])
       const ordered = await transformFormula('correlation').evaluate(formula => {
         const graphic = document.querySelector('img[src$="/linear-transform.svg"]')!
+        const spreadsheet = document.querySelector('img[src$="/rows-before.svg"]')!
         return Boolean(formula.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING)
+          && Boolean(graphic.compareDocumentPosition(spreadsheet) & Node.DOCUMENT_POSITION_FOLLOWING)
       })
       expect(ordered).toBe(true)
     }
@@ -112,20 +158,47 @@ for (const distractor of [0, 1, 2]) {
       const after = stagedFigures.get(question.id) ?? []
       const panel = page.getByTestId(`inline-choice-panel-${question.id}`)
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
-      const explanation = section.readingFlow.find(block => block.id === `explain-${question.id}`)
-      if (explanation?.type !== 'paragraph') throw new Error(`Missing explanation for ${question.id}`)
-      const firstPart = explanation.parts[0]
-      if (firstPart.type !== 'text') throw new Error(`Missing explanatory text for ${question.id}`)
-      const explanationText = page.getByText(firstPart.text, { exact: explanation.parts.length === 1 })
+      const isTransformGuide = transformGuides.includes(question.id)
+      const isTransform = question.id === transformQuestion || isTransformGuide
+      const explanationId = question.id === transformQuestion ? 'da09-03-dispersion' : `explain-${question.id}`
+      const explanation = section.readingFlow.find(block => block.id === explanationId)
+      if (explanation?.type !== 'paragraph' && !isTransformGuide) throw new Error(`Missing explanation for ${question.id}`)
+      const firstPart = explanation?.type === 'paragraph' ? explanation.parts[0] : undefined
+      const explanationText = firstPart?.type === 'text' && explanation?.type === 'paragraph'
+        ? page.getByText(firstPart.text, { exact: explanation.parts.length === 1 })
+        : undefined
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
       const wrongButton = panel.getByRole('button', { name: wrong, exact: true })
       if (next) await expect(item(next.id)).toHaveCount(0)
-      await expect(explanationText).toHaveCount(0)
-      if (question.id === 'da09-03') await expectTransformHidden()
+      if (explanationText) await expect(explanationText).toHaveCount(0)
+      if (isTransform) await expectFinalTransformHidden()
+      if (isTransformGuide) {
+        await expect(item(transformQuestion)).toHaveCount(0)
+        const anchor = await measureGuide(question.id)
+        guideAnchors.set(question.id, anchor)
+        for (const size of anchor.hit ?? [0]) expect(size).toBeGreaterThanOrEqual(44)
+        await expectReadable(formulaForGuide(question.id))
+      }
+      if (question.id === transformedDeviation) {
+        await expect(transformFormula('original-mean')).toBeVisible()
+        await expect(transformFormula('mean')).toBeVisible()
+        await expect(transformFormula('deviation-square')).toHaveCount(0)
+        await expect(formulaForGuide(correlationDenominator)).toHaveCount(0)
+        await expect(rendered(formulaForGuide(transformedDeviation)).locator('[data-axis-row]')).toHaveCount(1)
+      }
+      if (question.id === correlationDenominator) {
+        await expectReadable(transformFormula('standard-deviation-setup'))
+        await expect(rendered(transformFormula('standard-deviation-setup')).locator('math msqrt')).toHaveCount(1)
+        await expect(page.getByTestId('resolved-' + transformedDeviation)).toBeVisible()
+      }
+      if (question.id === transformQuestion) {
+        await expect(page.getByTestId('resolved-' + correlationDenominator)).toBeVisible()
+      }
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
+      if (distractor === 0 && isTransform) await screenshot(panel, 'r042-before-' + question.id)
       if (question.id === 'da09-01') {
         await expect(panel.locator('.reading-choice-options--math-wide')).toBeVisible()
         const measured = await panel.getByRole('button').evaluateAll(buttons => buttons.map(button => {
@@ -148,7 +221,11 @@ for (const distractor of [0, 1, 2]) {
         await expect(factored).toHaveCount(0)
       }
       if (question.id === linearTerm) await expect(factored).toHaveCount(0)
-      if (question.id === 'da09-03') await expectTransformHidden()
+      if (isTransform) await expectFinalTransformHidden()
+      if (isTransformGuide) {
+        await expectSameGuide(question.id)
+        await expect(item(transformQuestion)).toHaveCount(0)
+      }
       if (next) await expect(item(next.id)).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
@@ -158,7 +235,19 @@ for (const distractor of [0, 1, 2]) {
       await expect(hint).toContainText(question.hints[0])
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
-      await expect(explanationText).toBeVisible()
+      if (explanationText) await expect(explanationText).toBeVisible()
+      if (isTransformGuide) {
+        await expectSameGuide(question.id)
+        await expectFinalTransformHidden()
+        await expect(formulaForGuide(question.id).getByTestId('resolved-' + question.id)).toBeVisible()
+        if (distractor === 0) await screenshot(formulaForGuide(question.id), 'r042-after-' + question.id)
+      }
+      if (question.id === transformedDeviation) {
+        await expect(rendered(formulaForGuide(transformedDeviation)).locator('[data-axis-row]')).toHaveCount(4)
+        await expect(item(correlationDenominator)).toBeVisible()
+        await expect(item(transformQuestion)).toHaveCount(0)
+      }
+      if (question.id === correlationDenominator) await expect(item(transformQuestion)).toBeVisible()
       if (question.id === 'da09-01') {
         await expect(equation).toBeVisible()
         await expect(factored).toHaveCount(0)
@@ -189,7 +278,8 @@ for (const distractor of [0, 1, 2]) {
         await expect(check.locator('math mfrac > :nth-child(2)')).toHaveText('3')
         await expect(example.locator('img[src$="/variance-check.svg"]')).toBeVisible()
         await expect(example.getByTestId('textbook-item-da09-03')).toHaveCount(0)
-        await expect(page.locator('math annotation').filter({ hasText: "x'=2x+5" })).toHaveCount(1)
+        await expect(page.locator('p.reading-paragraph math annotation').filter({ hasText: "x'=2x+5" })).toHaveCount(1)
+        await expect(item(transformedDeviation)).toBeVisible()
         await expect(page.locator('[data-equation-number]')).toHaveCount(0)
         const overflowing = await example.locator('[data-testid^="textbook-formula-"]').evaluateAll(async formulas => {
           await document.fonts.ready
@@ -200,7 +290,7 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da09-03') {
         await expectTransformDerivation()
-        if (distractor === 0) await screenshot(transformFormula('deviation'), 'transformed-deviation')
+        if (distractor === 0) await screenshot(transformFormula('correlation'), 'r042-after-da09-03')
       }
       if (question.id === 'da09-04') {
         await expect(reference).toBeVisible()
@@ -218,6 +308,10 @@ for (const distractor of [0, 1, 2]) {
     await expect(page.getByTestId('resolved-da09-04')).toBeVisible()
     await expectVarianceEquation(page.getByTestId('resolved-da09-01'))
     await expectTransformDerivation()
+    for (const id of transformGuides) {
+      await expect(page.getByTestId('resolved-' + id)).toBeVisible()
+      await expectSameGuide(id)
+    }
     await expectLoaded(figure('linear-transform'))
     await expectLoaded(figure('rows-sorted'))
     page.once('dialog', dialog => dialog.accept())

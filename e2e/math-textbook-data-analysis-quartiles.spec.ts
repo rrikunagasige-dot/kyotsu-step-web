@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test'
+import { mathDataAnalysisDa02Unit } from '../src/data/textbook/math/data-analysis/da02Lesson'
 import { mathDataAnalysisDa03Unit } from '../src/data/textbook/math/data-analysis/da03Lesson'
 import { answerTextbookItem, isDataAnalysisGuidedItem, type TextbookUnitProgress } from '../src/domain/textbook'
 
@@ -6,6 +7,8 @@ const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da03'
 const unit = mathDataAnalysisDa03Unit
 const section = unit.sections[0]
 const items = section.items
+const upperMiddle = 'da03-r042-upper-middle-positions'
+const replacedMaximum = 'da03-09'
 const figureChanges = [
   { id: 'da03-02', before: ['halves'], after: 'central-pair' },
   { id: 'da03-05', before: ['box-outline'], after: 'full-box' },
@@ -22,20 +25,38 @@ const documentBounds = (image: Element) => {
 for (const distractor of [0, 1, 2]) {
   test(`DA03 quartiles and box plots, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
     const activate = async (target: Locator) => {
-      if (isMobile) await target.tap()
-      else if (distractor === 0) await target.press('Enter')
-      else await target.click()
+      const nested = target.getByRole('button')
+      const control = await nested.count() === 1 ? nested : target
+      if (isMobile) await control.tap()
+      else if (distractor === 0) await control.press('Enter')
+      else await control.click()
     }
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
+    const choiceBlock = (control: Locator) => control.locator('xpath=ancestor::div[contains(@class, "reading-block-with-choice")][1]')
+    const ranges = page.getByTestId('textbook-formula-da03-09-ranges')
+    const iqr = page.getByTestId('textbook-formula-da03-09-fixed-iqr')
+    const expectComparisonHidden = async () => {
+      await expect(ranges).toHaveCount(0)
+      await expect(iqr).toHaveCount(0)
+      await expect(figure('compare-boxes')).toHaveCount(0)
+    }
+    const capture = async (anchor: Locator, name: string, offset = 210) => {
+      if (distractor !== 0) return
+      await anchor.evaluate((element, offset) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - offset), offset)
+      await page.screenshot({ path: testInfo.outputPath(`r042-${name}.png`) })
+    }
 
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da02')
-      await activate(item('da02-r020-five-records'))
-      await activate(page.getByTestId('inline-choice-panel-da02-r020-five-records')
-        .getByRole('button', { name: '1+2+2+3+17', exact: true }))
-      await activate(item('da02-01'))
-      await activate(page.getByTestId('inline-choice-panel-da02-01').getByRole('button', { name: '5', exact: true }))
+      const firstMeanQuestion = mathDataAnalysisDa02Unit.sections[0].items.findIndex(question => question.id === 'da02-01')
+      expect(firstMeanQuestion).toBeGreaterThanOrEqual(0)
+      for (const question of mathDataAnalysisDa02Unit.sections[0].items.slice(0, firstMeanQuestion + 1)) {
+        const slot = item(question.id)
+        await activate(slot.and(page.getByRole('button')).or(slot.getByRole('button')))
+        await activate(page.getByTestId(`inline-choice-panel-${question.id}`)
+          .getByRole('button', { name: question.answer, exact: true }))
+      }
       await expect(page.getByTestId('resolved-da02-01')).toBeVisible()
     }
 
@@ -45,6 +66,9 @@ for (const distractor of [0, 1, 2]) {
       const next = items[index + 1]
       const transition = figureChanges.find(change => change.id === question.id)
       const keepsReferenceFigures = question.id === 'da03-08'
+      const comparingMaximum = [upperMiddle, replacedMaximum].includes(question.id)
+      const flagged = figure('flagged-box')
+      const previousGraphBounds = comparingMaximum ? await flagged.evaluate(documentBounds) : []
       const panel = page.getByTestId(`inline-choice-panel-${question.id}`)
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
@@ -93,9 +117,27 @@ for (const distractor of [0, 1, 2]) {
         await expect(page.getByTestId('textbook-formula-da03-06-fence-inputs')).toBeVisible()
         await expect(page.getByTestId('textbook-formula-da03-06-fences')).toHaveCount(0)
       }
+      if (comparingMaximum) {
+        await expect(flagged).toBeVisible()
+        await expectComparisonHidden()
+      }
+      const guideBounds = question.id === upperMiddle ? await item(upperMiddle).evaluate(documentBounds) : undefined
+      const guideRowBounds = question.id === upperMiddle ? await choiceBlock(item(upperMiddle)).evaluate(documentBounds) : undefined
+      if (question.id === upperMiddle) {
+        await expect(page.getByText(/上半分の何番目と何番目/)).toBeVisible()
+        await expect(item(replacedMaximum)).toHaveCount(0)
+      }
+      if (question.id === replacedMaximum) {
+        await expect(page.getByTestId('resolved-' + upperMiddle)).toHaveText('2番目と3番目')
+        await expect(page.getByText(/上半分の2番目は5、3番目は6/)).toBeVisible()
+      }
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
       await expectSameReferenceFigures()
+      if (comparingMaximum) {
+        await expectComparisonHidden()
+        await capture(panel, `before-${question.id}`, 380)
+      }
       if (keepsReferenceFigures) await expect(resultExplanation).toHaveCount(0)
       if (distractor === 0 && ['da03-02', 'da03-r005-fence-distance', 'da03-08'].includes(question.id)) {
         const anchor = figure(question.id === 'da03-02' ? 'halves' : question.id === 'da03-08' ? 'outlier-fences' : 'full-box')
@@ -113,11 +155,42 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
+      if (comparingMaximum) await expectComparisonHidden()
+      if (guideBounds) {
+        const retryBounds = await item(upperMiddle).evaluate(documentBounds)
+        for (const index of [0, 1]) expect(Math.abs(retryBounds[index] - guideBounds[index])).toBeLessThanOrEqual(1)
+      }
       const correct = panel.getByRole('button', { name: question.answer, exact: true })
       if (keepsReferenceFigures) await correct.scrollIntoViewIfNeeded()
       const scrollBefore = keepsReferenceFigures ? await page.evaluate(() => window.scrollY) : undefined
       await activate(correct)
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
+      if (comparingMaximum) {
+        const currentGraphBounds = await flagged.evaluate(documentBounds)
+        currentGraphBounds.forEach((current, index) => expect(Math.abs(current - previousGraphBounds[index])).toBeLessThanOrEqual(1))
+      }
+      if (question.id === upperMiddle) {
+        await expectComparisonHidden()
+        await expect(item(replacedMaximum)).toBeVisible()
+        const answeredRow = await choiceBlock(page.getByTestId('resolved-' + upperMiddle)).evaluate(documentBounds)
+        for (const index of [0, 1]) expect(Math.abs(answeredRow[index] - guideRowBounds![index])).toBeLessThanOrEqual(1)
+      }
+      if (question.id === replacedMaximum) {
+        await expect(ranges).toBeVisible()
+        await expect(iqr).toBeVisible()
+        for (const formula of [ranges, iqr]) {
+          expect(await formula.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+        }
+        const annotations = (formula: Locator) => formula.locator(':is(.axis-frame, .reading-formula-expression) math annotation')
+        await expect(annotations(ranges).filter({ hasText: /14-2/ })).toHaveCount(1)
+        await expect(annotations(ranges).filter({ hasText: /8-2/ })).toHaveCount(1)
+        await expect(annotations(iqr).filter({ hasText: /5\.5-3\.5/ })).toHaveCount(1)
+        await expect(page.getByText(/範囲は12回から6回へ小さくなり、四分位範囲は2回のまま/)).toBeVisible()
+        const figureFollowsProof = await iqr.evaluate(node =>
+          Boolean(node.compareDocumentPosition(document.querySelector('img[src$="/compare-boxes.svg"]')!) & Node.DOCUMENT_POSITION_FOLLOWING))
+        expect(figureFollowsProof).toBe(true)
+        await capture(iqr, 'after-da03-09')
+      }
       if (scrollBefore !== undefined) {
         const scrollAfter = await page.evaluate(() => window.scrollY)
         await testInfo.attach('da03-08-scroll', {
@@ -146,7 +219,10 @@ for (const distractor of [0, 1, 2]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
     await page.reload()
     await expect(page.getByTestId('resolved-da03-10')).toBeVisible()
-    for (const name of ['full-box', 'outlier-fences', 'flagged-box']) {
+    await expect(page.getByTestId('resolved-' + upperMiddle)).toHaveText('2番目と3番目')
+    await expect(ranges).toBeVisible()
+    await expect(iqr).toBeVisible()
+    for (const name of ['full-box', 'outlier-fences', 'flagged-box', 'compare-boxes']) {
       await expect(figure(name)).toBeVisible()
     }
     page.once('dialog', dialog => dialog.accept())

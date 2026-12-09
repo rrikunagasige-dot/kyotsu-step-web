@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa04Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da04',
-  revision: 2,
+  revision: 3,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -332,6 +332,35 @@ const rawDa04Unit = {
       { id: 'transformations', type: 'heading', text: "全員の値に同じ計算をするとき" },
       { id: 'translated-number-line', type: 'figure', figureId: 'translated-number-line' },
       {
+        id: 'da04-07-mean-setup', type: 'paragraph', derivationId: 'da04-07-preparation', parts: [
+          { type: 'text', text: "元の平均を " },
+          { type: 'math', latex: "m" },
+          { type: 'text', text: "、1を足した後の平均を " },
+          { type: 'math', latex: "m'" },
+          { type: 'text', text: " とします。元の平均は " },
+          { type: 'math', latex: "m=4" },
+          { type: 'text', text: " です。新しい平均の式は " },
+          { type: 'math', latex: "m'=\\dfrac{3+5+7}{3}" },
+          { type: 'text', text: " です。最初の記録は2から3に変わります。新しい記録3の偏差を " },
+          { type: 'math', latex: "d'" },
+          { type: 'text', text: " とします。" },
+          { type: 'math', latex: "d'" },
+          { type: 'text', text: " を表す式はどれですか？" },
+        ],
+      },
+      {
+        id: 'da04-07-deviation-choice', type: 'formula', derivationId: 'da04-07-preparation',
+        axisRows: [{ left: [0], relation: '=', right: [1] }], parts: [
+          { type: 'math', latex: "d'" },
+          { type: 'choice', itemId: 'da04-r042-shifted-deviation' },
+        ],
+      },
+      {
+        id: 'da04-07-spread-preparation', type: 'paragraph', derivationId: 'da04-07-preparation', parts: [
+          { type: 'text', text: "残りも変更後の平均からの差を取ります。分散を比べるときは、その差を二乗して平均します。" },
+        ],
+      },
+      {
         id: 'ask-da04-07', type: 'paragraph', parts: [
           { type: 'text', text: "すべてに1を足して 3、5、7 にすると、平均と分散はどうなりますか？" },
           { type: 'choice', itemId: 'da04-07' },
@@ -339,32 +368,48 @@ const rawDa04Unit = {
       },
       {
         id: 'explain-da04-07', type: 'paragraph', derivationId: 'da04-07-calculation', parts: [
-          { type: 'text', text: "全員に1を足した後の平均を求めます。" },
+          { type: 'text', text: "三つの記録に1ずつ足したので、合計は3増えます。三つで割るので、平均は1増えます。" },
         ],
       },
       {
-        id: 'da04-07-mean', type: 'formula', derivationId: 'da04-07-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{3+5+7}{3}\\\\&=\\frac{15}{3}\\\\&=5\\end{aligned}" },
+        id: 'da04-07-mean', type: 'formula', derivationId: 'da04-07-calculation', axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [], relation: '=', right: [2], continuation: true },
+          { left: [], relation: '=', right: [3], continuation: true },
+          { left: [], relation: '=', right: [4], continuation: true },
+        ], parts: [
+          { type: 'math', latex: "m'" },
+          { type: 'math', latex: "\\frac{(2+1)+(4+1)+(6+1)}{3}" },
+          { type: 'math', latex: "\\frac{2+4+6}{3}+\\frac{3}{3}" },
+          { type: 'math', latex: "4+1" },
+          { type: 'math', latex: "5" },
         ],
       },
       {
         id: 'da04-07-deviation-intro', type: 'paragraph', derivationId: 'da04-07-calculation', parts: [
-          { type: 'text', text: "それぞれの値から、新しい平均の5を引きます。" },
+          { type: 'text', text: "記録と平均の両方に足した1が、差を取ると消えます。" },
         ],
       },
       {
         id: 'da04-07-deviations', type: 'formula', derivationId: 'da04-07-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}3-5&=-2\\\\5-5&=0\\\\7-5&=2\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}d'&=(2+1)-(4+1)\\\\&=2-4=-2\\\\5-5&=0\\\\7-5&=2\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da04-07-variance-intro', type: 'paragraph', derivationId: 'da04-07-calculation', parts: [
+          { type: 'text', text: "二乗する値が元の偏差と同じです。" },
         ],
       },
       {
         id: 'da04-07-variance', type: 'formula', derivationId: 'da04-07-calculation', parts: [
-          { type: 'math', latex: "\\frac{4+0+4}{3}=\\frac{8}{3}" },
+          { type: 'math', latex: "\\frac{(-2)^2+0^2+2^2}{3}=\\frac{8}{3}" },
         ],
       },
       {
         id: 'da04-07-result', type: 'paragraph', derivationId: 'da04-07-calculation', parts: [
-          { type: 'text', text: "平均は1増えました。偏差は変わらず、分散も同じです。" },
+          { type: 'text', text: "平均は4から5に増え、分散は元と同じ " },
+          { type: 'math', latex: "\\dfrac83" },
+          { type: 'text', text: " です。" },
         ],
       },
       { id: 'scaled-number-line', type: 'figure', figureId: 'scaled-number-line' },
@@ -693,6 +738,17 @@ const rawDa04Unit = {
           "9−41/3": "どちらの項から引くか、導いた式をたどりましょう。",
         },
         hints: ["平均3を二乗してから、二乗の平均より引きましょう。"],
+      },
+      {
+        id: 'da04-r042-shifted-deviation', label: "変更後の最初の記録の偏差を表す",
+        prompt: "新しい記録3の偏差を表す式はどれですか？", answer: "3-m'", answerType: 'formula',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["3-m'", "3-m", "m'-3"],
+        wrongChoiceHints: {
+          "3-m": "3は変更後の記録です。平均も変更後の記録から求めます。",
+          "m'-3": "偏差の式では最初に記録の値を書きます。",
+        },
+        hints: ["記録と平均が、どちらも変更後のものか確かめましょう。"],
       },
       {
         id: 'da04-07', label: "平行移動の前後を比べる",

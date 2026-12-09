@@ -12,7 +12,8 @@ const average = (values: number[]) => values.reduce((sum, value) => sum + value,
 const variance = (values: number[]) => average(values.map(value => (value - average(values)) ** 2))
 
 describe('DA04 variance and standard deviation', () => {
-  it('registers the eleven original decisions and the separate sign choice', () => {
+  it('registers the eleven original decisions and the two guided choices', () => {
+    expect(unit.revision).toBe(3)
     const original = section.items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
     expect(original.map(item => item.answer)).toEqual([
       '−2ページ', '0', '(4＋0＋4)÷3', '平方根をとる', '−2m²', '41/3−9＝14/3',
@@ -20,8 +21,10 @@ describe('DA04 variance and standard deviation', () => {
     ])
     expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4])
     const guided = section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id))
-    expect(guided).toHaveLength(1)
-    expect(guided[0]).toMatchObject({ id: 'da04-r006-shift-sign', choices: ['−', '＋'], answer: '−' })
+    expect(guided).toMatchObject([
+      { id: 'da04-r042-shifted-deviation', answer: "3-m'", choices: ["3-m'", '3-m', "m'-3"] },
+      { id: 'da04-r006-shift-sign', choices: ['−', '＋'], answer: '−' },
+    ])
     const readingIds = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
@@ -30,6 +33,26 @@ describe('DA04 variance and standard deviation', () => {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
     }
+  })
+
+  it('opens the translated mean and variance only after the original comparison', () => {
+    const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
+    const sequence = [
+      'translated-number-line', 'da04-07-mean-setup', 'da04-07-deviation-choice', 'da04-07-spread-preparation',
+      'ask-da04-07', 'da04-07-mean', 'da04-07-deviations', 'da04-07-variance', 'scaled-number-line',
+    ]
+    const positions = sequence.map(index)
+    expect(positions[0]).toBeGreaterThanOrEqual(0)
+    expect(positions).toEqual([...new Set(positions)].sort((a, b) => a - b))
+    expect(section.readingFlow[index('da04-07-deviation-choice')]).toMatchObject({
+      parts: [{ latex: "d'" }, { type: 'choice', itemId: 'da04-r042-shifted-deviation' }],
+    })
+    expect(section.readingFlow[index('da04-07-mean')]).toMatchObject({
+      parts: [
+        { latex: "m'" }, { latex: '\\frac{(2+1)+(4+1)+(6+1)}{3}' },
+        { latex: '\\frac{2+4+6}{3}+\\frac{3}{3}' }, { latex: '4+1' }, { latex: '5' },
+      ],
+    })
   })
 
   it('checks both variance formulas, all transformations and the temperature example', () => {
@@ -62,7 +85,7 @@ describe('DA04 variance and standard deviation', () => {
       'da04-03-squares', 'da04-03-variance', 'da04-04-square-root',
       'expand-deviation', 'ask-da04-05', 'variance-middle-substitution', 'variance-identity-line',
       'da04-06-mean', 'da04-06-mean-square', 'da04-06-alternative', 'da04-06-verify',
-      'da04-07-mean', 'da04-07-deviations', 'da04-07-variance',
+      'da04-07-deviation-choice', 'da04-07-mean', 'da04-07-deviations', 'da04-07-variance',
       'da04-08-mean', 'da04-08-deviations', 'da04-08-variance', 'da04-08-standard-deviation',
       'da04-09-numeric-deviation', 'da04-09-new-mean', 'da04-09-parentheses', 'da04-09-shift-sign',
       'da04-09-after-shift', 'da04-09-coefficient-model', 'transformed-deviation', 'transformed-spread', 'da04-09-standard-deviation',

@@ -127,16 +127,18 @@ describe('math textbook review integrity', () => {
         const choiceCounts = unit.unitId === 'math-data-analysis-da09' ? [3, 3, 4, 4] : [2, 3, 3, 4]
         expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual(choiceCounts)
         expect(guided.map(item => getTextbookChoices(unit, item).length))
-          .toEqual(unit.unitId === 'math-data-analysis-da09' ? [3] : [3, 3])
+          .toEqual(unit.unitId === 'math-data-analysis-da09' ? [3, 3, 3] : [3, 3])
         continue
       }
       if (unit.unitId === 'math-data-analysis-da08' || unit.unitId === 'math-data-analysis-da12') {
+        const isDa08 = unit.unitId === 'math-data-analysis-da08'
         const guided = items.filter(item => isDataAnalysisGuidedItem(unit, item.id))
         const original = items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
-        const choiceCounts = unit.unitId === 'math-data-analysis-da08' ? [2, 2, 3, 3, 4, 4, 4] : [2, 3, 4, 4]
+        const choiceCounts = isDa08 ? [2, 2, 3, 3, 4, 4, 4] : [2, 3, 4, 4]
         expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual(choiceCounts)
-        expect(guided.map(item => getTextbookChoices(unit, item).length)).toEqual([3, 3, 3])
-        expect(guided.map(item => item.scaffoldLevel)).toEqual(['medium', 'medium', 'medium'])
+        const guideCount = isDa08 ? 4 : 3
+        expect(guided.map(item => getTextbookChoices(unit, item).length)).toEqual(Array(guideCount).fill(3))
+        expect(guided.map(item => item.scaffoldLevel)).toEqual(Array(guideCount).fill('medium'))
         continue
       }
       expect(items[0]?.scaffoldLevel, `${unit.unitId}: first item should be strongly scaffolded`).toBe('strong')

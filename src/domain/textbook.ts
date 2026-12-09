@@ -184,13 +184,28 @@ function migrateN09ToRevision2(progress: TextbookUnitProgress): TextbookUnitProg
   }
 }
 
+const da02UnitId = 'math-data-analysis-da02'
+const da03UnitId = 'math-data-analysis-da03'
+const da04UnitId = 'math-data-analysis-da04'
 const da06UnitId = 'math-data-analysis-da06'
+const da08UnitId = 'math-data-analysis-da08'
+const da09UnitId = 'math-data-analysis-da09'
+const da02RevisionFourGuides = new Set(['da02-r020-five-records', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning'])
+const da02RevisionFiveGuides = new Set([
+  ...da02RevisionFourGuides,
+  'da02-r041-equal-share-total', 'da02-r041-undo-five', 'da02-r041-sum-change', 'da02-r041-midpoint-expression',
+])
 const da06RevisionFiveGuides = new Set([
   'da06-r025-a-x-coordinate', 'da06-r025-a-x-deviation', 'da06-r025-b-y-coordinate',
   'da06-r025-pair-count', 'da06-r007-denominator',
   'da06-r027-positive-mean', 'da06-r027-negative-mean-sign', 'da06-r027-negative-sd-factor',
   'da06-r038-square-mean-comparison',
 ])
+const da03RevisionTwoGuides = new Set(['da03-r005-fence-distance'])
+const da04RevisionTwoGuides = new Set(['da04-r006-shift-sign'])
+const da08RevisionThreeGuides = new Set(['da08-r008-coin-exponent', 'da08-r035-allocation-total', 'da08-r035-test-decision'])
+const da08RevisionFourGuides = new Set([...da08RevisionThreeGuides, 'da08-r043-card-rate-difference-expression'])
+const da09RevisionTwoGuides = new Set(['da09-r021-linear-term'])
 
 const chapter5GuidedItemIds = new Map<string, ReadonlySet<string>>([
   ['math-data-analysis-da01', new Set([
@@ -198,19 +213,27 @@ const chapter5GuidedItemIds = new Map<string, ReadonlySet<string>>([
     'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum',
     'da01-r016-cumulative-total', 'da01-r016-cumulative-meaning',
   ])],
-  ['math-data-analysis-da02', new Set(['da02-r020-five-records', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning'])],
-  ['math-data-analysis-da03', new Set(['da03-r005-fence-distance'])],
-  ['math-data-analysis-da04', new Set(['da04-r006-shift-sign'])],
+  [da02UnitId, da02RevisionFourGuides],
+  [da03UnitId, da03RevisionTwoGuides],
+  [da04UnitId, da04RevisionTwoGuides],
   [da06UnitId, da06RevisionFiveGuides],
-  ['math-data-analysis-da08', new Set(['da08-r008-coin-exponent', 'da08-r035-allocation-total', 'da08-r035-test-decision'])],
-  ['math-data-analysis-da09', new Set(['da09-r021-linear-term'])],
+  [da08UnitId, da08RevisionThreeGuides],
+  [da09UnitId, da09RevisionTwoGuides],
   ['math-data-analysis-da11', new Set(['da11-r028-previous-y-mean', 'da11-r021-changed-factor'])],
   ['math-data-analysis-da10', new Set(['da10-r011-hokkaido-2020'])],
   ['math-data-analysis-da12', new Set(['da12-r012-distance-from-one', 'da12-r012-six-squared', 'da12-r035-squared-sum'])],
 ])
 
+const chapter5RevisionThreeComparisonGuides = new Map<string, ReadonlySet<string>>([
+  [da03UnitId, new Set([...da03RevisionTwoGuides, 'da03-r042-upper-middle-positions'])],
+  [da04UnitId, new Set([...da04RevisionTwoGuides, 'da04-r042-shifted-deviation'])],
+  [da09UnitId, new Set([
+    ...da09RevisionTwoGuides, 'da09-r042-transformed-x-deviation', 'da09-r042-correlation-scale-denominator',
+  ])],
+])
+
 const chapter5RevisionThreeUnits = new Set(['math-data-analysis-da01', 'math-data-analysis-da02', 'math-data-analysis-da06', 'math-data-analysis-da08', 'math-data-analysis-da11', 'math-data-analysis-da12'])
-const chapter5RevisionFourUnits = new Set(['math-data-analysis-da02', 'math-data-analysis-da06'])
+const chapter5RevisionFourUnits = new Set(['math-data-analysis-da02', 'math-data-analysis-da06', da08UnitId])
 const da06RetiredGuides = new Set([
   'da06-r025-a-x-coordinate', 'da06-r025-a-x-deviation', 'da06-r025-b-y-coordinate',
 ])
@@ -222,12 +245,18 @@ const da06RevisionSixGuides = new Set([
 ])
 
 const chapter5SupportsGuidedProgress = (unit: TextbookUnit) =>
-  unit.revision === 2 || (unit.revision === 3 && chapter5RevisionThreeUnits.has(unit.unitId))
+  unit.revision === 2 || (unit.revision === 3
+    && (chapter5RevisionThreeUnits.has(unit.unitId) || chapter5RevisionThreeComparisonGuides.has(unit.unitId)))
   || (unit.revision === 4 && chapter5RevisionFourUnits.has(unit.unitId))
+  || (unit.unitId === da02UnitId && unit.revision === 5)
   || (unit.unitId === da06UnitId && (unit.revision === 5 || unit.revision === 6))
 
 function chapter5GuidesFor(unit: TextbookUnit) {
   if (!chapter5SupportsGuidedProgress(unit)) return undefined
+  if (unit.unitId === da02UnitId && unit.revision === 5) return da02RevisionFiveGuides
+  if (unit.unitId === da08UnitId && unit.revision === 4) return da08RevisionFourGuides
+  const comparisons = unit.revision === 3 ? chapter5RevisionThreeComparisonGuides.get(unit.unitId) : undefined
+  if (comparisons) return comparisons
   return unit.unitId === da06UnitId && unit.revision === 6
     ? da06RevisionSixGuides
     : chapter5GuidedItemIds.get(unit.unitId)

@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa03Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da03',
-  revision: 2,
+  revision: 3,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -312,7 +312,33 @@ const rawDa03Unit = {
       { id: 'apply-to-another-set', type: 'heading', text: "別のデータで使う" },
       {
         id: 'change-largest', type: 'paragraph', parts: [
-          { type: 'text', text: "記録の最後だけを換えると、2、3、4、4、5、5、6、8になります。" },
+          { type: 'text', text: "最後の記録14を8に替えます。小さい順の8個を、下半分と上半分に分けます。" },
+        ],
+      },
+      {
+        id: 'da03-09-halves', type: 'formula', derivationId: 'da03-09-preparation', parts: [
+          { type: 'math', latex: "\\begin{aligned}\\text{下半分}&\\quad 2,3,4,4\\\\\\text{上半分}&\\quad 5,5,6,8\\end{aligned}" },
+        ],
+      },
+      {
+        id: 'da03-09-upper-middle-prompt', type: 'paragraph', parts: [
+          { type: 'text', text: "範囲には全体の最大値と最小値を使います。第3四分位数 " },
+          { type: 'math', latex: "Q_3" },
+          { type: 'text', text: " には上半分の中央値を使います。上半分の何番目と何番目を選びますか？" },
+        ],
+      },
+      {
+        id: 'ask-da03-r042-upper-middle-positions', type: 'paragraph', parts: [
+          { type: 'choice', itemId: 'da03-r042-upper-middle-positions' },
+        ],
+      },
+      {
+        id: 'da03-09-compare-positions', type: 'paragraph', derivationId: 'da03-09-preparation', parts: [
+          { type: 'text', text: "上半分の2番目は5、3番目は6です。以前の上半分 " },
+          { type: 'math', latex: "5,5,6,14" },
+          { type: 'text', text: " と並べ、同じ位置を比べます。下半分は " },
+          { type: 'math', latex: "2,3,4,4" },
+          { type: 'text', text: " です。次に、変更前と変更後それぞれについて、記録全体の範囲と、二つの四分位数の差を考えます。" },
         ],
       },
       {
@@ -323,22 +349,37 @@ const rawDa03Unit = {
       },
       {
         id: 'explain-da03-09', type: 'paragraph', derivationId: 'da03-09-calculation', parts: [
-          { type: 'text', text: "最大値が14から8になったので、範囲をそれぞれ計算します。" },
+          { type: 'text', text: "両方の最小値は2です。全体の最大値は14から8に変わりました。" },
         ],
       },
       {
         id: 'da03-09-ranges', type: 'formula', derivationId: 'da03-09-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}14-2&=12\\\\8-2&=6\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}\\text{変更前}\\quad 14-2&=12\\\\\\text{変更後}\\quad 8-2&=6\\end{aligned}" },
         ],
       },
       {
         id: 'da03-09-fixed-quartiles', type: 'paragraph', derivationId: 'da03-09-calculation', parts: [
-          { type: 'text', text: "第1四分位数の計算に使う3と4、第3四分位数に使う5と6はそのままです。" },
+          { type: 'text', text: "下半分の中央は3と4、上半分の中央は5と6です。前後で同じ位置に同じ値があります。" },
+        ],
+      },
+      {
+        id: 'da03-09-quartiles', type: 'formula', derivationId: 'da03-09-calculation', axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [], relation: '=', right: [2], continuation: true },
+          { left: [3], relation: '=', right: [4] },
+          { left: [], relation: '=', right: [5], continuation: true },
+        ], parts: [
+          { type: 'math', latex: "Q_1" },
+          { type: 'math', latex: "\\frac{3+4}{2}" },
+          { type: 'math', latex: "3.5" },
+          { type: 'math', latex: "Q_3" },
+          { type: 'math', latex: "\\frac{5+6}{2}" },
+          { type: 'math', latex: "5.5" },
         ],
       },
       {
         id: 'da03-09-fixed-iqr', type: 'formula', derivationId: 'da03-09-calculation', parts: [
-          { type: 'math', latex: "5.5-3.5=2" },
+          { type: 'math', latex: "Q_3-Q_1=5.5-3.5=2" },
         ],
       },
       {
@@ -465,6 +506,17 @@ const rawDa03Unit = {
           "3.5と5.5": "それは箱の端です。ひげの端は箱より外にある記録も見ます。",
         },
         hints: ["14を候補として別に示したとき、残った記録の最小値と最大値はいくつでしょうか。"],
+      },
+      {
+        id: 'da03-r042-upper-middle-positions', label: "上半分の中央にある二つの位置を選ぶ",
+        prompt: "上半分の何番目と何番目を選びますか？", answer: "2番目と3番目", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["2番目と3番目", "1番目と2番目", "3番目と4番目"],
+        wrongChoiceHints: {
+          "1番目と2番目": "上半分の右端と左端を同じ数だけ除きます。左端は中央値の計算に使いますか？",
+          "3番目と4番目": "右端の8は上半分の4番目です。左右の端を一つずつ除いて残る位置を見ましょう。",
+        },
+        hints: ["上半分の左右の端を一つずつ除くと、何番目が残りますか？"],
       },
       {
         id: 'da03-09', label: "最大値を変えたときの幅を比べる",

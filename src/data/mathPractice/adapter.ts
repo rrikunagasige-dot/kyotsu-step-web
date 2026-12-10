@@ -21,6 +21,7 @@ import { quadraticEquationSource, quadraticEquationSourceZh } from './quadraticE
 import { quadraticIntersectionSource, quadraticIntersectionSourceZh } from './quadraticIntersections'
 import { quadraticInequalitySource, quadraticInequalitySourceZh } from './quadraticInequalities'
 import { quadraticRootPositionSource, quadraticRootPositionSourceZh } from './quadraticRootPositions'
+import { quadraticAbsoluteValueSource, quadraticAbsoluteValueSourceZh } from './quadraticAbsoluteValues'
 import type {
   MathPracticeSimulationItem,
   MathPracticeSourceBlock,
@@ -45,7 +46,7 @@ function sourceLabel(source: MathPracticeSourceQuestion, locale: Locale) {
             : source.problemNo <= 189 ? 47 : source.problemNo <= 192 ? 48 : source.problemNo <= 196 ? 49
               : source.problemNo === 197 ? 50 : source.problemNo <= 206 ? 51 : source.problemNo <= 216 ? 52
                 : source.problemNo <= 220 ? 53 : source.problemNo <= 222 ? 54 : source.problemNo <= 226 ? 55
-                  : source.problemNo <= 228 ? 56 : 57
+                  : source.problemNo <= 228 ? 56 : source.problemNo <= 231 ? 57 : 58
   return locale === 'ja'
     ? '改訂版 4STEP 数学Ⅰ＋A 第3章 p.' + page + ' 問題' + source.problemNo
     : '修订版 4STEP 数学Ⅰ＋A 第3章 第' + page + '页 题目' + source.problemNo
@@ -309,3 +310,5 @@ export const mathPracticeQuadraticInequalityQuestions = buildMathPracticeQuestio
 export const mathPracticeQuadraticInequalityQuestionsZh = buildMathPracticeQuestions(quadraticInequalitySourceZh, 'zh')
 export const mathPracticeQuadraticRootPositionQuestions = buildMathPracticeQuestions(quadraticRootPositionSource, 'ja')
 export const mathPracticeQuadraticRootPositionQuestionsZh = buildMathPracticeQuestions(quadraticRootPositionSourceZh, 'zh')
+export const mathPracticeQuadraticAbsoluteValueQuestions = buildMathPracticeQuestions(quadraticAbsoluteValueSource, 'ja')
+export const mathPracticeQuadraticAbsoluteValueQuestionsZh = buildMathPracticeQuestions(quadraticAbsoluteValueSourceZh, 'zh')

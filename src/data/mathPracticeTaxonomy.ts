@@ -15,6 +15,7 @@ export type MathPracticeTopicId =
   | 'quadratic-intersections'
   | 'quadratic-inequalities'
   | 'quadratic-root-positions'
+  | 'quadratic-absolute-values'
 
 export type MathPracticeTopic = {
   id: MathPracticeTopicId
@@ -131,6 +132,11 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '根の位置と最大・最小', zh: '根的位置与最大最小值' },
       flow: { ja: '条件の組合せ → 根の配置 → 区間の最小値', zh: '条件组合 → 根的分布 → 区间最小值' },
       range: [217, 231],
+    }, {
+      id: 'quadratic-absolute-values',
+      label: { ja: '絶対値を含む関数のグラフ', zh: '含绝对值的函数图像' },
+      flow: { ja: '符号の境目 → 折り返し → 交点と最大値', zh: '符号分界 → 翻折 → 交点与最大值' },
+      range: [232, 237],
     }],
   },
   {
@@ -165,6 +171,7 @@ export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' 
   if (number >= 184 && number <= 196) return 'quadratic-intersections'
   if (number >= 197 && number <= 216) return 'quadratic-inequalities'
   if (number >= 217 && number <= 231) return 'quadratic-root-positions'
+  if (number >= 232 && number <= 237) return 'quadratic-absolute-values'
   if (number >= 87 && number <= 97) return 'organize-sets'
   if (
     (number >= 98 && number <= 107) ||

@@ -6,11 +6,12 @@ import { quadraticEquationTargets } from './quadraticEquations'
 import { quadraticIntersectionTargets } from './quadraticIntersections'
 import { quadraticInequalityTargets } from './quadraticInequalities'
 import { quadraticRootPositionTargets } from './quadraticRootPositions'
+import { quadraticAbsoluteValueTargets } from './quadraticAbsoluteValues'
 
 const quadraticTargets = {
   ...quadraticPracticeTargets, ...quadraticGraphTargets, ...quadraticExtremaTargets,
   ...quadraticDeterminationTargets, ...quadraticEquationTargets, ...quadraticIntersectionTargets, ...quadraticInequalityTargets,
-  ...quadraticRootPositionTargets,
+  ...quadraticRootPositionTargets, ...quadraticAbsoluteValueTargets,
 }
 
 export function isQuadraticPracticeQuestion(questionId: string) {

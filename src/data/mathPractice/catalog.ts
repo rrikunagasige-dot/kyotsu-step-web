@@ -12,6 +12,7 @@ export type MathPracticeSectionId =
   | 'quadratic-intersections'
   | 'quadratic-inequalities'
   | 'quadratic-root-positions'
+  | 'quadratic-absolute-values'
 
 export type MathPracticeCatalogEntry = {
   problemNo: number

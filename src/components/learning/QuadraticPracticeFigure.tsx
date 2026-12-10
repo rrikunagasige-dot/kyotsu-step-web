@@ -6,6 +6,7 @@ import { determinationFigures } from '../../data/mathPractice/quadraticDetermina
 import { equationDiscriminantFigures } from '../../data/mathPractice/quadraticEquations'
 import { intersectionFigures } from '../../data/mathPractice/quadraticIntersections'
 import { QuadraticInequalityFigure } from './QuadraticInequalityFigure'
+import { absoluteValueFigures } from '../../data/mathPractice/quadraticAbsoluteValues'
 import { useI18n } from '../../i18n/runtime'
 
 type Point = [number, number]
@@ -114,6 +115,49 @@ export function QuadraticPracticeFigure({ questionId, targetId, resolved }: {
   const has = (id: string) => resolved.has(targetId + '-' + id)
   const problemNumber = Number(questionId.split('-').at(-1))
   const parabola = quadraticGraphRows[problemNumber]?.[index]
+  const absolute = absoluteValueFigures[problemNumber]?.[index]
+  if (absolute && (has('boundaries') || has('branches') || has('result'))) {
+    const {left,right,branches}=absolute
+    const complete=has('result') || has('branches') || (problemNumber===236 && index===1)
+    const curves=branches.map(({limit,coefficients:[a,b,c]},i)=>({
+      start:i===0?left:branches[i-1].limit,end:limit,value:(x:number)=>a*x*x+b*x+c,
+    }))
+    const heights=curves.flatMap(c=>Array.from({length:9},(_,i)=>c.value(c.start+(c.end-c.start)*i/8)))
+    const cuts=branches.slice(0,-1).map(c=>c.limit)
+    const top=absolute.top??Math.max(0,...heights)+0.7
+    const bottom=absolute.bottom??Math.min(0,...heights)-0.7
+    const reference = has('result') && ((problemNumber===236 && index===1) || problemNumber===237)
+    const points=problemNumber===236?[-1-Math.SQRT2,-1,-1+Math.SQRT2]:[1,1+Math.SQRT2]
+    const title=text('絶対値と区間ごとのグラフ','绝对值和各区间的图像')
+    return <Plot title={title} extent={[left-0.3,right+0.3,bottom,top]}>{point=><>
+      {cuts.map(c=>{
+        const [x,y]=point(c,0)
+        return <g key={c}>
+          <line x1={x} x2={x} y1={y-4} y2={y+4} stroke="currentColor" />
+          <text x={x} y={y+20} fill="currentColor" stroke="none" textAnchor="middle" fontSize="11">{c}</text>
+        </g>
+      })}
+      {complete && curves.map(curve=><polyline key={curve.start} points={sampleCurve(curve,point)} data-testid="quadratic-absolute-branch" />)}
+      {reference && <>
+        <polyline points={[point(left,1),point(right,1)].map(value=>value.join(',')).join(' ')} stroke="currentColor" strokeDasharray="3 4" />
+        {points.map((x,i)=><Marker key={x} at={point(x,1)} label={problemNumber===237 && i===1?'(1+√2, 1)':i===1 || problemNumber===237?coordinateLabel(x,1):''} />)}
+      </>}
+    </>}</Plot>
+  }
+  if (problemNumber===235 && has('result')) {
+    const first=index===0
+    const start=first?-2.5:-5
+    const end=first?3:2.5
+    const title=text('不等式の左右のグラフ','不等式两侧的图像')
+    const left=(x:number)=>first?Math.abs(x+1):Math.abs(x*x-4)
+    const right=(x:number)=>first?2*x:-3*x
+    const joints=first?[1]:[-4,-1]
+    return <Plot title={title} extent={[start,end,first?-6:-8,first?7:23]}>{point=><>
+      <polyline points={sampleCurve({start,end,value:left},point)} data-testid="quadratic-absolute-branch" />
+      <polyline points={sampleCurve({start,end,value:right},point)} data-testid="quadratic-absolute-comparison" stroke="currentColor" strokeDasharray="4 3" />
+      {joints.map(x=><Marker key={x} at={point(x,left(x))} label={coordinateLabel(x,left(x))} />)}
+    </>}</Plot>
+  }
   if (problemNumber >= 197 && problemNumber <= 216) {
     return <QuadraticInequalityFigure problem={problemNumber} part={index} resolved={has} />
   }

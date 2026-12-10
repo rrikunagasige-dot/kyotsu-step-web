@@ -8,9 +8,10 @@ import { CountingPracticeFigure } from './CountingPracticeFigure'
 import { CountingResearchFigure } from './CountingResearchFigure'
 import { CountingSumProductFigure } from './CountingSumProductFigure'
 import { CountingSumProductStepBFigure } from './CountingSumProductStepBFigure'
+import { CountingPermutationsFigure } from './CountingPermutationsFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
-import type { Question } from '../../domain/questionSchema'
+import type { ContentBlock, Question } from '../../domain/questionSchema'
 import { useI18n } from '../../i18n/runtime'
 import { mathPracticeFigureState } from '../../data/mathPractice/figures'
 import { countingPracticeProgress } from '../../data/mathPractice/countingPracticePresentation'
@@ -36,6 +37,12 @@ function correctContent(question: Question, blankId: string) {
   return optionContent(question, blankId, blank.correctOptionIds)
 }
 
+function digitGroupsLabel(content: readonly ContentBlock[], group: (digits: string) => string) {
+  return content.flatMap((block) => block.type === 'text' ? block.text.split('・') : [])
+    .map((digits) => group([...digits].join('、')))
+    .join('。')
+}
+
 export function MathPracticeReadingFlow({ question, session, onSelect, onAdvanceSubproblem }: {
   question: Question
   session: LearningSession
@@ -48,7 +55,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   const [review, setReview] = useState<{ sessionId: string; target: MathPracticeTarget } | null>(null)
   const interactive = useMemo(() => new Set(question.learning.variants[session.variant]), [question.learning.variants, session.variant])
   const counting = countingPracticeProgress(session)
-  const SumProductFigure = (counting?.problemNo ?? 0) < 28 ? CountingSumProductFigure : CountingSumProductStepBFigure
+  const countingNumber = counting?.problemNo ?? 0
+  const CountingFigure = countingNumber < 28 ? CountingSumProductFigure
+    : countingNumber < 36 ? CountingSumProductStepBFigure : CountingPermutationsFigure
 
   const firstUnresolvedIndex = question.learning.solutionFlow.findIndex((block) =>
     block.type === 'blank' &&
@@ -326,7 +335,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
       )}
 
       {counting && counting.problemNo >= 22 && (
-        <SumProductFigure
+        <CountingFigure
           problemNo={counting.problemNo}
           subproblemIndex={counting.index}
           resolved={(blankId) => resolvedLocalBlankIds.has(blankId)}
@@ -347,6 +356,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         const blank = question.learning.blanks[block.blankId]
         const answer = session.answers[block.blankId]
         const isInteractive = interactive.has(block.blankId)
+        const readsDigitGroups = block.blankId === 'math-a-counting-041-multiple-three-groups'
+        const readGroups = (content: readonly ContentBlock[]) =>
+          digitGroupsLabel(content, (digits) => text(`${digits}の組`, `${digits}为一组`))
 
         if (!isInteractive) {
           return (
@@ -360,11 +372,18 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         }
 
         if (isLearningAnswerResolved(answer)) {
+          const content = correctContent(question, block.blankId)
           const line = (
             <div className="math-practice-reading-line" data-testid={`answer-${block.blankId}`} key={block.id}>
               <span><MathPracticeInlineText value={blank.prompt} /></span>
-              <div className="reading-inline-answer math-practice-inline-answer">
-                <MathPracticeContentRenderer blocks={correctContent(question, block.blankId)} assets={question.assets} />
+              <div
+                className="reading-inline-answer math-practice-inline-answer"
+                role={readsDigitGroups ? 'group' : undefined}
+                aria-label={readsDigitGroups ? readGroups(content) : undefined}
+              >
+                {readsDigitGroups
+                  ? <div aria-hidden="true"><MathPracticeContentRenderer blocks={content} assets={question.assets} /></div>
+                  : <MathPracticeContentRenderer blocks={content} assets={question.assets} />}
               </div>
             </div>
           )
@@ -412,13 +431,19 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                   </div>
                 )}
 
-                <div className="reading-choice-options" role="group" aria-label={blank.prompt}>
+                <div
+                  className="reading-choice-options"
+                  role="group"
+                  aria-label={block.blankId === 'math-a-counting-036-permutation-meaning'
+                    ? text('左の添字5、P、右の添字3', '左下标5，P，右下标3') : blank.prompt}
+                >
                   {blank.options.map((option, index) => (
                     <button
                       type="button"
                       key={option.id}
                       data-testid={`option-${option.id}`}
                       className="reading-choice-option"
+                      aria-label={readsDigitGroups ? `${'ABCD'[index]}。${readGroups(option.content)}` : undefined}
                       onClick={() => {
                         const mayReview = isQuadraticPractice && currentTarget
                           && currentTarget !== targets.at(-1)

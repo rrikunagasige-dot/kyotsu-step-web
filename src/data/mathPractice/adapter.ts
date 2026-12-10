@@ -16,6 +16,7 @@ import { mathPracticeCountingStepBSource, mathPracticeCountingStepBSourceZh } fr
 import { mathPracticeCountingResearchSource, mathPracticeCountingResearchSourceZh } from './countingResearch'
 import { mathPracticeCountingSumProductSource, mathPracticeCountingSumProductSourceZh } from './countingSumProduct'
 import { mathPracticeCountingSumProductStepBSource, mathPracticeCountingSumProductStepBSourceZh } from './countingSumProductStepB'
+import { mathPracticeCountingPermutationsSource, mathPracticeCountingPermutationsSourceZh } from './countingPermutations'
 import { countingPracticeQuestionId } from './countingPracticePresentation'
 import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
 import { quadraticExtremaSource, quadraticExtremaSourceZh } from './quadraticExtrema'
@@ -307,12 +308,14 @@ export const mathPracticeCountingQuestions = countingEnabled ? buildMathPractice
   ...(countingResearchEnabled ? mathPracticeCountingResearchSource : []),
   ...mathPracticeCountingSumProductSource,
   ...(countingSumProductStepBEnabled ? mathPracticeCountingSumProductStepBSource : []),
+  ...mathPracticeCountingPermutationsSource,
 ], 'ja') : []
 export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracticeQuestions([
   ...mathPracticeCountingFoundationSourceZh, ...(countingStepBEnabled ? mathPracticeCountingStepBSourceZh : []),
   ...(countingResearchEnabled ? mathPracticeCountingResearchSourceZh : []),
   ...mathPracticeCountingSumProductSourceZh,
   ...(countingSumProductStepBEnabled ? mathPracticeCountingSumProductStepBSourceZh : []),
+  ...mathPracticeCountingPermutationsSourceZh,
 ], 'zh') : []
 export const mathPracticeQuadraticGraphQuestions = buildMathPracticeQuestions(quadraticGraphSource, 'ja')
 export const mathPracticeQuadraticGraphQuestionsZh = buildMathPracticeQuestions(quadraticGraphSourceZh, 'zh')

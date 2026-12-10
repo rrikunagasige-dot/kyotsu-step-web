@@ -186,6 +186,33 @@ const problems: Record<number, readonly Subproblem[]> = {
     { blanks: ['overlap-example', 'amount-three'] },
   ],
   35: [{ blanks: ['coin-equation', 'hundred-choices', 'payment-combinations'] }],
+  36: [
+    { blanks: ['permutation-meaning', 'permutation-five-three'] },
+    { blanks: ['permutation-one'] },
+    { blanks: ['permutation-all'] },
+    { blanks: ['factorial-five'] },
+    { blanks: ['permutation-variable'] },
+  ],
+  37: [
+    { blanks: ['number-slots', 'number-order-total'] },
+    { blanks: ['word-total'] },
+  ],
+  38: [
+    { blanks: ['role-order', 'role-total'] },
+    { blanks: ['seat-unit', 'seat-total'] },
+  ],
+  39: [
+    { blanks: ['driver-all'] },
+    { blanks: ['driver-restricted', 'driver-restricted-total'] },
+  ],
+  40: [
+    { blanks: ['leading-digit', 'six-digit-total'] },
+    { blanks: ['last-digit-five', 'six-digit-multiples'] },
+  ],
+  41: [
+    { blanks: ['parity-last', 'three-digit-evens'] },
+    { blanks: ['multiple-three-rule', 'multiple-three-groups', 'three-digit-multiples'] },
+  ],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -193,7 +220,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9]|2[0-9]|3[0-5])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|[23][0-9]|4[01])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 

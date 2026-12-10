@@ -11,6 +11,7 @@ export type MathPracticeTopicId =
   | 'counting-foundation'
   | 'counting-research'
   | 'counting-sum-product'
+  | 'counting-permutations'
   | 'quadratic-graphs'
   | 'quadratic-extrema'
   | 'quadratic-determination'
@@ -173,6 +174,11 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '数え上げと和・積の法則', zh: '列举与加法、乘法原理' },
       flow: { ja: '列挙 → 場合に分ける → 順に選ぶ', zh: '列举 → 分类 → 逐步选择' },
       range: [22, 35],
+    }, {
+      id: 'counting-permutations',
+      label: { ja: '順列', zh: '排列' },
+      flow: { ja: '順に並べる → 位置を先に決める', zh: '按顺序排列 → 先确定位置' },
+      range: [36, 41],
     }],
   },
 ] as const
@@ -188,7 +194,8 @@ export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' 
   if (countingNumber !== null) {
     if (countingNumber <= 19) return 'counting-foundation'
     if (countingNumber <= 21) return 'counting-research'
-    return 'counting-sum-product'
+    if (countingNumber <= 35) return 'counting-sum-product'
+    return 'counting-permutations'
   }
   const review = quadraticReviewPosition(question.questionId)
   if (review) return review.section

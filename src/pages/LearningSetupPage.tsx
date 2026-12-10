@@ -114,7 +114,8 @@ export function LearningSetupPage() {
     if (!requestedBasicMath || (
       requestedTopicParam !== 'counting-foundation' &&
       requestedTopicParam !== 'counting-research' &&
-      requestedTopicParam !== 'counting-sum-product'
+      requestedTopicParam !== 'counting-sum-product' &&
+      requestedTopicParam !== 'counting-permutations'
     )) return
     const firstQuestion = mathPracticeQuestionsForTopic(catalog, requestedTopicParam)[0]
     if (!firstQuestion) return

@@ -36,6 +36,7 @@ describe('math practice title architecture', () => {
       '集合の要素の個数',
       '研究｜3つの集合',
       '数え上げと和・積の法則',
+      '順列',
     ])
   })
 
@@ -66,8 +67,11 @@ describe('math practice title architecture', () => {
     expect(sumProduct.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual(
       Array.from({ length: 14 }, (_, index) => 22 + index),
     )
-    expect([...questions, ...research, ...sumProduct]).toHaveLength(mathPracticeCountingQuestions.length)
-    expect([...questions, ...research, ...sumProduct].every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)
+    const permutations = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-permutations')
+    expect(permutations.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([36, 37, 38, 39, 40, 41])
+    const counting = [...questions, ...research, ...sumProduct, ...permutations]
+    expect(counting).toHaveLength(mathPracticeCountingQuestions.length)
+    expect(counting.every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)
   })
 
   it('maps the reviewed problem-number ranges to those themes', () => {

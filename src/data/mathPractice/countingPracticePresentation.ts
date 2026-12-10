@@ -330,6 +330,69 @@ const problems: Record<number, readonly Subproblem[]> = {
     { blanks: ['both-fixed-count', 'both-fixed-total'] },
     { blanks: ['one-in-one-out', 'one-in-one-out-total'] },
   ],
+  70: [
+    { blanks: ['one-edge-third', 'one-edge-total'] },
+    {
+      blanks: ['shared-edge-types', 'two-shared-edges', 'no-shared-edges'],
+      results: [{
+        blankId: 'one-edge-total',
+        from: 1,
+        label: { ja: '(1) 辺を1本共有する三角形', zh: '(1) 恰好共一条边的三角形' },
+        valueOnExpand: true,
+      }],
+    },
+  ],
+  71: [
+    { blanks: ['odd-only'] },
+    {
+      blanks: ['mixed-complement', 'mixed-total'],
+      results: [{
+        blankId: 'odd-only',
+        from: 1,
+        label: { ja: '(1) 奇数だけの組', zh: '(1) 只含奇数的组合' },
+        valueOnExpand: true,
+      }],
+    },
+    {
+      blanks: ['odd-sum-types', 'odd-sum-total'],
+      results: [{
+        blankId: 'odd-only',
+        from: 1,
+        label: { ja: '(1) 奇数だけの組', zh: '(1) 只含奇数的组合' },
+        valueOnExpand: true,
+      }],
+    },
+  ],
+  72: [
+    { blanks: ['unequal-two-groups'] },
+    { blanks: ['unequal-three-groups'] },
+    { blanks: ['named-six-six'] },
+    {
+      blanks: ['unnamed-swap', 'unnamed-six-six'],
+      results: [{
+        blankId: 'named-six-six',
+        from: 1,
+        label: { ja: '(3) 部屋A・Bへの分け方', zh: '(3) 分到A、B房间的方法' },
+        valueOnExpand: true,
+      }],
+    },
+    { blanks: ['eight-two-two-swap', 'eight-two-two-total'] },
+    { blanks: ['four-triples-labels', 'four-triples-total'] },
+  ],
+  73: [
+    { blanks: ['direction-count', 'all-paths'] },
+    { blanks: ['via-r-unit', 'via-r-total'] },
+    { blanks: ['through-order', 'via-both-total'] },
+    {
+      blanks: ['forbidden-edge-unit', 'avoid-edge-total'],
+      results: [{
+        blankId: 'all-paths',
+        from: 1,
+        label: { ja: '(1) 最短経路の全体', zh: '(1) 所有最短路径' },
+        valueOnExpand: true,
+      }],
+    },
+  ],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -337,7 +400,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9]|[2-6][0-9])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|[2-6][0-9]|7[0-3])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 

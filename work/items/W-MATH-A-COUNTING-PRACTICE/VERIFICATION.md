@@ -126,3 +126,11 @@
 - 公開コミット `308c1a65f7dcaf7f4f81bb143015bb17846e89d1`、配信index SHA-256 `37c7f7fa02e301357d18d3d00abe86676e4763d96e768bf0d55858609da18da3`、配信マニフェストSHA-256 `f0feff6967bcf9fc771134cc4a2a89ffbc17150c6c68c20b4f6e82bda1e0ec99`。先行配信 `fba8403b2c5e4d4b508035147d6481272d891c8f` と既存の配信記録及び保存キー `kyotsu-step-gate3-math-20261023` を照合。 [Pages配信 48638410674](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48638410674)
 - 本番Chromium 62件が合格。320・390・430・1440pxで全17判断と78の空区画、80の各1と残り6、81の出た順と個数、誤答と再開、既存通常履歴を保ったまま研究4問を完了できることを検査。 [研究78〜81番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=3098d92#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-repeated-combinations)
 - 15〜81番の本人操作・受入は本人の回答待ち。
+
+## P-015の実装・本番確認
+
+- 新作7問・21判断。改訂固定案SHA-256 `9fb1f372c887534ad7d139abfb4af95b40133f93aa61e7d7d03888abc0aa153d` と日中教材・採点・個別ヒントを照合。旧P-014の日中各236カタログと旧27セッションを比較し、通常1→2→3→4→5→7と任意6の分離、早期回答の拒否、予約ID、ヒントを見る操作と履歴を検査した。
+- 配信ソース `77c39437d624f43ad47d7647014ec641033fee73`、tree `26ac21c13f844fc17d3e2dc7d55608bc79332aac`。型・ビルド・ESLint、単体／回帰104件、確認版Chromium 66件が合格。確認無効時の両直リンク、任意問題の独立、履歴から同じ完了回を開く操作も確認。成果物 16451654998 のSHA-256 `d3df99cbe36edf5fa21b393f272b2bf419c69b0d83bbddc122a9fd858f9e5025`。 [候補CI 48640866911](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48640866911)
+- 公開コミット `1fb3b03c9a67956af44dd2e5c1c5a9ee5ef21d6d`、配信index SHA-256 `7036f83d2d81d4bcc537395d6de428439721f9583c3c4ee88d1818980d2e947d`、マニフェストSHA-256 `9f6c130d502667725f8ab734fc6a92db688b0e7317df0dcd116ab165df6e9fde`。先行配信 `3098d9221df5f7d1b1f5d286237a26f7830a03dd` と過去14件の配信記録、既存保存キー `kyotsu-step-gate3-math-20261023` を照合。確認用ビルドのHTMLと主要JS・CSS5件は本番と同じSHA-256。 [Pages配信 48642870395](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48642870395)
+- 本番Chromium 66件が合格。320・390・430・1440pxで章内確認7問21判断、ヒントの押下・閉じた再開、採点前の読み上げ、順序外解放の防止、通常と任意の完了・履歴の独立、原典70問の既存導線と二次関数を確認。 [章内確認](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=77c3943#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-review) [任意6番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=77c3943#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-review-optional)
+- 15〜81番と章内確認7問の本人操作・受入は本人の回答待ち。

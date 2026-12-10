@@ -1,5 +1,7 @@
 # 4STEP 数学A「場合の数」問題別索引
 
+原典番号12〜81の各IDは `math-a-counting-NNN`（番号3桁）。新作の章内確認には `math-a-counting-review-01`〜`07` を使う。 [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) [章内確認の固定版](PROPOSAL_P015.md)
+
 [原本対応表と火柴図](SOURCE_MAP.md) の問題別索引。12〜81番の具体案、公開と受入の状態は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) を参照。
 
 IDは、原典番号を3桁にして `math-a-counting-` を前に付ける候補とする。例は `math-a-counting-012`。採点IDや前問の結果を再利用する条件は、各具体案で完全解法を確認してから決める。表の既習・前提は設計時の参照であり、アプリ上の受講順や解答の必須依存を設定するものではない。見出しは原本の印刷ページで、PDFページは各ページに4を足した番号。

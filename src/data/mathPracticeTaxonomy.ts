@@ -190,7 +190,7 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       id: 'counting-combinations',
       label: { ja: '組合せと同じものを含む順列', zh: '组合与含相同元素的排列' },
       flow: { ja: '選び方を決める → 同じ並びをまとめる', zh: '确定选取方式 → 合并相同排列' },
-      range: [64, 73],
+      range: [64, 77],
     }],
   },
 ] as const

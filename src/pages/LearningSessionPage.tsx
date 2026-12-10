@@ -278,6 +278,8 @@ export function LearningSessionPage() {
                 <div className="math-topic-question-nav__cards">
                   {mathTopicQuestions.map((candidate, index) => {
                     const current = candidate.questionId === question.questionId
+                    const advanced = candidate.questionId === 'math-a-counting-063'
+                      || candidate.questionId === 'math-a-counting-077'
                     return (
                       <button
                         type="button"
@@ -289,7 +291,7 @@ export function LearningSessionPage() {
                       >
                         <span>
                           {index + 1}
-                          {candidate.questionId === 'math-a-counting-063' && (
+                          {advanced && (
                             <small className="math-topic-question-card__level">{text('発展', '拓展')}</small>
                           )}
                         </span>

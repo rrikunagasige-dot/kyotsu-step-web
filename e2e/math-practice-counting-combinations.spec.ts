@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { appRoute, gotoReady, reloadReady } from './helpers'
 
 const extended = process.env.VITE_COUNTING_COMBINATION_GROUPS_ROUTES !== 'false'
-const cardCount = extended ? 10 : 6
+const strings = extended && process.env.VITE_COUNTING_COMBINATION_STRINGS_NECKLACES !== 'false'
+const cardCount = strings ? 14 : extended ? 10 : 6
 
 const questions = [
   [[['order-equivalence', 'b'], ['choose-six-three', 'd']], [['choose-all-seven', 'a']],

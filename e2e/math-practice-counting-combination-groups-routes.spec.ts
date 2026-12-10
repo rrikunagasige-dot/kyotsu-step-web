@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { appRoute, gotoReady, reloadReady } from './helpers'
 
+const strings = process.env.VITE_COUNTING_COMBINATION_STRINGS_NECKLACES !== 'false'
+const cardCount = strings ? 14 : 10
+
 const questions = [
   [[['one-edge-third', 'b'], ['one-edge-total', 'd']],
     [['shared-edge-types', 'a'], ['two-shared-edges', 'c'], ['no-shared-edges', 'b']]],
@@ -44,7 +47,7 @@ for (const width of [320, 390, 430, 1440]) {
     }, { key: process.env.VITE_STORAGE_NAMESPACE || 'kyotsu-step-store', language: zh ? 'zh' : 'ja' })
     await gotoReady(page, appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-combinations'))
     await expect(page.getByRole('heading', { name: /^64｜/ })).toBeVisible()
-    await expect(page.getByTestId('math-topic-question-nav').locator('button')).toHaveCount(10)
+    await expect(page.getByTestId('math-topic-question-nav').locator('button')).toHaveCount(cardCount)
     await openQuestion(page, 70)
     const figure = page.getByTestId('counting-combination-groups-routes-figure')
     const stage = (name: string) => figure.getByTestId('counting-combination-groups-routes-' + name)
@@ -171,8 +174,14 @@ for (const width of [320, 390, 430, 1440]) {
       await expect(page.getByTestId('math-practice-complete')).toBeVisible()
       if (number < 73) await page.getByTestId('math-practice-next-question').click()
     }
-    await page.getByTestId('math-practice-back-to-themes').click()
-    await expect(page.getByTestId('math-topic-counting-combinations')).toContainText('10')
+    if (strings) {
+      await page.getByTestId('math-practice-next-question').click()
+      await expect(page.getByRole('heading', { name: /^74｜/ })).toBeVisible()
+      await gotoReady(page, appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic'))
+    } else {
+      await page.getByTestId('math-practice-back-to-themes').click()
+    }
+    await expect(page.getByTestId('math-topic-counting-combinations')).toContainText(String(cardCount))
     await expect(page.getByTestId('math-topic-counting-circular-repeated')).toContainText('17')
   })
 }

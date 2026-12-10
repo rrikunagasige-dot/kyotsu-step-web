@@ -79,7 +79,7 @@ describe('math practice title architecture', () => {
     )
     const combinations = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-combinations')
     expect(combinations.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual(
-      Array.from({ length: 10 }, (_, index) => 64 + index),
+      Array.from({ length: 14 }, (_, index) => 64 + index),
     )
     const counting = [...questions, ...research, ...sumProduct, ...permutations, ...circular, ...combinations]
     expect(counting).toHaveLength(mathPracticeCountingQuestions.length)

@@ -393,6 +393,42 @@ const problems: Record<number, readonly Subproblem[]> = {
       }],
     },
   ],
+  74: [
+    { blanks: ['even-positions', 'even-positions-total'] },
+    { blanks: ['relative-slots', 'relative-order-total'] },
+  ],
+  75: [
+    { blanks: ['strict-order', 'strict-total'] },
+    {
+      blanks: ['equality-case', 'weak-total'],
+      results: [{
+        blankId: 'strict-total',
+        from: 1,
+        label: { ja: '(1) a＞b＞c＞d の個数', zh: '(1) a＞b＞c＞d 的个数' },
+        valueOnExpand: true,
+      }],
+    },
+  ],
+  76: [
+    { blanks: ['three-e-sets', 'three-e-orders'] },
+    { blanks: ['two-e-sets', 'two-e-orders'] },
+    { blanks: ['distinct-sets', 'distinct-orders'] },
+    {
+      blanks: ['all-letter-sets', 'all-letter-orders'],
+      results: [
+        { blankId: 'three-e-sets', through: 0, label: { ja: '(1) Eが3個の組合せ', zh: '(1) 含3个E的组合' }, valueOnExpand: true },
+        { blankId: 'two-e-sets', through: 0, label: { ja: '(2) Eが2個だけの組合せ', zh: '(2) 恰含2个E的组合' }, valueOnExpand: true },
+        { blankId: 'distinct-sets', through: 0, label: { ja: '(3) 異なる4文字の組合せ', zh: '(3) 4个互异字母的组合' }, valueOnExpand: true },
+        { blankId: 'three-e-orders', from: 1, through: 1, label: { ja: '(1) Eが3個の順列', zh: '(1) 含3个E的排列' }, valueOnExpand: true },
+        { blankId: 'two-e-orders', from: 1, through: 1, label: { ja: '(2) Eが2個だけの順列', zh: '(2) 恰含2个E的排列' }, valueOnExpand: true },
+        { blankId: 'distinct-orders', from: 1, through: 1, label: { ja: '(3) 異なる4文字の順列', zh: '(3) 4个互异字母的排列' }, valueOnExpand: true },
+      ],
+    },
+  ],
+  77: [
+    { blanks: ['oriented-necklaces', 'paired-necklaces', 'all-necklaces'] },
+    { blanks: ['red-gaps', 'gap-oriented', 'center-gap', 'gap-symmetric', 'gap-necklace-total'] },
+  ],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -400,7 +436,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9]|[2-6][0-9]|7[0-3])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|[2-6][0-9]|7[0-7])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 

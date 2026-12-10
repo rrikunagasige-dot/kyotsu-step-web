@@ -11,10 +11,10 @@ describe('built-in content coverage', () => {
     ...Array.from({ length: 7 }, (_, index) => 'math-practice-quadratic-review-a-' + (13 + index)),
     ...Array.from({ length: 6 }, (_, index) => 'math-practice-quadratic-review-b-' + (20 + index)),
   ]
-  const countingPracticeIds = Array.from({ length: 62 }, (_, index) => `math-a-counting-0${12 + index}`)
+  const countingPracticeIds = Array.from({ length: 66 }, (_, index) => `math-a-counting-0${12 + index}`)
 
   it('contains the reviewed Math I and Math A practice catalogs', () => {
-    expect(builtInQuestions.filter((question) => question.subject === 'math-1a')).toHaveLength(225)
+    expect(builtInQuestions.filter((question) => question.subject === 'math-1a')).toHaveLength(229)
     expect(builtInQuestions.filter((question) => question.subject === 'physics')).toHaveLength(3)
     expect(
       builtInQuestions

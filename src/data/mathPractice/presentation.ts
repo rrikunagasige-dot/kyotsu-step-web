@@ -4,10 +4,11 @@ import { quadraticExtremaTargets } from './quadraticExtrema'
 import { quadraticDeterminationTargets } from './quadraticDetermination'
 import { quadraticEquationTargets } from './quadraticEquations'
 import { quadraticIntersectionTargets } from './quadraticIntersections'
+import { quadraticInequalityTargets } from './quadraticInequalities'
 
 const quadraticTargets = {
   ...quadraticPracticeTargets, ...quadraticGraphTargets, ...quadraticExtremaTargets,
-  ...quadraticDeterminationTargets, ...quadraticEquationTargets, ...quadraticIntersectionTargets,
+  ...quadraticDeterminationTargets, ...quadraticEquationTargets, ...quadraticIntersectionTargets, ...quadraticInequalityTargets,
 }
 
 export function isQuadraticPracticeQuestion(questionId: string) {

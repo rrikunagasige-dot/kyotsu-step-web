@@ -13,6 +13,7 @@ export type MathPracticeTopicId =
   | 'quadratic-determination'
   | 'quadratic-equations'
   | 'quadratic-intersections'
+  | 'quadratic-inequalities'
 
 export type MathPracticeTopic = {
   id: MathPracticeTopicId
@@ -119,6 +120,11 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: 'グラフと共有点', zh: '图像与交点' },
       flow: { ja: '横軸との交点 → 接点 → 放物線と直線', zh: '与横轴的交点 → 切点 → 抛物线与直线' },
       range: [184, 196],
+    }, {
+      id: 'quadratic-inequalities',
+      label: { ja: 'グラフと2次不等式', zh: '图像与二次不等式' },
+      flow: { ja: '零点と符号 → 共通範囲 → 実数解と整数', zh: '零点与符号 → 公共范围 → 实数解与整数' },
+      range: [197, 216],
     }],
   },
   {
@@ -151,6 +157,7 @@ export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' 
   if (number >= 165 && number <= 173) return 'quadratic-determination'
   if (number >= 174 && number <= 183) return 'quadratic-equations'
   if (number >= 184 && number <= 196) return 'quadratic-intersections'
+  if (number >= 197 && number <= 216) return 'quadratic-inequalities'
   if (number >= 87 && number <= 97) return 'organize-sets'
   if (
     (number >= 98 && number <= 107) ||

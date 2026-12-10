@@ -10,6 +10,7 @@ export type MathPracticeSectionId =
   | 'quadratic-determination'
   | 'quadratic-equations'
   | 'quadratic-intersections'
+  | 'quadratic-inequalities'
 
 export type MathPracticeCatalogEntry = {
   problemNo: number

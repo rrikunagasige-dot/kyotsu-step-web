@@ -19,6 +19,7 @@ import { quadraticExtremaSource, quadraticExtremaSourceZh } from './quadraticExt
 import { quadraticDeterminationSource, quadraticDeterminationSourceZh } from './quadraticDetermination'
 import { quadraticEquationSource, quadraticEquationSourceZh } from './quadraticEquations'
 import { quadraticIntersectionSource, quadraticIntersectionSourceZh } from './quadraticIntersections'
+import { quadraticInequalitySource, quadraticInequalitySourceZh } from './quadraticInequalities'
 import type {
   MathPracticeSimulationItem,
   MathPracticeSourceBlock,
@@ -40,7 +41,8 @@ function sourceLabel(source: MathPracticeSourceQuestion, locale: Locale) {
       : source.problemNo <= 147 ? 38 : source.problemNo === 148 ? 39 : source.problemNo <= 155 ? 40
         : source.problemNo <= 158 ? 41 : source.problemNo <= 164 ? 42 : source.problemNo <= 170 ? 43
           : source.problemNo <= 173 ? 44 : source.problemNo <= 178 ? 45 : source.problemNo <= 183 ? 46
-            : source.problemNo <= 189 ? 47 : source.problemNo <= 192 ? 48 : 49
+            : source.problemNo <= 189 ? 47 : source.problemNo <= 192 ? 48 : source.problemNo <= 196 ? 49
+              : source.problemNo === 197 ? 50 : source.problemNo <= 206 ? 51 : 52
   return locale === 'ja'
     ? '改訂版 4STEP 数学Ⅰ＋A 第3章 p.' + page + ' 問題' + source.problemNo
     : '修订版 4STEP 数学Ⅰ＋A 第3章 第' + page + '页 题目' + source.problemNo
@@ -300,3 +302,5 @@ export const mathPracticeQuadraticEquationQuestions = buildMathPracticeQuestions
 export const mathPracticeQuadraticEquationQuestionsZh = buildMathPracticeQuestions(quadraticEquationSourceZh, 'zh')
 export const mathPracticeQuadraticIntersectionQuestions = buildMathPracticeQuestions(quadraticIntersectionSource, 'ja')
 export const mathPracticeQuadraticIntersectionQuestionsZh = buildMathPracticeQuestions(quadraticIntersectionSourceZh, 'zh')
+export const mathPracticeQuadraticInequalityQuestions = buildMathPracticeQuestions(quadraticInequalitySource, 'ja')
+export const mathPracticeQuadraticInequalityQuestionsZh = buildMathPracticeQuestions(quadraticInequalitySourceZh, 'zh')

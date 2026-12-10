@@ -5,6 +5,7 @@ import { extremaIntervals } from '../../data/mathPractice/quadraticExtrema'
 import { determinationFigures } from '../../data/mathPractice/quadraticDetermination'
 import { equationDiscriminantFigures } from '../../data/mathPractice/quadraticEquations'
 import { intersectionFigures } from '../../data/mathPractice/quadraticIntersections'
+import { QuadraticInequalityFigure } from './QuadraticInequalityFigure'
 import { useI18n } from '../../i18n/runtime'
 
 type Point = [number, number]
@@ -113,6 +114,9 @@ export function QuadraticPracticeFigure({ questionId, targetId, resolved }: {
   const has = (id: string) => resolved.has(targetId + '-' + id)
   const problemNumber = Number(questionId.split('-').at(-1))
   const parabola = quadraticGraphRows[problemNumber]?.[index]
+  if (problemNumber >= 197 && problemNumber <= 216) {
+    return <QuadraticInequalityFigure problem={problemNumber} part={index} resolved={has} />
+  }
 
   const isGivenIntersectionFigure = problemNumber === 191 || problemNumber === 192
   const intersection = intersectionFigures[problemNumber]?.[problemNumber === 191 ? 0 : index]

@@ -9,18 +9,26 @@ import {
   mathPracticeTaxonomy,
   mathPracticeTopicForQuestion,
 } from './mathPracticeTaxonomy'
-import { mathPracticePilotQuestions } from './mathPractice/adapter'
+import { mathPracticePilotQuestions, mathPracticeQuadraticQuestions } from './mathPractice/adapter'
 
 describe('math practice title architecture', () => {
-  it('keeps exactly the three approved learner-facing Math practice themes', () => {
+  it('keeps the existing themes and adds a separate quadratic topic', () => {
     expect(mathPracticeTaxonomy.map((domain) => domain.label.ja)).toEqual([
       '集合と命題',
+      '二次関数',
     ])
     expect(mathPracticeTaxonomy.flatMap((domain) => domain.topics.map((topic) => topic.label.ja))).toEqual([
       '集合を整理する',
       '条件から命題を読む',
       '命題を証明する',
+      '関数とグラフ',
     ])
+  })
+
+  it('opens the quadratic topic in source order and keeps it out of Common-Test practice', () => {
+    const ordered = mathPracticeQuestionsForTopic(mathPracticeQuadraticQuestions, 'quadratic-foundation')
+    expect(ordered.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([124, 125, 126, 127, 128])
+    expect(ordered.every((question) => mathCommonTestAreaForQuestion(question) === null)).toBe(true)
   })
 
   it('maps the reviewed problem-number ranges to those themes', () => {

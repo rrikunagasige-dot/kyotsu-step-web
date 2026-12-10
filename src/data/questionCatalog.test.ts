@@ -2,23 +2,26 @@ import { describe, expect, it } from 'vitest'
 import { builtInQuestions } from './questions'
 
 describe('built-in content coverage', () => {
-  it('contains the existing catalog plus reviewed Math 87-120 practice', () => {
-    expect(builtInQuestions.filter((question) => question.subject === 'math-1a')).toHaveLength(36)
+  const mathPracticeIds = [
+    ...Array.from({ length: 34 }, (_, index) => 87 + index),
+    124, 125, 126, 127, 128,
+  ].map((number) => 'math-practice-' + String(number).padStart(3, '0'))
+
+  it('contains the existing catalog plus reviewed Math 87-120 and 124-128 practice', () => {
+    expect(builtInQuestions.filter((question) => question.subject === 'math-1a')).toHaveLength(41)
     expect(builtInQuestions.filter((question) => question.subject === 'physics')).toHaveLength(3)
     expect(
       builtInQuestions
         .filter((question) => question.questionId.startsWith('math-practice-'))
         .map((question) => question.questionId),
-    ).toEqual(Array.from({ length: 34 }, (_, index) => `math-practice-${String(87 + index).padStart(3, '0')}`))
+    ).toEqual(mathPracticeIds)
   })
 
   it('covers common-test narrative, standard practice, images, tables and all three physics flow types', () => {
     const commonTestQuestions = builtInQuestions.filter((question) => question.learning.presentation === 'common-test')
     const standardQuestions = builtInQuestions.filter((question) => question.learning.presentation === 'standard')
     expect(commonTestQuestions.length).toBeGreaterThan(0)
-    expect(standardQuestions.map((question) => question.questionId)).toEqual(
-      Array.from({ length: 34 }, (_, index) => `math-practice-${String(87 + index).padStart(3, '0')}`),
-    )
+    expect(standardQuestions.map((question) => question.questionId)).toEqual(mathPracticeIds)
     expect(builtInQuestions.some((question) => question.assets.length > 0)).toBe(true)
     expect(builtInQuestions.some((question) => question.stem.some((block) => block.type === 'table'))).toBe(true)
     expect(builtInQuestions.some((question) => question.learning.solutionFlow.some((block) => block.type === 'content' && block.content.some((content) => content.type === 'text' && Boolean(content.speaker))))).toBe(true)

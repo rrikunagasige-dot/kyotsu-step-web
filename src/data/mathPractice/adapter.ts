@@ -10,6 +10,7 @@ import { mathPracticeProofsBatchCSource } from './proofsBatchC'
 import { mathPracticeProofsBatchCSourceZh } from './proofsBatchC.zh'
 import { mathPracticeFunctionsBatchDSource } from './functionsBatchD'
 import { mathPracticeFunctionsBatchDSourceZh } from './functionsBatchD.zh'
+import { quadraticPracticeSource, quadraticPracticeSourceZh } from './quadraticFoundation'
 import type {
   MathPracticeSimulationItem,
   MathPracticeSourceBlock,
@@ -18,6 +19,16 @@ import type {
 } from './source'
 
 type Locale = 'ja' | 'zh'
+
+function sourceLabel(source: MathPracticeSourceQuestion, locale: Locale) {
+  if (source.section !== 'quadratic-foundation') {
+    return locale === 'ja' ? '4STEP 問題' + source.problemNo : '4STEP 题目' + source.problemNo
+  }
+  const page = source.problemNo <= 125 ? 33 : 34
+  return locale === 'ja'
+    ? '改訂版 4STEP 数学Ⅰ＋A 第3章 p.' + page + ' 問題' + source.problemNo
+    : '修订版 4STEP 数学Ⅰ＋A 第3章 第' + page + '页 题目' + source.problemNo
+}
 
 function qid(problemNo: number) {
   return `math-practice-${String(problemNo).padStart(3, '0')}`
@@ -171,13 +182,15 @@ function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Que
     title: `${source.problemNo}｜${source.title}`,
     source: {
       type: 'reference',
-      label: locale === 'ja' ? `4STEP 問題${source.problemNo}` : `4STEP 题目${source.problemNo}`,
+      label: sourceLabel(source, locale),
       rightsNote: locale === 'ja'
         ? '原問題を基に、レビュー済みの「問題／考えながら解く」練習モードへ構造化'
         : '基于原题，结构化为已审核的“题目／边思考边解答”练习模式',
     },
     taxonomy: {
-      majorUnit: source.section === 'functions' ? 'functions' : 'sets-and-propositions',
+      majorUnit: source.section === 'functions' || source.section === 'quadratic-foundation'
+        ? 'functions'
+        : 'sets-and-propositions',
       minorUnit: source.section,
       knowledgeTags: source.knowledgeTags,
       skillTags: source.skillTags,
@@ -246,3 +259,5 @@ const mathPracticePublishedSourceZh = [
 
 export const mathPracticePilotQuestions = buildMathPracticeQuestions(mathPracticePublishedSource, 'ja')
 export const mathPracticePilotQuestionsZh = buildMathPracticeQuestions(mathPracticePublishedSourceZh, 'zh')
+export const mathPracticeQuadraticQuestions = buildMathPracticeQuestions(quadraticPracticeSource, 'ja')
+export const mathPracticeQuadraticQuestionsZh = buildMathPracticeQuestions(quadraticPracticeSourceZh, 'zh')

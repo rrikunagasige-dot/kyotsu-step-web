@@ -1,3 +1,5 @@
+import { quadraticPracticeTargets } from './quadraticFoundation'
+
 export type MathPracticeResult = {
   blankId: string
   label: { ja: string; zh: string }
@@ -1721,18 +1723,19 @@ function localBlankId(questionId: string, fullBlankId: string) {
 }
 
 export function mathPracticeTargetForBlank(questionId: string, fullBlankId: string | null | undefined) {
-  if (!fullBlankId) return targetsByQuestion[questionId]?.[0] ?? null
+  const targets = mathPracticeTargetsForQuestion(questionId)
+  if (!fullBlankId) return targets[0] ?? null
   const localId = localBlankId(questionId, fullBlankId)
-  return targetsByQuestion[questionId]?.find((target) => target.blankIds.includes(localId)) ?? null
+  return targets.find((target) => target.blankIds.includes(localId)) ?? null
 }
 
-export function mathPracticeTargetsForQuestion(questionId: string) {
-  return targetsByQuestion[questionId] ?? []
+export function mathPracticeTargetsForQuestion(questionId: string): readonly MathPracticeTarget[] {
+  return quadraticPracticeTargets[questionId] ?? targetsByQuestion[questionId] ?? []
 }
 
 
 export function mathPracticeTargetById(questionId: string, targetId: string) {
-  return targetsByQuestion[questionId]?.find((target) => target.id === targetId) ?? null
+  return mathPracticeTargetsForQuestion(questionId).find((target) => target.id === targetId) ?? null
 }
 
 export function mathPracticeDependencyTargets(questionId: string, targetId: string) {
@@ -1753,6 +1756,7 @@ export function mathPracticeExternalDependencies(questionId: string, targetId: s
 }
 
 export function mathPracticeUsesSubproblemCompression(questionId: string) {
+  if (quadraticPracticeTargets[questionId]) return true
   return [
     'math-practice-087',
     'math-practice-088',

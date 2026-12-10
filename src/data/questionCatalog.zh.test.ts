@@ -90,6 +90,11 @@ describe('independently authored Chinese question catalog', () => {
       '118｜什么是函数',
       '119｜函数值',
       '120｜由文字建立函数',
+      '124｜坐标与象限',
+      '125｜绘制直线与抛物线',
+      '126｜图像、值域与最值',
+      '127｜根据点确定直线',
+      '128｜根据值域求常数',
     ])  })
 
   it('selects the requested language without changing stable question IDs', () => {

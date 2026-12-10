@@ -1,6 +1,6 @@
 import { validateQuestionCatalog } from '../domain/questionSchema'
 import { chapter1PracticeQuestions } from './textbookPracticeQuestions'
-import { mathPracticePilotQuestions } from './mathPractice/adapter'
+import { mathPracticePilotQuestions, mathPracticeQuadraticQuestions } from './mathPractice/adapter'
 
 const text = (id: string, value: string) => ({ id, type: 'text' as const, text: value })
 const dialogue = (id: string, speaker: string, value: string) => ({ id, type: 'text' as const, text: value, speaker })
@@ -344,7 +344,9 @@ const rawQuestions = [
   },
 ]
 
-export const builtInQuestions = validateQuestionCatalog([...rawQuestions, ...chapter1PracticeQuestions, ...mathPracticePilotQuestions])
+export const builtInQuestions = validateQuestionCatalog([
+  ...rawQuestions, ...chapter1PracticeQuestions, ...mathPracticePilotQuestions, ...mathPracticeQuadraticQuestions,
+])
 
 export function getBuiltInQuestion(questionId: string) {
   return builtInQuestions.find((question) => question.questionId === questionId)

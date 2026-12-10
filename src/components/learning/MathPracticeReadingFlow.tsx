@@ -3,6 +3,8 @@ import { X } from 'lucide-react'
 import { InlineMath } from 'react-katex'
 import { MathPracticeContentRenderer, MathPracticeInlineText } from './MathPracticeRichText'
 import { MathPracticeFigure } from './MathPracticeFigure'
+import { QuadraticPracticeFigure } from './QuadraticPracticeFigure'
+import { quadraticPracticeTargets } from '../../data/mathPractice/quadraticFoundation'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { Question } from '../../domain/questionSchema'
@@ -36,6 +38,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
   const { language, text } = useI18n()
   const [openBlankId, setOpenBlankId] = useState<string | null>(null)
   const [expandedDependencyId, setExpandedDependencyId] = useState<string | null>(null)
+  const [review, setReview] = useState<{ sessionId: string; target: MathPracticeTarget } | null>(null)
   const interactive = useMemo(() => new Set(question.learning.variants[session.variant]), [question.learning.variants, session.variant])
 
   const firstUnresolvedIndex = question.learning.solutionFlow.findIndex((block) =>
@@ -51,7 +54,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
     ? question.learning.solutionFlow[firstUnresolvedIndex].blankId
     : null
   const targets = mathPracticeTargetsForQuestion(question.questionId)
-  const currentTarget = mathPracticeTargetForBlank(
+  const isQuadraticPractice = Boolean(quadraticPracticeTargets[question.questionId])
+  const reviewTarget = review?.sessionId === session.sessionId ? review.target : null
+  const currentTarget = reviewTarget ?? mathPracticeTargetForBlank(
     question.questionId,
     unresolvedBlankId ?? targets.at(-1)?.blankIds.at(-1),
   )
@@ -74,6 +79,10 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
     const block = question.learning.solutionFlow[index]
     if (!block) return null
     if (block.type === 'blank') return mathPracticeTargetForBlank(question.questionId, block.blankId)?.id ?? null
+    const previous = question.learning.solutionFlow[index - 1]
+    if (isQuadraticPractice && previous?.type === 'blank') {
+      return mathPracticeTargetForBlank(question.questionId, previous.blankId)?.id ?? null
+    }
 
     for (let cursor = index + 1; cursor < question.learning.solutionFlow.length; cursor += 1) {
       const next = question.learning.solutionFlow[cursor]
@@ -95,7 +104,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
   const renderedEntries = usesSubproblemCompression && currentTarget
     ? flowEntries.filter(({ index }) =>
         targetIdForFlowIndex(index) === currentTarget.id &&
-        (firstUnresolvedIndex === -1 || index <= firstUnresolvedIndex),
+        index <= visibleThrough,
       )
     : flowEntries.filter(({ index }) => index <= visibleThrough)
 
@@ -232,6 +241,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
       )}
 
       {figureId && <MathPracticeFigure figureId={figureId} />}
+      {isQuadraticPractice && currentTarget && (
+        <QuadraticPracticeFigure questionId={question.questionId} targetId={currentTarget.id} resolved={resolvedLocalBlankIds} />
+      )}
 
       <article className="math-practice-reading-flow" data-testid="math-practice-reading-flow">
       {renderedEntries.map(({ block }) => {
@@ -313,6 +325,11 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
                       data-testid={`option-${option.id}`}
                       className="reading-choice-option"
                       onClick={() => {
+                        const mayReview = isQuadraticPractice && currentTarget
+                          && currentTarget !== targets.at(-1)
+                          && block.blankId === fullBlankId(currentTarget.blankIds.at(-1) ?? '')
+                          && blank.correctOptionIds.includes(option.id)
+                        if (mayReview) setReview({ sessionId: session.sessionId, target: currentTarget })
                         onSelect(block.blankId, option.id)
                         setOpenBlankId(null)
                       }}
@@ -328,6 +345,11 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
         )
       })}
       </article>
+      {reviewTarget && (
+        <button type="button" className="primary-button" data-testid="quadratic-next-subproblem" onClick={() => setReview(null)}>
+          {text('次の小問へ', '进入下一小题')}
+        </button>
+      )}
     </>
   )
 }

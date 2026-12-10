@@ -5,6 +5,7 @@ export type MathPracticeTopicId =
   | 'organize-sets'
   | 'read-propositions'
   | 'prove-propositions'
+  | 'quadratic-foundation'
 
 export type MathPracticeTopic = {
   id: MathPracticeTopicId
@@ -14,7 +15,7 @@ export type MathPracticeTopic = {
 }
 
 export type MathPracticeDomain = {
-  id: 'sets-and-propositions'
+  id: 'sets-and-propositions' | 'quadratic'
   label: { ja: string; zh: string }
   topics: readonly MathPracticeTopic[]
 }
@@ -75,6 +76,16 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       },
     ],
   },
+  {
+    id: 'quadratic',
+    label: { ja: '二次関数', zh: '二次函数' },
+    topics: [{
+      id: 'quadratic-foundation',
+      label: { ja: '関数とグラフ', zh: '函数与图像' },
+      flow: { ja: '座標 → グラフと値域 → 直線の式', zh: '坐标 → 图像和值域 → 直线方程' },
+      range: [124, 128],
+    }],
+  },
 ] as const
 
 function problemNumber(questionId: string) {
@@ -87,6 +98,7 @@ export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' 
   const number = problemNumber(question.questionId)
   if (number === null) return null
 
+  if (number >= 124 && number <= 128) return 'quadratic-foundation'
   if (number >= 87 && number <= 97) return 'organize-sets'
   if (
     (number >= 98 && number <= 107) ||

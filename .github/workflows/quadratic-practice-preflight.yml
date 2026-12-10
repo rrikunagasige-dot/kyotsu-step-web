@@ -1,0 +1,43 @@
+name: Quadratic practice P-001 candidate
+
+on:
+  push:
+    branches: [work/math-practice-quadratic-p001]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Verify the Japanese and Chinese catalogs
+        run: pnpm exec vitest run src/data/mathPractice src/data/mathPracticeTaxonomy.test.ts src/data/questionCatalog.test.ts src/data/questionCatalog.zh.test.ts
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify all five questions and the existing practice flow
+        run: pnpm exec playwright test e2e/math-practice-quadratic-foundation.spec.ts e2e/math-practice-pilot.spec.ts --grep 'quadratic practice|Japanese and Chinese|first problem directly|118|119|120' --project=desktop-chromium --workers=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadratic-practice-p001-browser-report
+          path: playwright-report/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadratic-practice-p001-release-payload
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error

@@ -1,0 +1,43 @@
+name: Counting practice P-001-R2 release verification
+
+on:
+  push:
+    branches: [work/math-a-counting-release-ci]
+    paths: [.github/workflows/counting-practice-preflight.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web'
+    runs-on: ubuntu-24.04
+    env:
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_COUNTING_PRACTICE: 'true'
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 10a68f20d180a0ecd904496e29e03a186649e1cf
+          persist-credentials: false
+      - name: Confirm source tree
+        run: test "$(git rev-parse 'HEAD^{tree}')" = 'af4d63865149629306d5fd11f59fb9ea0ceabed5'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Verify the practice catalogs and textbook regressions
+        run: pnpm exec vitest run src/data/mathPractice src/data/mathPracticeTaxonomy.test.ts src/domain/questionSchema.test.ts src/data/questionCatalog.test.ts src/data/questionCatalog.zh.test.ts src/data/textbookUnits.test.ts
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify counting and published quadratic practice
+        run: pnpm exec playwright test e2e/math-practice-counting.spec.ts e2e/math-practice-quadratic-foundation.spec.ts --project=desktop-chromium --workers=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: counting-practice-p001-r2-release-payload
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error

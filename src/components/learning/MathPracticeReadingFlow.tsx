@@ -13,6 +13,7 @@ import { CountingPermutationsStepBFigure } from './CountingPermutationsStepBFigu
 import { CountingCircularRepeatedFigure } from './CountingCircularRepeatedFigure'
 import { CountingCircularSolidsFigure } from './CountingCircularSolidsFigure'
 import { CountingRepeatedAssignmentsFigure } from './CountingRepeatedAssignmentsFigure'
+import { CountingCombinationsFigure } from './CountingCombinationsFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { ContentBlock, Question } from '../../domain/questionSchema'
@@ -55,6 +56,7 @@ const countingFigures = [
   [53, CountingCircularRepeatedFigure],
   [59, CountingCircularSolidsFigure],
   [63, CountingRepeatedAssignmentsFigure],
+  [69, CountingCombinationsFigure],
 ] as const
 
 export function MathPracticeReadingFlow({ question, session, onSelect, onAdvanceSubproblem }: {
@@ -306,9 +308,11 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                   >
                     {result.label[language]}
                   </button>
-                  <span className="math-practice-dependency-result">
-                    {result.value ?? <MathPracticeContentRenderer blocks={correctContent(question, result.blankId)} assets={question.assets} />}
-                  </span>
+                  {!result.valueOnExpand && (
+                    <span className="math-practice-dependency-result">
+                      {result.value ?? <MathPracticeContentRenderer blocks={correctContent(question, result.blankId)} assets={question.assets} />}
+                    </span>
+                  )}
                 </div>
                 {expanded && (
                   <div className="math-practice-dependency-detail" data-testid={`counting-detail-${result.id}`}>
@@ -419,6 +423,12 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         const hintBlocks = selectedWrongOption?.wrongReason?.length
           ? selectedWrongOption.wrongReason
           : counting ? [] : blank.explanation
+        let choiceGroupLabel = blank.prompt
+        if (block.blankId === 'math-a-counting-036-permutation-meaning') {
+          choiceGroupLabel = text('左の添字5、P、右の添字3', '左下标5，P，右下标3')
+        } else if (block.blankId === 'math-a-counting-064-choose-symbolic') {
+          choiceGroupLabel = text('左の添字n＋1、C、右の添字n−1', '左下标n＋1、C、右下标n−1')
+        }
 
         return (
           <div className="math-practice-reading-block" key={block.id}>
@@ -451,8 +461,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                 <div
                   className="reading-choice-options"
                   role="group"
-                  aria-label={block.blankId === 'math-a-counting-036-permutation-meaning'
-                    ? text('左の添字5、P、右の添字3', '左下标5，P，右下标3') : blank.prompt}
+                  aria-label={choiceGroupLabel}
                 >
                   {blank.options.map((option, index) => (
                     <button

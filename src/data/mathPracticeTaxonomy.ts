@@ -13,6 +13,7 @@ export type MathPracticeTopicId =
   | 'counting-sum-product'
   | 'counting-permutations'
   | 'counting-circular-repeated'
+  | 'counting-combinations'
   | 'quadratic-graphs'
   | 'quadratic-extrema'
   | 'quadratic-determination'
@@ -185,6 +186,11 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '円順列・重複順列', zh: '圆排列与可重复排列' },
       flow: { ja: '回転で重なる並び → 重複を許す選択', zh: '旋转后重合的排列 → 允许重复的选择' },
       range: [47, 63],
+    }, {
+      id: 'counting-combinations',
+      label: { ja: '組合せと同じものを含む順列', zh: '组合与含相同元素的排列' },
+      flow: { ja: '選び方を決める → 同じ並びをまとめる', zh: '确定选取方式 → 合并相同排列' },
+      range: [64, 69],
     }],
   },
 ] as const

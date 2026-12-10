@@ -13,6 +13,7 @@ type Result = {
   referenceId?: string
   value?: string
   detail?: Label
+  valueOnExpand?: boolean
 }
 type Subproblem = {
   blanks: readonly string[]
@@ -292,6 +293,43 @@ const problems: Record<number, readonly Subproblem[]> = {
       results: [{ blankId: 'three-rooms-total', from: 1, label: { ja: '空の組を含む全配置', zh: '允许空组的全部分配' } }],
     },
   ],
+  64: [
+    { blanks: ['order-equivalence', 'choose-six-three'] },
+    { blanks: ['choose-all-seven'] },
+    { blanks: ['choose-one-seven'] },
+    { blanks: ['choose-zero-five'] },
+    { blanks: ['choose-complement', 'choose-large-value'] },
+    { blanks: ['choose-symbolic'] },
+  ],
+  65: [
+    { blanks: ['postcards-total'] },
+    { blanks: ['heads-positions', 'heads-total'] },
+  ],
+  66: [
+    { blanks: ['heptagon-triangles'] },
+    { blanks: ['heptagon-quadrilaterals'] },
+    { blanks: ['diagonal-omit', 'diagonal-total'] },
+  ],
+  67: [{ blanks: ['parallel-selection', 'parallelogram-total'] }],
+  68: [
+    { blanks: ['letters-identical', 'multiset-seven-total'] },
+    { blanks: ['kumamoto-total'] },
+  ],
+  69: [
+    { blanks: ['all-four-total'] },
+    { blanks: ['two-of-each-total'] },
+    {
+      blanks: ['at-least-one-complement', 'at-least-one-total'],
+      results: [{
+        blankId: 'all-four-total',
+        from: 1,
+        label: { ja: '(1) 全体の選び方', zh: '(1) 全部选法' },
+        valueOnExpand: true,
+      }],
+    },
+    { blanks: ['both-fixed-count', 'both-fixed-total'] },
+    { blanks: ['one-in-one-out', 'one-in-one-out-total'] },
+  ],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -299,7 +337,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9]|[2-5][0-9]|6[0-3])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|[2-6][0-9])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 

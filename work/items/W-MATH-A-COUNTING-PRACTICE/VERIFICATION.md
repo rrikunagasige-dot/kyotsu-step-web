@@ -102,3 +102,11 @@
 - 公開コミット `3a3abf0b1c83e583a91747068e41fb06d8e4c0dc`、配信index SHA-256 `6bd451c68340ec1044a8533192221a86a0a84adc31879e36ced3a2f7c2111761`、配信マニフェストSHA-256 `81301db2130165d4954909126a118ce0cc46e79fad4b364568c89b74781ac264`。先行配信 `395b923a3b486dbcc017dd383725b0824d551224` と既存の配信記録、保存キー `kyotsu-step-gate3-math-20261023` を照合。 [Pages配信 48627387547](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48627387547)
 - 本番Chromium 50件が合格。320・390・430・1440pxで全28判断、64(6)の中立な添字の読み上げ、65(2)の配置例、66の対角線、69(3)の参照開閉、誤答と正答の復元、旧教材を検査。 [組合せ64〜69番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=ab7ae03#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-combinations)
 - 15〜69番の本人操作・受入は本人の回答待ち。
+
+## P-012の実装・本番確認
+
+- 対象は70〜73番の4問・15小問・27判断。固定案SHA-256 `957728cf19f7a6e29920ae5f66f18009b00565d5488c6d8f5500bff54266a1b4` と日中の教材・採点・誤答ヒントを照合。旧17セッションと日中カタログの一致、5件の参照、71(2)/(3)で同じ出典を使っても開閉状態を持ち越さないことを独立検査した。
+- 配信ソース `fefa6312e27416a414cfbc016c2b6daed24aa240`、tree `d7a3bfaacf25818c4512cadbfa74d6d428aa4503`。型・ビルド・ESLint、単体／回帰99件、確認版Chromium 54件が合格。中国語390pxの0・6・10カード、69→70、69→一覧、既存63番を検査。成果物 16447476419 のSHA-256 `7d23aa7a08fdf8c37a0456f7be0aea6031e8482fa654335c8f53136afa000499`。 [候補CI 48629067132](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48629067132)
+- 公開コミット `708dedf75779d5abfee61ac484d0b67d19399a25`、配信index SHA-256 `e4058e43000370fa2746237c9e9c58a9775861726fc892695df71dfbcdb5ddb5`、配信マニフェストSHA-256 `ce63cc78475e7ea86a0fbf9f142f801d0b79904869c6a421cfa91afdcfd3c0ef`。先行配信 `ab7ae03b0faf69e69d67bb2f26bae5c2064d1a48` と既存の配信記録、保存キー `kyotsu-step-gate3-math-20261023` を照合。 [Pages配信 48630651799](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48630651799)
+- 本番Chromium 54件が合格。4画面幅で全27判断、70の候補頂点と全8例、71の参照分離、72の構成員対応、73の座標と(4)だけで通行不可となる区間・読み上げ、誤答・正答の復元、旧教材を検査。 [組合せ64〜73番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=fefa631#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-combinations)
+- 15〜73番の本人操作・受入は本人の回答待ち。

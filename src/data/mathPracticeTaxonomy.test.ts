@@ -63,7 +63,9 @@ describe('math practice title architecture', () => {
     const research = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-research')
     expect(research.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([20, 21])
     const sumProduct = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-sum-product')
-    expect(sumProduct.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([22, 23, 24, 25, 26, 27])
+    expect(sumProduct.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual(
+      Array.from({ length: 14 }, (_, index) => 22 + index),
+    )
     expect([...questions, ...research, ...sumProduct]).toHaveLength(mathPracticeCountingQuestions.length)
     expect([...questions, ...research, ...sumProduct].every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)
   })

@@ -156,6 +156,36 @@ const problems: Record<number, readonly Subproblem[]> = {
     { blanks: ['book-pairs'] },
     { blanks: ['expand-selection', 'expand-terms'] },
   ],
+  28: [
+    { blanks: ['exponent-zero', 'count-one', 'sum-one'] },
+    { blanks: ['factor-two', 'count-two', 'sum-two'] },
+    { blanks: ['factor-three', 'count-three', 'sum-three'] },
+  ],
+  29: [{ blanks: ['odd-complement', 'even-product'] }],
+  30: [
+    { blanks: ['distinct-rolls'] },
+    {
+      blanks: ['repeat-complement', 'repeated-rolls'],
+      results: [{ blankId: 'distinct-rolls', from: 1, label: { ja: '全て異なる出方', zh: '点数各不相同的情况' } }],
+    },
+    { blanks: ['product-complement', 'product-three'] },
+    { blanks: ['odd-sum-patterns', 'odd-sum-total'] },
+  ],
+  31: [
+    { blanks: ['next-edges', 'rolling-paths'] },
+    {
+      blanks: ['position-unit', 'position-total'],
+      results: [{ blankId: 'rolling-paths', from: 1, label: { ja: '転がし方の数', zh: '滚动路线数' } }],
+    },
+  ],
+  32: [{ blanks: ['fruit-complement', 'fruit-total'] }],
+  33: [{ blanks: ['loop-junction', 'loop-order', 'loop-total'] }],
+  34: [
+    { blanks: ['amount-unit', 'amount-one'] },
+    { blanks: ['fifty-exchange', 'amount-two'] },
+    { blanks: ['overlap-example', 'amount-three'] },
+  ],
+  35: [{ blanks: ['coin-equation', 'hundred-choices', 'payment-combinations'] }],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -163,7 +193,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9]|2[0-7])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|2[0-9]|3[0-5])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 

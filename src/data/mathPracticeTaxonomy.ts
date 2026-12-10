@@ -172,7 +172,7 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       id: 'counting-sum-product',
       label: { ja: '数え上げと和・積の法則', zh: '列举与加法、乘法原理' },
       flow: { ja: '列挙 → 場合に分ける → 順に選ぶ', zh: '列举 → 分类 → 逐步选择' },
-      range: [22, 27],
+      range: [22, 35],
     }],
   },
 ] as const

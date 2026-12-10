@@ -13,6 +13,7 @@ const problems = [
 ] as const
 
 const theme = '/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-sum-product'
+const stepB = process.env.VITE_COUNTING_SUM_PRODUCT_STEP_B !== 'false'
 const originalWords = [
   'aaa', 'aab', 'aac', 'aba', 'abb', 'abc', 'aca', 'acb', 'baa', 'bab',
   'bac', 'bba', 'bbc', 'bca', 'bcb', 'caa', 'cab', 'cba', 'cbb',
@@ -47,7 +48,7 @@ for (const width of [320, 390, 430, 1440]) {
     const highlighted = figure.locator('[data-highlighted="true"]')
     await expect(page.getByRole('heading', { name: /^22｜/ })).toBeVisible()
     const firstSession = page.url()
-    await expect(page.getByTestId('math-topic-question-nav').locator('button')).toHaveCount(6)
+    await expect(page.getByTestId('math-topic-question-nav').locator('button')).toHaveCount(stepB ? 14 : 6)
     if (width === 390) {
       await openQuestion(page, 27)
       await openQuestion(page, 22)
@@ -136,14 +137,20 @@ for (const width of [320, 390, 430, 1440]) {
       await expect(page.getByTestId('math-practice-complete')).toBeVisible()
       if (number < 27) await page.getByTestId('math-practice-next-question').click()
     }
-    await page.getByTestId('math-practice-back-to-themes').click()
+    if (stepB) {
+      await page.getByTestId('math-practice-next-question').click()
+      await expect(page.getByRole('heading', { name: /^28｜/ })).toBeVisible()
+      await gotoReady(page, appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic'))
+    } else {
+      await page.getByTestId('math-practice-back-to-themes').click()
+    }
     await expect(page.getByTestId('math-topic-counting-foundation')).toContainText('8')
     if (process.env.VITE_COUNTING_RESEARCH !== 'false') {
       await expect(page.getByTestId('math-topic-counting-research')).toContainText('2')
     } else {
       await expect(page.getByTestId('math-topic-counting-research')).toHaveCount(0)
     }
-    await expect(page.getByTestId('math-topic-counting-sum-product')).toContainText('6')
+    await expect(page.getByTestId('math-topic-counting-sum-product')).toContainText(stepB ? '14' : '6')
     await page.getByTestId('math-topic-counting-sum-product').click()
     await expect(page.getByRole('heading', { name: /^22｜/ })).toBeVisible()
     await expect(figure.locator('[data-word]')).toHaveCount(0)

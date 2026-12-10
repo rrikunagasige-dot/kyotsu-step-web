@@ -7,6 +7,7 @@ import { QuadraticPracticeFigure } from './QuadraticPracticeFigure'
 import { CountingPracticeFigure } from './CountingPracticeFigure'
 import { CountingResearchFigure } from './CountingResearchFigure'
 import { CountingSumProductFigure } from './CountingSumProductFigure'
+import { CountingSumProductStepBFigure } from './CountingSumProductStepBFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { Question } from '../../domain/questionSchema'
@@ -47,6 +48,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   const [review, setReview] = useState<{ sessionId: string; target: MathPracticeTarget } | null>(null)
   const interactive = useMemo(() => new Set(question.learning.variants[session.variant]), [question.learning.variants, session.variant])
   const counting = countingPracticeProgress(session)
+  const SumProductFigure = (counting?.problemNo ?? 0) < 28 ? CountingSumProductFigure : CountingSumProductStepBFigure
 
   const firstUnresolvedIndex = question.learning.solutionFlow.findIndex((block) =>
     block.type === 'blank' &&
@@ -324,7 +326,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
       )}
 
       {counting && counting.problemNo >= 22 && (
-        <CountingSumProductFigure
+        <SumProductFigure
           problemNo={counting.problemNo}
           subproblemIndex={counting.index}
           resolved={(blankId) => resolvedLocalBlankIds.has(blankId)}

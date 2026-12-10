@@ -4,6 +4,7 @@ import { piecewiseRows, quadraticGraphRows } from '../../data/mathPractice/quadr
 import { extremaIntervals } from '../../data/mathPractice/quadraticExtrema'
 import { determinationFigures } from '../../data/mathPractice/quadraticDetermination'
 import { equationDiscriminantFigures } from '../../data/mathPractice/quadraticEquations'
+import { intersectionFigures } from '../../data/mathPractice/quadraticIntersections'
 import { useI18n } from '../../i18n/runtime'
 
 type Point = [number, number]
@@ -112,6 +113,28 @@ export function QuadraticPracticeFigure({ questionId, targetId, resolved }: {
   const has = (id: string) => resolved.has(targetId + '-' + id)
   const problemNumber = Number(questionId.split('-').at(-1))
   const parabola = quadraticGraphRows[problemNumber]?.[index]
+
+  const isGivenIntersectionFigure = problemNumber === 191 || problemNumber === 192
+  const intersection = intersectionFigures[problemNumber]?.[problemNumber === 191 ? 0 : index]
+  if (intersection && (isGivenIntersectionFigure || has('result'))) {
+    const [first] = intersection.curves
+    const [a,b] = first
+    const axis = -b/(2*a)
+    const coords = intersection.points.map(([x]) => x)
+    const left = Math.min(axis,...coords,0)-0.65
+    const right = Math.max(axis,...coords,problemNumber === 191 ? 3.3 : 0)+0.85
+    const curves = intersection.curves.map(([a,b,c]) => ({start:left,end:right,value:(x: number)=>a*x*x+b*x+c}))
+    const ys = curves.flatMap(line => [line.value(left),line.value(axis),line.value(right)])
+    const title = problemNumber === 191 ? text('放物線と横軸の位置関係', '抛物线与横轴的位置关系') : text('放物線と共有点', '抛物线与交点')
+    return <Plot title={title} extent={[left,right,Math.min(...ys,0)-0.7,Math.max(...ys,0)+0.7]}>{point => <>
+      {curves.map((curve,i)=><polyline key={i} points={sampleCurve(curve,point)} strokeDasharray={i ? '7 3' : undefined} data-testid="quadratic-intersection-curve" />)}
+      {problemNumber === 191 && <>
+        <line x1={point(1,0)[0]} x2={point(1,0)[0]} y1={point(1,0)[1]-4} y2={point(1,0)[1]+4} stroke="currentColor" />
+        <text x={point(1,0)[0]+4} y={point(1,0)[1]+15} fill="currentColor" stroke="none" fontSize="12">1</text>
+      </>}
+      {intersection.points.map(([x,y],i)=><Marker key={x} at={point(x,y)} label={intersection.labels?.[i] ?? coordinateLabel(x,y)} />)}
+    </>}</Plot>
+  }
 
   if (problemNumber === 179 && has('result')) {
     const [a,b,c] = equationDiscriminantFigures[index]

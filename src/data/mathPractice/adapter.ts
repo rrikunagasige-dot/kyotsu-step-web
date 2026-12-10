@@ -18,6 +18,7 @@ import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
 import { quadraticExtremaSource, quadraticExtremaSourceZh } from './quadraticExtrema'
 import { quadraticDeterminationSource, quadraticDeterminationSourceZh } from './quadraticDetermination'
 import { quadraticEquationSource, quadraticEquationSourceZh } from './quadraticEquations'
+import { quadraticIntersectionSource, quadraticIntersectionSourceZh } from './quadraticIntersections'
 import type {
   MathPracticeSimulationItem,
   MathPracticeSourceBlock,
@@ -38,7 +39,8 @@ function sourceLabel(source: MathPracticeSourceQuestion, locale: Locale) {
     : source.problemNo <= 131 ? 35 : source.problemNo <= 140 ? 36 : source.problemNo <= 143 ? 37
       : source.problemNo <= 147 ? 38 : source.problemNo === 148 ? 39 : source.problemNo <= 155 ? 40
         : source.problemNo <= 158 ? 41 : source.problemNo <= 164 ? 42 : source.problemNo <= 170 ? 43
-          : source.problemNo <= 173 ? 44 : source.problemNo <= 178 ? 45 : 46
+          : source.problemNo <= 173 ? 44 : source.problemNo <= 178 ? 45 : source.problemNo <= 183 ? 46
+            : source.problemNo <= 189 ? 47 : source.problemNo <= 192 ? 48 : 49
   return locale === 'ja'
     ? '改訂版 4STEP 数学Ⅰ＋A 第3章 p.' + page + ' 問題' + source.problemNo
     : '修订版 4STEP 数学Ⅰ＋A 第3章 第' + page + '页 题目' + source.problemNo
@@ -296,3 +298,5 @@ export const mathPracticeQuadraticDeterminationQuestions = buildMathPracticeQues
 export const mathPracticeQuadraticDeterminationQuestionsZh = buildMathPracticeQuestions(quadraticDeterminationSourceZh, 'zh')
 export const mathPracticeQuadraticEquationQuestions = buildMathPracticeQuestions(quadraticEquationSource, 'ja')
 export const mathPracticeQuadraticEquationQuestionsZh = buildMathPracticeQuestions(quadraticEquationSourceZh, 'zh')
+export const mathPracticeQuadraticIntersectionQuestions = buildMathPracticeQuestions(quadraticIntersectionSource, 'ja')
+export const mathPracticeQuadraticIntersectionQuestionsZh = buildMathPracticeQuestions(quadraticIntersectionSourceZh, 'zh')

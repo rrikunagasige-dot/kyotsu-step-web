@@ -9,6 +9,7 @@ export type MathPracticeSectionId =
   | 'quadratic-extrema'
   | 'quadratic-determination'
   | 'quadratic-equations'
+  | 'quadratic-intersections'
 
 export type MathPracticeCatalogEntry = {
   problemNo: number

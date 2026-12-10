@@ -3,10 +3,11 @@ import { quadraticGraphTargets } from './quadraticGraphs'
 import { quadraticExtremaTargets } from './quadraticExtrema'
 import { quadraticDeterminationTargets } from './quadraticDetermination'
 import { quadraticEquationTargets } from './quadraticEquations'
+import { quadraticIntersectionTargets } from './quadraticIntersections'
 
 const quadraticTargets = {
   ...quadraticPracticeTargets, ...quadraticGraphTargets, ...quadraticExtremaTargets,
-  ...quadraticDeterminationTargets, ...quadraticEquationTargets,
+  ...quadraticDeterminationTargets, ...quadraticEquationTargets, ...quadraticIntersectionTargets,
 }
 
 export function isQuadraticPracticeQuestion(questionId: string) {

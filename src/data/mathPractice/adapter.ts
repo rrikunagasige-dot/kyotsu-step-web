@@ -13,6 +13,7 @@ import { mathPracticeFunctionsBatchDSourceZh } from './functionsBatchD.zh'
 import { quadraticPracticeSource, quadraticPracticeSourceZh } from './quadraticFoundation'
 import { mathPracticeCountingFoundationSource, mathPracticeCountingFoundationSourceZh } from './countingFoundation'
 import { countingPracticeQuestionId } from './countingPracticePresentation'
+import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
 import type {
   MathPracticeSimulationItem,
   MathPracticeSourceBlock,
@@ -26,10 +27,11 @@ function sourceLabel(source: MathPracticeSourceQuestion, locale: Locale) {
   if (source.section === 'counting-foundation') {
     return locale === 'ja' ? `4STEP 数学A 問題${source.problemNo}` : `4STEP 数学A 题目${source.problemNo}`
   }
-  if (source.section !== 'quadratic-foundation') {
+  if (source.section !== 'quadratic-foundation' && source.section !== 'quadratic-graphs') {
     return locale === 'ja' ? '4STEP 問題' + source.problemNo : '4STEP 题目' + source.problemNo
   }
-  const page = source.problemNo <= 125 ? 33 : 34
+  const page = source.problemNo <= 125 ? 33 : source.problemNo <= 128 ? 34
+    : source.problemNo <= 131 ? 35 : source.problemNo <= 140 ? 36 : 37
   return locale === 'ja'
     ? '改訂版 4STEP 数学Ⅰ＋A 第3章 p.' + page + ' 問題' + source.problemNo
     : '修订版 4STEP 数学Ⅰ＋A 第3章 第' + page + '页 题目' + source.problemNo
@@ -197,7 +199,7 @@ function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Que
     taxonomy: {
       majorUnit: isCounting
         ? 'counting'
-        : source.section === 'functions' || source.section === 'quadratic-foundation'
+        : source.section === 'functions' || source.section === 'quadratic-foundation' || source.section === 'quadratic-graphs'
           ? 'functions'
           : 'sets-and-propositions',
       minorUnit: source.section,
@@ -274,3 +276,5 @@ export const mathPracticeQuadraticQuestionsZh = buildMathPracticeQuestions(quadr
 const countingEnabled = import.meta.env?.DEV || import.meta.env?.VITE_COUNTING_PRACTICE === 'true'
 export const mathPracticeCountingQuestions = countingEnabled ? buildMathPracticeQuestions(mathPracticeCountingFoundationSource, 'ja') : []
 export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracticeQuestions(mathPracticeCountingFoundationSourceZh, 'zh') : []
+export const mathPracticeQuadraticGraphQuestions = buildMathPracticeQuestions(quadraticGraphSource, 'ja')
+export const mathPracticeQuadraticGraphQuestionsZh = buildMathPracticeQuestions(quadraticGraphSourceZh, 'zh')

@@ -5,6 +5,7 @@ export type MathPracticeSectionId =
   | 'functions'
   | 'quadratic-foundation'
   | 'counting-foundation'
+  | 'quadratic-graphs'
 
 export type MathPracticeCatalogEntry = {
   problemNo: number

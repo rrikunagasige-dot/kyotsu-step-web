@@ -4,7 +4,6 @@ import { InlineMath } from 'react-katex'
 import { MathPracticeContentRenderer, MathPracticeInlineText } from './MathPracticeRichText'
 import { MathPracticeFigure } from './MathPracticeFigure'
 import { QuadraticPracticeFigure } from './QuadraticPracticeFigure'
-import { quadraticPracticeTargets } from '../../data/mathPractice/quadraticFoundation'
 import { CountingPracticeFigure } from './CountingPracticeFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
@@ -14,6 +13,7 @@ import { mathPracticeFigureState } from '../../data/mathPractice/figures'
 import { countingPracticeProblemNumber, countingPracticeProgress } from '../../data/mathPractice/countingPracticePresentation'
 import { RaisedButton } from '../ui/Primitives'
 import {
+  isQuadraticPracticeQuestion,
   mathPracticeDependencyTargets,
   mathPracticeExternalDependencies,
   mathPracticeResultItems,
@@ -60,7 +60,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     ? question.learning.solutionFlow[firstUnresolvedIndex].blankId
     : null
   const targets = mathPracticeTargetsForQuestion(question.questionId)
-  const isQuadraticPractice = Boolean(quadraticPracticeTargets[question.questionId])
+  const isQuadraticPractice = isQuadraticPracticeQuestion(question.questionId)
   const reviewTarget = review?.sessionId === session.sessionId ? review.target : null
   const currentTarget = reviewTarget ?? mathPracticeTargetForBlank(
     question.questionId,

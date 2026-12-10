@@ -1,15 +1,4 @@
-import type { MathPracticeSourceBlank, MathPracticeSourceQuestion } from './source'
-
-type Copy = [ja: string, zh: string]
-type Choice = [label: Copy, hint?: Copy]
-type Decision = { id: string; prompt: Copy; choices: Choice[]; answer: number; explanation: Copy }
-type Part = { stem: Copy; decisions: Decision[] }
-
-const both = (text: string): Copy => [text, text]
-const math = (value: string): Copy => both('$' + value + '$')
-const option = (label: Copy, hint?: Copy): Choice => [label, hint]
-const decision = (id: string, prompt: Copy, answer: number, explanation: Copy, ...choices: Choice[]): Decision =>
-  ({ id, prompt, answer, explanation, choices })
+import { both, math, option, decision, createPracticeQuestion, practiceTargets, type Copy, type Part } from './quadraticAuthoring'
 
 const quadrants: Copy[] = [['第1象限', '第一象限'], ['第2象限', '第二象限'], ['第3象限', '第三象限'], ['第4象限', '第四象限']]
 const coordinates = ['(5,2)', '(-3,-5)', '(-4,6)', '(8,-3)']
@@ -221,55 +210,7 @@ const questions: { number: number; title: Copy; prompt: Copy; parts: Part[] }[] 
   { number: 128, title: ['値域から定数を求める', '根据值域求常数'], prompt: ['定義域と値域をもとに $a,b$ を求めよう。', '根据定义域和值域求 $a,b$。'], parts: inverseParts },
 ]
 
-export const quadraticPracticeTargets = Object.fromEntries(questions.map(({ number, parts }) => [
-  'math-practice-' + number,
-  parts.map((part, i) => ({
-    id: 'p' + (i + 1),
-    kicker: { ja: '小問 ' + (i + 1), zh: '小题 ' + (i + 1) },
-    label: { ja: part.stem[0], zh: part.stem[1] },
-    blankIds: part.decisions.map((entry) => 'p' + (i + 1) + '-' + entry.id),
-  })),
-]))
-
-function createQuestion(entry: typeof questions[number], locale: 0 | 1): MathPracticeSourceQuestion {
-  const problem: MathPracticeSourceQuestion['problem'] = [
-    { type: 'text', text: entry.prompt[locale] },
-    ...entry.parts.map((part, index) => ({ type: 'text' as const, text: '(' + (index + 1) + ') ' + part.stem[locale] })),
-  ]
-  const guide: MathPracticeSourceQuestion['guide'] = []
-  const blanks: MathPracticeSourceBlank[] = []
-  const simulation: MathPracticeSourceQuestion['simulation'] = []
-  entry.parts.forEach((part, index) => {
-    const prefix = 'p' + (index + 1) + '-'
-    part.decisions.forEach((item, step) => {
-      const id = prefix + item.id
-      const offset = (entry.number + index + step) % item.choices.length
-      const choices = item.choices.map(([label, hint], i) => ({
-        id: 'c' + (i + 1), label: label[locale], correct: i === item.answer,
-        ...(i !== item.answer && hint ? { wrongReason: hint[locale] } : {}),
-      }))
-      const ordered = [...choices.slice(offset), ...choices.slice(0, offset)]
-      blanks.push({ id, prompt: item.prompt[locale], choices: ordered, explanation: item.explanation[locale],
-        skillTag: 'condition-reading', knowledgeTags: ['quadratic-foundation'] })
-      guide.push({ type: 'blank', blankId: id })
-      guide.push({ type: 'content', blocks: [{ type: 'text', text: item.explanation[locale] }] })
-      if (step === part.decisions.length - 1) {
-        simulation.push({ id, label: '(' + (index + 1) + ')', prompt: item.prompt[locale],
-          answerType: 'single-choice', choices: ordered, score: 1, estimatedSeconds: 45,
-          knowledgeTags: ['quadratic-foundation'], skillTags: ['condition-reading'] })
-      }
-    })
-  })
-  return {
-    problemNo: entry.number, section: 'quadratic-foundation', sectionTitle: locale === 0 ? '関数とグラフ' : '函数与图像',
-    title: entry.title[locale], estimatedSeconds: entry.parts.length * 90,
-    knowledgeTags: ['quadratic-foundation'], skillTags: ['condition-reading'],
-    problem, guide, blanks, simulation,
-    fullExplanation: entry.parts.map((part, index) =>
-      '(' + (index + 1) + ') ' + part.decisions.map((item) =>
-        item.choices[item.answer][0][locale] + '。' + item.explanation[locale]).join(' ')).join('\n'),
-  }
-}
-
-export const quadraticPracticeSource = questions.map((entry) => createQuestion(entry, 0))
-export const quadraticPracticeSourceZh = questions.map((entry) => createQuestion(entry, 1))
+export const quadraticPracticeTargets = practiceTargets(questions)
+const foundation = { id: 'quadratic-foundation', title: ['関数とグラフ', '函数与图像'] } as const
+export const quadraticPracticeSource = questions.map((entry) => createPracticeQuestion(entry, 0, { ...foundation, title: [...foundation.title] }))
+export const quadraticPracticeSourceZh = questions.map((entry) => createPracticeQuestion(entry, 1, { ...foundation, title: [...foundation.title] }))

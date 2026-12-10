@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { quadraticRangeRows } from '../../data/mathPractice/quadraticFoundation'
+import { piecewiseRows, quadraticGraphRows } from '../../data/mathPractice/quadraticGraphs'
 import { useI18n } from '../../i18n/runtime'
 
 type Point = [number, number]
@@ -62,6 +63,65 @@ export function QuadraticPracticeFigure({ questionId, targetId, resolved }: {
   const { text } = useI18n()
   const index = Number(targetId.slice(1)) - 1
   const has = (id: string) => resolved.has(targetId + '-' + id)
+  const problemNumber = Number(questionId.split('-').at(-1))
+  const parabola = quadraticGraphRows[problemNumber]?.[index]
+
+  if (parabola && (has('vertex') || has('axis') || has('points'))) {
+    const { a,p,q,d,original } = parabola
+    const done = has('points')
+    const move = Boolean(original) && has('shift')
+    const left = Math.min(p - 1.5 * d, -1)
+    const right = Math.max(p + 1.5 * d, 1)
+    const ordinates = [0, q, q + a * (1.5*d)**2, ...(move ? [a * (1.5*d)**2] : [])]
+    const title = text('放物線の軸・頂点・対称な点', '抛物线的对称轴、顶点与对称点')
+    return <Plot title={title} extent={[left, right, Math.min(...ordinates)-1, Math.max(...ordinates)+1]}>{(point) => {
+      const samples = (vertexX: number, vertexY: number) => Array.from({length: 51}, (_,i) => {
+        const delta = (i-25) * 1.5*d/25
+        return point(vertexX + delta, vertexY + a * delta**2).join(',')
+      }).join(' ')
+      const [axisX, axisTop] = point(p,Math.max(...ordinates))
+      const [,axisBottom] = point(p,Math.min(...ordinates))
+      return <>
+        {(has('axis') || done) && <line x1={axisX} x2={axisX} y1={axisTop} y2={axisBottom} strokeDasharray="4 4" opacity=".55" />}
+        {done && <polyline points={samples(p,q)} data-testid="quadratic-finished-curve" />}
+        {done && move && <polyline points={samples(0,0)} strokeDasharray="4 4" opacity=".5" data-testid="quadratic-original-curve" />}
+        {(has('vertex') || done) && <Marker at={point(p,q)} label={coordinateLabel(p,q)} />}
+        {done && [-d,d].map((delta) => <Marker key={delta} at={point(p + delta,q+a*d**2)} label={coordinateLabel(p + delta,q+a*d**2)} />)}
+      </>
+    }}</Plot>
+  }
+
+  if (problemNumber === 143) {
+    const branches = piecewiseRows[index]
+    const visible = branches.filter((_,i) => has('piece-' + (i + 1)))
+    if (!visible.length) return null
+    const left = -2.5
+    const right = 4
+    const height = (branch: typeof branches[number], x: number) => branch.a*x*x + branch.b*x + branch.c
+    const points = new Map<string,{ at: Point; open: boolean }>()
+    visible.forEach((branch) => {
+      const addEndpoint = (x: number | null, closed: boolean) => {
+        if (x === null) return
+        const y = height(branch,x)
+        const label = coordinateLabel(x,y)
+        if (closed || !points.has(label)) points.set(label,{ at: [x,y], open: !closed })
+      }
+      addEndpoint(branch.left, branch.closedLeft)
+      addEndpoint(branch.right, branch.closedRight)
+    })
+    return <Plot title={text('式の範囲に沿ったグラフ', '各式在其定义域上的图像')} extent={[left,right,-9,7]}>{(point) => <>
+      {visible.map((branch) => {
+        const start = branch.left ?? left
+        const end = branch.right ?? right
+        const coordinates = Array.from({length:37},(_,i) => {
+          const x = start + (end-start)*i/36
+          return point(x,height(branch,x)).join(',')
+        }).join(' ')
+        return <polyline key={branch.condition} points={coordinates} data-testid="quadratic-piecewise-branch" />
+      })}
+      {Array.from(points,([label,endpoint]) => <Marker key={label} at={point(...endpoint.at)} label={label} open={endpoint.open} />)}
+    </>}</Plot>
+  }
 
   if (questionId === 'math-practice-128') {
     const [left, right, low, high] = inverseEndpoints[index]
@@ -154,4 +214,15 @@ export function QuadraticPracticeFigure({ questionId, targetId, resolved }: {
   }
 
   return null
+}
+
+function coordinateLabel(x: number, y: number) {
+  const display = (value: number) => {
+    for (const base of [1,2,3,4,8]) {
+      const numerator = Math.round(value*base)
+      if (Math.abs(value*base - numerator) < 1e-8) return base === 1 ? String(numerator) : numerator + '/' + base
+    }
+    return String(Math.round(value*100)/100)
+  }
+  return '(' + display(x) + ', ' + display(y) + ')'
 }

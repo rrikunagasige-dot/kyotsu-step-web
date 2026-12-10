@@ -5,11 +5,12 @@ describe('built-in content coverage', () => {
   const mathPracticeIds = [
     ...Array.from({ length: 34 }, (_, index) => 87 + index),
     124, 125, 126, 127, 128,
+    ...Array.from({ length: 15 }, (_, index) => 129 + index),
   ].map((number) => 'math-practice-' + String(number).padStart(3, '0'))
   const countingPracticeIds = ['math-a-counting-012', 'math-a-counting-013', 'math-a-counting-014']
 
   it('contains the reviewed Math I and Math A practice catalogs', () => {
-    expect(builtInQuestions.filter((question) => question.subject === 'math-1a')).toHaveLength(44)
+    expect(builtInQuestions.filter((question) => question.subject === 'math-1a')).toHaveLength(59)
     expect(builtInQuestions.filter((question) => question.subject === 'physics')).toHaveLength(3)
     expect(
       builtInQuestions

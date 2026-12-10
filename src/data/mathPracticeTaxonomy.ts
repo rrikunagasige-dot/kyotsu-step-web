@@ -8,6 +8,7 @@ export type MathPracticeTopicId =
   | 'prove-propositions'
   | 'quadratic-foundation'
   | 'counting-foundation'
+  | 'quadratic-graphs'
 
 export type MathPracticeTopic = {
   id: MathPracticeTopicId
@@ -89,6 +90,11 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '関数とグラフ', zh: '函数与图像' },
       flow: { ja: '座標 → グラフと値域 → 直線の式', zh: '坐标 → 图像和值域 → 直线方程' },
       range: [124, 128],
+    }, {
+      id: 'quadratic-graphs',
+      label: { ja: '2次関数のグラフ', zh: '二次函数的图像' },
+      flow: { ja: '放物線 → 平方完成 → 移動と対称', zh: '抛物线 → 配方 → 平移与对称' },
+      range: [129, 143],
     }],
   },
   {
@@ -116,6 +122,7 @@ export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' 
   if (number === null) return null
 
   if (number >= 124 && number <= 128) return 'quadratic-foundation'
+  if (number >= 129 && number <= 143) return 'quadratic-graphs'
   if (number >= 87 && number <= 97) return 'organize-sets'
   if (
     (number >= 98 && number <= 107) ||

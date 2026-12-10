@@ -1,4 +1,11 @@
 import { quadraticPracticeTargets } from './quadraticFoundation'
+import { quadraticGraphTargets } from './quadraticGraphs'
+
+const quadraticTargets = { ...quadraticPracticeTargets, ...quadraticGraphTargets }
+
+export function isQuadraticPracticeQuestion(questionId: string) {
+  return Object.hasOwn(quadraticTargets, questionId)
+}
 
 export type MathPracticeResult = {
   blankId: string
@@ -1730,7 +1737,7 @@ export function mathPracticeTargetForBlank(questionId: string, fullBlankId: stri
 }
 
 export function mathPracticeTargetsForQuestion(questionId: string): readonly MathPracticeTarget[] {
-  return quadraticPracticeTargets[questionId] ?? targetsByQuestion[questionId] ?? []
+  return quadraticTargets[questionId] ?? targetsByQuestion[questionId] ?? []
 }
 
 
@@ -1756,7 +1763,7 @@ export function mathPracticeExternalDependencies(questionId: string, targetId: s
 }
 
 export function mathPracticeUsesSubproblemCompression(questionId: string) {
-  if (quadraticPracticeTargets[questionId]) return true
+  if (isQuadraticPracticeQuestion(questionId)) return true
   return [
     'math-practice-087',
     'math-practice-088',

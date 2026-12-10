@@ -46,3 +46,11 @@
 - 公開コミット `da3105ac3c82e2384cd45c761d97895d54468a2c`、配信indexのSHA-256 `18aac87a1e06e0e950cb84ffc0576ec2385055139918d01e04cefdacc2d95f92`。先行配信 `fdbf337054d8515c907ea8d11d1b515c3a269825`、既存12〜21番の配信記録、二次関数の記録と保存キー `kyotsu-step-gate3-math-20261023` を照合した。 [Pages配信 48602257098](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48602257098)
 - 本番Chromium 22件が合格。320・390・430・1440pxで全25判断、22番の19列、23番の20終端、24〜25番の表の段階、27番の項の例と集計、誤答後の再回答、別問題からの復帰と再読込、完了済みセッションの保持を確認。既存12〜21番と二次関数章内確認も検査。 [22〜27番の実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=3466d18#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-sum-product)
 - 15〜27番の本人操作と受入は本人の回答待ち。
+
+## P-005の実装・本番確認
+
+- 対象は「数え上げと和・積の法則」の28〜35番（8問・16小問相当・36判断）。固定版SHA-256 `5e760d187ee6145025a6748ae8b85339c2359864862f9b4b2547ebf400870d3d` を原典・略解と照合。日中の正答と誤答ヒント、30(2)の120と31(2)の12経路の段階参照、31番の12経路・9終点、34番と35番の数える単位を独立審査した。
+- 配信ソース `4777b00f51b7e6ed7744212f48a126ae367dee78`、tree `d03f47489094995f2159dffbd198a6a2a6b3b53d`。型・ビルド、単体と既存教材の回帰99件、Chromium 26件が成功。成果物 16432309370 のSHA-256 `99a59131bf685807354397596ded4e1779b8b414e71177f178d9b35080d26411`。P-005を非表示にした別の確認版で22〜27番の6カード・27番の一覧への戻りを再確認した。 [候補CI 48604748764](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48604748764)
+- 公開コミット `db9bf762233ad5bd228505016a8b9f3471c89cfc`、配信indexのSHA-256 `248a79fb1d319bb95a0dbd3487d555a447d0574a26064980e1506007f592e50e`。先行配信 `3466d18b7245d3e57e4d7f577085af38ef062947`、既存の配信記録と保存キー `kyotsu-step-gate3-math-20261023` を照合した。 [Pages配信 48606291027](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48606291027)
+- 本番Chromium 26件が合格。320・390・430・1440pxで28〜35番の全36判断、誤答ヒント本文、参照・図・集計の開示、別問題からの復帰と再読込、既存22番の途中セッション保持を確認。22〜35番の14カード、27番から28番へ進む導線、35番の一覧への戻り、研究と二次関数の回帰も確認。 [22〜35番の実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=4777b00#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-sum-product)
+- 15〜35番の本人操作・受入は本人の回答待ち。

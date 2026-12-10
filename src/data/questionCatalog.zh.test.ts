@@ -90,6 +90,9 @@ describe('independently authored Chinese question catalog', () => {
       '118｜什么是函数',
       '119｜函数值',
       '120｜由文字建立函数',
+      '12｜2 和 9 的倍数',
+      '13｜8 和 12 的倍数',
+      '14｜问答题的答对人数',
     ])  })
 
   it('selects the requested language without changing stable question IDs', () => {

@@ -1,10 +1,12 @@
 import type { Question } from '../domain/questionSchema'
 import type { AppLanguage } from '../i18n/types'
+import { countingPracticeProblemNumber } from './mathPractice/countingPracticePresentation'
 
 export type MathPracticeTopicId =
   | 'organize-sets'
   | 'read-propositions'
   | 'prove-propositions'
+  | 'counting-foundation'
 
 export type MathPracticeTopic = {
   id: MathPracticeTopicId
@@ -14,7 +16,8 @@ export type MathPracticeTopic = {
 }
 
 export type MathPracticeDomain = {
-  id: 'sets-and-propositions'
+  id: 'sets-and-propositions' | 'counting'
+  course: '数学 I' | '数学 A'
   label: { ja: string; zh: string }
   topics: readonly MathPracticeTopic[]
 }
@@ -44,6 +47,7 @@ export const mathCommonTestAreas = [
 export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
   {
     id: 'sets-and-propositions',
+    course: '数学 I',
     label: { ja: '集合と命題', zh: '集合与命题' },
     topics: [
       {
@@ -75,15 +79,27 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       },
     ],
   },
+  {
+    id: 'counting',
+    course: '数学 A',
+    label: { ja: '場合の数', zh: '计数' },
+    topics: [{
+      id: 'counting-foundation',
+      label: { ja: '集合の要素の個数', zh: '集合的元素个数' },
+      flow: { ja: '倍数 → 共通部分と和集合 → 補集合', zh: '倍数 → 交集与并集 → 补集' },
+      range: [12, 14],
+    }],
+  },
 ] as const
 
 function problemNumber(questionId: string) {
   const match = /^math-practice-(\d{3})$/.exec(questionId)
-  return match ? Number(match[1]) : null
+  return match ? Number(match[1]) : countingPracticeProblemNumber(questionId)
 }
 
 export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' | 'questionId'>): MathPracticeTopicId | null {
   if (question.subject !== 'math-1a') return null
+  if (countingPracticeProblemNumber(question.questionId) !== null) return 'counting-foundation'
   const number = problemNumber(question.questionId)
   if (number === null) return null
 

@@ -61,12 +61,13 @@ export function LearningSetupPage() {
   const requestedTopic = isPhysicsTopicId(requestedTopicParam) ? requestedTopicParam : null
   const requestedMode = searchParams.get('mode')
   const requestedSubject = searchParams.get('subject')
+  const requestedBasicMath = requestedMode === 'practice' && requestedSubject === 'math-1a' && searchParams.get('exercise') === 'basic'
 
   const [textbookUnits, setTextbookUnits] = useState<TextbookUnit[]>([])
   const [mode, setMode] = useState<LearningMode>(requestedMode === 'practice' ? 'practice' : 'textbook')
   const [subject, setSubject] = useState<Question['subject']>(requestedSubject === 'math-1a' ? 'math-1a' : 'physics')
   const [activeTopic, setActiveTopic] = useState<PhysicsTopicId | null>(requestedTopic)
-  const [mathExerciseType, setMathExerciseType] = useState<MathExerciseType | null>(null)
+  const [mathExerciseType, setMathExerciseType] = useState<MathExerciseType | null>(requestedBasicMath ? 'basic' : null)
   const [activeMathCommonTestArea, setActiveMathCommonTestArea] = useState<MathCommonTestAreaId | null>(null)
   const [variant, setVariant] = useState<LearningVariant>('detailed')
   const [questionId, setQuestionId] = useState('')
@@ -100,6 +101,14 @@ export function LearningSetupPage() {
       setTextbookUnits(units)
     })
   }, [])
+
+  useEffect(() => {
+    if (!requestedBasicMath || requestedTopicParam !== 'counting-foundation') return
+    const firstQuestion = mathPracticeQuestionsForTopic(catalog, 'counting-foundation')[0]
+    if (!firstQuestion) return
+    const sessionId = startLearning(firstQuestion.questionId, FIXED_PRACTICE_VARIANT)
+    navigate(`/learning/session/${sessionId}`, { replace: true })
+  }, [catalog, navigate, requestedBasicMath, requestedTopicParam, startLearning])
 
   useEffect(() => {
     if (mode !== 'practice') return
@@ -525,10 +534,12 @@ export function LearningSetupPage() {
               description={text('章の中から学習テーマを選びます。', '从章节中选择学习主题。')}
             >
               <div className="textbook-chapter-list math-practice-chapter-list" data-testid="math-basic-chapters">
-                {mathPracticeTaxonomy.map((domain) => (
+                {mathPracticeTaxonomy
+                  .filter((domain) => domain.id !== 'counting' || domain.topics.some((topic) => mathSummary.counts[topic.id] > 0))
+                  .map((domain) => (
                   <article className="textbook-chapter-card" data-testid={`math-domain-${domain.id}`} key={domain.id}>
                     <header>
-                      <span>{text('数学 I', '数学 I')}</span>
+                      <span>{domain.course}</span>
                       <div>
                         <strong>{domain.label[language]}</strong>
                         <small>{text(`${domain.topics.length} テーマ`, `${domain.topics.length} 个主题`)}</small>

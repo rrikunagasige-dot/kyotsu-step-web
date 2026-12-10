@@ -103,7 +103,8 @@ const QuestionBaseSchema = z.object({
     blanks: z.record(IdSchema, LearningBlankSchema),
     variants: z.object({ detailed: z.array(IdSchema).min(1), standard: z.array(IdSchema).min(1), selfCheck: z.array(IdSchema).min(1) }),
   }),
-  simulation: z.object({ material: z.array(ContentBlockSchema).min(1), items: z.array(SimulationItemSchema).min(1) }),
+  simulation: z.object({ material: z.array(ContentBlockSchema).min(1), items: z.array(SimulationItemSchema) }),
+  practiceOnly: z.literal(true).optional(),
   fullExplanation: z.array(ContentBlockSchema).min(1),
   relatedQuestions: RelatedQuestionsSchema,
 })
@@ -127,6 +128,9 @@ function allContentBlocks(question: z.infer<typeof QuestionBaseSchema>) {
 }
 
 export const QuestionSchema = QuestionBaseSchema.superRefine((question, context) => {
+  if (question.practiceOnly ? question.simulation.items.length > 0 : question.simulation.items.length === 0) {
+    context.addIssue({ code: 'custom', path: ['simulation', 'items'], message: '練習専用の問題にだけ模擬テストの設問を設定しません' })
+  }
   const assetIds = question.assets.map((asset) => asset.id)
   duplicateValues(assetIds).forEach((id) => context.addIssue({ code: 'custom', path: ['assets'], message: `重複した assetId: ${id}` }))
 

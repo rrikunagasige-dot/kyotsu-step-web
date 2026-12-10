@@ -10,6 +10,8 @@ import { mathPracticeProofsBatchCSource } from './proofsBatchC'
 import { mathPracticeProofsBatchCSourceZh } from './proofsBatchC.zh'
 import { mathPracticeFunctionsBatchDSource } from './functionsBatchD'
 import { mathPracticeFunctionsBatchDSourceZh } from './functionsBatchD.zh'
+import { mathPracticeCountingFoundationSource, mathPracticeCountingFoundationSourceZh } from './countingFoundation'
+import { countingPracticeQuestionId } from './countingPracticePresentation'
 import type {
   MathPracticeSimulationItem,
   MathPracticeSourceBlock,
@@ -123,7 +125,8 @@ function createSimulationItem(questionId: string, item: MathPracticeSimulationIt
 }
 
 function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Question {
-  const questionId = qid(source.problemNo)
+  const isCounting = source.section === 'counting-foundation'
+  const questionId = isCounting ? countingPracticeQuestionId(source.problemNo) : qid(source.problemNo)
   const blankMap = new Map(source.blanks.map((blank) => [blank.id, blank]))
 
   const stem = source.problem.map((block, index) =>
@@ -164,6 +167,7 @@ function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Que
   const question: Question = {
     schemaVersion: '1.0',
     questionId,
+    ...(isCounting ? { practiceOnly: true } : {}),
     revision: 1,
     status: 'published',
     subject: 'math-1a',
@@ -171,13 +175,15 @@ function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Que
     title: `${source.problemNo}｜${source.title}`,
     source: {
       type: 'reference',
-      label: locale === 'ja' ? `4STEP 問題${source.problemNo}` : `4STEP 题目${source.problemNo}`,
+      label: isCounting
+        ? (locale === 'ja' ? `4STEP 数学A 問題${source.problemNo}` : `4STEP 数学A 题目${source.problemNo}`)
+        : (locale === 'ja' ? `4STEP 問題${source.problemNo}` : `4STEP 题目${source.problemNo}`),
       rightsNote: locale === 'ja'
         ? '原問題を基に、レビュー済みの「問題／考えながら解く」練習モードへ構造化'
         : '基于原题，结构化为已审核的“题目／边思考边解答”练习模式',
     },
     taxonomy: {
-      majorUnit: source.section === 'functions' ? 'functions' : 'sets-and-propositions',
+      majorUnit: isCounting ? 'counting' : source.section === 'functions' ? 'functions' : 'sets-and-propositions',
       minorUnit: source.section,
       knowledgeTags: source.knowledgeTags,
       skillTags: source.skillTags,
@@ -194,7 +200,7 @@ function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Que
       variants: {
         detailed: blankIds,
         standard: blankIds,
-        selfCheck: blankIds.length ? [blankIds.at(-1)!] : blankIds,
+        selfCheck: isCounting || !blankIds.length ? blankIds : [blankIds.at(-1)!],
       },
     },
     simulation: {
@@ -246,3 +252,6 @@ const mathPracticePublishedSourceZh = [
 
 export const mathPracticePilotQuestions = buildMathPracticeQuestions(mathPracticePublishedSource, 'ja')
 export const mathPracticePilotQuestionsZh = buildMathPracticeQuestions(mathPracticePublishedSourceZh, 'zh')
+const countingEnabled = import.meta.env.DEV || import.meta.env.VITE_COUNTING_PRACTICE === 'true'
+export const mathPracticeCountingQuestions = countingEnabled ? buildMathPracticeQuestions(mathPracticeCountingFoundationSource, 'ja') : []
+export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracticeQuestions(mathPracticeCountingFoundationSourceZh, 'zh') : []

@@ -1,6 +1,6 @@
 import { validateQuestionCatalog } from '../domain/questionSchema'
 import { chapter1PracticeQuestionsZh } from './textbookPracticeQuestions'
-import { mathPracticePilotQuestionsZh, mathPracticeQuadraticQuestionsZh } from './mathPractice/adapter'
+import { mathPracticeCountingQuestionsZh, mathPracticePilotQuestionsZh, mathPracticeQuadraticQuestionsZh } from './mathPractice/adapter'
 
 const text = (id: string, value: string) => ({ id, type: 'text' as const, text: value })
 const dialogue = (id: string, speaker: string, value: string) => ({ id, type: 'text' as const, text: value, speaker })
@@ -345,5 +345,9 @@ const rawQuestionsZh = [
 ]
 
 export const builtInQuestionsZh = validateQuestionCatalog([
-  ...rawQuestionsZh, ...chapter1PracticeQuestionsZh, ...mathPracticePilotQuestionsZh, ...mathPracticeQuadraticQuestionsZh,
+  ...rawQuestionsZh,
+  ...chapter1PracticeQuestionsZh,
+  ...mathPracticePilotQuestionsZh,
+  ...mathPracticeQuadraticQuestionsZh,
+  ...mathPracticeCountingQuestionsZh,
 ])

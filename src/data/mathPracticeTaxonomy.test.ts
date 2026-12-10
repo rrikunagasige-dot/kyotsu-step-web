@@ -9,19 +9,21 @@ import {
   mathPracticeTaxonomy,
   mathPracticeTopicForQuestion,
 } from './mathPracticeTaxonomy'
-import { mathPracticePilotQuestions, mathPracticeQuadraticQuestions } from './mathPractice/adapter'
+import { mathPracticeCountingQuestions, mathPracticePilotQuestions, mathPracticeQuadraticQuestions } from './mathPractice/adapter'
 
 describe('math practice title architecture', () => {
-  it('keeps the existing themes and adds a separate quadratic topic', () => {
+  it('keeps the published Math I topics and lists counting separately in Math A', () => {
     expect(mathPracticeTaxonomy.map((domain) => domain.label.ja)).toEqual([
       '集合と命題',
       '二次関数',
+      '場合の数',
     ])
     expect(mathPracticeTaxonomy.flatMap((domain) => domain.topics.map((topic) => topic.label.ja))).toEqual([
       '集合を整理する',
       '条件から命題を読む',
       '命題を証明する',
       '関数とグラフ',
+      '集合の要素の個数',
     ])
   })
 
@@ -29,6 +31,12 @@ describe('math practice title architecture', () => {
     const ordered = mathPracticeQuestionsForTopic(mathPracticeQuadraticQuestions, 'quadratic-foundation')
     expect(ordered.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([124, 125, 126, 127, 128])
     expect(ordered.every((question) => mathCommonTestAreaForQuestion(question) === null)).toBe(true)
+  })
+
+  it('lists the first three counting problems in order without classifying them as Common Test', () => {
+    const questions = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-foundation')
+    expect(questions.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([12, 13, 14])
+    expect(questions.every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)
   })
 
   it('maps the reviewed problem-number ranges to those themes', () => {

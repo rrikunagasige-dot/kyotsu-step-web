@@ -5,11 +5,14 @@ import { MathPracticeContentRenderer, MathPracticeInlineText } from './MathPract
 import { MathPracticeFigure } from './MathPracticeFigure'
 import { QuadraticPracticeFigure } from './QuadraticPracticeFigure'
 import { quadraticPracticeTargets } from '../../data/mathPractice/quadraticFoundation'
+import { CountingPracticeFigure } from './CountingPracticeFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { Question } from '../../domain/questionSchema'
 import { useI18n } from '../../i18n/runtime'
 import { mathPracticeFigureState } from '../../data/mathPractice/figures'
+import { countingPracticeProblemNumber, countingPracticeProgress } from '../../data/mathPractice/countingPracticePresentation'
+import { RaisedButton } from '../ui/Primitives'
 import {
   mathPracticeDependencyTargets,
   mathPracticeExternalDependencies,
@@ -30,16 +33,19 @@ function correctContent(question: Question, blankId: string) {
   return optionContent(question, blankId, blank.correctOptionIds)
 }
 
-export function MathPracticeReadingFlow({ question, session, onSelect }: {
+export function MathPracticeReadingFlow({ question, session, onSelect, onAdvanceSubproblem }: {
   question: Question
   session: LearningSession
   onSelect: (blankId: string, optionId: string) => void
+  onAdvanceSubproblem: () => void
 }) {
   const { language, text } = useI18n()
   const [openBlankId, setOpenBlankId] = useState<string | null>(null)
   const [expandedDependencyId, setExpandedDependencyId] = useState<string | null>(null)
   const [review, setReview] = useState<{ sessionId: string; target: MathPracticeTarget } | null>(null)
   const interactive = useMemo(() => new Set(question.learning.variants[session.variant]), [question.learning.variants, session.variant])
+  const counting = countingPracticeProgress(session)
+  const countingNumber = countingPracticeProblemNumber(question.questionId)
 
   const firstUnresolvedIndex = question.learning.solutionFlow.findIndex((block) =>
     block.type === 'blank' &&
@@ -101,7 +107,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
   }
 
   const flowEntries = question.learning.solutionFlow.map((block, index) => ({ block, index }))
-  const renderedEntries = usesSubproblemCompression && currentTarget
+  const renderedEntries = counting
+    ? flowEntries.filter(({ block }) => block.type === 'blank' && counting.blankIds.includes(block.blankId))
+    : usesSubproblemCompression && currentTarget
     ? flowEntries.filter(({ index }) =>
         targetIdForFlowIndex(index) === currentTarget.id &&
         index <= visibleThrough,
@@ -149,6 +157,15 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
       })}
     </div>
   )
+
+  const regionLabels = {
+    neutral: '',
+    union: text('AとBの和集合', 'A和B的并集'),
+    'left-only': text('Aだけの部分', '只属于A的部分'),
+    outside: text('AにもBにも入らない部分', '既不属于A也不属于B的部分'),
+    overlap: text('AとBの共通部分', 'A和B的交集'),
+    'except-overlap': text('AとBの共通部分の外', 'A和B交集以外的部分'),
+  }
 
   return (
     <>
@@ -240,9 +257,52 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
         </div>
       )}
 
+      {counting && counting.results.length > 0 && (
+        <div className="math-practice-dependency-links" data-testid="math-practice-dependency-links">
+          <span className="math-practice-dependency-links__label">{text('前の小問から使う結果', '使用前面小题的结果')}</span>
+          {counting.results.map((result) => {
+            const key = `counting:${counting.index}:${result.blankId}`
+            const expanded = expandedDependencyId === key
+            return (
+              <div className="math-practice-dependency-item" key={key}>
+                <div className="math-practice-dependency-summary">
+                  <button
+                    type="button"
+                    className="math-practice-dependency-link"
+                    data-testid={`counting-dependency-${result.blankId}`}
+                    aria-expanded={expanded}
+                    onClick={() => setExpandedDependencyId(expanded ? null : key)}
+                  >
+                    {result.label[language]}
+                  </button>
+                  <span className="math-practice-dependency-result">
+                    <MathPracticeContentRenderer blocks={correctContent(question, result.blankId)} assets={question.assets} />
+                  </span>
+                </div>
+                {expanded && (
+                  <div className="math-practice-dependency-detail" data-testid={`counting-detail-${result.blankId}`}>
+                    <MathPracticeContentRenderer blocks={question.learning.blanks[result.blankId].explanation} assets={question.assets} />
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+
       {figureId && <MathPracticeFigure figureId={figureId} />}
       {isQuadraticPractice && currentTarget && (
         <QuadraticPracticeFigure questionId={question.questionId} targetId={currentTarget.id} resolved={resolvedLocalBlankIds} />
+      )}
+      {counting?.figure && (
+        <CountingPracticeFigure
+          leftLabel={countingNumber === 12 ? text('2の倍数', '2的倍数') : countingNumber === 13 ? text('8の倍数', '8的倍数') : text('Aの正解者', '答对A的人')}
+          rightLabel={countingNumber === 12 ? text('9の倍数', '9的倍数') : countingNumber === 13 ? text('12の倍数', '12的倍数') : text('Bの正解者', '答对B的人')}
+          variant={counting.figure.variant}
+          regionLabel={counting.figure.excluded
+            ? text(`除く領域 ${regionLabels[counting.figure.variant]}`, `排除的区域 ${regionLabels[counting.figure.variant]}`)
+            : regionLabels[counting.figure.variant]}
+        />
       )}
 
       <article className="math-practice-reading-flow" data-testid="math-practice-reading-flow">
@@ -271,7 +331,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
         }
 
         if (isLearningAnswerResolved(answer)) {
-          return (
+          const line = (
             <div className="math-practice-reading-line" data-testid={`answer-${block.blankId}`} key={block.id}>
               <span><MathPracticeInlineText value={blank.prompt} /></span>
               <div className="reading-inline-answer math-practice-inline-answer">
@@ -279,6 +339,12 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
               </div>
             </div>
           )
+          return counting ? (
+            <div className="math-practice-reading-block" key={block.id}>
+              {line}
+              <MathPracticeContentRenderer blocks={blank.explanation} assets={question.assets} />
+            </div>
+          ) : line
         }
 
         const isWrong = Boolean(answer)
@@ -287,7 +353,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
         const selectedWrongOption = blank.options.find((option) => selectedIds.includes(option.id))
         const hintBlocks = selectedWrongOption?.wrongReason?.length
           ? selectedWrongOption.wrongReason
-          : blank.explanation
+          : counting ? [] : blank.explanation
 
         return (
           <div className="math-practice-reading-block" key={block.id}>
@@ -331,10 +397,10 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
                           && blank.correctOptionIds.includes(option.id)
                         if (mayReview) setReview({ sessionId: session.sessionId, target: currentTarget })
                         onSelect(block.blankId, option.id)
-                        setOpenBlankId(null)
+                        if (!counting || blank.correctOptionIds.includes(option.id)) setOpenBlankId(null)
                       }}
                     >
-                      <span>{index + 1}</span>
+                      <span>{counting ? 'ABCD'[index] : index + 1}</span>
                       <div className="math-practice-choice-content"><MathPracticeContentRenderer blocks={option.content} assets={question.assets} /></div>
                     </button>
                   ))}
@@ -349,6 +415,11 @@ export function MathPracticeReadingFlow({ question, session, onSelect }: {
         <button type="button" className="primary-button" data-testid="quadratic-next-subproblem" onClick={() => setReview(null)}>
           {text('次の小問へ', '进入下一小题')}
         </button>
+      )}
+      {counting?.canAdvance && (
+        <RaisedButton data-testid="counting-next-subproblem" onClick={onAdvanceSubproblem}>
+          {text('次の小問', '下一小题')}
+        </RaisedButton>
       )}
     </>
   )

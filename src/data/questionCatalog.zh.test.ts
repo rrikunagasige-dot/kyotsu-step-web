@@ -95,7 +95,11 @@ describe('independently authored Chinese question catalog', () => {
       '126｜图像、值域与最值',
       '127｜根据点确定直线',
       '128｜根据值域求常数',
-    ])  })
+      '12｜2 和 9 的倍数',
+      '13｜8 和 12 的倍数',
+      '14｜问答题的答对人数',
+    ])
+  })
 
   it('selects the requested language without changing stable question IDs', () => {
     const japanese = getQuestionCatalog([], 'ja')

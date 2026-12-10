@@ -1,4 +1,10 @@
-export type MathPracticeSectionId = 'sets' | 'propositions' | 'proofs' | 'functions' | 'quadratic-foundation'
+export type MathPracticeSectionId =
+  | 'sets'
+  | 'propositions'
+  | 'proofs'
+  | 'functions'
+  | 'quadratic-foundation'
+  | 'counting-foundation'
 
 export type MathPracticeCatalogEntry = {
   problemNo: number

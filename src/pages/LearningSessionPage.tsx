@@ -4,6 +4,7 @@ import { ContentRenderer } from '../components/question/ContentRenderer'
 import { LearningFlowRenderer } from '../components/learning/LearningFlowRenderer'
 import { MathPracticeReadingFlow } from '../components/learning/MathPracticeReadingFlow'
 import { MathPracticeContentRenderer } from '../components/learning/MathPracticeRichText'
+import { countingPracticeProgress } from '../data/mathPractice/countingPracticePresentation'
 import { BottomSheet, ErrorState, ProgressBar, RaisedButton, StatusBadge } from '../components/ui/Primitives'
 import { activeBlankIds, isLearningAnswerResolved } from '../domain/learning'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
@@ -30,6 +31,7 @@ export function LearningSessionPage() {
   const customQuestions = useAppStore((state) => state.customQuestions)
   const startLearning = useAppStore((state) => state.startLearning)
   const answerLearning = useAppStore((state) => state.answerLearning)
+  const advanceCountingSubproblem = useAppStore((state) => state.advanceCountingSubproblem)
   const activateLearning = useAppStore((state) => state.activateLearning)
   const openExplanation = useAppStore((state) => state.openLearningExplanation)
   const closeExplanation = useAppStore((state) => state.closeLearningExplanation)
@@ -159,6 +161,8 @@ export function LearningSessionPage() {
 
   const typeLabel = question.learning.flowType ? flowTypeLabel[question.learning.flowType] : undefined
   const persistentVisualBlocks = question.stem.filter((block) => block.type === 'image')
+  const counting = countingPracticeProgress(session)
+  const stem = counting ? [question.stem[0], question.stem[counting.index + 1]] : question.stem
 
   const openMathTopicQuestion = (questionId: string) => {
     if (questionId === question.questionId) return
@@ -293,7 +297,7 @@ export function LearningSessionPage() {
             <h2 className="solution-heading">{text('問題', '题目')}</h2>
             <article className="question-paper">
               {usesTextbookLikeMathDesign
-                ? <MathPracticeContentRenderer blocks={question.stem} assets={question.assets} />
+                ? <MathPracticeContentRenderer blocks={stem} assets={question.assets} />
                 : <ContentRenderer blocks={question.stem} assets={question.assets} />}
             </article>
           </section>
@@ -303,9 +307,11 @@ export function LearningSessionPage() {
               ? (
                 <>
                   <MathPracticeReadingFlow
+                    key={session.sessionId}
                     question={question}
                     session={session}
                     onSelect={(blankId, optionId) => answerLearning(sessionId, blankId, [optionId])}
+                    onAdvanceSubproblem={() => advanceCountingSubproblem(sessionId)}
                   />
                   {session.completedAt && (
                     <div className="math-practice-complete-panel" data-testid="math-practice-complete">
@@ -330,7 +336,7 @@ export function LearningSessionPage() {
                         : (
                           <RaisedButton
                             data-testid="math-practice-back-to-themes"
-                            onClick={() => navigate('/learning/setup?mode=practice&subject=math-1a')}
+                            onClick={() => navigate(`/learning/setup?mode=practice&subject=math-1a${counting ? '&exercise=basic' : ''}`)}
                           >
                             {text('テーマ選択へ戻る', '返回主题选择')}
                           </RaisedButton>

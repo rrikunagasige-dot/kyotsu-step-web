@@ -23,6 +23,7 @@ export type LearningSession = {
   variant: LearningVariant
   startedAt: number
   activeBlankId: string | null
+  countingSubproblemIndex?: number
   answers: Record<string, LearningBlankAnswer>
   completedAt?: number
 }

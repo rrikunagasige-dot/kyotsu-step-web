@@ -1,6 +1,8 @@
 # W-MATH-PRACTICE-QUADRATIC — 二次関数の練習モード
 
-Status: PUBLISHED_USER_REVIEW  
+Status: VERIFYING
+
+実配信済み。本人による実物確認待ち。
 Updated: 2026-12-10
 
 対象は4STEP改訂版第3章の通常番号121〜237と章末演習A・Bの13〜25。原本121〜123は現行練習118〜120に対応し、配置・問題ID・学習履歴を保持。

@@ -813,6 +813,12 @@ button.math-theme-link {
   line-height: 2.05;
 }
 
+.math-practice-reading-line > span,
+.reading-inline-choice-panel__head > span {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
 .math-practice-inline-answer {
   display: inline-flex;
   align-items: baseline;

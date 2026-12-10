@@ -9,6 +9,7 @@ import { CountingResearchFigure } from './CountingResearchFigure'
 import { CountingSumProductFigure } from './CountingSumProductFigure'
 import { CountingSumProductStepBFigure } from './CountingSumProductStepBFigure'
 import { CountingPermutationsFigure } from './CountingPermutationsFigure'
+import { CountingPermutationsStepBFigure } from './CountingPermutationsStepBFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { ContentBlock, Question } from '../../domain/questionSchema'
@@ -57,7 +58,8 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   const counting = countingPracticeProgress(session)
   const countingNumber = counting?.problemNo ?? 0
   const CountingFigure = countingNumber < 28 ? CountingSumProductFigure
-    : countingNumber < 36 ? CountingSumProductStepBFigure : CountingPermutationsFigure
+    : countingNumber < 36 ? CountingSumProductStepBFigure
+      : countingNumber < 42 ? CountingPermutationsFigure : CountingPermutationsStepBFigure
 
   const firstUnresolvedIndex = question.learning.solutionFlow.findIndex((block) =>
     block.type === 'blank' &&
@@ -357,8 +359,11 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         const answer = session.answers[block.blankId]
         const isInteractive = interactive.has(block.blankId)
         const readsDigitGroups = block.blankId === 'math-a-counting-041-multiple-three-groups'
-        const readGroups = (content: readonly ContentBlock[]) =>
-          digitGroupsLabel(content, (digits) => text(`${digits}の組`, `${digits}为一组`))
+        const readsLetters = block.blankId === 'math-a-counting-046-lex-row'
+        const hasReadingLabel = readsDigitGroups || readsLetters
+        const readingLabel = (content: readonly ContentBlock[]) => readsDigitGroups
+          ? digitGroupsLabel(content, (digits) => text(`${digits}の組`, `${digits}为一组`))
+          : content.flatMap((item) => item.type === 'text' ? [...item.text] : []).join('、')
 
         if (!isInteractive) {
           return (
@@ -378,10 +383,10 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
               <span><MathPracticeInlineText value={blank.prompt} /></span>
               <div
                 className="reading-inline-answer math-practice-inline-answer"
-                role={readsDigitGroups ? 'group' : undefined}
-                aria-label={readsDigitGroups ? readGroups(content) : undefined}
+                role={hasReadingLabel ? 'group' : undefined}
+                aria-label={hasReadingLabel ? readingLabel(content) : undefined}
               >
-                {readsDigitGroups
+                {hasReadingLabel
                   ? <div aria-hidden="true"><MathPracticeContentRenderer blocks={content} assets={question.assets} /></div>
                   : <MathPracticeContentRenderer blocks={content} assets={question.assets} />}
               </div>
@@ -443,7 +448,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                       key={option.id}
                       data-testid={`option-${option.id}`}
                       className="reading-choice-option"
-                      aria-label={readsDigitGroups ? `${'ABCD'[index]}。${readGroups(option.content)}` : undefined}
+                      aria-label={hasReadingLabel ? `${'ABCD'[index]}。${readingLabel(option.content)}` : undefined}
                       onClick={() => {
                         const mayReview = isQuadraticPractice && currentTarget
                           && currentTarget !== targets.at(-1)

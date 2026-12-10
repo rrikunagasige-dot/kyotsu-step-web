@@ -178,7 +178,7 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       id: 'counting-permutations',
       label: { ja: '順列', zh: '排列' },
       flow: { ja: '順に並べる → 位置を先に決める', zh: '按顺序排列 → 先确定位置' },
-      range: [36, 41],
+      range: [36, 46],
     }],
   },
 ] as const

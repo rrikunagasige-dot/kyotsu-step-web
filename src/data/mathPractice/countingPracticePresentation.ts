@@ -213,6 +213,25 @@ const problems: Record<number, readonly Subproblem[]> = {
     { blanks: ['parity-last', 'three-digit-evens'] },
     { blanks: ['multiple-three-rule', 'multiple-three-groups', 'three-digit-multiples'] },
   ],
+  42: [
+    { blanks: ['threshold-prefix', 'threshold-total'] },
+    { blanks: ['even-endings', 'even-threshold-total'] },
+  ],
+  43: [
+    { blanks: ['adult-block', 'adult-block-total'] },
+    { blanks: ['two-blocks', 'two-blocks-total'] },
+    { blanks: ['children-at-ends', 'ends-total'] },
+    { blanks: ['child-gaps', 'nonadjacent-children'] },
+  ],
+  44: [{ blanks: ['alternate-start', 'alternate-total'] }],
+  45: [
+    { blanks: ['consonant-complement', 'consonant-ends-total'] },
+    { blanks: ['two-between-span', 'two-between-total'] },
+  ],
+  46: [
+    { blanks: ['first-letter-block', 'second-letter-block', 'third-letter-block', 'lex-row'] },
+    { blanks: ['lex-before', 'lex-rank'] },
+  ],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -220,7 +239,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9]|[23][0-9]|4[01])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|[23][0-9]|4[0-6])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 

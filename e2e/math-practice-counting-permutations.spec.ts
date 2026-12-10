@@ -11,6 +11,7 @@ const questions = [
   [[['parity-last', 'a'], ['three-digit-evens', 'c']],
     [['multiple-three-rule', 'b'], ['multiple-three-groups', 'd'], ['three-digit-multiples', 'a']]],
 ] as const
+const stepB = process.env.VITE_COUNTING_PERMUTATIONS_STEP_B !== 'false'
 
 async function openQuestion(page: Page, number: number) {
   await page.getByTestId(`math-topic-question-${number - 35}`).click()
@@ -74,7 +75,7 @@ for (const width of [320, 390, 430, 1440]) {
     }
     await gotoReady(page, theme)
     await expect(page.getByRole('heading', { name: /^36｜/ })).toBeVisible()
-    await expect(page.getByTestId('math-topic-question-nav').locator('button')).toHaveCount(6)
+    await expect(page.getByTestId('math-topic-question-nav').locator('button')).toHaveCount(stepB ? 11 : 6)
     if (zh) {
       await openQuestion(page, 41)
       await openQuestion(page, 36)
@@ -155,8 +156,14 @@ for (const width of [320, 390, 430, 1440]) {
       await expect(page.getByTestId('math-practice-complete')).toBeVisible()
       if (number < 41) await page.getByTestId('math-practice-next-question').click()
     }
-    await page.getByTestId('math-practice-back-to-themes').click()
-    await expect(page.getByTestId('math-topic-counting-permutations')).toContainText('6')
+    if (stepB) {
+      await page.getByTestId('math-practice-next-question').click()
+      await expect(page.getByRole('heading', { name: /^42｜/ })).toBeVisible()
+      await gotoReady(page, appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic'))
+    } else {
+      await page.getByTestId('math-practice-back-to-themes').click()
+    }
+    await expect(page.getByTestId('math-topic-counting-permutations')).toContainText(stepB ? '11' : '6')
     await expect(page.getByTestId('math-topic-counting-sum-product')).toContainText('14')
     await expect(page.getByTestId('math-topic-counting-research')).toContainText('2')
     await expect(page.getByTestId('math-topic-counting-foundation')).toContainText('8')

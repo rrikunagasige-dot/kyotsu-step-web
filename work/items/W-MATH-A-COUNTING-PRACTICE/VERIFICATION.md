@@ -62,3 +62,11 @@
 - 公開コミット `2072db223ddeed629aec3b75a01420620731dcc5`、配信indexのSHA-256 `a12b4b95e473d6ee82f0219cac68f27f86471664eb91bde7661d04cb3ac4f5de`。先行配信 `4777b00f51b7e6ed7744212f48a126ae367dee78`、既存教材の配信記録と保存キー `kyotsu-step-gate3-math-20261023` を照合。 [Pages配信 48609374239](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48609374239)
 - 本番Chromium 30件が合格。320・390・430・1440pxで全25判断、誤答ヒント、先出し防止、39〜41番の段階表示、別問題からの復帰と再読込、旧22番の途中履歴と旧14番の完了履歴を検査。既存12〜35番の導線と二次関数の回帰も確認。 [順列36〜41番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=090cc99#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-permutations)
 - 15〜41番の本人操作・受入は本人の回答待ち。
+
+## P-007の実装・本番確認
+
+- 対象は「順列」42〜46番の5問・11小問・24判断。固定版SHA-256 `0ff0e9cbd858437e75bc127b0c813b6ddb9a55a5a9afa88aeb9aaefae5d52748` と原典・日中の採点・ヒントを独立照合。42番の桁の分岐、43(4)の隙間、45(2)の囲み方、46番の接頭辞・残順位・文字別の読み方を検証。
+- 配信ソース `5ef52a43f1dfef16fdb8aa395cc681ab3773119c`、tree `e0da32ac41e18379fc1487f5846e6fd034c44806`。型・ビルド、単体と既存教材の回帰99件、Chromium 34件が成功。成果物 16434419470 のSHA-256 `11a4a7b0d4552132986008420af2dfb4bcbea10c4e968c7e8a585fec0e6ea916`。P-007を非表示にした確認版では、順列6カードと41番の一覧への戻りも確認。 [候補CI 48611175225](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48611175225)
+- 公開コミット `2169308d385908a3a79496f8833d9b4a6e1673d0`、配信indexのSHA-256 `8930c31865a4a158d10be0c1b2977fb6c573f0cbad5810dc6c90e9b78211c0bb`。先行配信 `090cc99afaecf7efcfc4e641c9b8d31b303f99ff`、既存の配信記録と保存キー `kyotsu-step-gate3-math-20261023` を照合。 [Pages配信 48612553218](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48612553218)
+- 本番Chromium 34件が合格。320・390・430・1440pxで全24判断、誤答後の再回答、46番で最終結果の先出しがないこと、途中復元、41番から42番、46番からテーマ一覧、旧履歴と他教材の回帰を確認。 [順列36〜46番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=5ef52a4#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-permutations)
+- 15〜46番の本人操作・受入は本人の回答待ち。

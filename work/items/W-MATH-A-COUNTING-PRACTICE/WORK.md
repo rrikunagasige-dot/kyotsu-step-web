@@ -1,6 +1,6 @@
 # W-MATH-A-COUNTING-PRACTICE — 数学A「場合の数」の普通練習
 
-- 状態: ACTIVE
+- 状態: PROPOSED（P-002）。P-001-R2は受入済み。
 - 目的: 4STEP数学Aの原問題に沿って、式を立てる前の判断から自分で解く普通練習を作る。
 - 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）、確認した `main` は `7c5d90eb367d84d841921a651b85a52ec301732a`。適用規則は憲法、Work OS、数学練習の必読規則。
 - 対象: 第1節の入口を設計し、P-001でSTEP Aの12〜14番・全13小問を代表単位として提案。
@@ -8,7 +8,7 @@
 - ブランチ: `work/math-a-counting-practice`。正式Workの登録コミットは `6eb4be5c2df618f9712ea12b01e4772ef511d030`。
 - 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) 。提示コミット `85294ce01a00711af57a685bc54e5c9ede795681`、提案本文SHA-256 `a057081ae066e8ea06230d7eaa0bb8a55517ec5c6a444d1f0af8e61fe6ae26fb`。2026-12-10 JSTに本人「全部承認。」。
 - 現在地: 12〜14番は本番ソース `10a68f20d180a0ecd904496e29e03a186649e1cf` で本人受入済み。
-- 次: STEP B（15〜19番）の具体案を提示し、対象版の承認を得て進める。
+- 次: [P-002](PROPOSAL_P002.md)（STEP B 15〜19番・20判断）の対象版について本人承認を得てから実装する。
 
 ## 長期目標 — 数え方を選び、根拠を示して解ける
 

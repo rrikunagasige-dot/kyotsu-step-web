@@ -25,6 +25,7 @@ import {
 import {
   buildMathCommonTestSummary,
   buildMathPracticeTopicSummary,
+  isCountingMathPracticeTopic,
   mathCommonTestAreas,
   mathCommonTestAreaForQuestion,
   mathPracticeQuestionsForTopic,
@@ -111,12 +112,7 @@ export function LearningSetupPage() {
   }, [])
 
   useEffect(() => {
-    if (!requestedBasicMath || (
-      requestedTopicParam !== 'counting-foundation' &&
-      requestedTopicParam !== 'counting-research' &&
-      requestedTopicParam !== 'counting-sum-product' &&
-      requestedTopicParam !== 'counting-permutations'
-    )) return
+    if (!requestedBasicMath || !isCountingMathPracticeTopic(requestedTopicParam)) return
     const firstQuestion = mathPracticeQuestionsForTopic(catalog, requestedTopicParam)[0]
     if (!firstQuestion) return
     const sessionId = startLearning(firstQuestion.questionId, FIXED_PRACTICE_VARIANT)

@@ -18,6 +18,7 @@ import { mathPracticeCountingSumProductSource, mathPracticeCountingSumProductSou
 import { mathPracticeCountingSumProductStepBSource, mathPracticeCountingSumProductStepBSourceZh } from './countingSumProductStepB'
 import { mathPracticeCountingPermutationsSource, mathPracticeCountingPermutationsSourceZh } from './countingPermutations'
 import { mathPracticeCountingPermutationsStepBSource, mathPracticeCountingPermutationsStepBSourceZh } from './countingPermutationsStepB'
+import { mathPracticeCountingCircularRepeatedSource, mathPracticeCountingCircularRepeatedSourceZh } from './countingCircularRepeated'
 import { countingPracticeQuestionId } from './countingPracticePresentation'
 import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
 import { quadraticExtremaSource, quadraticExtremaSourceZh } from './quadraticExtrema'
@@ -312,6 +313,7 @@ export const mathPracticeCountingQuestions = countingEnabled ? buildMathPractice
   ...(countingSumProductStepBEnabled ? mathPracticeCountingSumProductStepBSource : []),
   ...mathPracticeCountingPermutationsSource,
   ...(countingPermutationsStepBEnabled ? mathPracticeCountingPermutationsStepBSource : []),
+  ...mathPracticeCountingCircularRepeatedSource,
 ], 'ja') : []
 export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracticeQuestions([
   ...mathPracticeCountingFoundationSourceZh, ...(countingStepBEnabled ? mathPracticeCountingStepBSourceZh : []),
@@ -320,6 +322,7 @@ export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracti
   ...(countingSumProductStepBEnabled ? mathPracticeCountingSumProductStepBSourceZh : []),
   ...mathPracticeCountingPermutationsSourceZh,
   ...(countingPermutationsStepBEnabled ? mathPracticeCountingPermutationsStepBSourceZh : []),
+  ...mathPracticeCountingCircularRepeatedSourceZh,
 ], 'zh') : []
 export const mathPracticeQuadraticGraphQuestions = buildMathPracticeQuestions(quadraticGraphSource, 'ja')
 export const mathPracticeQuadraticGraphQuestionsZh = buildMathPracticeQuestions(quadraticGraphSourceZh, 'zh')

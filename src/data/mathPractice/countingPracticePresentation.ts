@@ -232,6 +232,19 @@ const problems: Record<number, readonly Subproblem[]> = {
     { blanks: ['first-letter-block', 'second-letter-block', 'third-letter-block', 'lex-row'] },
     { blanks: ['lex-before', 'lex-rank'] },
   ],
+  47: [{ blanks: ['rotation-rule', 'anchor-color', 'hexagon-total'] }],
+  48: [{ blanks: ['circle-anchor', 'circle-total'] }],
+  49: [{ blanks: ['repeat-digit', 'repeat-digit-total'] }],
+  50: [{ blanks: ['hand-unit', 'hands-total'] }],
+  51: [
+    { blanks: ['fixed-length-total'] },
+    {
+      blanks: ['length-range', 'length-combine', 'variable-length-total'],
+      results: [{ blankId: 'fixed-length-total', from: 1, label: { ja: '長さ6の記号列', zh: '长度为6的符号串' } }],
+    },
+  ],
+  52: [{ blanks: ['empty-room', 'named-room-unit', 'room-groups-total'] }],
+  53: [{ blanks: ['subset-element-choice', 'subset-empty', 'subset-total'] }],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -239,7 +252,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9]|[23][0-9]|4[0-6])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|[234][0-9]|5[0-3])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 

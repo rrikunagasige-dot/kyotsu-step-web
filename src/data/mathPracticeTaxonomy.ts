@@ -12,6 +12,7 @@ export type MathPracticeTopicId =
   | 'counting-research'
   | 'counting-sum-product'
   | 'counting-permutations'
+  | 'counting-circular-repeated'
   | 'quadratic-graphs'
   | 'quadratic-extrema'
   | 'quadratic-determination'
@@ -179,9 +180,20 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '順列', zh: '排列' },
       flow: { ja: '順に並べる → 位置を先に決める', zh: '按顺序排列 → 先确定位置' },
       range: [36, 46],
+    }, {
+      id: 'counting-circular-repeated',
+      label: { ja: '円順列・重複順列', zh: '圆排列与可重复排列' },
+      flow: { ja: '回転で重なる並び → 重複を許す選択', zh: '旋转后重合的排列 → 允许重复的选择' },
+      range: [47, 53],
     }],
   },
 ] as const
+
+const countingTopics = mathPracticeTaxonomy.find((domain) => domain.id === 'counting')?.topics ?? []
+
+export function isCountingMathPracticeTopic(id: string | null): id is MathPracticeTopicId {
+  return countingTopics.some((topic) => topic.id === id)
+}
 
 function problemNumber(questionId: string) {
   const match = /^math-practice-(\d{3})$/.exec(questionId)
@@ -192,10 +204,7 @@ export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' 
   if (question.subject !== 'math-1a') return null
   const countingNumber = countingPracticeProblemNumber(question.questionId)
   if (countingNumber !== null) {
-    if (countingNumber <= 19) return 'counting-foundation'
-    if (countingNumber <= 21) return 'counting-research'
-    if (countingNumber <= 35) return 'counting-sum-product'
-    return 'counting-permutations'
+    return countingTopics.find(({ range: [first, last] }) => countingNumber >= first && countingNumber <= last)?.id ?? null
   }
   const review = quadraticReviewPosition(question.questionId)
   if (review) return review.section

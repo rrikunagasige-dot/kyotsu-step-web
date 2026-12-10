@@ -37,6 +37,7 @@ describe('math practice title architecture', () => {
       '研究｜3つの集合',
       '数え上げと和・積の法則',
       '順列',
+      '円順列・重複順列',
     ])
   })
 
@@ -71,7 +72,9 @@ describe('math practice title architecture', () => {
     expect(permutations.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual(
       Array.from({ length: 11 }, (_, index) => 36 + index),
     )
-    const counting = [...questions, ...research, ...sumProduct, ...permutations]
+    const circular = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-circular-repeated')
+    expect(circular.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([47, 48, 49, 50, 51, 52, 53])
+    const counting = [...questions, ...research, ...sumProduct, ...permutations, ...circular]
     expect(counting).toHaveLength(mathPracticeCountingQuestions.length)
     expect(counting.every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)
   })

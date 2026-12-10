@@ -10,6 +10,7 @@ import { CountingSumProductFigure } from './CountingSumProductFigure'
 import { CountingSumProductStepBFigure } from './CountingSumProductStepBFigure'
 import { CountingPermutationsFigure } from './CountingPermutationsFigure'
 import { CountingPermutationsStepBFigure } from './CountingPermutationsStepBFigure'
+import { CountingCircularRepeatedFigure } from './CountingCircularRepeatedFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { ContentBlock, Question } from '../../domain/questionSchema'
@@ -59,7 +60,8 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   const countingNumber = counting?.problemNo ?? 0
   const CountingFigure = countingNumber < 28 ? CountingSumProductFigure
     : countingNumber < 36 ? CountingSumProductStepBFigure
-      : countingNumber < 42 ? CountingPermutationsFigure : CountingPermutationsStepBFigure
+      : countingNumber < 42 ? CountingPermutationsFigure
+        : countingNumber < 47 ? CountingPermutationsStepBFigure : CountingCircularRepeatedFigure
 
   const firstUnresolvedIndex = question.learning.solutionFlow.findIndex((block) =>
     block.type === 'blank' &&

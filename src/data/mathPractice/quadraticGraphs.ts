@@ -66,7 +66,7 @@ function graphPart(row: Parabola, number: number): Part {
   ], 0, ['左右の距離の平方が同じなので、両点の高さは同じです。', '左右距离的平方相同，因此两点高度相同。'],
   option(math(row.yText)), option(math(row.yText === row.qText ? '1' : row.qText), ['それは頂点の高さです。軸からの距離の平方も使おう。', '这是顶点高度。还要考虑距轴距离的平方。']),
   option(math(row.yText === '0' ? '-1' : flip(row.yText)), pointHint))
-  const transform = row.original ? [decision('shift', ['元のグラフからの移動量 $(横,縦)$ は？', '相对原图像的平移量（横向，纵向）是什么？'], 0,
+  const transform = row.original ? [decision('shift', ['元のグラフからの移動量（横・縦）は？', '相对原图像的平移量（横向，纵向）是什么？'], 0,
     ['頂点の横と縦の移動量が、そのままグラフの移動量です。', '顶点的横、纵移动量就是整条图像的平移量。'],
     option(math(pair(row.p,row.q))), option(math(pair(-row.p,row.q)), zeroHint),
     option(math(pair(row.p,row.q === 0 ? 1 : -row.q)), addHint))] : []
@@ -226,7 +226,7 @@ const questions = [
     decisions: [
       transformationChoice('start-square',['元の式を平方完成すると？','原式配方后是什么？'],'(x-2)^2','(x+2)^2','(x-2)^2+4',['元の頂点は $(2,0)$ です。','原顶点是 $(2,0)$。']),
       transformationChoice('end-square',['移動後の式を平方完成すると？','平移后的式子配方后是什么？'],'(x+1)^2-2','(x-1)^2-2','(x+1)^2-1',['移動先の頂点は $(-1,-2)$ です。','新顶点是 $(-1,-2)$。']),
-      transformationChoice('shift',['移動量 $(横,縦)$ は？','平移量（横向，纵向）是什么？'],'(-3,-2)','(3,2)','(-1,-2)',['移動先から移動元の座標を引きます。','用新顶点坐标减原顶点坐标。'],[movedHint,zeroHint]),
+      transformationChoice('shift',['移動量（横・縦）は？','平移量（横向，纵向）是什么？'],'(-3,-2)','(3,2)','(-1,-2)',['移動先から移動元の座標を引きます。','用新顶点坐标减原顶点坐标。'],[movedHint,zeroHint]),
     ],
   }]),
   question(138,['平行移動後の式','平移后的方程'],['それぞれ横に1、縦に−2移した式を求めよう。','求各图像右移1、下移2后的方程。'],[

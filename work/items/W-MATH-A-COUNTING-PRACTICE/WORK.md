@@ -1,6 +1,6 @@
 # W-MATH-A-COUNTING-PRACTICE — 数学A「場合の数」の普通練習
 
-- 状態: P-003は独立範囲の実装を承認済み。P-002は公開・検査済みで本人の実操作と受入待ち。P-001-R2は本人受入済み。
+- 状態: P-003は独立範囲を実装し、候補を検証中。P-002は公開・検査済みで本人の実操作と受入待ち。P-001-R2は本人受入済み。
 - 目的: 4STEP数学Aの原問題に沿って、式を立てる前の判断から自分で解く普通練習を作る。
 - 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）。2026-12-11 01:20 JSTに確認した `main` は `214feac073423ee4904e7da375a573db0e39bb89`。適用規則は憲法、Work OS、数学練習の必読規則。
 - 対象: 第1節12〜81番の通常64問・研究6問と、章内のテーマをまたぐ確認問題。
@@ -8,7 +8,7 @@
 - ブランチ: `work/math-a-counting-practice`。正式Workの登録コミットは `6eb4be5c2df618f9712ea12b01e4772ef511d030`。
 - 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) は12〜14番の本人受入まで記録。[P-002](PROPOSAL_P002.md) は15〜19番の実装を本人が承認し、期限付きの承認代行で公開。版・対象・承認経緯は [ACTION_LOG.md](ACTION_LOG.md) と [VERIFICATION.md](VERIFICATION.md) に記録。
 - 現在地: 12〜14番は本人受入済み。15〜19番は公開し、現在の配信ソース `1575d72e5253ceddd1423850dd9731da6363a450` でも入口を確認済み。20〜81番と章内確認の具体案は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) を参照。
-- 次: [研究20〜21番のP-003固定版](PROPOSAL_P003.md) を配信ソース `1575d72e5253ceddd1423850dd9731da6363a450` を起点とする `work/math-a-counting-p003` で実装・検査する。15〜19番の本人確認は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) に記録する。
+- 次: P-003の候補 `2b56344a56547401bbb7f44ea12c89e6fc89ae5c` を [候補CI 48595203034](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48595203034) と確認用アプリで検査し、公開可否を記録する。15〜19番の本人確認は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) に記録する。
 - 一時的な承認代行: 本人の直接指示により、このWorkに限って2026-12-11 10:00 JSTまで。期限到来で終了し、残る後承認は本人に質問で提示する。本人の実操作は代行記録とは別に扱う。
 
 ## 長期目標 — 数え方を選び、根拠を示して解ける

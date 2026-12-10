@@ -98,8 +98,8 @@ for (const width of [320, 390, 430, 1440]) {
           if (width === 390 && ['prefix-aa', 'stop-length', 'sum-multiples'].includes(blank)) {
             await returnToStage(page, number)
             await expect(trigger).toBeVisible()
-            await expect(page.getByTestId(`math-practice-hint-${id}`)).toBeVisible()
             await trigger.press('Enter')
+            await expect(page.getByTestId(`math-practice-hint-${id}`)).toBeVisible()
           }
           await option(correct).click()
           await expect(answer).toBeVisible()

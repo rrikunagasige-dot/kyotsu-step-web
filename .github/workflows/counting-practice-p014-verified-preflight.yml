@@ -1,0 +1,39 @@
+name: Counting repeated combinations P-014 verified preflight
+on:
+  push:
+    branches: [work/math-a-counting-p014-verified-ci]
+    paths: ['.github/workflows/counting-practice-p014-verified-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_COUNTING_PRACTICE: 'true'
+      VITE_COUNTING_STEP_B: 'true'
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3098d9221df5f7d1b1f5d286237a26f7830a03dd
+          persist-credentials: false
+      - run: test "$(git rev-parse 'HEAD^{tree}')" = 'b6b65a1396d267608a9dd17d5350080fd7acc674'
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run src/data/mathPractice src/data/mathPracticeTaxonomy.test.ts src/data/questionCatalog.test.ts src/data/questionCatalog.zh.test.ts src/domain/questionSchema.test.ts src/data/textbookUnits.test.ts
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test e2e/math-practice-counting-repeated-combinations.spec.ts e2e/math-practice-counting-combination-strings-necklaces.spec.ts e2e/math-practice-counting-combination-groups-routes.spec.ts e2e/math-practice-counting-combinations.spec.ts e2e/math-practice-counting-repeated-assignments.spec.ts e2e/math-practice-counting-circular-solids.spec.ts e2e/math-practice-counting-circular-repeated.spec.ts e2e/math-practice-counting-permutations-step-b.spec.ts e2e/math-practice-counting-permutations.spec.ts e2e/math-practice-counting-sum-product-step-b.spec.ts e2e/math-practice-counting-sum-product.spec.ts e2e/math-practice-counting-research.spec.ts e2e/math-practice-counting.spec.ts e2e/math-practice-quadratic-review.spec.ts --project=desktop-chromium --workers=2 --retries=0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: counting-practice-p014-release-payload
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: true

@@ -1,14 +1,14 @@
 # W-MATH-A-COUNTING-PRACTICE — 数学A「場合の数」の普通練習
 
-- 状態: P-007まで公開・実配信検査済み。P-002〜P-007は本人の実操作と受入待ち。P-001-R2は本人受入済み。P-008は日中教材・図表を個別検査し、統合待ち。
+- 状態: P-008まで公開・実配信検査済み。P-002〜P-008は本人の実操作と受入待ち。P-001-R2は本人受入済み。P-009は日中教材・図表の個別検査済み。
 - 目的: 4STEP数学Aの原問題に沿って、式を立てる前の判断から自分で解く普通練習を作る。
-- 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）。照合済みのP-007公開コミットは `2169308d385908a3a79496f8833d9b4a6e1673d0`。適用規則は憲法、Work OS、数学練習の必読規則。
+- 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）。照合済みのP-008公開コミットは `458db4dd92acca97d3804d5a9cdab44d3db34a77`。適用規則は憲法、Work OS、数学練習の必読規則。
 - 対象: 第1節12〜81番の通常64問・研究6問と、章内のテーマをまたぐ確認問題。
 - 保護対象: 既存数学Iの練習ID・進捗・導線、教科書学習、共通テスト、物理。
 - ブランチ: `work/math-a-counting-practice`。正式Workの登録コミットは `6eb4be5c2df618f9712ea12b01e4772ef511d030`。
-- 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) は本人受入済み。[P-002](PROPOSAL_P002.md) は本人が実装を承認し、期限付きの承認代行で公開。[P-003](PROPOSAL_P003.md)〜[P-007](PROPOSAL_P007.md) は期限付きの承認代行で実装と公開を承認。[P-008](PROPOSAL_P008.md) は47〜53番の実装を期限付きの承認代行で承認。版・対象・承認経緯は [ACTION_LOG.md](ACTION_LOG.md) と [VERIFICATION.md](VERIFICATION.md) に記録。
-- 現在地: 配信ソース `5ef52a43f1dfef16fdb8aa395cc681ab3773119c` で12〜46番を公開・操作確認済み。12〜14番の本人受入を記録済み。47〜81番と章内確認の進捗は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) を参照。
-- 次: [P-008固定版](PROPOSAL_P008.md) の47〜53番を「円順列・重複順列」のテーマへ統合する。15〜46番の本人確認は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) に記録する。
+- 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) は本人受入済み。[P-002](PROPOSAL_P002.md) は本人が実装を承認し、期限付きの承認代行で公開。[P-003](PROPOSAL_P003.md)〜[P-008](PROPOSAL_P008.md) は期限付きの承認代行で実装・公開を承認。[P-009](PROPOSAL_P009.md) 54〜59番は期限付きの承認代行で実装を承認。版・対象・承認経緯は [ACTION_LOG.md](ACTION_LOG.md) と [VERIFICATION.md](VERIFICATION.md) に記録。
+- 現在地: 配信ソース `ce31f946b082ee5fcd52a8cbcb22e113d9cb2190` で12〜53番を公開・操作確認済み。12〜14番の本人受入を記録済み。54〜81番と章内確認の進捗は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) を参照。
+- 次: [P-009固定版](PROPOSAL_P009.md) の54〜59番を「円順列・重複順列」の続きとして統合する。15〜53番の本人確認は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) に記録する。
 - 一時的な承認代行: 本人の直接指示により、このWorkに限って2026-12-11 10:00 JSTまで。期限到来で終了し、残る後承認は本人に質問で提示する。本人の実操作は代行記録とは別に扱う。
 
 ## 長期目標 — 数え方を選び、根拠を示して解ける

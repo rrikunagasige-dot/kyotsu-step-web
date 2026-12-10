@@ -3,6 +3,7 @@ import { quadraticRangeRows } from '../../data/mathPractice/quadraticFoundation'
 import { piecewiseRows, quadraticGraphRows } from '../../data/mathPractice/quadraticGraphs'
 import { extremaIntervals } from '../../data/mathPractice/quadraticExtrema'
 import { determinationFigures } from '../../data/mathPractice/quadraticDetermination'
+import { equationDiscriminantFigures } from '../../data/mathPractice/quadraticEquations'
 import { useI18n } from '../../i18n/runtime'
 
 type Point = [number, number]
@@ -111,6 +112,24 @@ export function QuadraticPracticeFigure({ questionId, targetId, resolved }: {
   const has = (id: string) => resolved.has(targetId + '-' + id)
   const problemNumber = Number(questionId.split('-').at(-1))
   const parabola = quadraticGraphRows[problemNumber]?.[index]
+
+  if (problemNumber === 179 && has('result')) {
+    const [a,b,c] = equationDiscriminantFigures[index]
+    const d = b*b-4*a*c
+    const p = -b/(2*a)
+    const delta = d > 0 ? Math.sqrt(d)/(2*Math.abs(a)) : 0
+    const radius = delta + 0.85
+    const value = (x: number) => a*x*x+b*x+c
+    const start = p-radius
+    const end = p+radius
+    const values = [0, value(p), value(start), value(end)]
+    const roots = d > 0 ? [p-delta,p+delta] : d === 0 ? [p] : []
+    const title = text('判別式と実数解の個数', '判别式与实数解的个数')
+    return <Plot title={title} extent={[Math.min(start,-0.3),Math.max(end,0.3),Math.min(...values)-1,Math.max(...values)+1]}>{point => <>
+      <polyline points={sampleCurve({start,end,value},point)} data-testid="quadratic-equation-curve" />
+      {roots.map((x,i) => <Marker key={x} at={point(x,0)} label={roots.length === 1 ? 'x₀' : i === 0 ? 'x₁' : 'x₂'} />)}
+    </>}</Plot>
+  }
 
   const determination = determinationFigures[problemNumber]?.[index]
   if (determination && (determination.points || determination.vertices || has('vertex') || has('result'))) {

@@ -1,6 +1,6 @@
 import { validateQuestionCatalog } from '../domain/questionSchema'
 import { chapter1PracticeQuestionsZh } from './textbookPracticeQuestions'
-import { mathPracticeCountingQuestionsZh, mathPracticePilotQuestionsZh, mathPracticeQuadraticDeterminationQuestionsZh, mathPracticeQuadraticExtremaQuestionsZh, mathPracticeQuadraticGraphQuestionsZh, mathPracticeQuadraticQuestionsZh } from './mathPractice/adapter'
+import { mathPracticeCountingQuestionsZh, mathPracticePilotQuestionsZh, mathPracticeQuadraticDeterminationQuestionsZh, mathPracticeQuadraticEquationQuestionsZh, mathPracticeQuadraticExtremaQuestionsZh, mathPracticeQuadraticGraphQuestionsZh, mathPracticeQuadraticQuestionsZh } from './mathPractice/adapter'
 
 const text = (id: string, value: string) => ({ id, type: 'text' as const, text: value })
 const dialogue = (id: string, speaker: string, value: string) => ({ id, type: 'text' as const, text: value, speaker })
@@ -352,5 +352,6 @@ export const builtInQuestionsZh = validateQuestionCatalog([
   ...mathPracticeQuadraticGraphQuestionsZh,
   ...mathPracticeQuadraticExtremaQuestionsZh,
   ...mathPracticeQuadraticDeterminationQuestionsZh,
+  ...mathPracticeQuadraticEquationQuestionsZh,
   ...mathPracticeCountingQuestionsZh,
 ])

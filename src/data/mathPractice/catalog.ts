@@ -8,6 +8,7 @@ export type MathPracticeSectionId =
   | 'quadratic-graphs'
   | 'quadratic-extrema'
   | 'quadratic-determination'
+  | 'quadratic-equations'
 
 export type MathPracticeCatalogEntry = {
   problemNo: number

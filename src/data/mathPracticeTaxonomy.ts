@@ -11,6 +11,7 @@ export type MathPracticeTopicId =
   | 'quadratic-graphs'
   | 'quadratic-extrema'
   | 'quadratic-determination'
+  | 'quadratic-equations'
 
 export type MathPracticeTopic = {
   id: MathPracticeTopicId
@@ -107,6 +108,11 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '2次関数の決定', zh: '二次函数的确定' },
       flow: { ja: '通過点 → 頂点と軸 → 3点と平行移動', zh: '经过的点 → 顶点与轴 → 三点与平移' },
       range: [165, 173],
+    }, {
+      id: 'quadratic-equations',
+      label: { ja: '2次方程式', zh: '二次方程' },
+      flow: { ja: '因数分解と解の公式 → 判別式 → 係数と共通解', zh: '因式分解和求根公式 → 判别式 → 系数与公共解' },
+      range: [174, 183],
     }],
   },
   {
@@ -137,6 +143,7 @@ export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' 
   if (number >= 129 && number <= 143) return 'quadratic-graphs'
   if (number >= 144 && number <= 164) return 'quadratic-extrema'
   if (number >= 165 && number <= 173) return 'quadratic-determination'
+  if (number >= 174 && number <= 183) return 'quadratic-equations'
   if (number >= 87 && number <= 97) return 'organize-sets'
   if (
     (number >= 98 && number <= 107) ||

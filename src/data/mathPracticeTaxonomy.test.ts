@@ -26,6 +26,7 @@ describe('math practice title architecture', () => {
       '2次関数のグラフ',
       '2次関数の最大と最小',
       '2次関数の決定',
+      '2次方程式',
       '集合の要素の個数',
     ])
   })

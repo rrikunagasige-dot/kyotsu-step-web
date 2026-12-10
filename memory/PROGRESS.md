@@ -303,6 +303,10 @@ Gate① initial eight and prior review blocks already accepted; latest R5 N06-Q1
 
 - 4STEP第3章の121〜237相当と章末A13〜19・B20〜25を練習モードに公開。原本121〜123は既存118〜120に対応。追加は127問・309小問。章末の番号は出典別IDで管理し、「場合の数」との履歴の衝突を防いだ。
 - 配信ソース `20ed5970617231a653a4bf06c6b7d2864a62eb8b`、配信設定 `3508de1c0bed6c3acf7d1a42c1e0e6b659cebb40`。[候補検証55件](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48591967150) ・ [GitHub Pages配信](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48594094525)。
-- 新規サインインなし。P-001・P-002の本人受入は記録済み。章全体の実アプリでの本人受入は確認待ち。[Work](../work/items/W-MATH-PRACTICE-QUADRATIC/WORK.md)
+- 新規サインインなし。P-001・P-002の本人受入は記録済み。章全体の実アプリでの本人受入を確認済み。[Work](../work/items/W-MATH-PRACTICE-QUADRATIC/WORK.md)
 
 - 公開ブラウザー検査は数学55件と物理教科書入口1件が合格。既存物理練習の15問期待と公開1問の差はWorkの検証記録に記載。
+
+## 章全体の本人受入
+
+2026-12-11、原本121〜237相当と章末演習A・Bについて、本人が公開版の確認依頼に「確認して受け入れる」と回答した。対象は公開ソース `20ed5970617231a653a4bf06c6b7d2864a62eb8b`。数学範囲の実装・公開・検証・本人受入を完了。物理練習の既存の問題数の差は検証記録に記載した。

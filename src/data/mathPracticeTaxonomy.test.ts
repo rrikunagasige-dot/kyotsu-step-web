@@ -34,6 +34,7 @@ describe('math practice title architecture', () => {
       '章末演習A',
       '章末演習B',
       '集合の要素の個数',
+      '研究｜3つの集合',
     ])
   })
 
@@ -55,10 +56,12 @@ describe('math practice title architecture', () => {
     expect(mathPracticeTopicForQuestion({ subject: 'math-1a', questionId: 'math-practice-quadratic-review-a-21' })).toBe(null)
   })
 
-  it('lists the first three counting problems in order without classifying them as Common Test', () => {
+  it('keeps the optional research questions separate from regular counting practice', () => {
     const questions = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-foundation')
     expect(questions.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([12, 13, 14, 15, 16, 17, 18, 19])
-    expect(questions.every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)
+    const research = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-research')
+    expect(research.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([20, 21])
+    expect([...questions, ...research].every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)
   })
 
   it('maps the reviewed problem-number ranges to those themes', () => {

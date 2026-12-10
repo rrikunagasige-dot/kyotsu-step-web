@@ -111,8 +111,8 @@ export function LearningSetupPage() {
   }, [])
 
   useEffect(() => {
-    if (!requestedBasicMath || requestedTopicParam !== 'counting-foundation') return
-    const firstQuestion = mathPracticeQuestionsForTopic(catalog, 'counting-foundation')[0]
+    if (!requestedBasicMath || (requestedTopicParam !== 'counting-foundation' && requestedTopicParam !== 'counting-research')) return
+    const firstQuestion = mathPracticeQuestionsForTopic(catalog, requestedTopicParam)[0]
     if (!firstQuestion) return
     const sessionId = startLearning(firstQuestion.questionId, FIXED_PRACTICE_VARIANT)
     navigate(`/learning/session/${sessionId}`, { replace: true })
@@ -588,6 +588,10 @@ export function LearningSetupPage() {
               <div className="textbook-chapter-list math-practice-chapter-list" data-testid="math-basic-chapters">
                 {mathPracticeTaxonomy
                   .filter((domain) => domain.id !== 'counting' || domain.topics.some((topic) => mathSummary.counts[topic.id] > 0))
+                  .map((domain) => ({
+                    ...domain,
+                    topics: domain.topics.filter((topic) => topic.id !== 'counting-research' || mathSummary.counts[topic.id] > 0),
+                  }))
                   .map((domain) => (
                   <article className="textbook-chapter-card" data-testid={`math-domain-${domain.id}`} key={domain.id}>
                     <header>

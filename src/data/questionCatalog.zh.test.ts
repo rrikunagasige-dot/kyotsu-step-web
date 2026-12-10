@@ -225,6 +225,8 @@ describe('independently authored Chinese question catalog', () => {
       '17｜两门考试的通过人数',
       '18｜根据订阅比例求家庭户数',
       '19｜交集人数的最大值和最小值',
+      '20｜三种倍数',
+      '21｜三个城市的旅行经历',
     ])
   })
 

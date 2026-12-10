@@ -1,10 +1,19 @@
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
+import { countingResearchFigureState } from './countingResearchPresentation'
 
 type Label = { ja: string; zh: string }
 type Region = 'union' | 'left-only' | 'outside' | 'overlap' | 'except-overlap'
   | 'left' | 'nested' | 'covered' | 'nested-outside' | 'covered-zero'
-type Result = { blankId: string; label: Label; from?: number; through?: number }
+type Result = {
+  blankId: string
+  label: Label
+  from?: number
+  through?: number
+  referenceId?: string
+  value?: string
+  detail?: Label
+}
 type Subproblem = {
   blanks: readonly string[]
   results?: readonly Result[]
@@ -109,6 +118,25 @@ const problems: Record<number, readonly Subproblem[]> = {
       ],
     },
   ],
+  20: [
+    { blanks: ['single-counts', 'pair-divisors', 'pair-counts', 'triple-count', 'triple-correction', 'union-total'] },
+    {
+      blanks: ['excluded-region', 'remaining-total'],
+      results: [
+        { blankId: 'single-counts', from: 1, label: { ja: '2の倍数だけを参照', zh: '只查看2的倍数' }, detail: { ja: '2×50＝100なので、2の倍数は50個。', zh: '2×50＝100，所以2的倍数有50个。' }, value: '50' },
+        { blankId: 'pair-counts', referenceId: 'pair-ab-count', from: 1, label: { ja: '2と3の共通', zh: '2与3的共同倍数' }, detail: { ja: '6×16＝96。次の倍数は100を超える。', zh: '6×16＝96，下一个倍数超过100。' }, value: '16' },
+        { blankId: 'pair-counts', referenceId: 'pair-ca-count', from: 1, label: { ja: '7と2の共通', zh: '7与2的共同倍数' }, detail: { ja: '14×7＝98。次の倍数は100を超える。', zh: '14×7＝98，下一个倍数超过100。' }, value: '7' },
+        { blankId: 'triple-count', from: 1, label: { ja: '三つの共通', zh: '三个集合的交集' } },
+      ],
+    },
+  ],
+  21: [
+    { blanks: ['pair-sum-rule', 'pair-sum-values', 'total-repetitions', 'visit-count-total', 'city-counts'] },
+    {
+      blanks: ['union-people', 'triple-equation', 'triple-people'],
+      results: [{ blankId: 'visit-count-total', from: 1, label: { ja: '都市別の延べ人数', zh: '各城市人数之和' } }],
+    },
+  ],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -116,7 +144,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|2[01])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 
@@ -142,7 +170,8 @@ export function countingPracticeProgress(session: LearningSession) {
     results: (subproblem.results ?? [])
       .filter((result) => resolved(result.blankId) && stageIndex >= (result.from ?? 0)
         && (result.through === undefined || stageIndex <= result.through))
-      .map((result) => ({ ...result, blankId: fullId(result.blankId) })),
+      .map((result) => ({ ...result, id: fullId(result.referenceId ?? result.blankId), blankId: fullId(result.blankId) })),
+    researchFigure: countingResearchFigureState(problemNo, index, resolved),
     figure: subproblem.region && labels && {
       labels,
       variant: complete ? subproblem.region

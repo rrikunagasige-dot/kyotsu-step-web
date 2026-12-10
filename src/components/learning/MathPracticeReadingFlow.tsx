@@ -5,6 +5,7 @@ import { MathPracticeContentRenderer, MathPracticeInlineText } from './MathPract
 import { MathPracticeFigure } from './MathPracticeFigure'
 import { QuadraticPracticeFigure } from './QuadraticPracticeFigure'
 import { CountingPracticeFigure } from './CountingPracticeFigure'
+import { CountingResearchFigure } from './CountingResearchFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { Question } from '../../domain/questionSchema'
@@ -265,7 +266,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         <div className="math-practice-dependency-links" data-testid="math-practice-dependency-links">
           <span className="math-practice-dependency-links__label">{text('前の小問から使う結果', '使用前面小题的结果')}</span>
           {counting.results.map((result) => {
-            const key = `counting:${counting.index}:${result.blankId}`
+            const key = `counting:${counting.index}:${result.id}`
             const expanded = expandedDependencyId === key
             return (
               <div className="math-practice-dependency-item" key={key}>
@@ -273,19 +274,19 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                   <button
                     type="button"
                     className="math-practice-dependency-link"
-                    data-testid={`counting-dependency-${result.blankId}`}
+                    data-testid={`counting-dependency-${result.id}`}
                     aria-expanded={expanded}
                     onClick={() => setExpandedDependencyId(expanded ? null : key)}
                   >
                     {result.label[language]}
                   </button>
                   <span className="math-practice-dependency-result">
-                    <MathPracticeContentRenderer blocks={correctContent(question, result.blankId)} assets={question.assets} />
+                    {result.value ?? <MathPracticeContentRenderer blocks={correctContent(question, result.blankId)} assets={question.assets} />}
                   </span>
                 </div>
                 {expanded && (
-                  <div className="math-practice-dependency-detail" data-testid={`counting-detail-${result.blankId}`}>
-                    <MathPracticeContentRenderer blocks={question.learning.blanks[result.blankId].explanation} assets={question.assets} />
+                  <div className="math-practice-dependency-detail" data-testid={`counting-detail-${result.id}`}>
+                    {result.detail?.[language] ?? <MathPracticeContentRenderer blocks={question.learning.blanks[result.blankId].explanation} assets={question.assets} />}
                   </div>
                 )}
               </div>
@@ -306,6 +307,18 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           regionLabel={counting.figure.excluded
             ? text(`除く領域 ${regionLabels[counting.figure.variant]}`, `排除的区域 ${regionLabels[counting.figure.variant]}`)
             : regionLabels[counting.figure.variant]}
+        />
+      )}
+      {counting?.researchFigure && (
+        <CountingResearchFigure
+          labels={[
+            counting.researchFigure.labels[0][language],
+            counting.researchFigure.labels[1][language],
+            counting.researchFigure.labels[2][language],
+          ]}
+          highlighted={counting.researchFigure.highlighted}
+          values={counting.researchFigure.values?.map(({ label, ...value }) => ({ ...value, label: label[language] }))}
+          description={counting.researchFigure.description?.[language]}
         />
       )}
 

@@ -19,3 +19,38 @@
 - 検証済み配信成果物 `16418250857`、SHA-256 `699f155f3e838e452f7968c75e97b881ce63810c02742ed30a8c2589eb577ef9`。GitHub候補のブラウザー検証13件に合格。
 - [公開メタデータ](https://rrikunagasige-dot.github.io/kyotsu-step-web/release.json) と実HTTPを照合。HTML SHA-256 `7b3023832680226e505e163ce06474f6b954eacf1eae9561dcc2cc521833ffd7`、読み込みスクリプト `assets/index-B8heb8bF.js`（200）、保存名前空間 `kyotsu-step-gate3-math-20261023`。
 - 公開URLでChromium 17件すべてに合格。原本129〜143の全42小問を4画面幅で通し、誤答後の再回答、途中再開、正答後のグラフ、境界点を確認。既存の124〜128、118〜120、「場合の数」12〜14も再検証。
+
+
+## 章を通した検証の範囲
+
+原本の通常121〜123は現行の118〜120と照合した。原本124〜237の114問と、章末A13〜19・B20〜25の13問を追加した。計127問・309小問はすべて練習モードを入口として扱う。章末の番号・学習履歴は「場合の数」と別の出典IDで管理する。
+
+日中の問題ID・選択肢ID・採点結果の一致を単体検証で確認した。新規範囲の明示的な数式2,208種類はKaTeXの厳密モードで確認した。公開版の保存名前空間は `kyotsu-step-gate3-math-20261023`。本人による実物受入は原本129〜143まで記録済み。
+
+
+## 範囲ごとの公開
+
+| 範囲 | 問題数 | 配信ソース | GitHub | 公開ブラウザー |
+| --- | --- | --- | --- | --- |
+| 144〜164 | 21問・42小問 | `abf7a5d3206a6b43575233114f3c270bd199d359` | [候補](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48580753211) ・ [公開](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48581953813) | 25件合格 |
+| 165〜173 | 9問・18小問 | `863debc68619fe6b5e031543fa03c25409d7cf49` | [候補](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48580839217) ・ [公開](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48583667394) | 29件合格 |
+| 174〜183 | 10問・38小問 | `eaf65dfcda9d772e9bd366720d7ade9239c351fe` | [候補](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48582433527) ・ [公開](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48585151301) | 33件合格 |
+| 184〜196 | 13問・31小問 | `431a339301bc18f437c88708c925b82ee7b5d5a4` | [候補](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48583972296) ・ [公開](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48586844314) | 7件合格 |
+| 197〜216 | 20問・60小問 | `1575d72e5253ceddd1423850dd9731da6363a450` | [候補](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48585929568) ・ [公開](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48590564780) | 6件合格 |
+| 217〜231 | 15問・27小問 | `1a5244077bd77be9766e1588db9cda72e2df69d0` | [候補](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48587519525) ・ [公開](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48591410949) | 6件合格 |
+| 232〜237 | 6問・12小問 | `715f2ca6f849d534af6c398619b05efffb40d588` | [候補](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48591307834) ・ [公開](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48593302025) | 6件合格 |
+| 章末A13〜19・B20〜25 | 13問・21小問 | `20ed5970617231a653a4bf06c6b7d2864a62eb8b` | [候補](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48591967150) ・ [公開](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48594094525) | 数学の全55件に合格 |
+
+P-006の保存済みセッションの検査は、公開ストレージの名前空間を指定して該当の1件を再実行し、合格した。他の6件も合格。
+
+## 章末を含む候補版
+
+候補CIのChromium 55件に合格。配信成果物 `16426584447`、SHA-256 `aa10cd21d42d16364d20d76bc69edf556e104745920c0a9e8834f6de0f72180f`。公開HTML SHA-256 `fd12c482d917656fc457f060f5b668b074e46465e6e34838a633c5e6194f3280`。承認済み範囲を同じ公開バージョンで確認する。
+
+## 同一公開版の最終検証
+
+2026-12-11、公開ソース `20ed5970617231a653a4bf06c6b7d2864a62eb8b`、公開設定 `3508de1c0bed6c3acf7d1a42c1e0e6b659cebb40`。公開HTMLのハッシュと配信成果物が一致し、エントリースクリプトはHTTP 200。検査終了後に同じソース・公開設定と章末全13問の出典IDを再確認した。
+
+- Chromium 57件を実行し、数学の55件と物理教科書の入口1件が合格。320・390・430・1440pxで通常範囲と章末を通した。既存の118〜120、場合の数12〜19、保存済み履歴、途中再開、誤答後の再回答、図と解答表示も確認した。
+- 物理練習の分類検査1件は「運動」を15問とする期待に対して1問だった。練習入口、23分類、5領域の表示までは合格。既存の通し読み版では物理教科書に例題セクションがなく、自動登録する例題の配列が空になる。二次関数の追加前後の差分で、この教科書データ、物理分類、例題登録処理とサンプルを変更していないことを確認した。物理の問題数は今回の制作範囲外として記録する。
+- 章全体の実アプリでの本人受入は確認待ち。[公開版](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=20ed5970#/learning/setup?mode=practice&subject=math-1a&exercise=basic)

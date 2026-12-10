@@ -38,3 +38,11 @@
 - 公開成功。公開コミット `e7031916aaf5a69ae3f8c2387ab66bd7c23a067b`、配信されたindexのSHA-256 `3a775ae49feac51931fe9ffa0b0bac18e5462cdecac032b0677131e4834c552d`。配信記録で成果物、先行配信、P-001/P-002の記録と保存キー `kyotsu-step-gate3-math-20261023` を照合。 [Pages配信 48597081411](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48597081411)
 - 2026-12-11 01:50 JSTに公開版Chromium 18件が合格。320・390・430・1440pxで20〜21番を通し、未回答で21番を開始できること、誤答からの再回答、3集合図と参照の段階表示、途中再開を検査。通常8カードと研究2カードの導線、12〜19番の履歴、二次関数の章内確認も検査。 [通常練習](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=fdbf337#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) [研究](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=fdbf337#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-research)
 - 15〜19番と20〜21番の本人の操作・受入は回答待ち。
+
+## P-004の実装・本番確認
+
+- 対象は「数え上げと和・積の法則」22〜27番の6問・12小問相当・25判断。固定版SHA-256 `8b21f639193c6b487f1246a267cc118ac8bad1dfc74c23ca004deae72ddd6bc8` と日中の問題ID、正答、誤答ヒントを照合し、各問を独立列挙で検算。原典が一つの問いの22・23番は一小問のまま採点を段階化した。
+- 配信ソース `3466d18b7245d3e57e4d7f577085af38ef062947`、tree `29b1c6605e01ef4bb1ce0dc47aa9db20049b57a7`。型・ビルド、単体と既存教材の回帰99件、Chromium 22件が成功。成果物 16430932065 のSHA-256 `fcc509df4b2eb057e54bdbce2085dd444b73d51a764d838658085f231045aabb`。別の確認版で研究を非表示にし、390pxで22〜27番のすべての判断と通常の導線を検査した。 [候補CI 48600912863](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48600912863)
+- 公開コミット `da3105ac3c82e2384cd45c761d97895d54468a2c`、配信indexのSHA-256 `18aac87a1e06e0e950cb84ffc0576ec2385055139918d01e04cefdacc2d95f92`。先行配信 `fdbf337054d8515c907ea8d11d1b515c3a269825`、既存12〜21番の配信記録、二次関数の記録と保存キー `kyotsu-step-gate3-math-20261023` を照合した。 [Pages配信 48602257098](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48602257098)
+- 本番Chromium 22件が合格。320・390・430・1440pxで全25判断、22番の19列、23番の20終端、24〜25番の表の段階、27番の項の例と集計、誤答後の再回答、別問題からの復帰と再読込、完了済みセッションの保持を確認。既存12〜21番と二次関数章内確認も検査。 [22〜27番の実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=3466d18#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-sum-product)
+- 15〜27番の本人操作と受入は本人の回答待ち。

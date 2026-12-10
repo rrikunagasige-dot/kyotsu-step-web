@@ -1,14 +1,14 @@
 # 第1節「場合の数」収録範囲と公開状況
 
-2026年12月11日 01:50 JST 時点。原典12〜81番の70問（通常64問・研究6問）と章内の新作7問を照合済み。原典10問を公開し、12〜14番は本人受入済み、15〜21番は本人受入待ち。22〜81番と章内確認は具体案を登録済み。
+2026-12-11 02:22 JST 時点。原典12〜81番の70問（通常64問・研究6問）と章内の新作7問を照合済み。原典16問を公開し、12〜14番は本人受入済み、15〜27番は本人受入待ち。28〜35番は実装承認と教材・図表の検査まで進み、36〜81番と章内確認は具体案を登録済み。
 
 | 具体案 | 原典範囲 | 判断数 | 状態 |
 | --- | --- | ---: | --- |
 | [P-001-R2](PROPOSAL_R2.md) | 12〜14番 | 18 | 公開・本人受入済み |
 | [P-002](PROPOSAL_P002.md) | 15〜19番 | 20 | 公開・本人受入待ち |
 | [P-003](PROPOSAL_P003.md) | 20〜21番 | 16 | 研究・公開・本人受入待ち |
-| [P-004](PROPOSAL_P004_STEP_A_DRAFT.md) | 22〜27番 | 25 | 通常・具体案 |
-| [P-005](PROPOSAL_P005_STEP_B_DRAFT.md) | 28〜35番 | 36 | 通常・具体案 |
+| [P-004](PROPOSAL_P004.md) | 22〜27番 | 25 | 通常・公開・本人受入待ち |
+| [P-005](PROPOSAL_P005.md) | 28〜35番 | 36 | 通常・実装承認済み、教材・図表検査済み、統合待ち |
 | [P-006](PROPOSAL_P006_PERMUTATIONS_DRAFT.md) | 36〜41番 | 25 | 通常・具体案 |
 | [P-007](PROPOSAL_P007_PERMUTATIONS_DRAFT.md) | 42〜46番 | 24 | 通常・具体案 |
 | [P-008](PROPOSAL_P008_CIRCULAR_DRAFT.md) | 47〜53番 | 19 | 通常・具体案 |
@@ -22,12 +22,12 @@
 
 ## 配信版と本人確認
 
-- 照合した配信ソースは `fdbf337054d8515c907ea8d11d1b515c3a269825`、公開コミットは `e7031916aaf5a69ae3f8c2387ab66bd7c23a067b`。本番のChromium 18件が合格。通常練習8カード、任意の研究2カード、二次関数章内確認を4画面幅で検査した。 [Pages配信](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48597081411)
+- 照合した配信ソースは `3466d18b7245d3e57e4d7f577085af38ef062947`、公開コミットは `da3105ac3c82e2384cd45c761d97895d54468a2c`。本番Chromium 22件が合格。集合の通常8カード、研究2カード、数え上げの通常6カードと二次関数を4画面幅で検査した。 [Pages配信](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48602257098)
 - 12〜14番の受入時の配信ソースは `10a68f20d180a0ecd904496e29e03a186649e1cf`。15〜19番を最初に公開した配信ソースは `75de18a4df185ea591da2a2595cb7672f13bc921`。両方の公開記録と保存キー `kyotsu-step-gate3-math-20261023` は現在の配信記録に残っている。[検証と公開記録](VERIFICATION.md)
-- 本人確認は15〜19番（11小問・20判断）と20〜21番（4小問・16判断）。通常は「問題」4で15番、8で19番。研究は「問題」1で20番、2で21番。本人の明示回答と配信版を紐付けて受入を記録する。 [通常練習](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=fdbf337#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) [研究](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=fdbf337#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-research)
+- 本人確認は15〜19番（11小問・20判断）、研究20〜21番（4小問・16判断）と22〜27番（12小問相当・25判断）。15〜19番は集合の通常練習で「問題」4〜8。研究は1〜2、数え上げは1〜6。本人の明示回答と配信版を紐付けて受入を記録する。 [通常15〜19番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=3466d18#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) [研究20〜21番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=3466d18#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-research) [通常22〜27番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=3466d18#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-sum-product)
 
 ## 照合資料
 
 - [原本のページ対応と概念のつながり](SOURCE_MAP.md) と [70問の問題別索引](PROBLEM_INDEX.md)。
 - [15〜21番](NEXT_SOURCE_REVIEW_15_21.md)、[22〜35番](SOURCE_REVIEW_22_35.md)、[36〜46番](SOURCE_REVIEW_36_46.md)、[47〜63番](SOURCE_REVIEW_47_63.md)、[64〜81番](SOURCE_REVIEW_64_81.md) の原本照合と解法。
-- 次の候補は22〜27番のP-004。原典対応・採点・画面・既存進捗を保つ条件を固定し、実装承認と公開・受入を記録する。
+- 次の範囲はP-005の28〜35番。承認された固定版から作った教材と図表を統合し、22〜27番の履歴と導線を保ったまま同じテーマで開けるか検査する。

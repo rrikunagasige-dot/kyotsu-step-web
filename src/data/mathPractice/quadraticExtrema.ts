@@ -83,8 +83,8 @@ const fixedRows: Record<number, Fixed[]> = {
 }
 export const extremaIntervals: Record<number, ExtremaInterval[]> = fixedRows
 const fixedParts = (number: number) => fixedRows[number].map((row) => {
-  const left = row.leftClosed ? '\\le' : '<'
-  const right = row.rightClosed ? '\\le' : '<'
+  const left = row.leftClosed ? '\\le ' : '<'
+  const right = row.rightClosed ? '\\le ' : '<'
   const otherResult = number === 146 && !row.max[0] ? result(row.other, row.min)
     : number === 146 && !row.min[0] ? result(row.max, row.other)
       : number === 145 && row.max[1].includes(',') ? result(row.other, row.min)
@@ -92,8 +92,8 @@ const fixedParts = (number: number) => fixedRows[number].map((row) => {
   return part(math('y=' + row.stem),
     formula('domain', ['描く範囲と端点の開閉は？', '定义域及端点的开闭情况是什么？'],
       row.left + left + 'x' + right + row.right,
-      row.left + (row.leftClosed ? '<' : '\\le') + 'x' + right + row.right,
-      row.left + left + 'x' + (row.rightClosed ? '<' : '\\le') + row.right,
+      row.left + (row.leftClosed ? '<' : '\\le ') + 'x' + right + row.right,
+      row.left + left + 'x' + (row.rightClosed ? '<' : '\\le ') + row.right,
       ['等号のある端は黒丸、等号のない端は白丸で表します。', '不等式带等号的端点画实心圆，不带等号的端点画空心圆。'], endHint, endHint),
     formula('axis', axisPrompt, 'x=' + format(row.axis),
       'x=' + (row.axis === '0' ? '1' : format(row.axis.startsWith('-') ? row.axis.slice(1) : '-' + row.axis)), 'x=' + (row.axis === '0' ? '-1' : '0'),
@@ -254,7 +254,7 @@ const questions: PracticeQuestion[] = [
   question(162, ['条件式で一方の変数を消去する', '利用约束式消去一个变量'],
     ['条件に沿って、極値とそれを取る $(x,y)$ を求めよう。', '根据条件，求极值及此时的 $(x,y)$。'], [
       part(['$2x+y=1$ のとき、$x^2+y^2$ の最小値は？', '$2x+y=1$ 时，$x^2+y^2$ 的最小值是什么？'],
-        formula('model', expressionPrompt, '5x^2-4x+1', '5x^2+4x+1', '3x^2-2x+1', both('$y=1-2x,\\quad x^2+(1-2x)^2=5x^2-4x+1$')),
+        formula('model', expressionPrompt, '5x^2-4x+1', '5x^2+4x+1', '3x^2-2x+1', ['まず $y=1-2x$ とします。二乗和は $x^2+(1-2x)^2=5x^2-4x+1$ です。', '先取 $y=1-2x$，平方和为 $x^2+(1-2x)^2=5x^2-4x+1$。']),
         formula('result', finalPrompt, '1/5\\;((x,y)=(2/5,1/5))', '1/5\\;((x,y)=(1/5,2/5))', '0\\;((x,y)=(0,0))',
           ['軸は $x=2/5$。元の条件式で $y=1/5$ に戻し、二乗和は $1/5$ です。', '轴为 $x=2/5$。代回条件得 $y=1/5$，平方和为 $1/5$。'], conditionHint, conditionHint)),
       part(['$x+2y+3=0$ のとき、$xy$ の最大値は？', '$x+2y+3=0$ 时，$xy$ 的最大值是什么？'],

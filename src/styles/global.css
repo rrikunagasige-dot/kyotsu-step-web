@@ -682,6 +682,12 @@ button.math-theme-link {
   margin: 0;
 }
 
+.learning-page:has(.math-practice-reading-flow),
+.learning-page .math-practice-content-renderer,
+.math-practice-reading-flow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .math-practice-dependency-links {
   display: grid;
   gap: .42rem;
@@ -808,6 +814,8 @@ button.math-theme-link {
 .math-practice-inline-answer {
   display: inline-flex;
   align-items: baseline;
+  min-inline-size: 0;
+  max-inline-size: calc(100% - .16rem);
   margin: 0 .08rem;
   padding: 0;
   border: 0;
@@ -817,7 +825,7 @@ button.math-theme-link {
 
 .math-practice-inline-answer .content-renderer,
 .math-practice-inline-answer .content-renderer > p {
-  display: inline;
+  display: block;
   margin: 0;
 }
 

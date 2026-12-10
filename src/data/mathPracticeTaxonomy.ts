@@ -14,6 +14,7 @@ export type MathPracticeTopicId =
   | 'quadratic-equations'
   | 'quadratic-intersections'
   | 'quadratic-inequalities'
+  | 'quadratic-root-positions'
 
 export type MathPracticeTopic = {
   id: MathPracticeTopicId
@@ -125,6 +126,11 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: 'グラフと2次不等式', zh: '图像与二次不等式' },
       flow: { ja: '零点と符号 → 共通範囲 → 実数解と整数', zh: '零点与符号 → 公共范围 → 实数解与整数' },
       range: [197, 216],
+    }, {
+      id: 'quadratic-root-positions',
+      label: { ja: '根の位置と最大・最小', zh: '根的位置与最大最小值' },
+      flow: { ja: '条件の組合せ → 根の配置 → 区間の最小値', zh: '条件组合 → 根的分布 → 区间最小值' },
+      range: [217, 231],
     }],
   },
   {
@@ -158,6 +164,7 @@ export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' 
   if (number >= 174 && number <= 183) return 'quadratic-equations'
   if (number >= 184 && number <= 196) return 'quadratic-intersections'
   if (number >= 197 && number <= 216) return 'quadratic-inequalities'
+  if (number >= 217 && number <= 231) return 'quadratic-root-positions'
   if (number >= 87 && number <= 97) return 'organize-sets'
   if (
     (number >= 98 && number <= 107) ||

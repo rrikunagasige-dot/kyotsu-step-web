@@ -29,6 +29,7 @@ describe('math practice title architecture', () => {
       '2次方程式',
       'グラフと共有点',
       'グラフと2次不等式',
+      '根の位置と最大・最小',
       '集合の要素の個数',
     ])
   })

@@ -11,6 +11,7 @@ export type MathPracticeSectionId =
   | 'quadratic-equations'
   | 'quadratic-intersections'
   | 'quadratic-inequalities'
+  | 'quadratic-root-positions'
 
 export type MathPracticeCatalogEntry = {
   problemNo: number

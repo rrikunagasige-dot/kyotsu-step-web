@@ -117,6 +117,37 @@ export function QuadraticPracticeFigure({ questionId, targetId, resolved }: {
   if (problemNumber >= 197 && problemNumber <= 216) {
     return <QuadraticInequalityFigure problem={problemNumber} part={index} resolved={has} />
   }
+  if (problemNumber === 227 && has('condition')) {
+    const curve = {start:-2.3,end:2.3,value:(x:number)=>3*x*x-4}
+    const title = text('三つの端点の符号','三个端点的符号')
+    return <Plot title={title} extent={[-2.6,2.6,-5,13]}>{point => <>
+      <polyline points={sampleCurve(curve,point)} />
+      {([-2,0,2] as const).map((x,i)=><Marker key={x} at={point(x,curve.value(x))} label={['f(a) > 0','f(b) < 0','f(c) > 0'][i]} />)}
+      {has('result') && [-Math.sqrt(4/3),Math.sqrt(4/3)].map((x,i)=><Marker key={x} at={point(x,0)} label={i===0?'α':'β'} />)}
+    </>}</Plot>
+  }
+  if (problemNumber === 228 && index === 1 && has('result')) {
+    const title = text('開区間の端が一致する二つの境界','开区间端点重合的两种边界')
+    return <figure className="math-practice-figure" data-testid="quadratic-contained-intervals">
+      <figcaption className="math-practice-figure__title">{title}</figcaption>
+      <svg viewBox="0 0 360 112" role="img" aria-label={title} className="math-practice-figure__svg">
+        {[-3,-2].map((a,i)=>{
+          const y=24+i*53
+          const x=(v: number)=>109+35*(v+9)
+          return <g key={a}>
+            <text x="26" y={y+5} fill="currentColor" fontSize="13">a = {a}</text>
+            <line x1={x(3*a)} x2={x(a)} y1={y} y2={y} stroke="currentColor" strokeWidth="2" />
+            <line x1={x(-6)} x2={x(-3)} y1={y+12} y2={y+12} stroke="#17605e" strokeWidth="3" />
+            {[3*a,a].map(v=><circle key={v} cx={x(v)} cy={y} r="3.5" fill="white" stroke="currentColor" />)}
+            {[-6,-3].map(v=><g key={v}>
+              <circle cx={x(v)} cy={y+12} r="3.5" fill="white" stroke="#17605e" />
+              <text x={x(v)} y={y+28} fill="currentColor" fontSize="11" textAnchor="middle">{v}</text>
+            </g>)}
+          </g>
+        })}
+      </svg>
+    </figure>
+  }
 
   const isGivenIntersectionFigure = problemNumber === 191 || problemNumber === 192
   const intersection = intersectionFigures[problemNumber]?.[problemNumber === 191 ? 0 : index]

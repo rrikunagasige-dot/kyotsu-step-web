@@ -6,6 +6,7 @@ import { MathPracticeFigure } from './MathPracticeFigure'
 import { QuadraticPracticeFigure } from './QuadraticPracticeFigure'
 import { CountingPracticeFigure } from './CountingPracticeFigure'
 import { CountingResearchFigure } from './CountingResearchFigure'
+import { CountingSumProductFigure } from './CountingSumProductFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { Question } from '../../domain/questionSchema'
@@ -319,6 +320,15 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           highlighted={counting.researchFigure.highlighted}
           values={counting.researchFigure.values?.map(({ label, ...value }) => ({ ...value, label: label[language] }))}
           description={counting.researchFigure.description?.[language]}
+        />
+      )}
+
+      {counting && counting.problemNo >= 22 && (
+        <CountingSumProductFigure
+          problemNo={counting.problemNo}
+          subproblemIndex={counting.index}
+          resolved={(blankId) => resolvedLocalBlankIds.has(blankId)}
+          language={language}
         />
       )}
 

@@ -137,6 +137,25 @@ const problems: Record<number, readonly Subproblem[]> = {
       results: [{ blankId: 'visit-count-total', from: 1, label: { ja: '都市別の延べ人数', zh: '各城市人数之和' } }],
     },
   ],
+  22: [{
+    blanks: ['prefix-aa', 'prefix-ab', 'prefix-ac', 'prefix-ba', 'prefix-bb', 'prefix-bc', 'prefix-ca', 'prefix-cb'],
+  }],
+  23: [{ blanks: ['stop-length', 'four-throws', 'five-throws', 'stop-total'] }],
+  24: [
+    { blanks: ['two-total'] },
+    { blanks: ['remaining-sum', 'three-total'] },
+  ],
+  25: [
+    { blanks: ['sum-five-six'] },
+    { blanks: ['sum-multiples', 'sum-multiples-total'] },
+    { blanks: ['sum-at-most'] },
+    { blanks: ['product-at-least'] },
+  ],
+  26: [{ blanks: ['route-repeat'] }, { blanks: ['route-distinct'] }],
+  27: [
+    { blanks: ['book-pairs'] },
+    { blanks: ['expand-selection', 'expand-terms'] },
+  ],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -144,7 +163,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9]|2[01])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|2[0-7])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 
@@ -164,6 +183,7 @@ export function countingPracticeProgress(session: LearningSession) {
   const labels = setLabels[problemNo]
   const stage = subproblem.figureStages?.filter(({ blankId }) => resolved(blankId)).at(-1)
   return {
+    problemNo,
     index,
     blankIds: subproblem.blanks.slice(0, complete ? undefined : nextBlank + 1).map(fullId),
     canAdvance: complete && index < subproblems.length - 1,

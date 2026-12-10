@@ -10,6 +10,7 @@ export type MathPracticeTopicId =
   | 'quadratic-foundation'
   | 'counting-foundation'
   | 'counting-research'
+  | 'counting-sum-product'
   | 'quadratic-graphs'
   | 'quadratic-extrema'
   | 'quadratic-determination'
@@ -167,6 +168,11 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '研究｜3つの集合', zh: '研究｜三个集合' },
       flow: { ja: '倍数 → 3つの集合の重なり → 旅行者の人数', zh: '倍数 → 三个集合的重叠 → 旅行人数' },
       range: [20, 21],
+    }, {
+      id: 'counting-sum-product',
+      label: { ja: '数え上げと和・積の法則', zh: '列举与加法、乘法原理' },
+      flow: { ja: '列挙 → 場合に分ける → 順に選ぶ', zh: '列举 → 分类 → 逐步选择' },
+      range: [22, 27],
     }],
   },
 ] as const
@@ -179,7 +185,11 @@ function problemNumber(questionId: string) {
 export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' | 'questionId'>): MathPracticeTopicId | null {
   if (question.subject !== 'math-1a') return null
   const countingNumber = countingPracticeProblemNumber(question.questionId)
-  if (countingNumber !== null) return countingNumber <= 19 ? 'counting-foundation' : 'counting-research'
+  if (countingNumber !== null) {
+    if (countingNumber <= 19) return 'counting-foundation'
+    if (countingNumber <= 21) return 'counting-research'
+    return 'counting-sum-product'
+  }
   const review = quadraticReviewPosition(question.questionId)
   if (review) return review.section
   const number = problemNumber(question.questionId)

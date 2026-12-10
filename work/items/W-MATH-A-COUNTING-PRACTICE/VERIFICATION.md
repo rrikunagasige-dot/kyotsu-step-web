@@ -78,3 +78,11 @@
 - 公開コミット `458db4dd92acca97d3804d5a9cdab44d3db34a77`、配信indexのSHA-256 `8592f8f860ef3ae1083e875671cfdab587fe18240d33026bf3b3cfbe62fee1bc`。先行配信 `5ef52a43f1dfef16fdb8aa395cc681ab3773119c`、既存の配信記録と保存キー `kyotsu-step-gate3-math-20261023` を照合。 [Pages配信 48616063000](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48616063000)
 - 本番Chromium 38件が合格。320・390・430・1440pxで全19判断、47番の比較図と基準色の分離、51番の誤答・再読込後の参照非表示、範囲正答後の64と最終126、53番の四択・図の読み上げ分離、途中復元、旧導線を検査。 [円順列・重複順列47〜53番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=ce31f94#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-circular-repeated)
 - 15〜53番の本人操作・受入は本人の回答待ち。
+
+## P-009の実装・本番確認
+
+- 対象は54〜59番の6問・8小問相当・20判断。固定版SHA-256 `669a076029f7076d90918c0f1bd92ac23a8f5f0985e55171672da4adf9871bbd` と日中の問題・採点・ヒントを照合。立方体24正回転で30配色、正三角柱6正回転で20配色を独立列挙し、底面色の選択20と最終配色20を別の判断にした。
+- 配信ソース `6a16048760880bb97402e767c55a290fe2f7a75a`、tree `f21eccc902b3cdde2f399ed109811dc37701e416`。型・ビルド、単体／回帰99件、Chromium 42件が成功。成果物 16438273860 のSHA-256 `931d4cf1b57e92f2dbba809200bf07d8ee8ff05002934b37ff79c5e209b7bc29`。非追加版では7カードと53番から一覧へ戻ることを390pxで検査。 [候補CI 48618198860](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48618198860)
+- 公開コミット `9f904e36d1dcf3166e642a299351f1bfb80e3980`、配信indexのSHA-256 `42bec6ad1dbed3b1d6ce2e092c5957c4df541b241068b6db146613498b19e8fd`。先行配信 `ce31f946b082ee5fcd52a8cbcb22e113d9cb2190`、既存の配信記録と保存キー `kyotsu-step-gate3-math-20261023` を照合。 [Pages配信 48619604525](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48619604525)
+- 本番Chromium 42件が合格。320・390・430・1440pxで全20判断、58番で正答後だけ固定側面が出ること、59番の軸・面の対応・別の二つの20、途中復元、47番の旧セッション、53→54、59→一覧と既存教材の回帰を検査。 [円順列・重複順列47〜59番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=6a16048#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-circular-repeated)
+- 15〜59番の本人操作・受入は本人の回答待ち。

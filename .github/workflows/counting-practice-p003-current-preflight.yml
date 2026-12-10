@@ -1,0 +1,39 @@
+name: Counting research P-003 current preflight
+on:
+  push:
+    branches: [work/math-a-counting-p003-current-ci]
+    paths: ['.github/workflows/counting-practice-p003-current-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_COUNTING_PRACTICE: 'true'
+      VITE_COUNTING_STEP_B: 'true'
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fdbf337054d8515c907ea8d11d1b515c3a269825
+          persist-credentials: false
+      - run: test "$(git rev-parse 'HEAD^{tree}')" = '8c50ae93dff8370201f8b485d44a2fe5c614981d'
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run src/data/mathPractice src/data/mathPracticeTaxonomy.test.ts src/data/questionCatalog.test.ts src/data/questionCatalog.zh.test.ts src/domain/questionSchema.test.ts src/data/textbookUnits.test.ts
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test e2e/math-practice-counting-research.spec.ts e2e/math-practice-counting.spec.ts e2e/math-practice-quadratic-review.spec.ts --project=desktop-chromium --workers=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: counting-practice-p003-release-payload
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: true

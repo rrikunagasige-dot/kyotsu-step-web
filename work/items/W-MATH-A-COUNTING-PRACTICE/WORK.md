@@ -1,14 +1,14 @@
 # W-MATH-A-COUNTING-PRACTICE — 数学A「場合の数」の普通練習
 
-- 状態: VERIFYING
+- 状態: ACTIVE
 - 目的: 4STEP数学Aの原問題に沿って、式を立てる前の判断から自分で解く普通練習を作る。
 - 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）、確認した `main` は `7c5d90eb367d84d841921a651b85a52ec301732a`。適用規則は憲法、Work OS、数学練習の必読規則。
 - 対象: 第1節の入口を設計し、P-001でSTEP Aの12〜14番・全13小問を代表単位として提案。
 - 保護対象: 既存数学Iの練習ID・進捗・導線、教科書学習、共通テスト、物理。
 - ブランチ: `work/math-a-counting-practice`。正式Workの登録コミットは `6eb4be5c2df618f9712ea12b01e4772ef511d030`。
 - 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) 。提示コミット `85294ce01a00711af57a685bc54e5c9ede795681`、提案本文SHA-256 `a057081ae066e8ea06230d7eaa0bb8a55517ec5c6a444d1f0af8e61fe6ae26fb`。2026-12-10 JSTに本人「全部承認。」。
-- 現在地: 12〜14番を本番に公開し、全13小問を実配信で検証。配信ソース `10a68f20d180a0ecd904496e29e03a186649e1cf`。
-- 次: [12〜14番の実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=10a68f2#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) の本人受入を確認する。その結果を15番以降の具体案に反映する。
+- 現在地: 12〜14番は本番ソース `10a68f20d180a0ecd904496e29e03a186649e1cf` で本人受入済み。
+- 次: STEP B（15〜19番）の具体案を提示し、対象版の承認を得て進める。
 
 ## 長期目標 — 数え方を選び、根拠を示して解ける
 

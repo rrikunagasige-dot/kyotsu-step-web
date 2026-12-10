@@ -7,6 +7,7 @@ export type MathPracticeSectionId =
   | 'counting-foundation'
   | 'quadratic-graphs'
   | 'quadratic-extrema'
+  | 'quadratic-determination'
 
 export type MathPracticeCatalogEntry = {
   problemNo: number

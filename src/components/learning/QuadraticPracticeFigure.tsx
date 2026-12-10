@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { quadraticRangeRows } from '../../data/mathPractice/quadraticFoundation'
 import { piecewiseRows, quadraticGraphRows } from '../../data/mathPractice/quadraticGraphs'
 import { extremaIntervals } from '../../data/mathPractice/quadraticExtrema'
+import { determinationFigures } from '../../data/mathPractice/quadraticDetermination'
 import { useI18n } from '../../i18n/runtime'
 
 type Point = [number, number]
@@ -110,6 +111,35 @@ export function QuadraticPracticeFigure({ questionId, targetId, resolved }: {
   const has = (id: string) => resolved.has(targetId + '-' + id)
   const problemNumber = Number(questionId.split('-').at(-1))
   const parabola = quadraticGraphRows[problemNumber]?.[index]
+
+  const determination = determinationFigures[problemNumber]?.[index]
+  if (determination && (determination.points || determination.vertices || has('vertex') || has('result'))) {
+    const done = has('result')
+    const { axis, locus } = determination
+    const curves = done ? determination.curves : []
+    const known = [...(determination.points ?? []), ...(determination.vertices ?? [])]
+    if (problemNumber === 172 && has('vertex')) known.push([1.5,-2.25])
+    const completed = curves.map(([,p,q]) => [p,q] as const)
+    const marked = new Map([...known, ...completed].map(p => [coordinateLabel(...p), p]))
+    const xs = [...marked.values()].map(([x]) => x)
+    const minX = Math.min(0, ...xs, axis ?? 0) - 0.9
+    const maxX = Math.max(0, ...xs, axis ?? 0) + 0.9
+    const curvesToDraw = curves.map(([a,p,q]) => ({ start: minX, end: maxX, value: (x: number) => a*(x-p)**2+q }))
+    const trajectory = locus && { start: minX, end: maxX, value: (x: number) => locus[0]*x*x+locus[1]*x+locus[2] }
+    const ys = [...marked.values()].map(([,y]) => y)
+    for (const curve of [...curvesToDraw, ...(trajectory ? [trajectory] : [])]) ys.push(curve.value(minX), curve.value(maxX))
+    const minY = Math.min(0,...ys) - 1
+    const maxY = Math.max(0,...ys) + 1
+    const title = locus
+      ? text('通過点と頂点が乗る曲線', '经过的点与顶点所在的曲线')
+      : text('与えられた点・軸と放物線', '已知的点、轴与抛物线')
+    return <Plot title={title} extent={[minX,maxX,minY,maxY]}>{point => <>
+      {axis !== undefined && <polyline points={[point(axis,minY),point(axis,maxY)].map(at => at.join(',')).join(' ')} strokeDasharray="3 4" opacity=".65" />}
+      {trajectory && <polyline points={sampleCurve(trajectory,point)} stroke="currentColor" strokeDasharray="3 4" opacity=".58" data-testid="quadratic-determination-locus" />}
+      {curvesToDraw.map((curve,i) => <polyline key={i} points={sampleCurve(curve,point)} strokeDasharray={i === 0 ? undefined : '8 3'} data-testid="quadratic-determination-curve" />)}
+      {Array.from(marked, ([label, [x,y]]) => <Marker key={label} at={point(x,y)} label={label} />)}
+    </>}</Plot>
+  }
 
   const interval = extremaIntervals[problemNumber]?.[index]
   if (interval && has('domain')) {

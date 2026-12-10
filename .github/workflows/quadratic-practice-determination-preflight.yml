@@ -1,0 +1,45 @@
+name: Quadratic practice P-004 candidate
+
+on:
+  push:
+    branches: [work/math-practice-quadratic-p004]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_COUNTING_PRACTICE: 'true'
+      VITE_COUNTING_STEP_B: 'true'
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Verify practice catalogs and grading
+        run: pnpm exec vitest run src/data/mathPractice src/data/mathPracticeTaxonomy.test.ts src/data/questionCatalog.test.ts src/data/questionCatalog.zh.test.ts
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify all 18 new parts and published practice regression
+        run: pnpm exec playwright test e2e/math-practice-quadratic-determination.spec.ts e2e/math-practice-quadratic-extrema.spec.ts e2e/math-practice-quadratic-graphs.spec.ts e2e/math-practice-quadratic-foundation.spec.ts e2e/math-practice-pilot.spec.ts e2e/math-practice-counting.spec.ts --grep 'quadratic determination|quadratic extrema|quadratic graphs|quadratic practice|Japanese and Chinese|first problem directly|118|119|120|Math A counting' --project=desktop-chromium --workers=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadratic-practice-p004-browser-report
+          path: playwright-report/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadratic-practice-p004-release-payload
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error

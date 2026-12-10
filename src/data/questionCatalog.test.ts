@@ -4,12 +4,12 @@ import { builtInQuestions } from './questions'
 describe('built-in content coverage', () => {
   const mathPracticeIds = [
     ...Array.from({ length: 34 }, (_, index) => 87 + index),
-    ...Array.from({ length: 41 }, (_, index) => 124 + index),
+    ...Array.from({ length: 50 }, (_, index) => 124 + index),
   ].map((number) => 'math-practice-' + String(number).padStart(3, '0'))
   const countingPracticeIds = Array.from({ length: 8 }, (_, index) => `math-a-counting-0${12 + index}`)
 
   it('contains the reviewed Math I and Math A practice catalogs', () => {
-    expect(builtInQuestions.filter((question) => question.subject === 'math-1a')).toHaveLength(85)
+    expect(builtInQuestions.filter((question) => question.subject === 'math-1a')).toHaveLength(94)
     expect(builtInQuestions.filter((question) => question.subject === 'physics')).toHaveLength(3)
     expect(
       builtInQuestions

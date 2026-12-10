@@ -9,7 +9,7 @@ import {
   mathPracticeTaxonomy,
   mathPracticeTopicForQuestion,
 } from './mathPracticeTaxonomy'
-import { mathPracticeCountingQuestions, mathPracticePilotQuestions, mathPracticeQuadraticExtremaQuestions, mathPracticeQuadraticGraphQuestions, mathPracticeQuadraticQuestions } from './mathPractice/adapter'
+import { mathPracticeCountingQuestions, mathPracticePilotQuestions, mathPracticeQuadraticDeterminationQuestions, mathPracticeQuadraticExtremaQuestions, mathPracticeQuadraticGraphQuestions, mathPracticeQuadraticQuestions } from './mathPractice/adapter'
 
 describe('math practice title architecture', () => {
   it('keeps the published Math I topics and lists counting separately in Math A', () => {
@@ -25,6 +25,7 @@ describe('math practice title architecture', () => {
       '関数とグラフ',
       '2次関数のグラフ',
       '2次関数の最大と最小',
+      '2次関数の決定',
       '集合の要素の個数',
     ])
   })
@@ -39,6 +40,9 @@ describe('math practice title architecture', () => {
     const extrema = mathPracticeQuestionsForTopic(mathPracticeQuadraticExtremaQuestions, 'quadratic-extrema')
     expect(extrema.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual(Array.from({ length: 21 }, (_, i) => 144 + i))
     expect(extrema.every((question) => mathCommonTestAreaForQuestion(question) === null)).toBe(true)
+    const determination = mathPracticeQuestionsForTopic(mathPracticeQuadraticDeterminationQuestions, 'quadratic-determination')
+    expect(determination.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual(Array.from({ length: 9 }, (_, i) => 165 + i))
+    expect(determination.every((question) => mathCommonTestAreaForQuestion(question) === null)).toBe(true)
   })
 
   it('lists the first three counting problems in order without classifying them as Common Test', () => {

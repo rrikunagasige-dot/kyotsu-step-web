@@ -13,7 +13,7 @@
 - 確認版のChromiumで320・390・430・1440pxの全13小問・18判断を操作。誤答からの再回答、未来の小問の非表示、正答後のベン図、前の中間値だけを参照する展開、リロード後の再開、章の入口に戻る動作を確認。
 - 数学Iの既存普通練習のブラウザー回帰36ケースを確認。共通テスト型と物理の出題分類も対象テストで確認した。
 - Windows作業コピーの物理教材Markdownの行末はローカルだけで正規化し、Gitの変更には含めていない。
-- P-001-R2の本人受入は下記のとおり。後続単位の検証は未実施。
+- P-001-R2の本人受入は下記のとおり。後続単位の検証は各節を参照。
 
 ## 本番確認
 
@@ -30,3 +30,11 @@
 - [Pages配信 48576027215](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48576027215) 成功。publisher `6ab97812b6caae1122053f33de368c87493fa5d1`、実配信indexのSHA-256 `69aa571c316cf80cbd5f77b1eba2b2c0470cf7e3fe7f87835cc0b121d257da2c`。保存キー `kyotsu-step-gate3-math-20261023`、既存12〜14番と二次関数の配信情報を照合した。
 - 公開版でChromium 13件合格。320・390・430・1440pxの15〜19番を通し、誤答後の再回答、正答後の図、18・19番の参照結果の出し分け、途中再開、12〜14番の既存の学習履歴、二次関数129〜143番を検査した。日中データの採点は同一IDで検証し、公開版でも日本語と中国語で操作した。
 - [実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=75de18a#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) の直接リンクと「問題」4から15番への移動を390pxで確認。公開は期限付きの承認代行を記録。本人の操作と受入を記録する欄は確定待ち。
+
+## P-003の実装・本番確認
+
+- 対象は任意研究20〜21番の4小問・16判断。固定版、原典との一致、日中の採点、3集合図の領域、正答後に解放する参照を独立査読した。候補は既存の二次関数更新を含む配信ソース `20ed5970617231a653a4bf06c6b7d2864a62eb8b` を起点とする。
+- ソース `fdbf337054d8515c907ea8d11d1b515c3a269825`、tree `8c50ae93dff8370201f8b485d44a2fe5c614981d`。候補CIは型・本番ビルド、単体99件、Chromium 18件が合格。成果物 16429129022 のSHA-256は `d5f43cbaf253bee3d5c8142f21f9fb704bfd8b803f461b2584de1e15b9f184b2`。 [候補CI 48595851955](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48595851955)
+- 公開成功。公開コミット `e7031916aaf5a69ae3f8c2387ab66bd7c23a067b`、配信されたindexのSHA-256 `3a775ae49feac51931fe9ffa0b0bac18e5462cdecac032b0677131e4834c552d`。配信記録で成果物、先行配信、P-001/P-002の記録と保存キー `kyotsu-step-gate3-math-20261023` を照合。 [Pages配信 48597081411](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48597081411)
+- 2026-12-11 01:50 JSTに公開版Chromium 18件が合格。320・390・430・1440pxで20〜21番を通し、未回答で21番を開始できること、誤答からの再回答、3集合図と参照の段階表示、途中再開を検査。通常8カードと研究2カードの導線、12〜19番の履歴、二次関数の章内確認も検査。 [通常練習](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=fdbf337#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) [研究](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=fdbf337#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-research)
+- 15〜19番と20〜21番の本人の操作・受入は回答待ち。

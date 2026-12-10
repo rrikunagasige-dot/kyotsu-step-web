@@ -1,14 +1,14 @@
 # W-MATH-A-COUNTING-PRACTICE — 数学A「場合の数」の普通練習
 
-- 状態: P-003は独立範囲を実装し、候補を検証中。P-002は公開・検査済みで本人の実操作と受入待ち。P-001-R2は本人受入済み。
+- 状態: P-003は公開・実配信検査済み。P-002とP-003は本人の実操作と受入待ち。P-001-R2は本人受入済み。
 - 目的: 4STEP数学Aの原問題に沿って、式を立てる前の判断から自分で解く普通練習を作る。
-- 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）。2026-12-11 01:20 JSTに確認した `main` は `214feac073423ee4904e7da375a573db0e39bb89`。適用規則は憲法、Work OS、数学練習の必読規則。
+- 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）。照合済みのP-003公開コミットは `e7031916aaf5a69ae3f8c2387ab66bd7c23a067b`。適用規則は憲法、Work OS、数学練習の必読規則。
 - 対象: 第1節12〜81番の通常64問・研究6問と、章内のテーマをまたぐ確認問題。
 - 保護対象: 既存数学Iの練習ID・進捗・導線、教科書学習、共通テスト、物理。
 - ブランチ: `work/math-a-counting-practice`。正式Workの登録コミットは `6eb4be5c2df618f9712ea12b01e4772ef511d030`。
-- 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) は12〜14番の本人受入まで記録。[P-002](PROPOSAL_P002.md) は15〜19番の実装を本人が承認し、期限付きの承認代行で公開。版・対象・承認経緯は [ACTION_LOG.md](ACTION_LOG.md) と [VERIFICATION.md](VERIFICATION.md) に記録。
-- 現在地: 12〜14番は本人受入済み。15〜19番は公開し、現在の配信ソース `1575d72e5253ceddd1423850dd9731da6363a450` でも入口を確認済み。20〜81番と章内確認の具体案は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) を参照。
-- 次: P-003の候補 `fdbf337054d8515c907ea8d11d1b515c3a269825` を [候補CI 48595851955](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48595851955) で検査し、公開可否を記録する。15〜19番の本人確認は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) に記録する。
+- 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) は12〜14番の本人受入まで記録。[P-002](PROPOSAL_P002.md) は15〜19番の実装を本人が承認し、期限付きの承認代行で公開。[P-003](PROPOSAL_P003.md) は20〜21番の実装と公開を期限付きの承認代行で承認。版・対象・承認経緯は [ACTION_LOG.md](ACTION_LOG.md) と [VERIFICATION.md](VERIFICATION.md) に記録。
+- 現在地: 12〜14番は本人受入済み。15〜21番を配信ソース `fdbf337054d8515c907ea8d11d1b515c3a269825` で公開・操作確認済み。22〜81番と章内確認は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) を参照。
+- 次: [P-004の具体案](PROPOSAL_P004_STEP_A_DRAFT.md)（22〜27番）の原典対応と検査条件を固定する。公開中の15〜21番の本人確認は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) に記録する。
 - 一時的な承認代行: 本人の直接指示により、このWorkに限って2026-12-11 10:00 JSTまで。期限到来で終了し、残る後承認は本人に質問で提示する。本人の実操作は代行記録とは別に扱う。
 
 ## 長期目標 — 数え方を選び、根拠を示して解ける

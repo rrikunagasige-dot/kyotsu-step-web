@@ -1,14 +1,14 @@
 # W-MATH-A-COUNTING-PRACTICE — 数学A「場合の数」の普通練習
 
-- 状態: P-005まで公開・実配信検査済み。P-002〜P-005は本人の実操作と受入待ち。P-001-R2は本人受入済み。P-006は日中教材・図表を個別検査し、アプリへの統合待ち。
+- 状態: P-006まで公開・実配信検査済み。P-002〜P-006は本人の実操作と受入待ち。P-001-R2は本人受入済み。P-007は日中教材・図表を個別検査し、統合待ち。
 - 目的: 4STEP数学Aの原問題に沿って、式を立てる前の判断から自分で解く普通練習を作る。
-- 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）。照合済みのP-005公開コミットは `db9bf762233ad5bd228505016a8b9f3471c89cfc`。適用規則は憲法、Work OS、数学練習の必読規則。
+- 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）。照合済みのP-006公開コミットは `2072db223ddeed629aec3b75a01420620731dcc5`。適用規則は憲法、Work OS、数学練習の必読規則。
 - 対象: 第1節12〜81番の通常64問・研究6問と、章内のテーマをまたぐ確認問題。
 - 保護対象: 既存数学Iの練習ID・進捗・導線、教科書学習、共通テスト、物理。
 - ブランチ: `work/math-a-counting-practice`。正式Workの登録コミットは `6eb4be5c2df618f9712ea12b01e4772ef511d030`。
-- 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) は本人受入済み。[P-002](PROPOSAL_P002.md) は本人が実装を承認し、期限付きの承認代行で公開。[P-003](PROPOSAL_P003.md)、[P-004](PROPOSAL_P004.md)、[P-005](PROPOSAL_P005.md) は期限付きの承認代行で実装と公開を承認。[P-006](PROPOSAL_P006.md) は36〜41番の実装を期限付きの承認代行で承認。版・対象・承認経緯は [ACTION_LOG.md](ACTION_LOG.md) と [VERIFICATION.md](VERIFICATION.md) に記録。
-- 現在地: 配信ソース `4777b00f51b7e6ed7744212f48a126ae367dee78` で12〜35番を公開・操作確認済み。12〜14番の本人受入を記録済み。36〜81番と章内確認の進捗は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) を参照。
-- 次: [P-006固定版](PROPOSAL_P006.md) の36〜41番を順列の新テーマへ統合する。15〜35番の本人確認は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) に記録する。
+- 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) は本人受入済み。[P-002](PROPOSAL_P002.md) は本人が実装を承認し、期限付きの承認代行で公開。[P-003](PROPOSAL_P003.md)〜[P-006](PROPOSAL_P006.md) は期限付きの承認代行で実装と公開を承認。[P-007](PROPOSAL_P007.md) は42〜46番の実装を期限付きの承認代行で承認。版・対象・承認経緯は [ACTION_LOG.md](ACTION_LOG.md) と [VERIFICATION.md](VERIFICATION.md) に記録。
+- 現在地: 配信ソース `090cc99afaecf7efcfc4e641c9b8d31b303f99ff` で12〜41番を公開・操作確認済み。12〜14番の本人受入を記録済み。42〜81番と章内確認の進捗は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) を参照。
+- 次: [P-007固定版](PROPOSAL_P007.md) の42〜46番を「順列」の続きとして統合する。15〜41番の本人確認は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) に記録する。
 - 一時的な承認代行: 本人の直接指示により、このWorkに限って2026-12-11 10:00 JSTまで。期限到来で終了し、残る後承認は本人に質問で提示する。本人の実操作は代行記録とは別に扱う。
 
 ## 長期目標 — 数え方を選び、根拠を示して解ける

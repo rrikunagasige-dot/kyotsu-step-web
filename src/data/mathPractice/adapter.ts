@@ -24,6 +24,7 @@ import { mathPracticeCountingRepeatedAssignmentsSource, mathPracticeCountingRepe
 import { mathPracticeCountingCombinationsSource, mathPracticeCountingCombinationsSourceZh } from './countingCombinations'
 import { mathPracticeCountingCombinationGroupsRoutesSource, mathPracticeCountingCombinationGroupsRoutesSourceZh } from './countingCombinationGroupsRoutes'
 import { mathPracticeCountingCombinationStringsNecklacesSource, mathPracticeCountingCombinationStringsNecklacesSourceZh } from './countingCombinationStringsNecklaces'
+import { mathPracticeCountingRepeatedCombinationsSource, mathPracticeCountingRepeatedCombinationsSourceZh } from './countingRepeatedCombinations'
 import { countingPracticeQuestionId } from './countingPracticePresentation'
 import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
 import { quadraticExtremaSource, quadraticExtremaSourceZh } from './quadraticExtrema'
@@ -319,6 +320,7 @@ const countingCombinationGroupsRoutesEnabled = countingCombinationsEnabled
   && import.meta.env?.VITE_COUNTING_COMBINATION_GROUPS_ROUTES !== 'false'
 const countingCombinationStringsNecklacesEnabled = countingCombinationGroupsRoutesEnabled
   && import.meta.env?.VITE_COUNTING_COMBINATION_STRINGS_NECKLACES !== 'false'
+const countingRepeatedCombinationsEnabled = import.meta.env?.VITE_COUNTING_REPEATED_COMBINATIONS !== 'false'
 export const mathPracticeCountingQuestions = countingEnabled ? buildMathPracticeQuestions([
   ...mathPracticeCountingFoundationSource, ...(countingStepBEnabled ? mathPracticeCountingStepBSource : []),
   ...(countingResearchEnabled ? mathPracticeCountingResearchSource : []),
@@ -332,6 +334,7 @@ export const mathPracticeCountingQuestions = countingEnabled ? buildMathPractice
   ...(countingCombinationsEnabled ? mathPracticeCountingCombinationsSource : []),
   ...(countingCombinationGroupsRoutesEnabled ? mathPracticeCountingCombinationGroupsRoutesSource : []),
   ...(countingCombinationStringsNecklacesEnabled ? mathPracticeCountingCombinationStringsNecklacesSource : []),
+  ...(countingRepeatedCombinationsEnabled ? mathPracticeCountingRepeatedCombinationsSource : []),
 ], 'ja') : []
 export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracticeQuestions([
   ...mathPracticeCountingFoundationSourceZh, ...(countingStepBEnabled ? mathPracticeCountingStepBSourceZh : []),
@@ -346,6 +349,7 @@ export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracti
   ...(countingCombinationsEnabled ? mathPracticeCountingCombinationsSourceZh : []),
   ...(countingCombinationGroupsRoutesEnabled ? mathPracticeCountingCombinationGroupsRoutesSourceZh : []),
   ...(countingCombinationStringsNecklacesEnabled ? mathPracticeCountingCombinationStringsNecklacesSourceZh : []),
+  ...(countingRepeatedCombinationsEnabled ? mathPracticeCountingRepeatedCombinationsSourceZh : []),
 ], 'zh') : []
 export const mathPracticeQuadraticGraphQuestions = buildMathPracticeQuestions(quadraticGraphSource, 'ja')
 export const mathPracticeQuadraticGraphQuestionsZh = buildMathPracticeQuestions(quadraticGraphSourceZh, 'zh')

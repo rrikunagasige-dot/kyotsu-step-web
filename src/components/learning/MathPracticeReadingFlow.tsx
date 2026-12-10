@@ -16,6 +16,7 @@ import { CountingRepeatedAssignmentsFigure } from './CountingRepeatedAssignments
 import { CountingCombinationsFigure } from './CountingCombinationsFigure'
 import { CountingCombinationGroupsRoutesFigure } from './CountingCombinationGroupsRoutesFigure'
 import { CountingCombinationStringsNecklacesFigure } from './CountingCombinationStringsNecklacesFigure'
+import { CountingRepeatedCombinationsFigure } from './CountingRepeatedCombinationsFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { ContentBlock, Question } from '../../domain/questionSchema'
@@ -61,6 +62,7 @@ const countingFigures = [
   [69, CountingCombinationsFigure],
   [73, CountingCombinationGroupsRoutesFigure],
   [77, CountingCombinationStringsNecklacesFigure],
+  [81, CountingRepeatedCombinationsFigure],
 ] as const
 
 export function MathPracticeReadingFlow({ question, session, onSelect, onAdvanceSubproblem }: {

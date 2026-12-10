@@ -429,6 +429,19 @@ const problems: Record<number, readonly Subproblem[]> = {
     { blanks: ['oriented-necklaces', 'paired-necklaces', 'all-necklaces'] },
     { blanks: ['red-gaps', 'gap-oriented', 'center-gap', 'gap-symmetric', 'gap-necklace-total'] },
   ],
+  78: [
+    { blanks: ['apple-separators', 'zero-share-example', 'apple-empty-total'] },
+    { blanks: ['apple-remaining', 'apple-positive-total'] },
+  ],
+  79: [{ blanks: ['ballot-unit', 'vote-model', 'vote-total'] }],
+  80: [
+    { blanks: ['nonnegative-model', 'nonnegative-solutions'] },
+    { blanks: ['positive-transform', 'positive-solutions'] },
+  ],
+  81: [
+    { blanks: ['strict-order-unique', 'strict-die-total'] },
+    { blanks: ['repeated-die-case', 'die-separators', 'weak-die-total'] },
+  ],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -436,7 +449,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9]|[2-6][0-9]|7[0-7])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|[2-7][0-9]|8[01])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 

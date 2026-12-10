@@ -39,6 +39,7 @@ describe('math practice title architecture', () => {
       '順列',
       '円順列・重複順列',
       '組合せと同じものを含む順列',
+      '研究｜重複を許す選び方',
     ])
   })
 
@@ -81,7 +82,9 @@ describe('math practice title architecture', () => {
     expect(combinations.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual(
       Array.from({ length: 14 }, (_, index) => 64 + index),
     )
-    const counting = [...questions, ...research, ...sumProduct, ...permutations, ...circular, ...combinations]
+    const repeatedCombinations = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-repeated-combinations')
+    expect(repeatedCombinations.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([78, 79, 80, 81])
+    const counting = [...questions, ...research, ...sumProduct, ...permutations, ...circular, ...combinations, ...repeatedCombinations]
     expect(counting).toHaveLength(mathPracticeCountingQuestions.length)
     expect(counting.every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)
   })

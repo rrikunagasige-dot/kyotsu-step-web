@@ -14,6 +14,7 @@ export type MathPracticeTopicId =
   | 'counting-permutations'
   | 'counting-circular-repeated'
   | 'counting-combinations'
+  | 'counting-repeated-combinations'
   | 'quadratic-graphs'
   | 'quadratic-extrema'
   | 'quadratic-determination'
@@ -191,6 +192,11 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '組合せと同じものを含む順列', zh: '组合与含相同元素的排列' },
       flow: { ja: '選び方を決める → 同じ並びをまとめる', zh: '确定选取方式 → 合并相同排列' },
       range: [64, 77],
+    }, {
+      id: 'counting-repeated-combinations',
+      label: { ja: '研究｜重複を許す選び方', zh: '研究｜允许重复的选法' },
+      flow: { ja: '個数を分ける → 丸と仕切りで数える', zh: '分配个数 → 用圆点和隔线计数' },
+      range: [78, 81],
     }],
   },
 ] as const

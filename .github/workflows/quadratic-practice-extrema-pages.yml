@@ -1,0 +1,47 @@
+name: Publish verified quadratic practice P-003
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/quadratic-practice-extrema-pages.yml
+      - tools/release/quadratic-practice-extrema-pages.py
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the exact candidate, prior release and archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release/quadratic-practice-extrema-pages.py "$RUNNER_TEMP/quadratic-practice-extrema-pages"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/quadratic-practice-extrema-pages
+
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

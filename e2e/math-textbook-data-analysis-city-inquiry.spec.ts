@@ -1,5 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { mathDataAnalysisDa13Unit } from '../src/data/textbook/math/data-analysis/da13Lesson'
+import { getTextbookChoices } from '../src/domain/textbook'
+import { textbookChoiceAccessibleName } from '../src/domain/textbookDisplayLines'
 
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da13'
 const previousRoute = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da12'
@@ -10,6 +12,13 @@ const stagedFigures = new Map([
   ['da13-04', ['city-correlations']],
 ])
 const lateFigures = Array.from(stagedFigures.values()).flat()
+const decemberId = 'da13-03'
+const decemberAnswer = '横軸 0.7℃、縦軸 1,127円'
+const coordinateNames = new Map([
+  ['(0.7, 1,127)', decemberAnswer],
+  ['(1,127, 0.7)', '横軸 1,127℃、縦軸 0.7円'],
+  ['(28.4, 1,673)', '横軸 28.4℃、縦軸 1,673円'],
+])
 
 for (const distractor of [0, 1, 2]) {
   test(`DA13 comparing city data, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
@@ -55,6 +64,30 @@ for (const distractor of [0, 1, 2]) {
       '2024年の各都市の12組で、相関係数は札幌市が約0.706、名古屋市が約0.831です。',
     ]
     const coefficientFigureAlt = page.getByRole('img', { name: /相関係数は札幌市で約0.706、名古屋市で約0.831/ })
+    const resolvedDecember = page.getByTestId('resolved-' + decemberId)
+    const expectCoordinateLayout = async (panel: Locator, choices: string[]) => {
+      const cards = panel.getByRole('button')
+      for (const [index, value] of choices.entries()) {
+        const card = cards.nth(index)
+        await expect(card).toHaveAccessibleName(coordinateNames.get(value)!)
+        await expect(card.locator(':scope > span')).toHaveText(String(index + 1))
+        const axes = card.locator('strong > span')
+        const [horizontal, vertical] = coordinateNames.get(value)!.split('、')
+        await expect(axes).toHaveText([horizontal + '、', vertical])
+        expect(await card.evaluate(async element => {
+          await document.fonts.ready
+          const number = element.querySelector(':scope > span')!.getBoundingClientRect()
+          const bounds = element.querySelector('strong')!.getBoundingClientRect()
+          return Array.from(element.querySelectorAll('strong > span')).every(axis => {
+            const range = document.createRange()
+            range.selectNodeContents(axis)
+            const [ink, ...more] = Array.from(range.getClientRects()).filter(rect => rect.width > 0)
+            return ink && more.length === 0 && ink.left >= number.right - 1
+              && ink.left >= bounds.left - 1 && ink.right <= bounds.right + 1
+          })
+        })).toBe(true)
+      }
+    }
     const expectHiddenCalculation = async () => {
       for (const step of spreadsheetSteps) await expect(page.getByText(step, { exact: true })).toHaveCount(0)
       await expect(coefficientFigureAlt).toHaveCount(0)
@@ -73,7 +106,7 @@ for (const distractor of [0, 1, 2]) {
       const explanationText = page.getByText(firstPart.text, { exact: explanation.parts.length === 1 })
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
-      const wrongButton = panel.getByRole('button', { name: wrong, exact: true })
+      const wrongButton = panel.getByRole('button', { name: textbookChoiceAccessibleName(question.id, wrong), exact: true })
       if (next) await expect(item(next.id)).toHaveCount(0)
       await expect(explanationText).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
@@ -97,6 +130,11 @@ for (const distractor of [0, 1, 2]) {
       }
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
+      if (question.id === decemberId) {
+        await expect(item(decemberId)).toHaveAccessibleName('札幌市の12月の行を見ます。横軸に気温、縦軸に支出を取ると、どの点になりますか？')
+        await expectCoordinateLayout(panel, getTextbookChoices(mathDataAnalysisDa13Unit, question))
+        if (distractor === 0) await screenshot(panel, 'r051-december-choices')
+      }
       await activate(wrongButton)
       if (question.id === 'da13-02') {
         for (const source of measurementSources) await expect(source).toBeVisible()
@@ -106,17 +144,34 @@ for (const distractor of [0, 1, 2]) {
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(hint).toContainText(hintText)
+      if (question.id === decemberId) {
+        await expect(wrongButton).toHaveAttribute('aria-invalid', 'true')
+        await expectCoordinateLayout(panel, getTextbookChoices(mathDataAnalysisDa13Unit, question))
+      }
       await activate(wrongButton)
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
       if (question.id === 'da13-04') await expectHiddenCalculation()
-      await activate(panel.getByRole('button', { name: question.answer, exact: true }))
+      await activate(panel.getByRole('button', { name: textbookChoiceAccessibleName(question.id, question.answer), exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       await expect(explanationText).toBeVisible()
       if (question.id === 'da13-02') {
         for (const source of measurementSources) await expect(source).toBeVisible()
       }
-      if (question.id === 'da13-03') await expectHiddenCalculation()
+      if (question.id === decemberId) {
+        await expectHiddenCalculation()
+        await expect(resolvedDecember).toHaveText(decemberAnswer)
+        await expect(resolvedDecember.locator(':scope > span')).toHaveText(['横軸 0.7℃、', '縦軸 1,127円'])
+        await expect(figure('monthly-data').or(figure('city-plots'))).toHaveCount(2)
+        for (const [index, id] of ['monthly-data', 'city-plots'].entries()) {
+          const alt = section.figures.find(entry => entry.id === id)!.alt
+          await expect(figure(id)).toHaveAccessibleName(alt)
+          expect(alt.match(/\d+月は\d+(?:\.\d+)?℃、[\d,]+円。/g)).toHaveLength(24)
+          await expect(figure('monthly-data').or(figure('city-plots')).nth(index)).toHaveAttribute('src', new RegExp(id + '\\.svg$'))
+        }
+        await expect(figure('city-plots')).toHaveAccessibleName(/横軸は0〜40℃、縦軸は0〜1,800円.*札幌市の12月を別の印/)
+        if (distractor === 0) await screenshot(resolvedDecember, 'r051-december-coordinate')
+      }
       if (question.id === 'da13-04') {
         await expect(figure('city-plots')).toHaveCount(0)
         let steps = page.getByText(spreadsheetSteps[0], { exact: true })
@@ -145,7 +200,12 @@ for (const distractor of [0, 1, 2]) {
     }
     await expect(page.getByTestId('textbook-unit-complete')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+    const savedDecember = await page.evaluate(({ unitId, itemId }) =>
+      JSON.parse(localStorage.getItem('kyotsu-step-store')!).state.textbookProgress[unitId].answers[itemId].value,
+    { unitId: mathDataAnalysisDa13Unit.unitId, itemId: decemberId })
+    expect(savedDecember).toBe('(0.7, 1,127)')
     await page.reload()
+    await expect(resolvedDecember).toHaveText(decemberAnswer)
     for (const source of measurementSources) await expect(source).toBeVisible()
     await expect(page.getByTestId('resolved-da13-05')).toBeVisible()
     await expectLoaded(figure('city-correlations'))

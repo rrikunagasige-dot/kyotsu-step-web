@@ -197,50 +197,53 @@ const rawDa11Unit = {
       },
       {
         id: 'da11-02-x-variance-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "表の各列の偏差を二乗して平均すると、その記録の分散になります。まず横の分散を求めます。" },
+          { type: 'text', text: "表の各列の偏差を二乗して平均します。横の分散を" },
+          { type: 'math', latex: "s_x^2" },
+          { type: 'text', text: "とします。" },
         ],
       },
       {
         id: 'da11-02-x-variance', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{4+1+0+1+4}{5}\\\\&=\\frac{10}{5}\\\\&=2\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}s_x^2&=\\frac{4+1+0+1+4}{5}\\\\&=\\frac{10}{5}\\\\&=2\\end{aligned}" },
         ],
       },
       {
         id: 'da11-02-y-before', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "次は訂正前の縦の分散です。「前」の列の偏差を使います。横の値が3の行では、偏差の二乗は" },
+          { type: 'text', text: "訂正前の縦の分散を" },
+          { type: 'math', latex: "s_{y,\\text{前}}^2" },
+          { type: 'text', text: "とします。表の「前」の列を使います。横の値が3の行では、偏差の二乗は" },
           { type: 'math', latex: "8^2=64" },
           { type: 'text', text: "です。この64が分子の第3項に入ります。" },
         ],
       },
       {
         id: 'da11-02-y-variance-before', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{36+16+64+0+4}{5}\\\\&=\\frac{120}{5}\\\\&=24\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}s_{y,\\text{前}}^2&=\\frac{\\begin{gathered}36+16+64\\\\{}+0+4\\end{gathered}}{5}\\\\&=\\frac{120}{5}\\\\&=24\\end{aligned}" },
         ],
       },
       {
         id: 'da11-02-y-after', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正後は「後」の列を使います。同じ行では、偏差の二乗は" },
+          { type: 'text', text: "訂正後の縦の分散を" },
+          { type: 'math', latex: "s_{y,\\text{後}}^2" },
+          { type: 'text', text: "とします。表の「後」の列を使います。同じ行では、偏差の二乗は" },
           { type: 'math', latex: "0^2=0" },
           { type: 'text', text: "なので、分子の第3項は0です。" },
         ],
       },
       {
         id: 'da11-02-y-variance-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{16+4+0+4+16}{5}\\\\&=\\frac{40}{5}\\\\&=8\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}s_{y,\\text{後}}^2&=\\frac{\\begin{gathered}16+4+0\\\\{}+4+16\\end{gathered}}{5}\\\\&=\\frac{40}{5}\\\\&=8\\end{aligned}" },
         ],
       },
       {
         id: 'da11-02-standard-deviations', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: 's_x' },
-          { type: 'text', text: "は横の標準偏差、" },
-          { type: 'math', latex: 's_y' },
-          { type: 'text', text: "は縦の標準偏差です。それぞれ分散の平方根を取ります。横は前後とも" },
-          { type: 'math', latex: '\\sqrt{2}' },
-          { type: 'text', text: "、縦は" },
-          { type: 'math', latex: '\\sqrt{24}' },
-          { type: 'text', text: "から" },
-          { type: 'math', latex: '\\sqrt{8}' },
-          { type: 'text', text: "に変わります。" },
+          { type: 'text', text: "各分散の平方根を取ると、標準偏差になります。横は" },
+          { type: 'math', latex: 's_x=\\sqrt{2}' },
+          { type: 'text', text: "です。縦は、訂正前が" },
+          { type: 'math', latex: '\\mathord{s_{y,\\text{前}}=\\sqrt{24}\\text{、}}' },
+          { type: 'text', text: "訂正後が" },
+          { type: 'math', latex: 's_{y,\\text{後}}=\\sqrt{8}' },
+          { type: 'text', text: "です。" },
         ],
       },
       {
@@ -273,6 +276,13 @@ const rawDa11Unit = {
         ],
       },
       {
+        id: 'da11-02-correlation-y', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
+          { type: 'text', text: "相関係数の式の" },
+          { type: 'math', latex: 's_y' },
+          { type: 'text', text: "には、比べる時点の縦の標準偏差を入れます。" },
+        ],
+      },
+      {
         id: 'ask-da11-r021-changed-factor', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
           { type: 'text', text: "相関係数の式に入れる三つの量のうち、記録の訂正で変わるのはどれですか？" },
           { type: 'choice', itemId: 'da11-r021-changed-factor' },
@@ -280,7 +290,11 @@ const rawDa11Unit = {
       },
       {
         id: 'explain-da11-r021-changed-factor', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "共分散と横の標準偏差は同じです。縦の標準偏差が小さくなるので、相関係数の分母が小さくなります。訂正前と訂正後の値を代入します。" },
+          { type: 'text', text: "変わるのは、縦の標準偏差だけです。訂正後は" },
+          { type: 'math', latex: '\\sqrt{24}' },
+          { type: 'text', text: "から" },
+          { type: 'math', latex: '\\sqrt{8}' },
+          { type: 'text', text: "に小さくなるので、相関係数の分母が小さくなります。訂正前と訂正後の値を代入します。" },
         ],
       },
       {

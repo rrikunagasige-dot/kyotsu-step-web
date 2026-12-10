@@ -117,6 +117,28 @@ for (const distractor of [0, 1, 2]) {
     const example = page.getByTestId('da04-example-affine-deviation')
     const zeroDeviation = example.getByText('この式の形は、元の偏差が0のときも、偏差どうしを割らずに比べられます。', { exact: true })
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
+    const varianceByIdentity = formula('da04-06-alternative')
+    const varianceByDefinition = formula('da04-06-verify')
+    const expectVarianceMethods = async () => {
+      for (const [id, symbol, rows, fractions] of [
+        ['da04-06-alternative', 's^2&=\\overline{x^2}-m^2', 5, 5],
+        ['da04-06-verify', 's^2&=\\frac{(-2)^2+(-1)^2+3^2}{3}', 3, 3],
+      ] as const) {
+        await expectLabeledCalculation(id, symbol, rows, fractions)
+      }
+    }
+    const expectLabeledCalculation = async (id: string, symbol: string, rows: number, fractions: number) => {
+      await expectReadableFormula(id)
+      const line = formula(id)
+      await expect(line.locator('math annotation')).toContainText(symbol)
+      await expect(line.locator('math mtr')).toHaveCount(rows)
+      await expect(line.locator('math mfrac')).toHaveCount(fractions)
+      const equals = await line.locator('.katex-html .mrel').evaluateAll(nodes => nodes
+        .filter(node => node.textContent === '=')
+        .map(node => node.getBoundingClientRect().left))
+      expect(equals).toHaveLength(rows)
+      expect(Math.max(...equals) - Math.min(...equals)).toBeLessThanOrEqual(1)
+    }
 
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da03')
@@ -140,6 +162,12 @@ for (const distractor of [0, 1, 2]) {
         await expect(figure(transition.after)).toHaveCount(0)
       }
       if (question.id === 'da04-02') await expect(figure('deviations-table')).toBeVisible()
+      if (question.id === 'da04-06') {
+        await expectLabeledCalculation('da04-06-mean', 'm&=', 3, 2)
+        await expectLabeledCalculation('da04-06-mean-square', '\\overline{x^2}&=', 3, 3)
+        await expect(item(question.id)).toHaveAccessibleName('二つの平均を使います。分散を求める式はどれですか？')
+        await expect(varianceByIdentity.or(varianceByDefinition)).toHaveCount(0)
+      }
       if ([shiftedDeviation, 'da04-07'].includes(question.id)) {
         await expect(figure('translated-number-line')).toBeVisible()
         await expectShiftConclusionHidden()
@@ -156,7 +184,7 @@ for (const distractor of [0, 1, 2]) {
         await expect(page.getByText(/その差を二乗して平均します/)).toBeVisible()
       }
       if (question.id === 'da04-r006-shift-sign') {
-        await expect(example.getByRole('heading')).toHaveText('例題5　値を変換すると偏差はどうなるか')
+        await expect(example.getByRole('heading')).toHaveText('例題5 変換後の偏差を求める')
         await expect(figure('scaled-number-line')).toBeVisible()
         await expect(formula('da04-09-new-mean').locator('math mfrac')).toHaveCount(2)
         const signLine = formula('da04-09-shift-sign')
@@ -208,6 +236,7 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
+      if (question.id === 'da04-06') await expect(varianceByIdentity.or(varianceByDefinition)).toHaveCount(0)
       if ([shiftedDeviation, 'da04-07'].includes(question.id)) await expectShiftConclusionHidden()
       if (question.id === shiftedDeviation) expectSameGuideAnchor((await measureGuide()).coords)
       if (question.id === 'da04-09') {
@@ -217,6 +246,17 @@ for (const distractor of [0, 1, 2]) {
       }
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
+      if (question.id === 'da04-06') {
+        await expectVarianceMethods()
+        await expect(figure('variance-identity-comparison')).toBeVisible()
+        const explanation = varianceByIdentity.or(varianceByDefinition).or(figure('variance-identity-comparison'))
+        const order = await explanation.evaluateAll(nodes => nodes.map(node =>
+          node.getAttribute('data-testid') ?? (node as HTMLImageElement).getAttribute('src')?.split('/').at(-1)))
+        expect(order).toEqual([
+          'textbook-formula-da04-06-alternative', 'textbook-formula-da04-06-verify', 'variance-identity-comparison.svg',
+        ])
+        await capture(varianceByIdentity, 'r052-da04-06-variance')
+      }
       if (question.id === shiftedDeviation) {
         expectSameGuideAnchor((await measureGuide()).coords)
         await expect(item('da04-07')).toBeVisible()

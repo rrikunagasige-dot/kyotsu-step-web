@@ -33,7 +33,7 @@ describe('DA12 choosing a measure of spread', () => {
     expect(svg('mean-comparison')).toContain('0、0、36')
   })
 
-  it('places three observations and reveals each numerical comparison only after its choice', () => {
+  it('provides the squared-distance calculations before the choice and reveals the conclusion after it', () => {
     const positions = Array.from(svg('points-and-center').matchAll(/<circle cx="(\d+)"/g), match => (Number(match[1]) - 36) / 42)
     expect(positions).toEqual([1, 1, 7])
     expect(svg('points-and-center')).not.toMatch(/8\/3|三つの距離/)
@@ -47,6 +47,10 @@ describe('DA12 choosing a measure of spread', () => {
     expect(position('da12-02-distance-setup')).toBeLessThan(position('ask-da12-02'))
     expect(position('da12-03-base-three-setup')).toBeGreaterThan(position('ask-da12-r035-squared-sum'))
     expect(position('da12-03-base-one-setup')).toBeLessThan(position('ask-da12-03'))
+    expect(position('da12-03-base-three-setup')).toBeLessThan(position('da12-03-base-one-setup'))
+    expect(position('da12-03-compare')).toBeGreaterThan(position('ask-da12-03'))
+    expect(position('da12-03-result')).toBeGreaterThan(position('da12-03-compare'))
+    expect(position('mean-comparison')).toBeGreaterThan(position('da12-03-result'))
     expect(milestones).toEqual([
       'points-and-center', 'da12-r012-distance-from-one', 'da12-01', 'distance-from-three', 'da12-02',
       'distance-from-one', 'da12-r012-six-squared', 'da12-r035-squared-sum', 'da12-03', 'mean-comparison', 'da12-04',

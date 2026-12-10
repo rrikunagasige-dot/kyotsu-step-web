@@ -80,6 +80,7 @@ for (const distractor of [0, 1, 2]) {
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const plot = page.getByTestId('textbook-figure-original-scatter')
     const table = page.getByTestId('textbook-figure-original-table')
+    const tableImage = table.getByRole('img')
     const plotBase = plot.locator('img.textbook-figure-base')
     const layers = plot.locator('img.textbook-figure-answer-layer')
     const plotState = () => plot.evaluate(node => {
@@ -105,6 +106,7 @@ for (const distractor of [0, 1, 2]) {
     await expect.poll(() => plotBase.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(408)
     await expect(table).toHaveCount(1)
     await table.locator('img').evaluate((image: HTMLImageElement) => image.decode())
+    await expect(tableImage).toHaveAccessibleName('貝殻の長さと幅の表。単位はミリメートルです。Aは長さ20、幅7。Bは長さ30、幅11。Cは長さ40、幅9。Dは長さ50、幅14。Eは長さ60、幅15です。')
     await page.evaluate(() => document.fonts.ready)
     const initialPlot = await plotState()
     const firstFrame = await plot.elementHandle()
@@ -124,6 +126,13 @@ for (const distractor of [0, 1, 2]) {
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
+      const comparesShells = question.id === 'da05-08'
+      const predictedWidth = page.getByText('長さ20、30、40mmの3枚の幅は、順に7、11、9mmです。', { exact: false })
+      if (comparesShells) {
+        await expect(page.getByTestId('textbook-figure-original-scatter-recap')).toBeVisible()
+        await expect(item(question.id)).toHaveAccessibleName('次に測る長さ50mmの貝殻の幅は、長さ20、30、40mmの3枚と比べてどうなると予想できますか？')
+        await expect(predictedWidth).toHaveCount(0)
+      }
       if (next) await expect(item(next.id)).toHaveCount(0)
       if (index < 2) {
         await expect(layers).toHaveCount(index)
@@ -141,6 +150,7 @@ for (const distractor of [0, 1, 2]) {
         await page.screenshot({ path: testInfo.outputPath(`before-${question.id}.png`) })
       }
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
+      if (index < 2) await expect(tableImage).toHaveAccessibleName('貝殻の長さと幅の表。単位はミリメートルです。Aは長さ20、幅7。Bは長さ30、幅11。Cは長さ40、幅9。Dは長さ50、幅14。Eは長さ60、幅15です。')
       if (next) await expect(item(next.id)).toHaveCount(0)
       if (reordered) await expect(reordered).toHaveCount(0)
       if (guideLayer && guideFrame && guideBase) {
@@ -153,6 +163,7 @@ for (const distractor of [0, 1, 2]) {
       }
       await activate(item(question.id))
       await expect(hint).toContainText(hintText)
+      if (comparesShells) await expect(predictedWidth).toHaveCount(0)
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
@@ -171,6 +182,7 @@ for (const distractor of [0, 1, 2]) {
       }
       if (index < 2) {
         await expect(layers).toHaveCount(index + 1)
+        await expect(tableImage).toHaveAccessibleName('貝殻の長さと幅の表。単位はミリメートルです。Aは長さ20、幅7。Bは長さ30、幅11。Cは長さ40、幅9。Dは長さ50、幅14。Eは長さ60、幅15です。')
         await expect(table).toHaveCount(1)
         expect(await firstFrame?.evaluate(el => el.isConnected)).toBe(true)
         expect(await plotState()).toEqual(initialPlot)
@@ -230,10 +242,13 @@ for (const distractor of [0, 1, 2]) {
       }
     }
     await expect(figure('original-scatter')).toBeVisible()
+    await expect(page.getByText('次の貝殻も14mmかは、測って確かめます。', { exact: false })).toBeVisible()
     await expect(page.getByTestId('textbook-unit-complete')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
     await page.reload()
     await expect(page.getByTestId('resolved-da05-08')).toBeVisible()
+    await expect(page.getByText('長さ20、30、40mmの3枚の幅は、順に7、11、9mmです。', { exact: false })).toBeVisible()
+    await expect(tableImage).toHaveAccessibleName('貝殻の長さと幅の表。単位はミリメートルです。Aは長さ20、幅7。Bは長さ30、幅11。Cは長さ40、幅9。Dは長さ50、幅14。Eは長さ60、幅15です。')
     await expect(layers).toHaveCount(2)
     for (const guide of guides) {
       await expect(page.getByTestId('textbook-figure-layer-' + guide.layer)).toBeVisible()

@@ -170,6 +170,13 @@ for (const distractor of [0, 1, 2]) {
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
       const wrongButton = panel.getByRole('button', { name: wrong, exact: true })
+      const checksScoreCondition = question.id === 'da09-02'
+      const scoreCondition = page.locator('p.reading-paragraph').filter({ hasText: 'を満たす得点はどれですか？' })
+        .locator('math annotation')
+      if (checksScoreCondition) {
+        await expect(scoreCondition).toHaveText(/a>4/)
+        await expect(item(question.id)).toHaveAccessibleName('候補は0と6です。得点が4より大きいという条件を満たす候補はどれですか？')
+      }
       if (next) await expect(item(next.id)).toHaveCount(0)
       if (explanationText) await expect(explanationText).toHaveCount(0)
       if (isTransform) await expectFinalTransformHidden()
@@ -230,6 +237,7 @@ for (const distractor of [0, 1, 2]) {
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(hint).toContainText(hintText)
+      if (checksScoreCondition) await expect(scoreCondition).toHaveText(/a>4/)
       await activate(wrongButton)
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
@@ -274,6 +282,7 @@ for (const distractor of [0, 1, 2]) {
         if (distractor === 0) await screenshot(factored, 'after-equation')
       }
       if (question.id === 'da09-02') {
+        await expect(explanationText!).toContainText('0は4以下、6は4より大きいので、')
         const check = page.locator('p.reading-paragraph').filter({ hasText: 'と一致するので、求める得点は6です。' })
         await expect(check.locator('math mfrac > :nth-child(2)')).toHaveText('3')
         await expect(example.locator('img[src$="/variance-check.svg"]')).toBeVisible()

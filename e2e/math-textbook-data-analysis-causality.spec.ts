@@ -62,6 +62,9 @@ for (const distractor of [0, 1, 2]) {
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
       const wrongButton = panel.getByRole('button', { name: wrong, exact: true })
+      if (question.id === 'da07-04') {
+        await expect(item(question.id)).toHaveAccessibleName('気温と販売数の関係を調べるには、どんな日どうしを比べますか？')
+      }
       if (next) await expect(item(next.id)).toHaveCount(0)
       await expect(explanationText).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
@@ -78,6 +81,9 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       await expect(explanationText).toBeVisible()
+      if (question.id === 'da07-04') {
+        await expect(explanationText).toHaveText(/曜日が同じで来店者数が近い日を選びます。.*気温が高い日と低い日を比べ、冷たい飲み物と日よけ帽子の販売数をそれぞれ確かめます。/)
+      }
       for (const name of after) {
         const image = figure(name)
         await expectLoaded(image)

@@ -146,7 +146,7 @@ describe('DA06 covariance and correlation', () => {
 
   it('renders and grades the inequality choices using the existing formula path', () => {
     const item = section.items.find(candidate => candidate.id === 'da06-r038-square-mean-comparison')!
-    const operators = ['≥', '≤', '=']
+    const operators = ['≥', '&gt;', '&lt;']
     for (const [index, choice] of item.choices!.entries()) {
       const [latex] = textbookDisplayLines(item.id, choice)
       const math = renderToString(normalizeTextbookMath(latex), { throwOnError: true, strict: 'error' })

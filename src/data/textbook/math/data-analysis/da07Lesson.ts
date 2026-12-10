@@ -122,14 +122,19 @@ const rawDa07Unit = {
       { id: 'temperature-table', type: 'figure', figureId: 'temperature-table' },
       { id: 'common-factor', type: 'figure', figureId: 'common-factor' },
       {
+        id: 'prepare-da07-04', type: 'paragraph', parts: [
+          { type: 'text', text: "曜日や来店者数も、二つの商品の売れ行きに関わるかもしれません。" },
+        ],
+      },
+      {
         id: 'ask-da07-04', type: 'paragraph', parts: [
-          { type: 'text', text: "来店する人数も曜日で違いました。気温の説明を調べるには、どの比較をするとよいですか？" },
+          { type: 'text', text: "気温と販売数の関係を調べるには、どんな日どうしを比べますか？" },
           { type: 'choice', itemId: 'da07-04' },
         ],
       },
       {
         id: 'explain-da07-04', type: 'paragraph', parts: [
-          { type: 'text', text: "気温、曜日、来店者数など、いくつかの要因が作用することがあります。" },
+          { type: 'text', text: "次の調査では曜日と来店者数も記録します。曜日が同じで来店者数が近い日を選びます。その中で気温が高い日と低い日を比べ、冷たい飲み物と日よけ帽子の販売数をそれぞれ確かめます。" },
         ],
       },
       { id: 'multiple-factors', type: 'figure', figureId: 'multiple-factors' },
@@ -204,7 +209,7 @@ const rawDa07Unit = {
       },
       {
         id: 'da07-04', label: "近い条件で比較する",
-        prompt: "来店する人数も曜日で違いました。気温の説明を調べるには、どの比較をするとよいですか？", answer: "来店者数や曜日も記録し、近い条件の日を見比べる", answerType: 'text',
+        prompt: "気温と販売数の関係を調べるには、どんな日どうしを比べますか？", answer: "来店者数や曜日も記録し、近い条件の日を見比べる", answerType: 'text',
         purpose: 'transfer', scaffoldLevel: 'medium',
         choices: [
           "来店者数や曜日も記録し、近い条件の日を見比べる",

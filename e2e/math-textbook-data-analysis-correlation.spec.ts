@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { mathDataAnalysisDa06Unit } from '../src/data/textbook/math/data-analysis/da06Lesson'
-import { answerTextbookItem } from '../src/domain/textbook'
+import { answerTextbookItem, type TextbookUnitProgress } from '../src/domain/textbook'
 
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da06'
 const items = mathDataAnalysisDa06Unit.sections[0].items
@@ -26,8 +26,8 @@ const approvedDisplay: Record<string, Record<string, ExpectedDisplay>> = {
   },
   [squareMeanComparison]: {
     '2-2r\\geq0': ['2-2r\\geq0'],
-    '2-2r\\leq0': ['2-2r\\leq0'],
-    '2-2r=0': ['2-2r=0'],
+    '2-2r>0': ['2-2r>0'],
+    '2-2r<0': ['2-2r<0'],
   },
   'da06-09': {
     'rは1以下': ['r\\leq1'],
@@ -65,6 +65,7 @@ const expectApprovedDisplay = async (element: Locator, [math, ...labels]: Expect
 
 for (const distractor of [0, 1, 2]) {
   test(`DA06 covariance and correlation, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
+    test.setTimeout(300_000)
     const activate = async (target: Locator) => {
       if (isMobile) await target.tap()
       else if (distractor === 0) await target.press('Enter')
@@ -138,6 +139,12 @@ for (const distractor of [0, 1, 2]) {
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
+      const checksPositiveFactorPrompt = question.id === 'da06-r039-positive-factor'
+      const factorPrompt = 'かっこの中を元の横の偏差のままにすると、かっこの外から掛ける数はいくつですか？'
+      if (checksPositiveFactorPrompt) {
+        await expect(page.getByText(factorPrompt, { exact: false })).toBeVisible()
+        await expect(item(question.id)).toHaveAccessibleName(factorPrompt)
+      }
       const staged = progressiveEquations[question.id]
       const stagedFormula = staged ? formula(staged.block) : null
       const stagedRows = stagedFormula?.locator('[data-axis-row]')
@@ -302,11 +309,22 @@ for (const distractor of [0, 1, 2]) {
       if (question.id === 'da06-r007-denominator') await expect(formula('ask-da06-04')).toHaveCount(0)
       if (question.id === 'da06-04') await expect(formula('da06-04-ratio')).toHaveCount(0)
       if (transition) await expect(figure(transition.after)).toHaveCount(0)
+      const checksFactorHintAfterReload = question.id === 'da06-r039-positive-factor'
+        || question.id === 'da06-r027-negative-sd-factor'
+      if (checksFactorHintAfterReload) await page.reload()
       await activate(item(question.id))
       await expect(hint).toContainText(hintText)
-      await activate(panel.getByRole('button', { name: wrong, exact: true }))
+      if (checksFactorHintAfterReload && next) await expect(item(next.id)).toHaveCount(0)
+      const retry = checksFactorHintAfterReload && distractor === 1
+        ? wrongChoices.find(([choice]) => choice !== wrong)![0]
+        : wrong
+      await activate(panel.getByRole('button', { name: retry, exact: true }))
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
+      if (checksPositiveFactorPrompt) {
+        await expect(page.getByText(factorPrompt, { exact: false })).toBeVisible()
+        await expect(item(question.id)).toHaveAccessibleName(factorPrompt)
+      }
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       const answer = page.getByTestId(`resolved-${question.id}`)
       await expect(answer).toBeVisible()
@@ -386,6 +404,37 @@ for (const distractor of [0, 1, 2]) {
     }
   })
 }
+
+test('DA06 resumes the square-mean comparison after either former distractor', async ({ page }) => {
+  const unit = mathDataAnalysisDa06Unit
+  const index = items.findIndex(item => item.id === squareMeanComparison)
+  const item = items[index]
+  const completed = items.slice(0, index).reduce<TextbookUnitProgress | undefined>((progress, previous, attempt) =>
+    answerTextbookItem(progress, unit, previous, previous.answer, attempt + 1), undefined)
+
+  for (const formerChoice of ['2-2r\\leq0', '2-2r=0']) {
+    const saved = answerTextbookItem(completed, unit, item, formerChoice, index + 1)
+    await page.goto(route)
+    await page.evaluate(({ unitId, saved }) => {
+      localStorage.setItem('kyotsu-step-store', JSON.stringify({ state: { textbookProgress: { [unitId]: saved } }, version: 1 }))
+    }, { unitId: unit.unitId, saved })
+    await page.reload()
+    const slot = page.getByTestId('textbook-item-' + squareMeanComparison)
+    const control = slot.and(page.getByRole('button')).or(slot.getByRole('button'))
+    await control.click()
+    const panel = page.getByTestId('inline-choice-panel-' + squareMeanComparison)
+    await expect(panel.getByRole('button', { name: formerChoice, exact: true })).toHaveCount(0)
+    await expect(panel.locator('button[aria-invalid="true"]')).toHaveCount(0)
+    await expect(page.getByTestId('textbook-hint-' + squareMeanComparison)).toContainText(item.hints[0])
+    await panel.getByRole('button', { name: item.answer, exact: true }).click()
+    await expect(page.getByTestId('textbook-formula-da06-r038-adding-to-both-sides')).toBeVisible()
+    const answer = await page.evaluate(({ unitId, itemId }) => {
+      const stored = localStorage.getItem('kyotsu-step-store')
+      return stored ? JSON.parse(stored).state.textbookProgress[unitId].answers[itemId] : null
+    }, { unitId: unit.unitId, itemId: item.id })
+    expect(answer).toMatchObject({ firstValue: formerChoice, attemptCount: 2, resolved: true, value: item.answer })
+  }
+})
 
 test('R040 keeps an original saved answer behind its new factor decision', async ({ page }, testInfo) => {
   const unit = mathDataAnalysisDa06Unit

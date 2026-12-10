@@ -51,6 +51,7 @@ for (const distractor of [0, 1, 2]) {
     const baseThreeSetup = squareFrame.getByTestId('textbook-formula-da12-03-base-three-setup')
     const baseOneSetup = squareFrame.getByTestId('textbook-formula-da12-03-base-one-setup')
     const squareComparison = squareFrame.getByTestId('textbook-formula-da12-03-compare')
+    const counterexample = squareFrame.getByText('この例では、平均値を基準にしても絶対値で測った距離の平均は最小になりません。', { exact: false })
 
     for (const [index, question] of section.items.entries()) {
       const next = section.items[index + 1]
@@ -90,9 +91,12 @@ for (const distractor of [0, 1, 2]) {
         await expect(figure('mean-comparison')).toHaveCount(0)
       }
       if (question.id === 'da12-03') {
-        await expect(baseThreeSetup.locator('math mfrac')).toBeAttached()
-        await expect(baseOneSetup.locator('math mfrac')).toBeAttached()
+        await expect(baseThreeSetup.locator('math mfrac')).toHaveCount(2)
+        await expect(baseOneSetup.locator('math mfrac')).toHaveCount(2)
+        await expect(baseThreeSetup.locator('.katex-html .base').last()).toContainText('8')
+        await expect(baseOneSetup.locator('.katex-html .base').last()).toContainText('12')
         await expect(squareComparison).toHaveCount(0)
+        await expect(counterexample).toHaveCount(0)
       }
       const after = stagedFigures.get(question.id) ?? []
       const panel = page.getByTestId(`inline-choice-panel-${question.id}`)
@@ -126,6 +130,10 @@ for (const distractor of [0, 1, 2]) {
         if (distractor === 0) await screenshot(panel, 'squared-sum-choices')
       }
       await activate(wrongButton)
+      if (question.id === 'da12-03') {
+        await expect(squareComparison).toHaveCount(0)
+        await expect(counterexample).toHaveCount(0)
+      }
       if (question.id === squaredSum) {
         await expect(baseThreeSetup.or(baseOneSetup).or(squareComparison)).toHaveCount(0)
         await expect(figure('mean-comparison')).toHaveCount(0)
@@ -140,6 +148,10 @@ for (const distractor of [0, 1, 2]) {
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       await expect(explanationText).toBeVisible()
+      if (question.id === 'da12-03') {
+        await expect(squareComparison).toBeVisible()
+        await expect(counterexample).toBeVisible()
+      }
       if (question.id === 'da12-01') {
         await expect(figure('points-and-center')).toHaveCount(0)
         await expect(page.getByTestId('resolved-da12-01').locator('math mfrac')).toBeAttached()
@@ -147,8 +159,8 @@ for (const distractor of [0, 1, 2]) {
       if (question.id === 'da12-02' && distractor === 0) await screenshot(distanceSetup, 'comparison-base-setup')
       if (question.id === squaredSum) {
         await expect(squareFrame.getByTestId('resolved-' + squaredSum).locator('math annotation')).toHaveText(question.answer)
-        await expect(baseThreeSetup.locator('math mfrac')).toBeAttached()
-        await expect(baseOneSetup.locator('math mfrac')).toBeAttached()
+        await expect(baseThreeSetup.locator('math mfrac')).toHaveCount(2)
+        await expect(baseOneSetup.locator('math mfrac')).toHaveCount(2)
         await expect(squareComparison).toHaveCount(0)
         await expect(figure('mean-comparison')).toHaveCount(0)
       }

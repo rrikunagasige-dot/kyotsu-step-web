@@ -298,7 +298,7 @@ const rawDa06Unit = {
       },
       {
         id: 'da06-r027-positive-difference-intro', type: 'paragraph', exampleFrameId: "da06-example-positive-rescale", derivationId: "da06-03-calculation", parts: [
-          { type: 'text', text: "横の値も横の平均も100倍です。変換後の値から変換後の平均を引き、二つの項に共通する数をくくります。" },
+          { type: 'text', text: "横の値も横の平均も100倍です。変換後の値から変換後の平均を引きます。かっこの中を元の横の偏差のままにすると、かっこの外から掛ける数はいくつですか？" },
         ],
       },
       {
@@ -1166,10 +1166,10 @@ const rawDa06Unit = {
       },
       {
         id: 'da06-r039-positive-factor', label: "二つの項に共通する倍率をくくる",
-        prompt: "二つの項からくくり出せる数はいくつですか？", answer: "100", answerType: 'formula',
+        prompt: "かっこの中を元の横の偏差のままにすると、かっこの外から掛ける数はいくつですか？", answer: "100", answerType: 'formula',
         purpose: 'relation-selection', scaffoldLevel: 'medium',
         choices: ["100", "1", "10,000"],
-        wrongChoiceHints: {"1": "元の二つの項に100が掛かっています。", "10,000": "二つの項を引いています。二つの100を掛ける計算ですか？"},
+        wrongChoiceHints: {"1": "引き算の前に、二つの項に共通して掛かっている数を見ましょう。", "10,000": "くくり出した数をかっこの中の二つの項に掛け戻して、くくる前と同じ式になるか確かめましょう。"},
         hints: ["引く前の二つの項に掛かっている数を見ましょう。"],
       },
       {
@@ -1251,7 +1251,7 @@ const rawDa06Unit = {
         purpose: 'relation-selection', scaffoldLevel: 'medium',
         choices: ["x-\\bar x", "x", "y-\\bar y"],
         wrongChoiceHints: {"x": "掛けるのは元の値と偏差のどちらですか？", "y-\\bar y": "一つ目と同じ軸を二度使うか、横と縦を一つずつ使うか確かめましょう。"},
-        hints: ["交換後の縦の偏差は、元の横の偏差です。"],
+        hints: ["掛けるもう一方は、交換した後の縦の偏差です。元の図のどちらの軸が、交換後の縦軸になりましたか。"],
       },
       {
         id: 'da06-07', label: "横軸と縦軸の交換を考える",
@@ -1281,10 +1281,10 @@ const rawDa06Unit = {
         purpose: 'relation-selection', scaffoldLevel: 'medium',
         choices: ["2","−2","4"],
         wrongChoiceHints: {
-          "4": "標準偏差の倍率を聞いています。4の平方根で非負の値を選びましょう。",
-          "−2": "標準偏差の倍率を聞いています。4の平方根で非負の値を選びましょう。",
+          "4": "いま求めるのは標準偏差の倍率です。分散の倍率との違いを、根号のある行で確かめましょう。",
+          "−2": "標準偏差は非負です。平方根を取ったあとの符号を確かめましょう。",
         },
-        hints: ["平方根を取るとき、4は2になります。"],
+        hints: ["選んだ倍率の符号と、その倍率を二乗するといくつになるかを、根号のある行と照らしましょう。"],
       },
       {
         id: 'da06-08', label: "負の倍率で係数の符号を比べる",
@@ -1303,10 +1303,10 @@ const rawDa06Unit = {
         prompt: "標準偏差がいずれも正のデータでは、どの場合も必ず成り立つ関係はどれですか？",
         answer: '2-2r\\geq0', answerType: 'formula',
         purpose: 'relation-selection', scaffoldLevel: 'medium',
-        choices: ['2-2r\\geq0', '2-2r\\leq0', '2-2r=0'],
+        choices: ['2-2r\\geq0', '2-2r>0', '2-2r<0'],
         wrongChoiceHints: {
-          '2-2r\\leq0': "0の組も正の組もあり得ます。二乗が負になるかを確かめましょう。",
-          '2-2r=0': "0の組も正の組もあり得ます。二乗が負になるかを確かめましょう。",
+          '2-2r>0': "各組でu=vのとき、差の二乗と、その平均はいくつになるか確かめましょう。",
+          '2-2r<0': "差が負の組でも、差を二乗した値が負になるか確かめましょう。",
         },
         hints: ["展開した式は、一組ずつ差を二乗した値の平均でした。"],
       },

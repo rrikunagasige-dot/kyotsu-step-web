@@ -73,6 +73,19 @@ for (const distractor of [0, 1, 2]) {
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
+      const pair = question.id === 'da03-r053-lower-middle-pair'
+        ? { reference: 'halves', formula: 'da03-02-lower-quartile' }
+        : question.id === 'da03-r053-upper-middle-pair'
+          ? { reference: 'central-pair', formula: 'da03-03-upper-quartile' } : undefined
+      const setup = pair ? page.getByTestId('textbook-formula-' + pair.formula + '-setup') : undefined
+      if (pair && setup) {
+        await expect(figure(pair.reference)).toBeVisible()
+        await expect(setup).toHaveCount(0)
+      }
+      if (question.id === 'da03-02' || question.id === 'da03-03') {
+        const result = question.id === 'da03-02' ? 'da03-02-lower-quartile' : 'da03-03-upper-quartile'
+        await expect(page.getByTestId('textbook-formula-' + result)).toHaveCount(0)
+      }
       if (next) await expect(item(next.id)).toHaveCount(0)
       if (transition) {
         for (const name of transition.before) await expect(figure(name)).toBeVisible()
@@ -97,7 +110,7 @@ for (const distractor of [0, 1, 2]) {
         await expect(heading).toBeVisible()
         await expect(example.locator('img[src$="/full-box.svg"]')).toBeVisible()
         await page.evaluate(() => document.fonts.ready.then(() => undefined))
-        const lastLineLength = await heading.evaluate(element => {
+        const lastLineLength = await heading.locator('.reading-example-title').evaluate(element => {
           const text = element.firstChild!
           const textRange = document.createRange()
           const charactersPerLine = new Map<number, number>()
@@ -116,6 +129,11 @@ for (const distractor of [0, 1, 2]) {
       if (question.id === 'da03-06') {
         await expect(page.getByTestId('textbook-formula-da03-06-fence-inputs')).toBeVisible()
         await expect(page.getByTestId('textbook-formula-da03-06-fences')).toHaveCount(0)
+      }
+      if (question.id === 'da03-07') {
+        await expect(figure('outlier-fences')).toBeVisible()
+        await expect(page.getByText('元の記録で、0.5以下または8.5以上に当てはまる値はどれですか？', { exact: false })).toBeVisible()
+        await expect(page.getByText(/境界と等しい値も含めます/)).toBeVisible()
       }
       if (comparingMaximum) {
         await expect(flagged).toBeVisible()
@@ -145,6 +163,7 @@ for (const distractor of [0, 1, 2]) {
         await page.screenshot({ path: testInfo.outputPath(`before-${question.id}.png`) })
       }
       await activate(panel.getByRole('button', { name: wrong, exact: true }))
+      if (setup) await expect(setup).toHaveCount(0)
       await expectSameReferenceFigures()
       if (keepsReferenceFigures) await expect(resultExplanation).toHaveCount(0)
       if (next) await expect(item(next.id)).toHaveCount(0)
@@ -165,6 +184,18 @@ for (const distractor of [0, 1, 2]) {
       const scrollBefore = keepsReferenceFigures ? await page.evaluate(() => window.scrollY) : undefined
       await activate(correct)
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
+      if (setup) {
+        await expect(setup.locator('math mfrac')).toHaveCount(2)
+        expect(await setup.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+        await capture(setup, 'r053-' + question.id)
+      }
+      if (question.id === 'da03-02' || question.id === 'da03-03') {
+        const result = question.id === 'da03-02' ? 'da03-02-lower-quartile' : 'da03-03-upper-quartile'
+        await expect(page.getByTestId('textbook-formula-' + result)).toBeVisible()
+      }
+      if (question.id === 'da03-07') {
+        await expect(page.getByText('2から6までの記録は二つの境界の内側です。14は8.5以上なので、候補は14だけです。', { exact: true })).toBeVisible()
+      }
       if (comparingMaximum) {
         const currentGraphBounds = await flagged.evaluate(documentBounds)
         currentGraphBounds.forEach((current, index) => expect(Math.abs(current - previousGraphBounds[index])).toBeLessThanOrEqual(1))
@@ -252,6 +283,13 @@ test('DA03 revision 1 restores the result only after the guided distance', async
   }, { unitId: unit.unitId, saved })
 
   await page.goto(route)
+  for (const item of items.filter(candidate => candidate.id.includes('-r053-'))) {
+    const choice = page.getByTestId('textbook-item-' + item.id)
+    await expect(choice).toBeFocused()
+    await choice.click()
+    await page.getByTestId('inline-choice-panel-' + item.id).getByRole('button', { name: item.answer, exact: true }).click()
+    await page.reload()
+  }
   const guideId = 'da03-r005-fence-distance'
   const guide = page.getByTestId(`textbook-item-${guideId}`)
   const fullBox = page.getByTestId('textbook-figure-full-box')

@@ -9,13 +9,13 @@ const svg = (name: string) => readFileSync(`public/assets/math/textbook/data-ana
 
 describe('DA10 statistical inquiry', () => {
   it('uses the approved choices and provides feedback for each distractor', () => {
-    expect(unit.revision).toBe(2)
+    expect(unit.revision).toBe(3)
     expect(section.items.map(item => item.answer)).toEqual([
       '同じ期間の減少人数と、もとの人口に対する減少割合',
       '両方とも国勢調査の2015年と2020年の人口（人）',
-      '5,224,614', '北海道', 'その地域の2015年の人口', '同じ期間の出生・死亡と、転入・転出の人数',
+      '5,224,614', '63,617人', '北海道', 'その地域の2015年の人口', '同じ期間の出生・死亡と、転入・転出の人数',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 3, 4, 4])
+    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 3, 3, 4, 4])
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
@@ -30,18 +30,13 @@ describe('DA10 statistical inquiry', () => {
       return block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
     })
     expect(ids).toEqual([
-      'da10-01', 'da10-02', 'census-population', 'da10-r011-hokkaido-2020', 'da10-03', 'population-loss',
+      'da10-01', 'da10-02', 'census-population', 'da10-r011-hokkaido-2020', 'da10-r053-akita-loss', 'da10-03', 'population-loss',
       'da10-04', 'population-loss-rate', 'da10-05', 'inquiry-summary',
     ])
-    const before = section.readingFlow.findIndex(block => block.id === 'ask-da10-03')
-    const setup = section.readingFlow.find(block => block.id === 'da10-03-akita-setup')
-    expect(setup).toMatchObject({ type: 'formula', parts: [{ type: 'math', latex: '1{,}023{,}119-959{,}502' }] })
-    expect(section.readingFlow.indexOf(setup!)).toBeLessThan(before)
-    expect(section.readingFlow.findIndex(block => block.id === 'da10-03-hokkaido')).toBeGreaterThan(before)
     const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
     const sequence = [
-      'census-population', 'da10-counts-read-source', 'da10-03-hokkaido-hole', 'da10-03-akita-setup',
-      'ask-da10-03', 'da10-03-hokkaido', 'da10-03-akita', 'population-loss',
+      'census-population', 'da10-counts-read-source', 'da10-03-hokkaido-hole', 'da10-03-hokkaido',
+      'da10-03-akita-intro', 'da10-03-akita', 'ask-da10-03', 'explain-da10-03', 'population-loss',
       'ask-da10-04', 'da10-04-hokkaido-rate', 'da10-04-rounded-rate', 'da10-04-akita-rate', 'population-loss-rate',
     ]
     for (const [position, id] of sequence.entries()) {
@@ -51,7 +46,10 @@ describe('DA10 statistical inquiry', () => {
       parts: [{ latex: expect.stringContaining('D_H&=5{,}381{,}733\\\\&\\quad-5{,}224{,}614') }],
     })
     expect(section.readingFlow[index('da10-03-akita')]).toMatchObject({
-      parts: [{ latex: expect.stringContaining('D_A&=1{,}023{,}119\\\\&\\quad-959{,}502') }],
+      parts: [
+        { latex: 'D_A' }, { latex: '1{,}023{,}119' }, { latex: '-959{,}502' },
+        { type: 'choice', itemId: 'da10-r053-akita-loss' },
+      ],
     })
     for (const [region, fraction, rounded] of [
       ['hokkaido', 'r_H&=\\frac{157{,}119}{5{,}381{,}733}', '\\approx0.0292\\\\&=2.92\\%\\\\&\\approx2.9\\%'],

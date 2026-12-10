@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa03Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da03',
-  revision: 3,
+  revision: 4,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -118,19 +118,32 @@ const rawDa03Unit = {
       },
       { id: 'halves', type: 'figure', figureId: 'halves', hideAfterItemId: 'da03-02' },
       {
+        id: 'ask-da03-r053-lower-middle-pair', type: 'paragraph', parts: [
+          { type: 'text', text: "下半分は2、3、4、4回です。左端と右端を一つずつ除くと、中央に残る二つはどれですか？" },
+          { type: 'choice', itemId: 'da03-r053-lower-middle-pair' },
+        ],
+      },
+      {
+        id: 'explain-da03-r053-lower-middle-pair', type: 'paragraph', parts: [
+          { type: 'text', text: "この二つの値の平均を" },
+          { type: 'math', latex: 'Q_1' },
+          { type: 'text', text: "とします。" },
+        ],
+      },
+      {
+        id: 'da03-02-lower-quartile-setup', type: 'formula', parts: [
+          { type: 'math', latex: "\\begin{aligned}Q_1&=\\frac{3+4}{2}\\\\&=\\frac{7}{2}\\end{aligned}" },
+        ],
+      },
+      {
         id: 'ask-da03-02', type: 'paragraph', parts: [
-          { type: 'text', text: "小さい方の四つを使うと、その中央は何回ですか？" },
+          { type: 'text', text: "この平均は何回ですか？" },
           { type: 'choice', itemId: 'da03-02' },
         ],
       },
       {
-        id: 'explain-da03-02', type: 'paragraph', derivationId: 'da03-02-calculation', parts: [
-          { type: 'text', text: "下半分の四つでは、3と4が中央に並びます。" },
-        ],
-      },
-      {
         id: 'da03-02-lower-quartile', type: 'formula', derivationId: 'da03-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{3+4}{2}\\\\&=\\frac{7}{2}\\\\&=3.5\\end{aligned}" },
+          { type: 'math', latex: "Q_1=3.5" },
         ],
       },
       {
@@ -149,19 +162,25 @@ const rawDa03Unit = {
         ],
       },
       {
+        id: 'ask-da03-r053-upper-middle-pair', type: 'paragraph', parts: [
+          { type: 'text', text: "上半分は5、5、6、14回です。左端と右端を一つずつ除くと、中央に残る二つはどれですか？" },
+          { type: 'choice', itemId: 'da03-r053-upper-middle-pair' },
+        ],
+      },
+      {
+        id: 'da03-03-upper-quartile-setup', type: 'formula', parts: [
+          { type: 'math', latex: "\\begin{aligned}Q_3&=\\frac{5+6}{2}\\\\&=\\frac{11}{2}\\end{aligned}" },
+        ],
+      },
+      {
         id: 'ask-da03-03', type: 'paragraph', parts: [
-          { type: 'text', text: "大きい方の四つを使うと、第3四分位数は何回ですか？" },
+          { type: 'text', text: "第3四分位数は何回ですか？" },
           { type: 'choice', itemId: 'da03-03' },
         ],
       },
       {
-        id: 'explain-da03-03', type: 'paragraph', derivationId: 'da03-03-calculation', parts: [
-          { type: 'text', text: "上半分の四つでは、5と6が中央に並びます。" },
-        ],
-      },
-      {
         id: 'da03-03-upper-quartile', type: 'formula', derivationId: 'da03-03-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{5+6}{2}\\\\&=\\frac{11}{2}\\\\&=5.5\\end{aligned}" },
+          { type: 'math', latex: "Q_3=5.5" },
         ],
       },
       {
@@ -231,7 +250,7 @@ const rawDa03Unit = {
       },
       {
         id: 'da03-example-outlier-fences-heading', type: 'heading', exampleFrameId: 'da03-example-outlier-fences',
-        text: "例題4　外れ値の境界を求める",
+        exampleLabel: "例題4", text: "外れ値の境界を求める",
       },
       {
         id: 'da03-example-outlier-fences-prompt', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', parts: [
@@ -282,19 +301,19 @@ const rawDa03Unit = {
       },
       {
         id: 'da03-06-result', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
-          { type: 'text', text: "0.5より小さい値、または8.5より大きい値を、外れ値の候補として調べます。" },
+          { type: 'text', text: "0.5以下、または8.5以上の値を、外れ値の候補として調べます。境界と等しい値も含めます。" },
         ],
       },
       { id: 'outlier-fences', type: 'figure', exampleFrameId: 'da03-example-outlier-fences', figureId: 'outlier-fences' },
       {
         id: 'ask-da03-07', type: 'paragraph', parts: [
-          { type: 'text', text: "0.5より小さい値か8.5より大きい値のうち、元の記録にあるのはどれですか？" },
+          { type: 'text', text: "元の記録で、0.5以下または8.5以上に当てはまる値はどれですか？" },
           { type: 'choice', itemId: 'da03-07' },
         ],
       },
       {
         id: 'explain-da03-07', type: 'paragraph', parts: [
-          { type: 'text', text: "2は0.5以上ですが、14は8.5より大きいので、候補は14だけです。" },
+          { type: 'text', text: "2から6までの記録は二つの境界の内側です。14は8.5以上なので、候補は14だけです。" },
         ],
       },
       {
@@ -417,8 +436,19 @@ const rawDa03Unit = {
         hints: ["数直線で両端の2と14を見て、目盛りの差を求めましょう。"],
       },
       {
+        id: 'da03-r053-lower-middle-pair', label: "下半分の中央の二つを選ぶ",
+        prompt: "下半分は2、3、4、4回です。左端と右端を一つずつ除くと、中央に残る二つはどれですか？", answer: "3と4", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["3と4", "2と3", "4と4"],
+        wrongChoiceHints: {
+          "2と3": "左端の位置が、選んだ二つに含まれていないか確かめましょう。",
+          "4と4": "右端の位置が、選んだ二つに含まれていないか確かめましょう。",
+        },
+        hints: ["両端から一つずつ除き、残る位置を確かめましょう。"],
+      },
+      {
         id: 'da03-02', label: "下半分の中央値を求める",
-        prompt: "小さい方の四つを使うと、その中央は何回ですか？", answer: "3.5回", answerType: 'text',
+        prompt: "この平均は何回ですか？", answer: "3.5回", answerType: 'text',
         purpose: 'concept-formation', scaffoldLevel: 'strong',
         choices: ["3.5回", "4回"],
         wrongChoiceHints: {
@@ -427,8 +457,19 @@ const rawDa03Unit = {
         hints: ["2、3、4、4の真ん中に並ぶ二つを平均しましょう。"],
       },
       {
+        id: 'da03-r053-upper-middle-pair', label: "上半分の中央の二つを選ぶ",
+        prompt: "上半分は5、5、6、14回です。左端と右端を一つずつ除くと、中央に残る二つはどれですか？", answer: "5と6", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["5と6", "5と5", "6と14"],
+        wrongChoiceHints: {
+          "5と5": "左端の位置が、選んだ二つに含まれていないか確かめましょう。",
+          "6と14": "右端の位置が、選んだ二つに含まれていないか確かめましょう。",
+        },
+        hints: ["両端から一つずつ除き、残る位置を確かめましょう。"],
+      },
+      {
         id: 'da03-03', label: "上半分の中央値を求める",
-        prompt: "大きい方の四つを使うと、第3四分位数は何回ですか？", answer: "5.5回", answerType: 'text',
+        prompt: "第3四分位数は何回ですか？", answer: "5.5回", answerType: 'text',
         purpose: 'concept-formation', scaffoldLevel: 'medium',
         choices: ["5.5回", "4.5回", "6回"],
         wrongChoiceHints: {
@@ -484,12 +525,12 @@ const rawDa03Unit = {
         hints: ["1.5×2で動かす距離を求め、左は3.5から引き、右は5.5に足しましょう。"],
       },
       {
-        id: 'da03-07', label: "境界の外の観測値を見つける",
-        prompt: "0.5より小さい値か8.5より大きい値のうち、元の記録にあるのはどれですか？", answer: "14だけ", answerType: 'text',
+        id: 'da03-07', label: "境界と比べて候補を選ぶ",
+        prompt: "元の記録で、0.5以下または8.5以上に当てはまる値はどれですか？", answer: "14だけ", answerType: 'text',
         purpose: 'relation-selection', scaffoldLevel: 'light',
         choices: ["14だけ", "2と14", "8.5と14", "どの値も当てはまらない"],
         wrongChoiceHints: {
-          "2と14": "2は0.5より小さいですか。",
+          "2と14": "2は0.5以下ですか？",
           "8.5と14": "8.5は計算した境界です。元の8個にありますか。",
           "どの値も当てはまらない": "8.5と14を比べましょう。",
         },

@@ -171,13 +171,15 @@ const rawDa09Unit = {
       },
       {
         id: 'ask-da09-02', type: 'paragraph', exampleFrameId: 'da09-example-variance', parts: [
-          { type: 'text', text: "式を満たす候補は0と6です。最初の条件も満たす得点はどれですか？" },
+          { type: 'text', text: "候補は0と6です。もとの条件 " },
+          { type: 'math', latex: '\\mathord{a>4}' },
+          { type: 'text', text: " を満たす得点はどれですか？" },
           { type: 'choice', itemId: 'da09-02' },
         ],
       },
       {
         id: 'explain-da09-02', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
-          { type: 'text', text: "6は4より大きいので、" },
+          { type: 'text', text: "0は4以下、6は4より大きいので、" },
           { type: 'math', latex: '\\mathord{a=6}' },
           { type: 'text', text: "です。元の分散と一致するか確かめるため、三人の得点2、4、6の平均を求めます。" },
         ],
@@ -424,7 +426,7 @@ const rawDa09Unit = {
       },
       {
         id: 'da09-02', label: "候補をもとの条件で確かめる",
-        prompt: "式を満たす候補は0と6です。最初の条件も満たす得点はどれですか？", answer: "6", answerType: 'text',
+        prompt: "候補は0と6です。得点が4より大きいという条件を満たす候補はどれですか？", answer: "6", answerType: 'text',
         purpose: 'transfer', scaffoldLevel: 'medium',
         choices: [
           "6",
@@ -432,10 +434,10 @@ const rawDa09Unit = {
           "0と6の両方",
         ],
         wrongChoiceHints: {
-          "0": "最初のa＞4に代入してみましょう。",
-          "0と6の両方": "式と最初の条件を別々に確かめましょう。",
+          "0": "候補の0を条件に当てはめます。0は4より大きいですか？",
+          "0と6の両方": "方程式を満たすことと、4より大きいことを分けて確かめましょう。",
         },
-        hints: ["方程式を満たす候補から、4より大きいものを選びます。"],
+        hints: ["0と6を一つずつ4と比べましょう。"],
       },
       {
         id: 'da09-r042-transformed-x-deviation', label: "変更後の横の偏差を表す",
@@ -453,10 +455,10 @@ const rawDa09Unit = {
         prompt: "新しい標準偏差の積を、元の横と縦の標準偏差で表すとどれですか？",
         answer: "(2s_x)s_y", answerType: 'formula',
         purpose: 'relation-selection', scaffoldLevel: 'medium',
-        choices: ["(2s_x)s_y", "(4s_x)s_y", "(2s_x)(2s_y)"],
+        choices: ["(2s_x)s_y", "(4s_x)s_y", "s_xs_y"],
         wrongChoiceHints: {
           "(4s_x)s_y": "分散の4倍をそのまま使う前に、平方根を取ります。",
-          "(2s_x)(2s_y)": "縦の記録はどの値も変えていません。",
+          "s_xs_y": "横の値には、2倍してから5を足しています。二つの操作のうち、平均との差の大きさを変えるのはどちらですか？",
         },
         hints: ["標準偏差は分散の平方根です。横と縦で変えた値を確かめましょう。"],
       },

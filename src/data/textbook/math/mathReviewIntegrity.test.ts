@@ -134,9 +134,9 @@ describe('math textbook review integrity', () => {
         const isDa08 = unit.unitId === 'math-data-analysis-da08'
         const guided = items.filter(item => isDataAnalysisGuidedItem(unit, item.id))
         const original = items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
-        const choiceCounts = isDa08 ? [2, 2, 3, 3, 4, 4, 4] : [2, 3, 4, 4]
+        const choiceCounts = isDa08 ? [3, 2, 3, 3, 3, 4, 4] : [2, 3, 4, 4]
         expect(original.map(item => getTextbookChoices(unit, item).length)).toEqual(choiceCounts)
-        const guideCount = isDa08 ? 4 : 3
+        const guideCount = isDa08 ? 13 : 3
         expect(guided.map(item => getTextbookChoices(unit, item).length)).toEqual(Array(guideCount).fill(3))
         expect(guided.map(item => item.scaffoldLevel)).toEqual(Array(guideCount).fill('medium'))
         continue

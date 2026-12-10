@@ -11,7 +11,7 @@ const figure = (name: string) => readFileSync(resolve(process.cwd(), 'public/ass
 
 describe('DA03 spread and quartiles', () => {
   it('registers ten original choices in order and a first hint for every distractor', () => {
-    expect(unit.revision).toBe(3)
+    expect(unit.revision).toBe(4)
     expect(original.map(item => item.answer)).toEqual([
       '12回', '3.5回', '5.5回', '2回', '4.5', '0.5と8.5', '14だけ', '2と6',
       '範囲は小さくなり、四分位範囲は同じ', '元の記録や測定した状況を確かめる',
@@ -22,7 +22,7 @@ describe('DA03 spread and quartiles', () => {
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
     expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id)).map(item => item.id))
-      .toEqual(['da03-r005-fence-distance', 'da03-r042-upper-middle-positions'])
+      .toEqual(['da03-r053-lower-middle-pair', 'da03-r053-upper-middle-pair', 'da03-r005-fence-distance', 'da03-r042-upper-middle-positions'])
     expect(readingIds[readingIds.indexOf('da03-06') - 1]).toBe('da03-r005-fence-distance')
     const example = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da03-example-outlier-fences')
     expect(example.map(block => block.id)).toEqual([
@@ -36,6 +36,26 @@ describe('DA03 spread and quartiles', () => {
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
+    }
+  })
+
+  it('separates choosing the central values from finding their mean', () => {
+    const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
+    for (const [half, question, figureId, values, fraction, result] of [
+      ['lower', '02', 'halves', '3+4', '7', '3.5'],
+      ['upper', '03', 'central-pair', '5+6', '11', '5.5'],
+    ]) {
+      const calculation = 'da03-' + question + '-' + half + '-quartile'
+      const before = ['ask-da03-r053-' + half + '-middle-pair', calculation + '-setup', 'ask-da03-' + question, calculation]
+      const positions = [figureId, ...before].map(index)
+      expect(positions[0]).toBeGreaterThanOrEqual(0)
+      expect(positions).toEqual([...new Set(positions)].sort((a, b) => a - b))
+      expect(section.readingFlow[index(calculation + '-setup')]).toMatchObject({
+        parts: [{ latex: expect.stringContaining('\\frac{' + values + '}{2}\\\\&=\\frac{' + fraction + '}{2}') }],
+      })
+      expect(section.readingFlow[index(calculation)]).toMatchObject({
+        parts: [{ latex: expect.stringContaining('=' + result) }],
+      })
     }
   })
 
@@ -85,12 +105,12 @@ describe('DA03 spread and quartiles', () => {
       const iqr = q3 - q1
       const low = q1 - 1.5 * iqr
       const high = q3 + 1.5 * iqr
-      const inside = data.filter(value => low <= value && value <= high)
+      const inside = data.filter(value => low < value && value < high)
       return {
         q1, q2, q3, iqr, low, high,
         range: data[7] - data[0],
         whiskers: [inside[0], inside.at(-1)],
-        outside: data.filter(value => value < low || value > high),
+        outside: data.filter(value => value <= low || value >= high),
       }
     }
     const first = summarize([2, 3, 4, 4, 5, 5, 6, 14])
@@ -98,7 +118,7 @@ describe('DA03 spread and quartiles', () => {
     expect(first).toEqual({ q1: 3.5, q2: 4.5, q3: 5.5, iqr: 2, low: 0.5, high: 8.5, range: 12, whiskers: [2, 6], outside: [14] })
     expect(second).toEqual({ ...first, range: 6, whiskers: [2, 8], outside: [] })
     expect(summarize([0.5, 3, 4, 4, 5, 5, 6, 8.5])).toEqual({
-      ...first, range: 8, whiskers: [0.5, 8.5], outside: [],
+      ...first, range: 8, whiskers: [3, 6], outside: [0.5, 8.5],
     })
     const x = (v: number) => 35 + 24 * v
     expect(figure('box-outline')).not.toContain(`M${x(first.q2)} 46v26`)

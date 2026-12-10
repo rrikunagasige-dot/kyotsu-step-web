@@ -5,6 +5,7 @@ const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da10'
 const previousRoute = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da09'
 const section = mathDataAnalysisDa10Unit.sections[0]
 const populationChoice = 'da10-r011-hokkaido-2020'
+const akitaLossChoice = 'da10-r053-akita-loss'
 const stagedFigures = new Map([
   ['da10-02', ['census-population']],
   ['da10-03', ['population-loss']],
@@ -33,9 +34,11 @@ async function expectRegionalFormula(formula: Locator, operators: string[], trac
 for (const distractor of [0, 1, 2]) {
   test(`DA10 statistical inquiry, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
     const activate = async (target: Locator) => {
-      if (isMobile) await target.tap()
-      else if (distractor === 0) await target.press('Enter')
-      else await target.click()
+      const nested = target.getByRole('button')
+      const control = await nested.count() === 1 ? nested : target
+      if (isMobile) await control.tap()
+      else if (distractor === 0) await control.press('Enter')
+      else await control.click()
     }
     const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
@@ -62,7 +65,6 @@ for (const distractor of [0, 1, 2]) {
     await expect(page.getByText(/約6.2%/)).toHaveCount(0)
     const example = page.getByTestId('da10-example-population-loss')
     const hole = page.getByTestId('textbook-formula-da10-03-hokkaido-hole')
-    const akitaSetup = page.getByTestId('textbook-formula-da10-03-akita-setup')
     const hokkaido = page.getByTestId('textbook-formula-da10-03-hokkaido')
     const akita = page.getByTestId('textbook-formula-da10-03-akita')
     const hokkaidoRate = page.getByTestId('textbook-formula-da10-04-hokkaido-rate')
@@ -73,9 +75,9 @@ for (const distractor of [0, 1, 2]) {
     }
     const expectLossFormulas = async () => {
       await expectRegionalFormula(hokkaido, ['=', '−', '='], 'D_H&=5{,}381{,}733')
-      await expectRegionalFormula(akita, ['=', '−', '='], 'D_A&=1{,}023{,}119')
+      await expect(akita.locator('.axis-frame math annotation').filter({ hasText: '1{,}023{,}119' })).toHaveCount(1)
       await expect(hokkaido.locator('math mtable > mtr').last()).toContainText('157,119')
-      await expect(akita.locator('math mtable > mtr').last()).toContainText('63,617')
+      await expect(akita.getByTestId('resolved-' + akitaLossChoice)).toContainText('63,617')
       await expect(example.getByTestId('textbook-formula-da10-03-hokkaido')).toBeVisible()
       await expect(example.getByTestId('textbook-formula-da10-03-akita')).toBeVisible()
       await expect(example.locator('img[src$="/population-loss.svg"]')).toBeVisible()
@@ -103,17 +105,17 @@ for (const distractor of [0, 1, 2]) {
       const panel = page.getByTestId(`inline-choice-panel-${question.id}`)
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
       const explanation = section.readingFlow.find(block => block.id === `explain-${question.id}`)
-      if (explanation?.type !== 'paragraph') throw new Error(`Missing explanation for ${question.id}`)
-      const firstPart = explanation.parts[0]
-      if (firstPart.type !== 'text') throw new Error(`Missing explanatory text for ${question.id}`)
-      const explanationText = page.getByText(firstPart.text, { exact: explanation.parts.length === 1 })
+      const firstPart = explanation?.type === 'paragraph' ? explanation.parts[0] : undefined
+      if (question.id !== akitaLossChoice && firstPart?.type !== 'text') throw new Error('Missing explanatory text for ' + question.id)
+      const explanationText = firstPart?.type === 'text' && explanation?.type === 'paragraph'
+        ? page.getByText(firstPart.text, { exact: explanation.parts.length === 1 }) : undefined
       const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
       if (question.id === populationChoice) {
         await expect(example.getByRole('heading', { name: '例題8 減少人数を比べる', exact: true })).toBeVisible()
         await expect(example.locator('img[src$="/census-population.svg"]')).toHaveAttribute('alt', /北海道.*5,381,733.*5,224,614.*秋田県.*1,023,119.*959,502/)
         await expect(hole.locator('math annotation')).toHaveText('5{,}381{,}733-')
-        await expect(akitaSetup).toHaveCount(0)
+        await expect(akita).toHaveCount(0)
         const positions = await hole.evaluate(element => {
           const formula = element.querySelector('.katex-html')!.getBoundingClientRect()
           const button = element.querySelector('button')!.getBoundingClientRect()
@@ -125,9 +127,8 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da10-03') {
         await expect(hole.getByTestId(`resolved-${populationChoice}`)).toHaveText('5,224,614')
-        await expect(akitaSetup.locator('math annotation')).toHaveText('1{,}023{,}119-959{,}502')
-        await expect(hokkaido).toHaveCount(0)
-        await expect(akita).toHaveCount(0)
+        await expect(hokkaido).toBeVisible()
+        await expect(akita.getByTestId('resolved-' + akitaLossChoice)).toContainText('63,617')
       }
       if (question.id === 'da10-04') {
         await expectLoaded(figure('population-loss'))
@@ -136,7 +137,7 @@ for (const distractor of [0, 1, 2]) {
       }
       const wrongButton = panel.getByRole('button', { name: wrong, exact: true })
       if (next) await expect(item(next.id)).toHaveCount(0)
-      await expect(explanationText).toHaveCount(0)
+      if (explanationText) await expect(explanationText).toHaveCount(0)
       for (const name of after) await expect(figure(name)).toHaveCount(0)
       await activate(item(question.id))
       await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
@@ -150,9 +151,16 @@ for (const distractor of [0, 1, 2]) {
         if (distractor === 0) await screenshot(panel, 'population-hole')
       }
       await activate(wrongButton)
-      if (question.id === populationChoice || question.id === 'da10-03') {
+      if (question.id === populationChoice) {
         await expect(hokkaido).toHaveCount(0)
         await expect(akita).toHaveCount(0)
+      }
+      if (question.id === akitaLossChoice) {
+        await expect(hokkaido).toBeVisible()
+        await expect(akita.getByTestId('resolved-' + akitaLossChoice)).toHaveCount(0)
+        await expect(item('da10-03')).toHaveCount(0)
+      }
+      if ([populationChoice, akitaLossChoice, 'da10-03'].includes(question.id)) {
         await expect(figure('population-loss')).toHaveCount(0)
       }
       if (question.id === 'da10-04') await expectRatesHidden()
@@ -165,11 +173,14 @@ for (const distractor of [0, 1, 2]) {
       await expect(hint).toContainText(question.hints[0])
       await activate(panel.getByRole('button', { name: question.answer, exact: true }))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
-      await expect(explanationText).toBeVisible()
+      if (explanationText) await expect(explanationText).toBeVisible()
       if (question.id === populationChoice) {
         await expect(hole.getByTestId(`resolved-${populationChoice}`)).toHaveText('5,224,614')
         await expect(hole.getByRole('button')).toHaveCount(0)
-        if (distractor === 0) await screenshot(akitaSetup, 'population-setup')
+        await expect(akita.getByTestId('textbook-item-' + akitaLossChoice)).toBeVisible()
+        await expect(akita.locator('[data-axis-status="VERIFIED"]')).toBeVisible()
+        expect(await akita.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+        if (distractor === 0) await screenshot(akita, 'population-setup')
       }
       if (question.id === 'da10-03') {
         await expectLossFormulas()

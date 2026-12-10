@@ -187,7 +187,7 @@ const rawDa01Unit = {
       },
       {
         id: 'compare-groups', type: 'heading', exampleFrameId: 'da01-example-b',
-        text: "例題1　別のクラスの割合を求める",
+        exampleLabel: "例題1", text: "別のクラスの割合を求める",
       },
       {
         id: 'after-da01-04-2', type: 'paragraph', exampleFrameId: 'da01-example-b',
@@ -279,7 +279,7 @@ const rawDa01Unit = {
       { id: 'highlighted-histogram', type: 'figure', figureId: 'histogram-b-highlighted', exampleFrameId: 'da01-example-b' },
       {
         id: 'da01-a-example-heading', type: 'heading', exampleFrameId: 'da01-example-a',
-        text: "例題2　最初のクラスと割合を比べる",
+        exampleLabel: "例題2", text: "最初のクラスと割合を比べる",
       },
       {
         id: 'da01-a-example-problem', type: 'paragraph', exampleFrameId: 'da01-example-a', parts: [
@@ -699,7 +699,7 @@ const rawDa01Unit = {
           "クラスA全体のうち25分以上の人": "分子を作るときに、25分以上の階級を入れたか確かめましょう。",
           "クラスB全体のうち15分以上25分未満の人": "分母の12人はどちらのクラスですか。足した範囲の下端も確かめましょう。",
         },
-        hints: ["分子はクラスAの25分未満の人数、分母はクラスAの全体人数です。"],
+        hints: ["足した階級はどこからどこまでですか。分母に使った人数は、どちらのクラスの合計でしたか。"],
       },
     ],
   }],

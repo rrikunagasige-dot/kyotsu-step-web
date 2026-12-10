@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { getTextbookChoices, isDataAnalysisGuidedItem } from '../../../../domain/textbook'
-import { textbookDisplayLines } from '../../../../domain/textbookDisplayLines'
+import { textbookChoiceAccessibleName, textbookDisplayLines } from '../../../../domain/textbookDisplayLines'
 import { textbookRepository } from '../../../../repositories/textbookRepository'
 import { mathDataAnalysisDa01Unit } from './da01Lesson'
 import { mathDataAnalysisDa02Unit as unit } from './da02Lesson'
@@ -23,7 +23,7 @@ describe('DA02 representative values', () => {
     expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id)).map(item => item.id))
       .toEqual([
         'da02-r020-five-records', 'da02-r041-equal-share-total', 'da02-r041-undo-five',
-        'da02-r041-sum-change', 'da02-r044-new-mean', 'da02-r041-midpoint-expression', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning',
+        'da02-r041-sum-change', 'da02-r044-new-mean', 'da02-r045-middle-values', 'da02-r041-midpoint-expression', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning',
       ])
     expect(readingIds.slice(0, 4)).toEqual([
       'da02-r020-five-records', 'da02-r041-equal-share-total', 'da02-r041-undo-five', 'da02-01',
@@ -35,7 +35,7 @@ describe('DA02 representative values', () => {
       'da02-example-class-mean-heading', 'da02-example-class-mean-prompt', 'class-values-complete',
       'da02-07-solution', 'da02-07-first-frequency-intro', 'da02-07-first-frequency',
       'ask-da02-r037-subtotal-meaning', 'da02-07-class-totals',
-      'da02-07-subtotals', 'da02-07-combined-total', 'ask-da02-07', 'da02-07-estimate',
+      'da02-07-subtotals', 'da02-07-combined-total', 'da02-07-estimate',
       'da02-07-mean', 'da02-07-result',
     ])
     expect(section.readingFlow[section.readingFlow.indexOf(example.at(-1)!) + 1]?.id).toBe('ask-da02-08')
@@ -52,10 +52,17 @@ describe('DA02 representative values', () => {
     expect(estimate.choices?.map(choice => textbookDisplayLines(estimate.id, choice)[0]))
       .toEqual(['\\dfrac{T}{12}', '\\dfrac{\\text{階級値の合計}}{4}', '\\dfrac{T}{4}', '\\dfrac{T}{5}'])
     expect(example.find(block => block.id === 'da02-07-combined-total')).toMatchObject({
-      parts: [{ latex: '\\begin{aligned}T&=25+52.5\\\\&\\quad+112.5+55\\\\&=245\\end{aligned}' }],
+      parts: [{ latex: '\\begin{aligned}T&=T_1+T_2+T_3+T_4\\\\&=25+52.5\\\\&\\quad+112.5+55\\\\&=245\\end{aligned}' }],
     })
+    expect(estimate.choices?.map(choice => textbookChoiceAccessibleName(estimate.id, choice)))
+      .toEqual(['Tを12で割る', '12.5、17.5、22.5、27.5を足して4で割る', 'Tを4で割る', 'Tを5で割る'])
     expect(example.find(block => block.id === 'da02-07-mean')).toMatchObject({
-      parts: [{ latex: '\\begin{aligned}M&=\\frac{T}{12}=\\frac{245}{12}\\\\&=20.4166\\ldots\\approx20.42\\end{aligned}' }],
+      axisRows: [
+        { left: [0], relation: '=', right: [1] },
+        { left: [], relation: '=', right: [2], continuation: true },
+        { left: [], relation: '\\approx', right: [3], continuation: true },
+      ],
+      parts: [{ latex: 'M' }, { itemId: 'da02-07' }, { latex: '\\frac{245}{12}' }, { latex: '20.42' }],
     })
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
@@ -67,7 +74,7 @@ describe('DA02 representative values', () => {
     const records = [1, 2, 2, 3, 17]
     const sum = records.reduce((total, value) => total + value, 0)
     const [totalChoice, shareTotal, inverseOperation, meanChoice] = section.items
-    expect(unit.revision).toBe(6)
+    expect(unit.revision).toBe(7)
     expect(totalChoice.choices).toEqual([records.join('+'), [...new Set(records)].join('+')])
     expect(totalChoice.answer).toBe(records.join('+'))
     expect(sum).toBe(25)
@@ -87,8 +94,8 @@ describe('DA02 representative values', () => {
     for (const sequence of [
       ['da02-mean-share-total', 'ask-da02-r041-undo-five', 'da02-mean-undo-result', 'ask-da02-01'],
       ['da02-even-median-center', 'ask-da02-03', 'even-median-calculation'],
-      ['da02-05-change', 'da02-05-new-sum', 'da02-05-old-mean', 'da02-05-means', 'ask-da02-05', 'extreme-comparison'],
-      ['class-values-pending', 'da02-06-midpoint', 'ask-da02-06', 'da02-06-result', 'class-values-complete'],
+      ['da02-05-change', 'da02-05-new-sum', 'da02-05-old-mean', 'da02-05-means', 'da02-05-records', 'da02-05-middle-values', 'ask-da02-05', 'extreme-comparison'],
+      ['class-values-pending', 'da02-06-midpoint', 'ask-da02-06', 'class-values-complete'],
       ['original-records', 'da02-09-record-totals', 'da02-09-record-sum', 'ask-da02-09', 'da02-09-means', 'mean-comparison'],
     ]) {
       const indexes = sequence.map(id => flow.findIndex(block => block.id === id))

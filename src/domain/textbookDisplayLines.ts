@@ -40,7 +40,14 @@ const da02AverageDisplay = new Map([
 
 export type TextbookChoiceDisplayPart = { math: string } | { text: string }
 
+const da13CoordinateDisplay = new Map<string, readonly { text: string }[]>([
+  ['(0.7, 1,127)', [{ text: '横軸 0.7℃、' }, { text: '縦軸 1,127円' }]],
+  ['(1,127, 0.7)', [{ text: '横軸 1,127℃、' }, { text: '縦軸 0.7円' }]],
+  ['(28.4, 1,673)', [{ text: '横軸 28.4℃、' }, { text: '縦軸 1,673円' }]],
+])
+
 const dataAnalysisChoiceParts = new Map<string, ReadonlyMap<string, readonly TextbookChoiceDisplayPart[]>>([
+  ['da13-03', da13CoordinateDisplay],
   ['da02-r044-new-mean', new Map<string, readonly TextbookChoiceDisplayPart[]>([
     ["\\frac{S'}{5}", [{ math: "\\dfrac{S'}{5}" }]],
     ['\\frac{\\Delta S}{5}', [{ math: '\\dfrac{\\Delta S}{5}' }]],
@@ -104,16 +111,48 @@ const dataAnalysisChoiceParts = new Map<string, ReadonlyMap<string, readonly Tex
     ['すべて2', [{ text: 'すべて' }, { math: '2' }]],
   ])],
   ['da08-01', new Map<string, readonly TextbookChoiceDisplayPart[]>([
-    ["表の確率は1", [{ text: "表の確率は" }, { math: "1" }]],
     ["各回の表の確率は1/2で、互いに独立", [{ text: "各回の表の確率は" }, { math: "\\dfrac{1}{2}" }, { text: "で、互いに独立" }]],
+    ["各回の表の確率は1/2で、直前の面が次にも出る", [
+      { text: "各回の表の確率は" }, { math: "\\dfrac{1}{2}" }, { text: "で、直前の面が" }, { text: "次にも出る" },
+    ]],
+    ["各回の表の確率は1/4で、互いに独立", [{ text: "各回の表の確率は" }, { math: "\\dfrac{1}{4}" }, { text: "で、互いに独立" }]],
+  ])],
+  ['da08-04', new Map<string, readonly TextbookChoiceDisplayPart[]>([
+    ["この基準では棄却せず、判断を保留する", [{ text: "棄却せず、" }, { text: "判断を保留します。" }]],
+    ["棄却する", [{ text: "棄却します" }]],
+    ["公平だと証明できた", [{ text: "公平と確定します" }]],
+  ])],
+  ['da08-r035-test-decision', new Map<string, readonly TextbookChoiceDisplayPart[]>([
+    ["帰無仮説を棄却する", [{ text: "棄却" }, { text: "します。" }]],
+    ["棄却せずに判断を保留する", [{ text: "棄却せず、判断を保留します" }]],
+    ["カードの効果が確実だと結論づける", [{ text: "カードの効果を確実と結論づけます" }]],
   ])],
   ['da08-05', new Map<string, readonly TextbookChoiceDisplayPart[]>([
-    ["1/16なので保留", [{ math: "\\dfrac{1}{16}" }, { text: "なので保留" }]],
-    ["2/32なので保留", [{ math: "\\dfrac{2}{32}" }, { text: "なので保留" }]],
-    ["硬貨が必ず表だと証明した", [{ text: "硬貨が必ず表だと証明した" }]],
-    ["1/32なので棄却する", [{ math: "\\dfrac{1}{32}" }, { text: "なので棄却する" }]],
+    ["棄却します", [{ text: "棄却" }, { text: "します。" }]],
   ])],
 ])
+
+const da02AverageChoiceNames = new Map([
+  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷5', 'Tを5で割る'],
+  ['(12.5＋17.5＋22.5＋27.5)÷4', '12.5、17.5、22.5、27.5を足して4で割る'],
+  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷4', 'Tを4で割る'],
+  ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷12', 'Tを12で割る'],
+])
+
+export function textbookChoiceAccessibleName(itemId: string, value: string): string {
+  if (itemId === 'da13-03') {
+    return da13CoordinateDisplay.get(value)?.map(part => part.text).join('') ?? value
+  }
+  if (itemId === 'da08-r060-four-threshold' || itemId === 'da08-r060-five-threshold' || itemId === 'da08-r060-card-threshold') {
+    if (value === '<') return 'より小さい'
+    if (value === '>') return 'より大きい'
+    if (value === '=') return '等しい'
+  }
+  if (itemId === 'da08-04' || itemId === 'da08-r035-test-decision') {
+    return dataAnalysisChoiceParts.get(itemId)?.get(value)?.map(part => 'text' in part ? part.text : part.math).join('').replace(/。$/, '') ?? value
+  }
+  return itemId === 'da02-07' ? da02AverageChoiceNames.get(value) ?? value : value
+}
 
 export function dataAnalysisChoiceDisplay(itemId: string, value: string): readonly TextbookChoiceDisplayPart[] | undefined {
   return dataAnalysisChoiceParts.get(itemId)?.get(value)

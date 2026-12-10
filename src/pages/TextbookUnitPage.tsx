@@ -1,17 +1,17 @@
 import { InlineMath } from 'react-katex'
 import { Check, LockKeyhole, RotateCcw, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { TextbookFigure } from '../components/textbook/TextbookFigure'
 import { TextbookFormula } from '../components/textbook/TextbookFormula'
 import { ErrorState, ProgressBar, RaisedButton, StatusBadge } from '../components/ui/Primitives'
 import { textbookRepository } from '../repositories/textbookRepository'
-import { dataAnalysisGuidedProgress, effectiveTextbookProgress, getTextbookChoices, isDataAnalysisGuidedItem, isTextbookItemResolved, normalizeTextbookAnswer, textbookSectionProgress, textbookUnitProgress, type TextbookAnswerRecord, type TextbookUnitProgress } from '../domain/textbook'
+import { dataAnalysisGuidedProgress, effectiveTextbookProgress, getTextbookChoices, isDataAnalysisGuidedItem, isTextbookAnswerCorrect, isTextbookItemResolved, normalizeTextbookAnswer, textbookSectionProgress, textbookUnitProgress, type TextbookAnswerRecord, type TextbookUnitProgress } from '../domain/textbook'
 import type { TextbookItem, TextbookReadingBlock, TextbookReadingPart, TextbookSection, TextbookUnit } from '../domain/textbookSchema'
 import { useAppStore } from '../stores/useAppStore'
 import { useI18n } from '../i18n/runtime'
 import { normalizeTextbookMath } from '../domain/textbookMath'
-import { dataAnalysisChoiceDisplay, textbookDisplayLines, type TextbookChoiceDisplayPart } from '../domain/textbookDisplayLines'
+import { dataAnalysisChoiceDisplay, textbookChoiceAccessibleName, textbookDisplayLines, type TextbookChoiceDisplayPart } from '../domain/textbookDisplayLines'
 import { chapter1ChunkForUnitCode, chapter1Localized, chapter1NextUnit } from '../data/textbook/ch01/chapter1Architecture'
 import { mathTextbookNextUnitId, mathTextbookTopicForUnit } from '../data/textbook/math'
 import { partitionMathSetReadingFlow, requiredMathSetContext } from '../data/textbook/math/presentation'
@@ -33,6 +33,7 @@ const dataAnalysisCompletionNotes = new Map([
 
 const dataAnalysisGraphPrompts = new Map<string, [ja: string, zh: string]>([
   ['da01-04', ['横軸の階級と棒の高さを対応させよう。', '把横轴上的组与柱子的高度对应起来。']],
+  ['da02-r045-middle-values', ['変更前と変更後の列で、それぞれ3番目の値を読もう。', '分别读取修改前和修改后数列中的第3个数。']],
   ['da02-08', ['同じ行の度数と階級値に目を向けよう。', '观察同一行的频数和组中值。']],
   ['da05-03', ['散布図の左から右へ、点の高さの変化を見よう。', '从左到右观察散点图中点的高度变化。']],
   ['da05-05', ['並べ替え後の散布図で、横軸に沿って点を左からたどろう。', '在重新排序后的散点图上，沿横轴从左到右观察各点。']],
@@ -191,6 +192,16 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
   const groups = useMemo(() => groupReadingFlow(section.readingFlow), [section.readingFlow])
   const currentProgress = progress?.unitRevision === unit.revision ? progress : undefined
   const resumedUnit = useRef<string | null>(null)
+  const retryFocus = useRef<{ unitId: string; sectionId: string; itemId: string } | null>(null)
+
+  useLayoutEffect(() => {
+    const pending = retryFocus.current
+    retryFocus.current = null
+    if (!pending || activeItemId || pending.unitId !== unit.unitId || pending.sectionId !== section.id) return
+    const slot = document.querySelector(`[data-testid="textbook-item-${pending.itemId}"]`)
+    const control = slot instanceof HTMLButtonElement ? slot : slot?.querySelector('button')
+    control?.focus({ preventScroll: true })
+  }, [activeItemId, section.id, unit.unitId])
 
   const firstIncompleteGroup = groups.findIndex((group) => {
     const itemIds = readingGroupItemIds(group, section)
@@ -318,8 +329,12 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
     return firstBlockedIndex === -1 ? group : group.slice(0, firstBlockedIndex + 1)
   }
 
-  const selectChoice = (choice: string) => {
+  const selectChoice = (choice: string, fromFocusedControl: boolean) => {
     if (!activeItem || isTextbookItemResolved(activeItem, activeRecord)) return
+    if (unit.chapter?.chapterId === 'math-ch05-data-analysis' && fromFocusedControl
+      && !isTextbookAnswerCorrect(activeItem, choice)) {
+      retryFocus.current = { unitId: unit.unitId, sectionId: section.id, itemId: activeItem.id }
+    }
     if (onReviewAnswer) onReviewAnswer(activeItem, choice)
     else answerTextbook(unit, activeItem.id, choice)
     setActiveItemId(null)
@@ -369,12 +384,12 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
             return (
             <button
               type="button"
-              aria-label={choice}
+              aria-label={textbookChoiceAccessibleName(activeItem.id, choice)}
               aria-invalid={isLastWrongChoice || undefined}
               key={choice}
               data-testid={`textbook-choice-${activeItem.id}-${index}`}
               className={`reading-choice-option${isLastWrongChoice ? ' reading-choice-option--wrong' : ''}`}
-              onClick={() => selectChoice(choice)}
+              onClick={event => selectChoice(choice, event.detail === 0 && document.activeElement === event.currentTarget)}
             >
               <span>{index + 1}</span>
               <strong>
@@ -481,9 +496,22 @@ export function TextbookReadingFlow({ unit, section, progress, onSummaryReached,
       </span>
     ))
 
+    const classValueItem = block.id === 'ask-da02-06'
+      ? section.items.find(item => item.id === 'da02-06')
+      : undefined
+    const classValueResolved = classValueItem
+      && isTextbookItemResolved(classValueItem, currentProgress?.answers[classValueItem.id])
+
     return (
       <div className="reading-block-with-choice" key={block.id}>
-        <p className="reading-paragraph">{content}</p>
+        <p className="reading-paragraph">{classValueResolved ? (
+          <>
+            {content.slice(0, -2)}
+            <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
+              {content.slice(-2)}
+            </span>
+          </>
+        ) : content}</p>
         {renderInlineChoicePanel(block)}
       </div>
     )

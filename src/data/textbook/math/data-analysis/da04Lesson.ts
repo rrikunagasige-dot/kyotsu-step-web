@@ -284,33 +284,37 @@ const rawDa04Unit = {
       },
       {
         id: 'da04-06-new-records', type: 'paragraph', derivationId: 'da04-06-preparation', parts: [
-          { type: 'text', text: "新しい記録は1、2、6です。先に値の平均と、二乗した値の平均を別々に求めます。" },
+          { type: 'text', text: "新しい記録は1、2、6です。値の平均を" },
+          { type: 'math', latex: "m" },
+          { type: 'text', text: "、二乗した値の平均を" },
+          { type: 'math', latex: "\\overline{x^2}" },
+          { type: 'text', text: "とします。" },
         ],
       },
       {
         id: 'da04-06-mean', type: 'formula', derivationId: 'da04-06-preparation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{1+2+6}{3}\\\\&=\\frac{9}{3}\\\\&=3\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}m&=\\frac{1+2+6}{3}\\\\&=\\frac{9}{3}\\\\&=3\\end{aligned}" },
         ],
       },
       {
         id: 'da04-06-mean-square', type: 'formula', derivationId: 'da04-06-preparation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{1^2+2^2+6^2}{3}\\\\&=\\frac{1+4+36}{3}\\\\&=\\frac{41}{3}\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}\\overline{x^2}&=\\frac{1^2+2^2+6^2}{3}\\\\&=\\frac{1+4+36}{3}\\\\&=\\frac{41}{3}\\end{aligned}" },
         ],
       },
       {
         id: 'ask-da04-06', type: 'paragraph', parts: [
-          { type: 'text', text: "新しい記録 1、2、6 では平均が3、二乗の平均が41/3です。分散はどれですか？" },
+          { type: 'text', text: "二つの平均を使います。分散を求める式はどれですか？" },
           { type: 'choice', itemId: 'da04-06' },
         ],
       },
       {
         id: 'explain-da04-06', type: 'paragraph', derivationId: 'da04-06-calculation', parts: [
-          { type: 'text', text: "データの二乗の平均から、データの平均の二乗を引きます。" },
+          { type: 'text', text: "二乗した値の平均から、記録の平均の二乗を引きます。" },
         ],
       },
       {
         id: 'da04-06-alternative', type: 'formula', derivationId: 'da04-06-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&\\frac{41}{3}-3^2\\\\&=\\frac{41}{3}-\\frac{27}{3}\\\\&=\\frac{14}{3}\\end{aligned}" },
+          { type: 'math', latex: "\\begin{aligned}s^2&=\\overline{x^2}-m^2\\\\&=\\frac{41}{3}-3^2\\\\&=\\frac{41}{3}-9\\\\&=\\frac{41}{3}-\\frac{27}{3}\\\\&=\\frac{14}{3}\\end{aligned}" },
         ],
       },
       {
@@ -320,12 +324,14 @@ const rawDa04Unit = {
       },
       {
         id: 'da04-06-verify', type: 'formula', derivationId: 'da04-06-calculation', parts: [
-          { type: 'math', latex: "\\small \\begin{aligned}&\\frac{(-2)^2+(-1)^2+3^2}{3}\\\\&=\\frac{4+1+9}{3}\\\\&=\\frac{14}{3}\\end{aligned}" },
+          { type: 'math', latex: "\\small \\begin{aligned}s^2&=\\frac{(-2)^2+(-1)^2+3^2}{3}\\\\&=\\frac{4+1+9}{3}\\\\&=\\frac{14}{3}\\end{aligned}" },
         ],
       },
       {
         id: 'da04-06-result', type: 'paragraph', derivationId: 'da04-06-calculation', parts: [
-          { type: 'text', text: "どちらの方法でも分散は14/3になります。" },
+          { type: 'text', text: "どちらの方法でも、分散は" },
+          { type: 'math', latex: "\\frac{14}{3}" },
+          { type: 'text', text: "です。" },
         ],
       },
       { id: 'variance-identity-comparison', type: 'figure', figureId: 'variance-identity-comparison' },
@@ -461,7 +467,7 @@ const rawDa04Unit = {
       },
       {
         id: 'da04-example-affine-deviation-heading', type: 'heading', exampleFrameId: 'da04-example-affine-deviation',
-        text: "例題5　値を変換すると偏差はどうなるか",
+        exampleLabel: "例題5", text: "変換後の偏差を求める",
       },
       {
         id: 'da04-example-affine-deviation-prompt', type: 'paragraph', exampleFrameId: 'da04-example-affine-deviation', parts: [
@@ -729,7 +735,7 @@ const rawDa04Unit = {
       },
       {
         id: 'da04-06', label: "新しい例に分散の別式を用いる",
-        prompt: "新しい記録 1、2、6 では平均が3、二乗の平均が41/3です。分散はどれですか？", answer: "41/3−9＝14/3", answerType: 'text',
+        prompt: "二つの平均を使います。分散を求める式はどれですか？", answer: "41/3−9＝14/3", answerType: 'text',
         purpose: 'transfer', scaffoldLevel: 'light',
         choices: ["41/3−9＝14/3", "41/3", "41/3−3", "9−41/3"],
         wrongChoiceHints: {

@@ -34,7 +34,7 @@ const rawDa05Unit = {
       {
         id: 'original-table',
         src: '/assets/math/textbook/data-analysis/da05/original-table.svg',
-        alt: "5枚の貝殻の長さと幅、単位はmm。A=(20,7)、B=(30,11)、C=(40,9)、D=(50,14)、E=(60,15)。",
+        alt: "貝殻の長さと幅の表。単位はミリメートルです。Aは長さ20、幅7。Bは長さ30、幅11。Cは長さ40、幅9。Dは長さ50、幅14。Eは長さ60、幅15です。",
         overlays: [],
       },
       {
@@ -217,18 +217,23 @@ const rawDa05Unit = {
       { id: 'original-scatter-recap', type: 'figure', figureId: 'original-scatter-recap' },
       {
         id: 'return-to-shells', type: 'paragraph', parts: [
-          { type: 'text', text: "最初の5枚の貝殻の散布図に戻ります。点の傾向を、新しく測る貝殻に当てはめてみましょう。" },
+          { type: 'text', text: "最初の5枚の散布図です。長さ20、30、40mmの3枚を、次に測る貝殻と比べます。" },
         ],
       },
       {
         id: 'ask-da05-08', type: 'paragraph', parts: [
-          { type: 'text', text: "元の散布図だけで、次に測る長さ50mmの貝殻の幅について何が言えますか？" },
+          { type: 'text', text: "次に測る長さ50mmの貝殻の幅は、この3枚と比べてどうなると予想できますか？" },
           { type: 'choice', itemId: 'da05-08' },
         ],
       },
       {
         id: 'explain-da05-08', type: 'paragraph', parts: [
-          { type: 'text', text: "散布図は組になった記録の傾向を表します。傾向の強さを数字でも比べるため、次は二つの値の偏差を使います。" },
+          { type: 'text', text: "長さ20、30、40mmの3枚の幅は、順に7、11、9mmです。図には右上がりの傾向があります。次に測る長さ50mmの貝殻も、この3枚より幅が大きめと予想できます。Dの幅は14mmでした。次の貝殻も14mmかは、測って確かめます。" },
+        ],
+      },
+      {
+        id: 'da05-next-unit', type: 'paragraph', parts: [
+          { type: 'text', text: "次の単元では、二つの値の偏差を使って傾向の強さを比べます。" },
         ],
       },
     ],
@@ -251,7 +256,7 @@ const rawDa05Unit = {
         wrongChoiceHints: {
           "横の40、縦の14": "幅14の行にあるもう一つの値を見ましょう。",
         },
-        hints: ["Dの行で長さ50、幅14を読み、同じ行の値で点を決めましょう。"],
+        hints: ["表のDの行を、長さの欄と幅の欄まで横にたどりましょう。どちらの欄を横軸で読むかも確認しましょう。"],
       },
       {
         id: 'da05-03', label: "完成した散布図の向きを読む",
@@ -313,7 +318,7 @@ const rawDa05Unit = {
       },
       {
         id: 'da05-08', label: "点の全体の傾向と次の観測を区別する",
-        prompt: "元の散布図だけで、次に測る長さ50mmの貝殻の幅について何が言えますか？", answer: "大きめの幅が見込まれるが、一つの値には決められない", answerType: 'text',
+        prompt: "次に測る長さ50mmの貝殻の幅は、長さ20、30、40mmの3枚と比べてどうなると予想できますか？", answer: "大きめの幅が見込まれるが、一つの値には決められない", answerType: 'text',
         purpose: 'transfer', scaffoldLevel: 'light',
         choices: ["大きめの幅が見込まれるが、一つの値には決められない", "必ず14mm", "必ず同じ長さと幅になる", "長いほど必ず幅が狭い"],
         wrongChoiceHints: {

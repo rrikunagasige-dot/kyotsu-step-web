@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa10Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da10',
-  revision: 2,
+  revision: 3,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -88,7 +88,7 @@ const rawDa10Unit = {
       },
       {
         id: 'compare-counts', type: 'heading', exampleFrameId: 'da10-example-population-loss',
-        text: "例題8　減少人数を比べる",
+        exampleLabel: "例題8", text: "減少人数を比べる",
       },
       {
         id: 'da10-counts-example-prompt', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', parts: [
@@ -109,25 +109,9 @@ const rawDa10Unit = {
       },
       {
         id: 'explain-da10-r011-hokkaido-2020', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'text', text: "秋田県も2015年の人口から2020年の人口を引きます。秋田県の行では、2015年が1,023,119人、2020年が959,502人です。" },
-        ],
-      },
-      {
-        id: 'da10-03-akita-setup', type: 'formula', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'math', latex: "1{,}023{,}119-959{,}502" },
-        ],
-      },
-      {
-        id: 'ask-da10-03', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'text', text: "2015年から2020年までに、減少した人数が多いのはどちらですか？" },
-          { type: 'choice', itemId: 'da10-03' },
-        ],
-      },
-      {
-        id: 'explain-da10-03', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
           { type: 'text', text: "北海道の減少人数を" },
           { type: 'math', latex: "D_H" },
-          { type: 'text', text: "とします。表の北海道の行で、2015年の人口から2020年の人口を引きます。" },
+          { type: 'text', text: "とします。北海道の行の2015年の人口から、同じ行の2020年の人口を引きます。" },
         ],
       },
       {
@@ -139,17 +123,31 @@ const rawDa10Unit = {
         id: 'da10-03-akita-intro', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
           { type: 'text', text: "秋田県の減少人数を" },
           { type: 'math', latex: "D_A" },
-          { type: 'text', text: "とします。表の秋田県の行でも、2015年の人口から2020年の人口を引きます。" },
+          { type: 'text', text: "とします。秋田県の行で、2015年の1,023,119人から2020年の959,502人を引きます。減少人数は何人ですか？" },
         ],
       },
       {
-        id: 'da10-03-akita', type: 'formula', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'math', latex: "\\small \\begin{aligned}D_A&=1{,}023{,}119\\\\&\\quad-959{,}502\\\\&=63{,}617\\end{aligned}" },
+        id: 'da10-03-akita', type: 'formula', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation',
+        axisRows: [
+          { left: [0], relation: '=', right: [1] },
+          { left: [], right: [2], continuation: true },
+          { left: [], relation: '=', right: [3], continuation: true },
+        ], parts: [
+          { type: 'math', latex: "D_A" },
+          { type: 'math', latex: "1{,}023{,}119" },
+          { type: 'math', latex: "-959{,}502" },
+          { type: 'choice', itemId: 'da10-r053-akita-loss' },
         ],
       },
       {
-        id: 'da10-03-result', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'text', text: "減少人数は北海道が157,119人、秋田県が63,617人です。北海道のほうが大きくなりました。" },
+        id: 'ask-da10-03', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', parts: [
+          { type: 'text', text: "2015年から2020年までに、減少した人数が多いのはどちらですか？" },
+          { type: 'choice', itemId: 'da10-03' },
+        ],
+      },
+      {
+        id: 'explain-da10-03', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
+          { type: 'text', text: "北海道は157,119人、秋田県は63,617人減っています。減少人数が多いのは北海道です。" },
         ],
       },
       { id: 'population-loss', type: 'figure', exampleFrameId: 'da10-example-population-loss', figureId: 'population-loss' },
@@ -226,7 +224,7 @@ const rawDa10Unit = {
         wrongChoiceHints: {
           "終わりの年の人口だけ": "変化を知るには、いくつの時点の値を使いますか。",
         },
-        hints: ["減った人数に加えて、もとの人口のうちどれほど減ったかも考えましょう。"],
+        hints: ["もとの人口が大きく違う二地域で、同じ人数が減った場合を考えましょう。減った人数だけで、減り方も同じと言えますか。"],
       },
       {
         id: 'da10-02', label: "調査・期間・単位をそろえる",
@@ -253,6 +251,17 @@ const rawDa10Unit = {
           "959,502": "2020年の列で、北海道の行を見ましょう。",
         },
         hints: ["北海道の行と2020年の列が交わるところを見ましょう。"],
+      },
+      {
+        id: 'da10-r053-akita-loss', label: "秋田県の減少人数を求める",
+        prompt: "秋田県の減少人数は何人ですか？", answer: "63,617人", answerType: 'text',
+        purpose: 'relation-selection', scaffoldLevel: 'medium',
+        choices: ["63,617人", "73,617人", "−63,617人"],
+        wrongChoiceHints: {
+          "73,617人": "千の位で繰り下げたあと、上の数の万の位はいくつになりますか？",
+          "−63,617人": "減少人数は、表のどちらの年の人口からどちらの年の人口を引きますか？",
+        },
+        hints: ["先に引く順を確かめ、一の位から順に引きましょう。"],
       },
       {
         id: 'da10-03', label: "減少した人数を比べる",

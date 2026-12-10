@@ -671,6 +671,13 @@ button.math-theme-link {
   white-space: nowrap;
 }
 
+.math-practice-inline-math--explicit {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+
 .math-practice-content-renderer > p {
   margin: 0;
 }

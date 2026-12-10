@@ -14,6 +14,7 @@ jobs:
       VITE_BASE_PATH: /kyotsu-step-web/
       VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
       VITE_COUNTING_PRACTICE: 'true'
+      VITE_COUNTING_STEP_B: 'true'
       E2E_USE_PREVIEW: '1'
     steps:
       - uses: actions/checkout@v4

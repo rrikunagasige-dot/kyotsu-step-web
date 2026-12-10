@@ -8,7 +8,7 @@
 - ブランチ: `work/math-a-counting-practice`。正式Workの登録コミットは `6eb4be5c2df618f9712ea12b01e4772ef511d030`。
 - 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) は12〜14番の本人受入まで記録。[P-002](PROPOSAL_P002.md) は15〜19番の実装を本人が承認し、期限付きの承認代行で公開。版・対象・承認経緯は [ACTION_LOG.md](ACTION_LOG.md) と [VERIFICATION.md](VERIFICATION.md) に記録。
 - 現在地: 12〜14番は本人受入済み。15〜19番は公開し、現在の配信ソース `1575d72e5253ceddd1423850dd9731da6363a450` でも入口を確認済み。20〜81番と章内確認の具体案は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) を参照。
-- 次: 本人が15〜19番の実配信版を操作して受入可否を判断する。[実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=1575d72#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) の「問題」4から15番。次の候補は [研究20〜21番のP-003案](PROPOSAL_P003_DRAFT.md)。
+- 次: 本人が15〜19番の実配信版を操作して受入可否を判断する。[実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=1575d72#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) の「問題」4から15番。次の候補は [研究20〜21番のP-003固定版](PROPOSAL_P003.md)。
 - 一時的な承認代行: 本人の直接指示により、このWorkに限って2026-12-11 10:00 JSTまで。期限到来で終了し、残る後承認は本人に質問で提示する。本人の実操作は代行記録とは別に扱う。
 
 ## 長期目標 — 数え方を選び、根拠を示して解ける

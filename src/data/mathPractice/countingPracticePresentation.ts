@@ -257,6 +257,41 @@ const problems: Record<number, readonly Subproblem[]> = {
   57: [{ blanks: ['rotate-necklace', 'necklace-reversal', 'necklace-total'] }],
   58: [{ blanks: ['cube-opposite-choice', 'cube-side-orbit', 'cube-total'] }],
   59: [{ blanks: ['prism-ordered-bases', 'prism-flip-coupling', 'prism-total'] }],
+  60: [
+    { blanks: ['first-digit-rules', 'three-digit-repeat'] },
+    {
+      blanks: ['short-lengths', 'up-to-three'],
+      results: [{ blankId: 'three-digit-repeat', from: 1, label: { ja: '3桁の自然数', zh: '三位自然数' } }],
+    },
+    { blanks: ['threshold-three', 'threshold-tens', 'under-123'] },
+  ],
+  61: [
+    { blanks: ['all-subsets'] },
+    { blanks: ['fixed-elements', 'fixed-subsets'] },
+  ],
+  62: [
+    { blanks: ['rooms-allowed-empty'] },
+    {
+      blanks: ['named-empty-cases', 'named-groups-total'],
+      results: [{ blankId: 'rooms-allowed-empty', from: 1, label: { ja: '空室も含む部屋分け', zh: '允许空房的分配' } }],
+    },
+    {
+      blanks: ['unnamed-group-pair', 'unnamed-groups-total'],
+      results: [{
+        blankId: 'named-groups-total',
+        from: 1,
+        label: { ja: '名前付き・両方1人以上', zh: '区分名称且两组各至少一人' },
+        detail: { ja: '名前付き・両方1人以上の組分けは1022通り。', zh: '区分名称且两组各至少一人的分组有1022种。' },
+      }],
+    },
+  ],
+  63: [
+    { blanks: ['three-rooms-total'] },
+    {
+      blanks: ['empty-categories', 'exactly-one-empty', 'exactly-two-empty', 'named-three-total'],
+      results: [{ blankId: 'three-rooms-total', from: 1, label: { ja: '空の組を含む全配置', zh: '允许空组的全部分配' } }],
+    },
+  ],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -264,7 +299,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(1[2-9]|[2-5][0-9])$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9]|[2-5][0-9]|6[0-3])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 

@@ -287,7 +287,12 @@ export function LearningSessionPage() {
                         className={`math-topic-question-card${current ? ' math-topic-question-card--current' : ''}`}
                         onClick={() => openMathTopicQuestion(candidate.questionId)}
                       >
-                        {index + 1}
+                        <span>
+                          {index + 1}
+                          {candidate.questionId === 'math-a-counting-063' && (
+                            <small className="math-topic-question-card__level">{text('発展', '拓展')}</small>
+                          )}
+                        </span>
                       </button>
                     )
                   })}

@@ -20,6 +20,7 @@ import { mathPracticeCountingPermutationsSource, mathPracticeCountingPermutation
 import { mathPracticeCountingPermutationsStepBSource, mathPracticeCountingPermutationsStepBSourceZh } from './countingPermutationsStepB'
 import { mathPracticeCountingCircularRepeatedSource, mathPracticeCountingCircularRepeatedSourceZh } from './countingCircularRepeated'
 import { mathPracticeCountingCircularSolidsSource, mathPracticeCountingCircularSolidsSourceZh } from './countingCircularSolids'
+import { mathPracticeCountingRepeatedAssignmentsSource, mathPracticeCountingRepeatedAssignmentsSourceZh } from './countingRepeatedAssignments'
 import { countingPracticeQuestionId } from './countingPracticePresentation'
 import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
 import { quadraticExtremaSource, quadraticExtremaSourceZh } from './quadraticExtrema'
@@ -308,6 +309,8 @@ const countingResearchEnabled = import.meta.env?.VITE_COUNTING_RESEARCH !== 'fal
 const countingSumProductStepBEnabled = import.meta.env?.VITE_COUNTING_SUM_PRODUCT_STEP_B !== 'false'
 const countingPermutationsStepBEnabled = import.meta.env?.VITE_COUNTING_PERMUTATIONS_STEP_B !== 'false'
 const countingCircularSolidsEnabled = import.meta.env?.VITE_COUNTING_CIRCULAR_SOLIDS !== 'false'
+const countingRepeatedAssignmentsEnabled = countingCircularSolidsEnabled
+  && import.meta.env?.VITE_COUNTING_REPEATED_ASSIGNMENTS !== 'false'
 export const mathPracticeCountingQuestions = countingEnabled ? buildMathPracticeQuestions([
   ...mathPracticeCountingFoundationSource, ...(countingStepBEnabled ? mathPracticeCountingStepBSource : []),
   ...(countingResearchEnabled ? mathPracticeCountingResearchSource : []),
@@ -317,6 +320,7 @@ export const mathPracticeCountingQuestions = countingEnabled ? buildMathPractice
   ...(countingPermutationsStepBEnabled ? mathPracticeCountingPermutationsStepBSource : []),
   ...mathPracticeCountingCircularRepeatedSource,
   ...(countingCircularSolidsEnabled ? mathPracticeCountingCircularSolidsSource : []),
+  ...(countingRepeatedAssignmentsEnabled ? mathPracticeCountingRepeatedAssignmentsSource : []),
 ], 'ja') : []
 export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracticeQuestions([
   ...mathPracticeCountingFoundationSourceZh, ...(countingStepBEnabled ? mathPracticeCountingStepBSourceZh : []),
@@ -327,6 +331,7 @@ export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracti
   ...(countingPermutationsStepBEnabled ? mathPracticeCountingPermutationsStepBSourceZh : []),
   ...mathPracticeCountingCircularRepeatedSourceZh,
   ...(countingCircularSolidsEnabled ? mathPracticeCountingCircularSolidsSourceZh : []),
+  ...(countingRepeatedAssignmentsEnabled ? mathPracticeCountingRepeatedAssignmentsSourceZh : []),
 ], 'zh') : []
 export const mathPracticeQuadraticGraphQuestions = buildMathPracticeQuestions(quadraticGraphSource, 'ja')
 export const mathPracticeQuadraticGraphQuestionsZh = buildMathPracticeQuestions(quadraticGraphSourceZh, 'zh')

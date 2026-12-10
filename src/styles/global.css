@@ -638,6 +638,12 @@ button.math-theme-link {
   box-shadow: 0 2px 0 var(--color-primary);
 }
 
+.math-topic-question-card__level {
+  display: block;
+  margin-top: .2rem;
+  font-size: .65rem;
+}
+
 /* Math practice 87 design pilot: reuse the successful Physics textbook reading language. */
 .math-practice-target-anchor {
   display: flex;

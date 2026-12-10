@@ -9,6 +9,7 @@ const questions = [
   [[['cube-opposite-choice', 'b'], ['cube-side-orbit', 'c'], ['cube-total', 'a']]],
   [[['prism-ordered-bases', 'd'], ['prism-flip-coupling', 'b'], ['prism-total', 'c']]],
 ] as const
+const assignments = process.env.VITE_COUNTING_REPEATED_ASSIGNMENTS !== 'false'
 
 async function openQuestion(page: Page, number: number) {
   await page.getByTestId(`math-topic-question-${number - 46}`).click()
@@ -27,7 +28,7 @@ for (const width of [320, 390, 430, 1440]) {
     }, { key: process.env.VITE_STORAGE_NAMESPACE || 'kyotsu-step-store', language: zh ? 'zh' : 'ja' })
     await gotoReady(page, appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-circular-repeated'))
     await expect(page.getByRole('heading', { name: /^47｜/ })).toBeVisible()
-    await expect(page.getByTestId('math-topic-question-nav').locator('button')).toHaveCount(13)
+    await expect(page.getByTestId('math-topic-question-nav').locator('button')).toHaveCount(assignments ? 17 : 13)
     await page.getByTestId('blank-math-a-counting-047-rotation-rule').press('Enter')
     await page.getByTestId('option-math-a-counting-047-rotation-rule-c').click()
     await expect(page.getByTestId('answer-math-a-counting-047-rotation-rule')).toBeVisible()
@@ -142,8 +143,14 @@ for (const width of [320, 390, 430, 1440]) {
       await expect(page.getByTestId('math-practice-complete')).toBeVisible()
       if (number < 59) await page.getByTestId('math-practice-next-question').click()
     }
-    await page.getByTestId('math-practice-back-to-themes').click()
-    await expect(page.getByTestId('math-topic-counting-circular-repeated')).toContainText('13')
+    if (assignments) {
+      await page.getByTestId('math-practice-next-question').click()
+      await expect(page.getByRole('heading', { name: /^60｜/ })).toBeVisible()
+      await gotoReady(page, appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic'))
+    } else {
+      await page.getByTestId('math-practice-back-to-themes').click()
+    }
+    await expect(page.getByTestId('math-topic-counting-circular-repeated')).toContainText(assignments ? '17' : '13')
     await expect(page.getByTestId('math-topic-counting-permutations')).toContainText('11')
     await page.getByTestId('math-topic-counting-circular-repeated').click()
     await expect(page.getByTestId('answer-math-a-counting-047-rotation-rule')).toBeVisible()

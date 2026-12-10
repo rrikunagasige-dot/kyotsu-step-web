@@ -1,4 +1,10 @@
-# P-001 本番検証
+# 二次関数の練習モード 検証記録
+
+Status: PASS
+
+判定対象は承認済みの二次関数の制作範囲と既存数学の回帰検証。物理練習の既存の問題数の差は、同一公開版の最終検証に記載した。
+
+## P-001 本番検証
 
 - 配信ソース [07cb84ab](https://github.com/rrikunagasige-dot/kyotsu-step-web/commit/07cb84ab510846f243812293cfffcca5f00af414)。親は以前の配信ソース `f7b802024b3e1d74c485c7a69a3b7668716240e1`。
 - [制作者側CI 48563523805](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48563523805) 成功。配信成果物 `16411944816`、SHA-256 `ecba2da43669ed25da38f2c6ad216a1f2d6ea2c03bfa25725e8321c764968d19`。

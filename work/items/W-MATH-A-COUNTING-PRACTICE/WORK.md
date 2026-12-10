@@ -2,13 +2,13 @@
 
 - 状態: VERIFYING（P-002は公開・実配信検査済み、本人の実操作と受入待ち）。P-001-R2は受入済み。
 - 目的: 4STEP数学Aの原問題に沿って、式を立てる前の判断から自分で解く普通練習を作る。
-- 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）、確認した `main` は `7c5d90eb367d84d841921a651b85a52ec301732a`。適用規則は憲法、Work OS、数学練習の必読規則。
-- 対象: 第1節の入口を設計し、P-001でSTEP Aの12〜14番・全13小問を代表単位として提案。
+- 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）。2026-12-11 01:20 JSTに確認した `main` は `214feac073423ee4904e7da375a573db0e39bb89`。適用規則は憲法、Work OS、数学練習の必読規則。
+- 対象: 第1節12〜81番の通常64問・研究6問と、章内のテーマをまたぐ確認問題。
 - 保護対象: 既存数学Iの練習ID・進捗・導線、教科書学習、共通テスト、物理。
 - ブランチ: `work/math-a-counting-practice`。正式Workの登録コミットは `6eb4be5c2df618f9712ea12b01e4772ef511d030`。
-- 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) 。提示コミット `85294ce01a00711af57a685bc54e5c9ede795681`、提案本文SHA-256 `a057081ae066e8ea06230d7eaa0bb8a55517ec5c6a444d1f0af8e61fe6ae26fb`。2026-12-10 JSTに本人「全部承認。」。
-- 現在地: 12〜14番は本番ソース `10a68f20d180a0ecd904496e29e03a186649e1cf` で本人受入済み。15〜19番は本番ソース `75de18a4df185ea591da2a2595cb7672f13bc921` で公開・操作検査済み。
-- 次: 本人が15〜19番の実配信版を操作して受入可否を判断する。[実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=75de18a#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) の「問題」4から15番。研究20〜21番は [設計メモ](P003_RESEARCH_DESIGN_NOTES.md) を具体案に引き継ぐ。
+- 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) は12〜14番の本人受入まで記録。[P-002](PROPOSAL_P002.md) は15〜19番の実装を本人が承認し、期限付きの承認代行で公開。版・対象・承認経緯は [ACTION_LOG.md](ACTION_LOG.md) と [VERIFICATION.md](VERIFICATION.md) に記録。
+- 現在地: 12〜14番は本人受入済み。15〜19番は公開し、現在の配信ソース `1575d72e5253ceddd1423850dd9731da6363a450` でも入口を確認済み。20〜81番と章内確認の具体案は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) を参照。
+- 次: 本人が15〜19番の実配信版を操作して受入可否を判断する。[実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=1575d72#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) の「問題」4から15番。次の候補は [研究20〜21番のP-003案](PROPOSAL_P003_DRAFT.md)。
 - 一時的な承認代行: 本人の直接指示により、このWorkに限って2026-12-11 10:00 JSTまで。期限到来で終了し、残る後承認は本人に質問で提示する。本人の実操作は代行記録とは別に扱う。
 
 ## 長期目標 — 数え方を選び、根拠を示して解ける
@@ -42,4 +42,4 @@
 
 参考資料は `Quadratic_Functions_Integration_20261210.zip`。`INTEGRATION.md` と `VERIFICATION.json` から、通常単元と任意参考の導線・進捗を分ける設計、IDと版を照合して履歴を扱う手順、4画面幅で検証範囲を明記する方法を取り入れる。教材テストからは、途中判断の誤答では先に進めないこと、正答後にその結果を次に使えること、改訂時に意味が変わった判断へ旧回答を引き継がないことを採用する。教材データと確認用アプリを分ける引き渡し方も参照する。実際の出題と画面は普通練習モードの規則に沿って設計する。
 
-この長期目標は章全体の方向と完成条件を定める。直近の承認範囲はP-001-R2の12〜14番。後続単位はそれぞれの具体案で範囲・原本対応・検証条件を確定する。
+この長期目標は章全体の方向と完成条件を定める。各範囲の承認・公開・受入は [収録範囲と公開状況](COVERAGE_AND_RELEASE_STATUS.md) と検証記録で管理する。

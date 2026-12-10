@@ -17,12 +17,14 @@ import { CountingCombinationsFigure } from './CountingCombinationsFigure'
 import { CountingCombinationGroupsRoutesFigure } from './CountingCombinationGroupsRoutesFigure'
 import { CountingCombinationStringsNecklacesFigure } from './CountingCombinationStringsNecklacesFigure'
 import { CountingRepeatedCombinationsFigure } from './CountingRepeatedCombinationsFigure'
+import { CountingCrossTopicReviewFigure } from './CountingCrossTopicReviewFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { ContentBlock, Question } from '../../domain/questionSchema'
 import { useI18n } from '../../i18n/runtime'
 import { mathPracticeFigureState } from '../../data/mathPractice/figures'
 import { countingPracticeProgress } from '../../data/mathPractice/countingPracticePresentation'
+import { countingReviewNumber } from '../../data/mathPractice/countingReviewIdentity'
 import { RaisedButton } from '../ui/Primitives'
 import {
   isQuadraticPracticeQuestion,
@@ -65,18 +67,22 @@ const countingFigures = [
   [81, CountingRepeatedCombinationsFigure],
 ] as const
 
-export function MathPracticeReadingFlow({ question, session, onSelect, onAdvanceSubproblem }: {
+export function MathPracticeReadingFlow({ question, session, onSelect, onAdvanceSubproblem, onOpenHint }: {
   question: Question
   session: LearningSession
   onSelect: (blankId: string, optionId: string) => void
   onAdvanceSubproblem: () => void
+  onOpenHint: (blankId: string) => void
 }) {
   const { language, text } = useI18n()
   const [openBlankId, setOpenBlankId] = useState<string | null>(null)
   const [expandedDependencyId, setExpandedDependencyId] = useState<string | null>(null)
+  const [openReviewHintId, setOpenReviewHintId] = useState<string | null>(null)
   const [review, setReview] = useState<{ sessionId: string; target: MathPracticeTarget } | null>(null)
   const interactive = useMemo(() => new Set(question.learning.variants[session.variant]), [question.learning.variants, session.variant])
   const counting = countingPracticeProgress(session)
+  const countingReviewNo = countingReviewNumber(question.questionId)
+  const isCountingReview = countingReviewNo !== null
   const CountingFigure = counting && counting.problemNo >= 22
     ? countingFigures.find(([last]) => counting.problemNo <= last)?.[1]
     : undefined
@@ -367,6 +373,14 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         />
       )}
 
+      {countingReviewNo !== null && (
+        <CountingCrossTopicReviewFigure
+          problemNo={countingReviewNo}
+          resolved={(blankId) => resolvedLocalBlankIds.has(blankId)}
+          language={language}
+        />
+      )}
+
       <article className="math-practice-reading-flow" data-testid="math-practice-reading-flow">
       {renderedEntries.map(({ block }) => {
         if (block.type === 'content') {
@@ -423,7 +437,8 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         }
 
         const isWrong = Boolean(answer)
-        const isOpen = openBlankId === block.blankId
+        const isOpen = isCountingReview || openBlankId === block.blankId
+        const reviewHintOpen = openReviewHintId === block.blankId
         const selectedIds = answer?.lastSelectedOptionIds ?? answer?.firstSelectedOptionIds ?? []
         const selectedWrongOption = blank.options.find((option) => selectedIds.includes(option.id))
         const hintBlocks = selectedWrongOption?.wrongReason?.length
@@ -440,7 +455,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           <div className="math-practice-reading-block" key={block.id}>
             <div className="math-practice-reading-line">
               <span><MathPracticeInlineText value={blank.prompt} /></span>
-              <button
+              {!isCountingReview && <button
                 type="button"
                 data-testid={`blank-${block.blankId}`}
                 className={`reading-inline-blank${isWrong ? ' reading-inline-blank--wrong' : ''}`}
@@ -448,16 +463,34 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
               >
                 {isWrong && <X size={14} aria-hidden="true" />}
                 <strong>{isWrong ? text('もう一度', '重新选择') : text('選択', '选择')}</strong>
-              </button>
+              </button>}
             </div>
 
             {isOpen && (
               <div className="reading-inline-choice-panel" data-testid={`inline-choice-panel-${block.blankId}`}>
-                <div className="reading-inline-choice-panel__head">
+                {!isCountingReview && <div className="reading-inline-choice-panel__head">
                   <span><MathPracticeInlineText value={blank.prompt} /></span>
-                </div>
+                </div>}
 
-                {isWrong && (
+                {isCountingReview && isWrong && (
+                  <div className="reading-inline-choice-panel__head">
+                    <strong role="status">{text('不正解', '答错了')}</strong>
+                    <button
+                      type="button"
+                      className="math-practice-dependency-link"
+                      data-testid={`counting-review-hint-toggle-${block.blankId}`}
+                      aria-expanded={reviewHintOpen}
+                      onClick={() => {
+                        if (!reviewHintOpen) onOpenHint(block.blankId)
+                        setOpenReviewHintId(reviewHintOpen ? null : block.blankId)
+                      }}
+                    >
+                      {reviewHintOpen ? text('ヒントを閉じる', '收起提示') : text('ヒントを見る', '查看提示')}
+                    </button>
+                  </div>
+                )}
+
+                {isWrong && (!isCountingReview || reviewHintOpen) && (
                   <div className="reading-choice-hint" data-testid={`math-practice-hint-${block.blankId}`}>
                     <strong>{text('ヒント', '提示')}</strong>
                     <MathPracticeContentRenderer blocks={hintBlocks} assets={question.assets} />
@@ -482,6 +515,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                           && block.blankId === fullBlankId(currentTarget.blankIds.at(-1) ?? '')
                           && blank.correctOptionIds.includes(option.id)
                         if (mayReview) setReview({ sessionId: session.sessionId, target: currentTarget })
+                        if (isCountingReview) setOpenReviewHintId(null)
                         onSelect(block.blankId, option.id)
                         if (!counting || blank.correctOptionIds.includes(option.id)) setOpenBlankId(null)
                       }}

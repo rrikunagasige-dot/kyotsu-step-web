@@ -4,7 +4,7 @@ import { ZodError } from 'zod'
 import { ContentRenderer } from '../components/question/ContentRenderer'
 import { ConfirmDialog, EmptyState, NumberedSection, RaisedButton, StatusBadge } from '../components/ui/Primitives'
 import { builtInQuestions } from '../data/questions'
-import { countingPracticeProblemNumber } from '../data/mathPractice/countingPracticePresentation'
+import { isBuiltInCountingQuestionId } from '../data/mathPractice/countingPracticePresentation'
 import { formatQuestionIssues, validateQuestionCatalog } from '../domain/questionSchema'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
 import { useI18n } from '../i18n/runtime'
@@ -31,7 +31,7 @@ export function CatalogPreviewPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const question = catalog.find((item) => item.questionId === questionId) ?? catalog[0]
   const maxScore = question.simulation.items.reduce((total, item) => total + item.score, 0)
-  const isCustom = countingPracticeProblemNumber(question.questionId) === null && customQuestions.some((item) => item.questionId === question.questionId)
+  const isCustom = !isBuiltInCountingQuestionId(question.questionId) && customQuestions.some((item) => item.questionId === question.questionId)
 
   const importText = (sourceText = jsonText) => {
     setIssues([])
@@ -40,7 +40,7 @@ export function CatalogPreviewPage() {
       const parsed: unknown = JSON.parse(sourceText)
       const candidates = Array.isArray(parsed) ? parsed : [parsed]
       if (candidates.some((candidate) =>
-        typeof candidate?.questionId === 'string' && countingPracticeProblemNumber(candidate.questionId) !== null,
+        typeof candidate?.questionId === 'string' && isBuiltInCountingQuestionId(candidate.questionId),
       )) throw new Error(text('この問題IDは内蔵の数学A練習に予約されています。', '此题目 ID 保留给内置数学A练习。'))
       const validated = validateQuestionCatalog([...builtInQuestions, ...candidates])
       const nextCustom = validated.slice(builtInQuestions.length)

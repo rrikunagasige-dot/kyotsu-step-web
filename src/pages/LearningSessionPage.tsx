@@ -5,6 +5,7 @@ import { LearningFlowRenderer } from '../components/learning/LearningFlowRendere
 import { MathPracticeReadingFlow } from '../components/learning/MathPracticeReadingFlow'
 import { MathPracticeContentRenderer } from '../components/learning/MathPracticeRichText'
 import { countingPracticeProgress } from '../data/mathPractice/countingPracticePresentation'
+import { countingReviewNumber } from '../data/mathPractice/countingReviewIdentity'
 import { BottomSheet, ErrorState, ProgressBar, RaisedButton, StatusBadge } from '../components/ui/Primitives'
 import { activeBlankIds, isLearningAnswerResolved } from '../domain/learning'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
@@ -162,7 +163,8 @@ export function LearningSessionPage() {
   const typeLabel = question.learning.flowType ? flowTypeLabel[question.learning.flowType] : undefined
   const persistentVisualBlocks = question.stem.filter((block) => block.type === 'image')
   const counting = countingPracticeProgress(session)
-  const stem = counting ? [question.stem[0], question.stem[counting.index + 1]] : question.stem
+  const countingReview = countingReviewNumber(question.questionId) !== null
+  const stem = counting && !countingReview ? [question.stem[0], question.stem[counting.index + 1]] : question.stem
 
   const openMathTopicQuestion = (questionId: string) => {
     if (questionId === question.questionId) return
@@ -174,12 +176,12 @@ export function LearningSessionPage() {
     <div className="page-stack learning-page">
       <header className="session-header">
         <div>
-          <p className="eyebrow">LEARNING / {session.variant}</p>
+          {!countingReview && <p className="eyebrow">LEARNING / {session.variant}</p>}
           <h1>{question.title}</h1>
         </div>
         <div className="tag-row">
           {typeLabel && <StatusBadge tone="muted">{text(typeLabel[0], typeLabel[1])}</StatusBadge>}
-          <StatusBadge>{text(`第 ${question.revision} 版`, `第 ${question.revision} 版`)}</StatusBadge>
+          {!countingReview && <StatusBadge>{text(`第 ${question.revision} 版`, `第 ${question.revision} 版`)}</StatusBadge>}
         </div>
       </header>
 
@@ -272,7 +274,7 @@ export function LearningSessionPage() {
             {mathPracticeTopic && mathTopicQuestions.length > 0 && (
               <nav className="math-topic-question-nav" aria-label={text('テーマ内の問題', '主题内题目')} data-testid="math-topic-question-nav">
                 <div className="math-topic-question-nav__status">
-                  <span>{text('問題', '题目')}</span>
+                  <span>{countingReview ? text('進み具合', '当前进度') : text('問題', '题目')}</span>
                   <strong>{mathTopicIndex + 1} / {mathTopicQuestions.length}</strong>
                 </div>
                 <div className="math-topic-question-nav__cards">
@@ -290,7 +292,7 @@ export function LearningSessionPage() {
                         onClick={() => openMathTopicQuestion(candidate.questionId)}
                       >
                         <span>
-                          {index + 1}
+                          {countingReviewNumber(candidate.questionId) ?? index + 1}
                           {advanced && (
                             <small className="math-topic-question-card__level">{text('発展', '拓展')}</small>
                           )}
@@ -319,6 +321,7 @@ export function LearningSessionPage() {
                     session={session}
                     onSelect={(blankId, optionId) => answerLearning(sessionId, blankId, [optionId])}
                     onAdvanceSubproblem={() => advanceCountingSubproblem(sessionId)}
+                    onOpenHint={(blankId) => openExplanation(sessionId, blankId)}
                   />
                   {session.completedAt && (
                     <div className="math-practice-complete-panel" data-testid="math-practice-complete">

@@ -1,6 +1,7 @@
 import type { Question } from '../domain/questionSchema'
 import type { AppLanguage } from '../i18n/types'
 import { countingPracticeProblemNumber } from './mathPractice/countingPracticePresentation'
+import { countingReviewNumber } from './mathPractice/countingReviewIdentity'
 import { quadraticReviewPosition } from './mathPractice/quadraticReviewIdentity'
 
 export type MathPracticeTopicId =
@@ -15,6 +16,8 @@ export type MathPracticeTopicId =
   | 'counting-circular-repeated'
   | 'counting-combinations'
   | 'counting-repeated-combinations'
+  | 'counting-review'
+  | 'counting-review-optional'
   | 'quadratic-graphs'
   | 'quadratic-extrema'
   | 'quadratic-determination'
@@ -197,6 +200,16 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '研究｜重複を許す選び方', zh: '研究｜允许重复的选法' },
       flow: { ja: '個数を分ける → 丸と仕切りで数える', zh: '分配个数 → 用圆点和隔线计数' },
       range: [78, 81],
+    }, {
+      id: 'counting-review',
+      label: { ja: '章内確認', zh: '章节检查' },
+      flow: { ja: '答え → 根拠 → 検算', zh: '答案 → 理由 → 验算' },
+      range: [1, 7],
+    }, {
+      id: 'counting-review-optional',
+      label: { ja: '確認｜問題6（任意）', zh: '检查｜第6题（选做）' },
+      flow: { ja: '答え → 根拠 → 検算', zh: '答案 → 理由 → 验算' },
+      range: [6, 6],
     }],
   },
 ] as const
@@ -209,11 +222,14 @@ export function isCountingMathPracticeTopic(id: string | null): id is MathPracti
 
 function problemNumber(questionId: string) {
   const match = /^math-practice-(\d{3})$/.exec(questionId)
-  return match ? Number(match[1]) : quadraticReviewPosition(questionId)?.number ?? countingPracticeProblemNumber(questionId)
+  return match ? Number(match[1])
+    : quadraticReviewPosition(questionId)?.number ?? countingPracticeProblemNumber(questionId) ?? countingReviewNumber(questionId)
 }
 
 export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' | 'questionId'>): MathPracticeTopicId | null {
   if (question.subject !== 'math-1a') return null
+  const countingReview = countingReviewNumber(question.questionId)
+  if (countingReview !== null) return countingReview === 6 ? 'counting-review-optional' : 'counting-review'
   const countingNumber = countingPracticeProblemNumber(question.questionId)
   if (countingNumber !== null) {
     return countingTopics.find(({ range: [first, last] }) => countingNumber >= first && countingNumber <= last)?.id ?? null

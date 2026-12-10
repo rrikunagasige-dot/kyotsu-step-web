@@ -2,6 +2,7 @@ import { CheckCircle2, XCircle } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ContentRenderer } from '../components/question/ContentRenderer'
+import { countingReviewNumber } from '../data/mathPractice/countingReviewIdentity'
 import { EmptyState, ErrorState, NumberedSection, RaisedButton, StatusBadge } from '../components/ui/Primitives'
 import { activeBlankIds } from '../domain/learning'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
@@ -24,6 +25,7 @@ export function LearningResultPage() {
   if (!session || !session.completedAt || !question) return <ErrorState title={text('学習結果が見つかりません', '找不到学习结果')} body={text('完了した学習セッションから開いてください。', '请从已完成的学习记录中打开。')} action={<Link className="raised-link" to="/problems">{text('問題へ', '返回题目')}</Link>} />
 
   const blankIds = activeBlankIds(question, session.variant)
+  const countingReview = countingReviewNumber(question.questionId) !== null
   const answers = blankIds.map((id) => session.answers[id]).filter(Boolean)
   const wrongAnswers = answers.filter((answer) => !answer.isFirstCorrect)
   const correctCount = answers.length - wrongAnswers.length
@@ -43,14 +45,33 @@ export function LearningResultPage() {
           const fallback = text('数式・図の選択肢', '公式或图像选项')
           const selected = blank.options.filter((option) => answer.firstSelectedOptionIds.includes(option.id)).map((option) => optionLabel(option.content, fallback)).join('、')
           const correct = blank.options.filter((option) => blank.correctOptionIds.includes(option.id)).map((option) => optionLabel(option.content, fallback)).join('、')
-          return <article key={answer.blankId} className={`result-row ${answer.isFirstCorrect ? 'result-row--correct' : 'result-row--wrong'}`}>{answer.isFirstCorrect ? <CheckCircle2 aria-hidden="true" /> : <XCircle aria-hidden="true" />}<div><h3>{blank.prompt}</h3><p>{text('最初', '首次回答')}：{selected}</p>{!answer.isFirstCorrect && <p><strong>{text('正解', '正确答案')}：{correct}</strong></p>}</div></article>
+          return <article key={answer.blankId} className={`result-row ${answer.isFirstCorrect ? 'result-row--correct' : 'result-row--wrong'}`}>
+            {answer.isFirstCorrect ? <CheckCircle2 aria-hidden="true" /> : <XCircle aria-hidden="true" />}
+            <div>
+              <h3>{blank.prompt}</h3>
+              <p>{text('最初', '首次回答')}：{selected}</p>
+              {!answer.isFirstCorrect && <p><strong>{text('正解', '正确答案')}：{correct}</strong></p>}
+              {countingReview && answer.explanationOpened && <p>{text('ヒントを利用', '使用了提示')}</p>}
+            </div>
+          </article>
         })}</div>
       </NumberedSection>
       <NumberedSection number="02" title={text('今回の弱点', '本次薄弱点')}>
         {wrongAnswers.length ? <><h3>{text('知識', '知识')}</h3><div className="tag-row">{weakKnowledge.map((tag) => <StatusBadge tone="error" key={tag}>{taxonomyLabel(tag, language)}</StatusBadge>)}</div><h3>{text('解き方', '解题方法')}</h3><div className="tag-row">{weakSkills.map((tag) => <StatusBadge tone="error" key={tag}>{taxonomyLabel(tag, language)}</StatusBadge>)}</div></> : <EmptyState title={text('初回誤答はありません', '没有首次答错的步骤')} body={text('次は空欄を減らすか、模擬テストで独力を確認しましょう。', '下一步可以减少引导，或通过模拟测试检验独立作答。')} />}
       </NumberedSection>
       <NumberedSection number="03" title={text('全体の解説', '完整解析')}><ContentRenderer blocks={question.fullExplanation} assets={question.assets} /></NumberedSection>
-      <div className="result-actions">{related ? <RaisedButton className="primary-button" onClick={startRelated}>{text('同類問題', '同类题')}「{related.title}」</RaisedButton> : <EmptyState title={text('関連問題はありません', '暂无相关题目')} body={text('別の問題を選んで学習を続けられます。', '可以选择其他题目继续学习。')} />}<Link className="raised-link" to="/problems">{text('問題ページへ戻る', '返回题目页')}</Link></div>
+      <div className="result-actions">
+        {countingReview ? (
+          <Link className="raised-link" data-testid="counting-review-revisit" to={`/learning/session/${sessionId}`}>
+            {text('この学習回を読み返す', '回顾本次练习')}
+          </Link>
+        ) : related ? (
+          <RaisedButton className="primary-button" onClick={startRelated}>{text('同類問題', '同类题')}「{related.title}」</RaisedButton>
+        ) : (
+          <EmptyState title={text('関連問題はありません', '暂无相关题目')} body={text('別の問題を選んで学習を続けられます。', '可以选择其他题目继续学习。')} />
+        )}
+        <Link className="raised-link" to="/problems">{text('問題ページへ戻る', '返回题目页')}</Link>
+      </div>
     </div>
   )
 }

@@ -5,6 +5,7 @@ export type MathPracticeSectionId =
   | 'functions'
   | 'quadratic-foundation'
   | 'counting-foundation'
+  | 'counting-review'
   | 'quadratic-graphs'
   | 'quadratic-extrema'
   | 'quadratic-determination'

@@ -25,6 +25,8 @@ import { mathPracticeCountingCombinationsSource, mathPracticeCountingCombination
 import { mathPracticeCountingCombinationGroupsRoutesSource, mathPracticeCountingCombinationGroupsRoutesSourceZh } from './countingCombinationGroupsRoutes'
 import { mathPracticeCountingCombinationStringsNecklacesSource, mathPracticeCountingCombinationStringsNecklacesSourceZh } from './countingCombinationStringsNecklaces'
 import { mathPracticeCountingRepeatedCombinationsSource, mathPracticeCountingRepeatedCombinationsSourceZh } from './countingRepeatedCombinations'
+import { mathPracticeCountingCrossTopicReviewSource, mathPracticeCountingCrossTopicReviewSourceZh } from './countingCrossTopicReview'
+import { countingReviewQuestionId } from './countingReviewIdentity'
 import { countingPracticeQuestionId } from './countingPracticePresentation'
 import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
 import { quadraticExtremaSource, quadraticExtremaSourceZh } from './quadraticExtrema'
@@ -46,6 +48,7 @@ import type {
 type Locale = 'ja' | 'zh'
 
 function sourceLabel(source: MathPracticeSourceQuestion, locale: Locale) {
+  if (source.section === 'counting-review') return locale === 'ja' ? '章内確認' : '章节检查'
   if (source.section === 'counting-foundation') {
     return locale === 'ja' ? `4STEP 数学A 問題${source.problemNo}` : `4STEP 数学A 题目${source.problemNo}`
   }
@@ -174,8 +177,10 @@ function createSimulationItem(questionId: string, item: MathPracticeSimulationIt
 }
 
 function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Question {
-  const isCounting = source.section === 'counting-foundation'
-  const questionId = isCounting ? countingPracticeQuestionId(source.problemNo) : mathPracticeSourceQuestionId(source.problemNo, source.section)
+  const isCountingReview = source.section === 'counting-review'
+  const isCounting = source.section === 'counting-foundation' || isCountingReview
+  const questionId = isCountingReview ? countingReviewQuestionId(source.problemNo)
+    : isCounting ? countingPracticeQuestionId(source.problemNo) : mathPracticeSourceQuestionId(source.problemNo, source.section)
   const reviewPrefix = quadraticReviewLetter(source.section)?.toUpperCase() ?? ''
   const blankMap = new Map(source.blanks.map((blank) => [blank.id, blank]))
 
@@ -222,11 +227,11 @@ function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Que
     status: 'published',
     subject: 'math-1a',
     unitType: 'major-question',
-    title: reviewPrefix + source.problemNo + '｜' + source.title,
+    title: isCountingReview ? source.title : reviewPrefix + source.problemNo + '｜' + source.title,
     source: {
-      type: 'reference',
+      type: isCountingReview ? 'original' : 'reference',
       label: sourceLabel(source, locale),
-      rightsNote: locale === 'ja'
+      rightsNote: isCountingReview ? undefined : locale === 'ja'
         ? '原問題を基に、レビュー済みの「問題／考えながら解く」練習モードへ構造化'
         : '基于原题，结构化为已审核的“题目／边思考边解答”练习模式',
     },
@@ -321,6 +326,11 @@ const countingCombinationGroupsRoutesEnabled = countingCombinationsEnabled
 const countingCombinationStringsNecklacesEnabled = countingCombinationGroupsRoutesEnabled
   && import.meta.env?.VITE_COUNTING_COMBINATION_STRINGS_NECKLACES !== 'false'
 const countingRepeatedCombinationsEnabled = import.meta.env?.VITE_COUNTING_REPEATED_COMBINATIONS !== 'false'
+const countingCrossTopicReviewEnabled = countingEnabled && import.meta.env?.VITE_COUNTING_REVIEW !== 'false'
+export const mathPracticeCountingCrossTopicReviewQuestions = countingCrossTopicReviewEnabled
+  ? buildMathPracticeQuestions(mathPracticeCountingCrossTopicReviewSource, 'ja') : []
+export const mathPracticeCountingCrossTopicReviewQuestionsZh = countingCrossTopicReviewEnabled
+  ? buildMathPracticeQuestions(mathPracticeCountingCrossTopicReviewSourceZh, 'zh') : []
 export const mathPracticeCountingQuestions = countingEnabled ? buildMathPracticeQuestions([
   ...mathPracticeCountingFoundationSource, ...(countingStepBEnabled ? mathPracticeCountingStepBSource : []),
   ...(countingResearchEnabled ? mathPracticeCountingResearchSource : []),

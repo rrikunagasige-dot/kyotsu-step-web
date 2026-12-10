@@ -9,7 +9,7 @@ import {
   mathPracticeTaxonomy,
   mathPracticeTopicForQuestion,
 } from './mathPracticeTaxonomy'
-import { mathPracticeCountingQuestions, mathPracticePilotQuestions, mathPracticeQuadraticDeterminationQuestions, mathPracticeQuadraticExtremaQuestions, mathPracticeQuadraticGraphQuestions, mathPracticeQuadraticQuestions } from './mathPractice/adapter'
+import { mathPracticeCountingCrossTopicReviewQuestions, mathPracticeCountingQuestions, mathPracticePilotQuestions, mathPracticeQuadraticDeterminationQuestions, mathPracticeQuadraticExtremaQuestions, mathPracticeQuadraticGraphQuestions, mathPracticeQuadraticQuestions } from './mathPractice/adapter'
 
 describe('math practice title architecture', () => {
   it('keeps the published Math I topics and lists counting separately in Math A', () => {
@@ -40,6 +40,8 @@ describe('math practice title architecture', () => {
       '円順列・重複順列',
       '組合せと同じものを含む順列',
       '研究｜重複を許す選び方',
+      '章内確認',
+      '確認｜問題6（任意）',
     ])
   })
 
@@ -87,6 +89,12 @@ describe('math practice title architecture', () => {
     const counting = [...questions, ...research, ...sumProduct, ...permutations, ...circular, ...combinations, ...repeatedCombinations]
     expect(counting).toHaveLength(mathPracticeCountingQuestions.length)
     expect(counting.every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)
+    const review = mathPracticeQuestionsForTopic(mathPracticeCountingCrossTopicReviewQuestions, 'counting-review')
+    const optional = mathPracticeQuestionsForTopic(mathPracticeCountingCrossTopicReviewQuestions, 'counting-review-optional')
+    expect(review.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([1, 2, 3, 4, 5, 7])
+    expect(optional.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([6])
+    expect([...review, ...optional].every((question) => question.practiceOnly && question.source.type === 'original'
+      && mathCommonTestAreaForQuestion(question) === null)).toBe(true)
   })
 
   it('maps the reviewed problem-number ranges to those themes', () => {

@@ -1,6 +1,7 @@
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import { countingResearchFigureState } from './countingResearchPresentation'
+import { countingReviewNumber } from './countingReviewIdentity'
 
 type Label = { ja: string; zh: string }
 type Region = 'union' | 'left-only' | 'outside' | 'overlap' | 'except-overlap'
@@ -444,6 +445,8 @@ const problems: Record<number, readonly Subproblem[]> = {
   ],
 }
 
+const reviewSubproblems: readonly Subproblem[] = [{ blanks: ['answer', 'reason', 'check'] }]
+
 export function countingPracticeQuestionId(problemNo: number) {
   return `math-a-counting-${String(problemNo).padStart(3, '0')}`
 }
@@ -453,11 +456,16 @@ export function countingPracticeProblemNumber(questionId: string) {
   return match ? Number(match[1]) : null
 }
 
+export function isBuiltInCountingQuestionId(questionId: string): boolean {
+  return countingPracticeProblemNumber(questionId) !== null || countingReviewNumber(questionId) !== null
+}
+
 export function countingPracticeProgress(session: LearningSession) {
-  const problemNo = countingPracticeProblemNumber(session.questionId)
+  const reviewNo = countingReviewNumber(session.questionId)
+  const problemNo = countingPracticeProblemNumber(session.questionId) ?? reviewNo
   if (problemNo === null) return null
 
-  const subproblems = problems[problemNo]
+  const subproblems = reviewNo === null ? problems[problemNo] : reviewSubproblems
   const savedIndex = session.countingSubproblemIndex ?? 0
   const index = Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < subproblems.length ? savedIndex : 0
   const subproblem = subproblems[index]

@@ -12,9 +12,10 @@ describe('built-in content coverage', () => {
     ...Array.from({ length: 6 }, (_, index) => 'math-practice-quadratic-review-b-' + (20 + index)),
   ]
   const countingPracticeIds = Array.from({ length: 70 }, (_, index) => `math-a-counting-0${12 + index}`)
+  const countingReviewIds = Array.from({ length: 7 }, (_, index) => 'math-a-counting-review-0' + (index + 1))
 
   it('contains the reviewed Math I and Math A practice catalogs', () => {
-    expect(builtInQuestions.filter((question) => question.subject === 'math-1a')).toHaveLength(233)
+    expect(builtInQuestions.filter((question) => question.subject === 'math-1a')).toHaveLength(240)
     expect(builtInQuestions.filter((question) => question.subject === 'physics')).toHaveLength(3)
     expect(
       builtInQuestions
@@ -27,7 +28,7 @@ describe('built-in content coverage', () => {
     const commonTestQuestions = builtInQuestions.filter((question) => question.learning.presentation === 'common-test')
     const standardQuestions = builtInQuestions.filter((question) => question.learning.presentation === 'standard')
     expect(commonTestQuestions.length).toBeGreaterThan(0)
-    expect(standardQuestions.map((question) => question.questionId)).toEqual([...mathPracticeIds, ...countingPracticeIds])
+    expect(standardQuestions.map((question) => question.questionId)).toEqual([...mathPracticeIds, ...countingPracticeIds, ...countingReviewIds])
     expect(builtInQuestions.some((question) => question.assets.length > 0)).toBe(true)
     expect(builtInQuestions.some((question) => question.stem.some((block) => block.type === 'table'))).toBe(true)
     expect(builtInQuestions.some((question) => question.learning.solutionFlow.some((block) => block.type === 'content' && block.content.some((content) => content.type === 'text' && Boolean(content.speaker))))).toBe(true)

@@ -5,7 +5,8 @@ import { builtInQuestionsZh } from '../data/questions.zh'
 import { acuteTrigA1UnitId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
 import { acuteTrigA4A5UnitId } from '../data/textbook/math/geometry/acuteTrigA4A5Lesson'
 import { acuteTrigA2A3UnitId } from '../data/textbook/math/geometry/acuteTrigA2A3Lesson'
-import { countingPracticeProblemNumber, countingPracticeProgress } from '../data/mathPractice/countingPracticePresentation'
+import { countingPracticeProgress, isBuiltInCountingQuestionId } from '../data/mathPractice/countingPracticePresentation'
+import { countingReviewNumber } from '../data/mathPractice/countingReviewIdentity'
 import type { LearningAttempt, LearningSession, SimulationAttempt, SimulationSession } from '../domain/attempts'
 import { activateLearningBlank, answerLearningBlank, createLearningSession, recordExplanationOpen, recordExplanationRead, revisitLearningBlank, toLearningAttempt } from '../domain/learning'
 import type { LearningVariant, Question } from '../domain/questionSchema'
@@ -59,7 +60,7 @@ function makeId(prefix: string) {
 }
 
 function findQuestion(state: Pick<AppState, 'customQuestions'>, questionId: string) {
-  if (countingPracticeProblemNumber(questionId) !== null) return getBuiltInQuestion(questionId)
+  if (isBuiltInCountingQuestionId(questionId)) return getBuiltInQuestion(questionId)
   return state.customQuestions.find((question) => question.questionId === questionId) ?? getBuiltInQuestion(questionId)
 }
 
@@ -74,9 +75,11 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   startLearning: (questionId, variant) => {
     const state = get()
     const question = findQuestion(state, questionId) ?? builtInQuestions[0]
-    if (countingPracticeProblemNumber(question.questionId) !== null) {
+    const isCountingReview = countingReviewNumber(question.questionId) !== null
+    if (isBuiltInCountingQuestionId(question.questionId)) {
       const saved = Object.values(state.learningSessions).reverse().find((session) =>
-        session.questionId === question.questionId && session.questionRevision === question.revision && !session.completedAt,
+        session.questionId === question.questionId && session.questionRevision === question.revision && !session.completedAt
+        && (!isCountingReview || session.variant === variant),
       )
       if (saved) return saved.sessionId
     }
@@ -252,6 +255,6 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
 export function getQuestionCatalog(customQuestions: Question[] = [], language: AppLanguage = 'ja') {
   return [
     ...(language === 'zh' ? builtInQuestionsZh : builtInQuestions),
-    ...customQuestions.filter((question) => countingPracticeProblemNumber(question.questionId) === null),
+    ...customQuestions.filter((question) => !isBuiltInCountingQuestionId(question.questionId)),
   ]
 }

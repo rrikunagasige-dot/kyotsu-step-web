@@ -5,7 +5,10 @@ import { splitTextbookInlineMath } from '../../domain/textbookMath'
 import { ContentRenderer } from '../question/ContentRenderer'
 
 export function MathPracticeInlineText({ value }: { value: string }) {
-  const parts = splitTextbookInlineMath(value)
+  const explicit = value.split(/\$([^$\r\n]+)\$/g)
+  const parts = explicit.length > 1
+    ? explicit.map((part, index) => index % 2 ? { type: 'math' as const, latex: part } : { type: 'text' as const, text: part })
+    : splitTextbookInlineMath(value)
 
   if (!parts.length) return <>{value}</>
 

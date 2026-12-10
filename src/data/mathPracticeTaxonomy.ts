@@ -9,6 +9,7 @@ export type MathPracticeTopicId =
   | 'quadratic-foundation'
   | 'counting-foundation'
   | 'quadratic-graphs'
+  | 'quadratic-extrema'
 
 export type MathPracticeTopic = {
   id: MathPracticeTopicId
@@ -95,6 +96,11 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '2次関数のグラフ', zh: '二次函数的图像' },
       flow: { ja: '放物線 → 平方完成 → 移動と対称', zh: '抛物线 → 配方 → 平移与对称' },
       range: [129, 143],
+    }, {
+      id: 'quadratic-extrema',
+      label: { ja: '2次関数の最大と最小', zh: '二次函数的最大值与最小值' },
+      flow: { ja: '頂点と端 → 動く区間 → 応用と置換', zh: '顶点与端点 → 移动区间 → 应用与换元' },
+      range: [144, 164],
     }],
   },
   {
@@ -123,6 +129,7 @@ export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' 
 
   if (number >= 124 && number <= 128) return 'quadratic-foundation'
   if (number >= 129 && number <= 143) return 'quadratic-graphs'
+  if (number >= 144 && number <= 164) return 'quadratic-extrema'
   if (number >= 87 && number <= 97) return 'organize-sets'
   if (
     (number >= 98 && number <= 107) ||

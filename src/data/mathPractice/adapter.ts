@@ -15,6 +15,7 @@ import { mathPracticeCountingFoundationSource, mathPracticeCountingFoundationSou
 import { mathPracticeCountingStepBSource, mathPracticeCountingStepBSourceZh } from './countingStepB'
 import { countingPracticeQuestionId } from './countingPracticePresentation'
 import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
+import { quadraticExtremaSource, quadraticExtremaSourceZh } from './quadraticExtrema'
 import type {
   MathPracticeSimulationItem,
   MathPracticeSourceBlock,
@@ -28,11 +29,13 @@ function sourceLabel(source: MathPracticeSourceQuestion, locale: Locale) {
   if (source.section === 'counting-foundation') {
     return locale === 'ja' ? `4STEP 数学A 問題${source.problemNo}` : `4STEP 数学A 题目${source.problemNo}`
   }
-  if (source.section !== 'quadratic-foundation' && source.section !== 'quadratic-graphs') {
+  if (!source.section.startsWith('quadratic-')) {
     return locale === 'ja' ? '4STEP 問題' + source.problemNo : '4STEP 题目' + source.problemNo
   }
   const page = source.problemNo <= 125 ? 33 : source.problemNo <= 128 ? 34
-    : source.problemNo <= 131 ? 35 : source.problemNo <= 140 ? 36 : 37
+    : source.problemNo <= 131 ? 35 : source.problemNo <= 140 ? 36 : source.problemNo <= 143 ? 37
+      : source.problemNo <= 147 ? 38 : source.problemNo === 148 ? 39 : source.problemNo <= 155 ? 40
+        : source.problemNo <= 158 ? 41 : 42
   return locale === 'ja'
     ? '改訂版 4STEP 数学Ⅰ＋A 第3章 p.' + page + ' 問題' + source.problemNo
     : '修订版 4STEP 数学Ⅰ＋A 第3章 第' + page + '页 题目' + source.problemNo
@@ -200,7 +203,7 @@ function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Que
     taxonomy: {
       majorUnit: isCounting
         ? 'counting'
-        : source.section === 'functions' || source.section === 'quadratic-foundation' || source.section === 'quadratic-graphs'
+        : source.section === 'functions' || source.section.startsWith('quadratic-')
           ? 'functions'
           : 'sets-and-propositions',
       minorUnit: source.section,
@@ -284,3 +287,5 @@ export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracti
 ], 'zh') : []
 export const mathPracticeQuadraticGraphQuestions = buildMathPracticeQuestions(quadraticGraphSource, 'ja')
 export const mathPracticeQuadraticGraphQuestionsZh = buildMathPracticeQuestions(quadraticGraphSourceZh, 'zh')
+export const mathPracticeQuadraticExtremaQuestions = buildMathPracticeQuestions(quadraticExtremaSource, 'ja')
+export const mathPracticeQuadraticExtremaQuestionsZh = buildMathPracticeQuestions(quadraticExtremaSourceZh, 'zh')

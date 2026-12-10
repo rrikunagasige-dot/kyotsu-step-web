@@ -1,7 +1,8 @@
 import { quadraticPracticeTargets } from './quadraticFoundation'
 import { quadraticGraphTargets } from './quadraticGraphs'
+import { quadraticExtremaTargets } from './quadraticExtrema'
 
-const quadraticTargets = { ...quadraticPracticeTargets, ...quadraticGraphTargets }
+const quadraticTargets = { ...quadraticPracticeTargets, ...quadraticGraphTargets, ...quadraticExtremaTargets }
 
 export function isQuadraticPracticeQuestion(questionId: string) {
   return Object.hasOwn(quadraticTargets, questionId)

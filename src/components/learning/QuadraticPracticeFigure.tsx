@@ -115,6 +115,29 @@ export function QuadraticPracticeFigure({ questionId, targetId, resolved }: {
   const has = (id: string) => resolved.has(targetId + '-' + id)
   const problemNumber = Number(questionId.split('-').at(-1))
   const parabola = quadraticGraphRows[problemNumber]?.[index]
+  if (questionId==='math-practice-quadratic-review-a-19' && has('heights')) {
+    const title=text('節と定義域の両端','折点与定义域两端')
+    const points: Point[]=[[-2,8],[-1,5],[1,3],[2,4],[3,7]]
+    return <Plot title={title} extent={[-2.8,3.8,-0.5,9.4]}>{point=><>
+      <polyline points={points.map(at=>point(...at).join(',')).join(' ')} data-testid="quadratic-review-folded-curve" />
+      {points.map(([x,y])=><Marker key={x} at={point(x,y)} label={coordinateLabel(x,y)} />)}
+    </>}</Plot>
+  }
+  if (questionId==='math-practice-quadratic-review-b-25' && has('model')) {
+    const title=text('二つの枝と水平線','两个分段与水平线')
+    const left=(x:number)=>-x*x+5*x
+    const right=(x:number)=>x*x-x
+    const done=has('result')
+    const joints=[(5-Math.sqrt(25.6))/2,(1-Math.sqrt(0.4))/2,(1+Math.sqrt(0.4))/2]
+    return <Plot title={title} extent={[-0.6,1.55,-2.7,1.05]}>{point=><>
+      <polyline points={sampleCurve({start:-0.46,end:0,value:left},point)} data-testid="quadratic-review-folded-curve" />
+      <polyline points={sampleCurve({start:0,end:1.47,value:right},point)} data-testid="quadratic-review-folded-curve" />
+      {done && <>
+        <polyline points={[point(-0.45,-0.15),point(1.45,-0.15)].map(at=>at.join(',')).join(' ')} stroke="currentColor" strokeDasharray="3 4" />
+        {joints.map(x=><Marker key={x} at={point(x,-0.15)} label="" />)}
+      </>}
+    </>}</Plot>
+  }
   const absolute = absoluteValueFigures[problemNumber]?.[index]
   if (absolute && (has('boundaries') || has('branches') || has('result'))) {
     const {left,right,branches}=absolute

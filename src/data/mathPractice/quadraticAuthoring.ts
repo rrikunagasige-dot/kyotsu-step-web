@@ -1,4 +1,5 @@
 import type { MathPracticeSourceBlank, MathPracticeSourceQuestion } from './source'
+import { mathPracticeSourceQuestionId } from './quadraticReviewIdentity'
 
 export type Copy = [ja: string, zh: string]
 type Choice = [label: Copy, hint?: Copy]
@@ -14,8 +15,8 @@ export const decision = (id: string, prompt: Copy, answer: number, explanation: 
 export type PracticeQuestion = { number: number; title: Copy; prompt: Copy; parts: Part[] }
 type PracticeSection = { id: MathPracticeSourceQuestion['section']; title: Copy }
 
-export const practiceTargets = (questions: PracticeQuestion[]) => Object.fromEntries(questions.map(({ number, parts }) => [
-  'math-practice-' + number,
+export const practiceTargets = (questions: PracticeQuestion[], section?: PracticeSection['id']) => Object.fromEntries(questions.map(({ number, parts }) => [
+  mathPracticeSourceQuestionId(number, section),
   parts.map((part, i) => ({
     id: 'p' + (i + 1),
     kicker: { ja: '小問 ' + (i + 1), zh: '小题 ' + (i + 1) },

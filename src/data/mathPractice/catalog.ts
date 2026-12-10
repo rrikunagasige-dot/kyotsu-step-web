@@ -13,6 +13,8 @@ export type MathPracticeSectionId =
   | 'quadratic-inequalities'
   | 'quadratic-root-positions'
   | 'quadratic-absolute-values'
+  | 'quadratic-review-a'
+  | 'quadratic-review-b'
 
 export type MathPracticeCatalogEntry = {
   problemNo: number

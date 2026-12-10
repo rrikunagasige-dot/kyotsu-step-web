@@ -1,6 +1,7 @@
 import type { Question } from '../domain/questionSchema'
 import type { AppLanguage } from '../i18n/types'
 import { countingPracticeProblemNumber } from './mathPractice/countingPracticePresentation'
+import { quadraticReviewPosition } from './mathPractice/quadraticReviewIdentity'
 
 export type MathPracticeTopicId =
   | 'organize-sets'
@@ -16,6 +17,8 @@ export type MathPracticeTopicId =
   | 'quadratic-inequalities'
   | 'quadratic-root-positions'
   | 'quadratic-absolute-values'
+  | 'quadratic-review-a'
+  | 'quadratic-review-b'
 
 export type MathPracticeTopic = {
   id: MathPracticeTopicId
@@ -137,6 +140,16 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       label: { ja: '絶対値を含む関数のグラフ', zh: '含绝对值的函数图像' },
       flow: { ja: '符号の境目 → 折り返し → 交点と最大値', zh: '符号分界 → 翻折 → 交点与最大值' },
       range: [232, 237],
+    }, {
+      id: 'quadratic-review-a',
+      label: { ja: '章末演習A', zh: '章末练习A' },
+      flow: { ja: '値域・決定 → 方程式 → 不等式・絶対値', zh: '值域与确定函数 → 方程 → 不等式与绝对值' },
+      range: [13, 19],
+    }, {
+      id: 'quadratic-review-b',
+      label: { ja: '章末演習B', zh: '章末练习B' },
+      flow: { ja: '最大値 → 根の条件 → グラフの比較', zh: '最大值 → 根的条件 → 比较图像' },
+      range: [20, 25],
     }],
   },
   {
@@ -154,12 +167,14 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
 
 function problemNumber(questionId: string) {
   const match = /^math-practice-(\d{3})$/.exec(questionId)
-  return match ? Number(match[1]) : countingPracticeProblemNumber(questionId)
+  return match ? Number(match[1]) : quadraticReviewPosition(questionId)?.number ?? countingPracticeProblemNumber(questionId)
 }
 
 export function mathPracticeTopicForQuestion(question: Pick<Question, 'subject' | 'questionId'>): MathPracticeTopicId | null {
   if (question.subject !== 'math-1a') return null
   if (countingPracticeProblemNumber(question.questionId) !== null) return 'counting-foundation'
+  const review = quadraticReviewPosition(question.questionId)
+  if (review) return review.section
   const number = problemNumber(question.questionId)
   if (number === null) return null
 

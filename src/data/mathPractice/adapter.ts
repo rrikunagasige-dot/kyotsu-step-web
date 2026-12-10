@@ -22,6 +22,8 @@ import { quadraticIntersectionSource, quadraticIntersectionSourceZh } from './qu
 import { quadraticInequalitySource, quadraticInequalitySourceZh } from './quadraticInequalities'
 import { quadraticRootPositionSource, quadraticRootPositionSourceZh } from './quadraticRootPositions'
 import { quadraticAbsoluteValueSource, quadraticAbsoluteValueSourceZh } from './quadraticAbsoluteValues'
+import { quadraticReviewSource, quadraticReviewSourceZh } from './quadraticChapterReview'
+import { mathPracticeSourceQuestionId, quadraticReviewLetter } from './quadraticReviewIdentity'
 import type {
   MathPracticeSimulationItem,
   MathPracticeSourceBlock,
@@ -38,6 +40,14 @@ function sourceLabel(source: MathPracticeSourceQuestion, locale: Locale) {
   if (!source.section.startsWith('quadratic-')) {
     return locale === 'ja' ? '4STEP 問題' + source.problemNo : '4STEP 题目' + source.problemNo
   }
+  const review = quadraticReviewLetter(source.section)
+  if (review) {
+    const page = review === 'a' ? 59 : 60
+    const label = review.toUpperCase() + source.problemNo
+    return locale === 'ja'
+      ? '改訂版 4STEP 数学Ⅰ＋A 第3章 p.' + page + ' 章末演習' + label
+      : '修订版 4STEP 数学Ⅰ＋A 第3章 第' + page + '页 章末练习' + label
+  }
   const page = source.problemNo <= 125 ? 33 : source.problemNo <= 128 ? 34
     : source.problemNo <= 131 ? 35 : source.problemNo <= 140 ? 36 : source.problemNo <= 143 ? 37
       : source.problemNo <= 147 ? 38 : source.problemNo === 148 ? 39 : source.problemNo <= 155 ? 40
@@ -50,10 +60,6 @@ function sourceLabel(source: MathPracticeSourceQuestion, locale: Locale) {
   return locale === 'ja'
     ? '改訂版 4STEP 数学Ⅰ＋A 第3章 p.' + page + ' 問題' + source.problemNo
     : '修订版 4STEP 数学Ⅰ＋A 第3章 第' + page + '页 题目' + source.problemNo
-}
-
-function qid(problemNo: number) {
-  return `math-practice-${String(problemNo).padStart(3, '0')}`
 }
 
 function toContentBlock(id: string, block: MathPracticeSourceBlock): ContentBlock {
@@ -157,7 +163,8 @@ function createSimulationItem(questionId: string, item: MathPracticeSimulationIt
 
 function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Question {
   const isCounting = source.section === 'counting-foundation'
-  const questionId = isCounting ? countingPracticeQuestionId(source.problemNo) : qid(source.problemNo)
+  const questionId = isCounting ? countingPracticeQuestionId(source.problemNo) : mathPracticeSourceQuestionId(source.problemNo, source.section)
+  const reviewPrefix = quadraticReviewLetter(source.section)?.toUpperCase() ?? ''
   const blankMap = new Map(source.blanks.map((blank) => [blank.id, blank]))
 
   const stem = source.problem.map((block, index) =>
@@ -203,7 +210,7 @@ function createQuestion(source: MathPracticeSourceQuestion, locale: Locale): Que
     status: 'published',
     subject: 'math-1a',
     unitType: 'major-question',
-    title: `${source.problemNo}｜${source.title}`,
+    title: reviewPrefix + source.problemNo + '｜' + source.title,
     source: {
       type: 'reference',
       label: sourceLabel(source, locale),
@@ -312,3 +319,5 @@ export const mathPracticeQuadraticRootPositionQuestions = buildMathPracticeQuest
 export const mathPracticeQuadraticRootPositionQuestionsZh = buildMathPracticeQuestions(quadraticRootPositionSourceZh, 'zh')
 export const mathPracticeQuadraticAbsoluteValueQuestions = buildMathPracticeQuestions(quadraticAbsoluteValueSource, 'ja')
 export const mathPracticeQuadraticAbsoluteValueQuestionsZh = buildMathPracticeQuestions(quadraticAbsoluteValueSourceZh, 'zh')
+export const mathPracticeQuadraticReviewQuestions = buildMathPracticeQuestions(quadraticReviewSource, 'ja')
+export const mathPracticeQuadraticReviewQuestionsZh = buildMathPracticeQuestions(quadraticReviewSourceZh, 'zh')

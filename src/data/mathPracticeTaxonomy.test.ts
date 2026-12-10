@@ -31,6 +31,8 @@ describe('math practice title architecture', () => {
       'グラフと2次不等式',
       '根の位置と最大・最小',
       '絶対値を含む関数のグラフ',
+      '章末演習A',
+      '章末演習B',
       '集合の要素の個数',
     ])
   })
@@ -48,6 +50,9 @@ describe('math practice title architecture', () => {
     const determination = mathPracticeQuestionsForTopic(mathPracticeQuadraticDeterminationQuestions, 'quadratic-determination')
     expect(determination.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual(Array.from({ length: 9 }, (_, i) => 165 + i))
     expect(determination.every((question) => mathCommonTestAreaForQuestion(question) === null)).toBe(true)
+    expect(mathPracticeTopicForQuestion({ subject: 'math-1a', questionId: 'math-practice-quadratic-review-a-13' })).toBe('quadratic-review-a')
+    expect(mathPracticeTopicForQuestion({ subject: 'math-1a', questionId: 'math-practice-quadratic-review-b-21' })).toBe('quadratic-review-b')
+    expect(mathPracticeTopicForQuestion({ subject: 'math-1a', questionId: 'math-practice-quadratic-review-a-21' })).toBe(null)
   })
 
   it('lists the first three counting problems in order without classifying them as Common Test', () => {

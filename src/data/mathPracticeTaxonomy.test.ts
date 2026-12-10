@@ -39,7 +39,7 @@ describe('math practice title architecture', () => {
 
   it('lists the first three counting problems in order without classifying them as Common Test', () => {
     const questions = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-foundation')
-    expect(questions.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([12, 13, 14])
+    expect(questions.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([12, 13, 14, 15, 16, 17, 18, 19])
     expect(questions.every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)
   })
 

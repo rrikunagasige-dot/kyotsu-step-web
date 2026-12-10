@@ -12,6 +12,7 @@ import { mathPracticeFunctionsBatchDSource } from './functionsBatchD'
 import { mathPracticeFunctionsBatchDSourceZh } from './functionsBatchD.zh'
 import { quadraticPracticeSource, quadraticPracticeSourceZh } from './quadraticFoundation'
 import { mathPracticeCountingFoundationSource, mathPracticeCountingFoundationSourceZh } from './countingFoundation'
+import { mathPracticeCountingStepBSource, mathPracticeCountingStepBSourceZh } from './countingStepB'
 import { countingPracticeQuestionId } from './countingPracticePresentation'
 import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
 import type {
@@ -274,7 +275,12 @@ export const mathPracticeQuadraticQuestions = buildMathPracticeQuestions(quadrat
 export const mathPracticeQuadraticQuestionsZh = buildMathPracticeQuestions(quadraticPracticeSourceZh, 'zh')
 
 const countingEnabled = import.meta.env?.DEV || import.meta.env?.VITE_COUNTING_PRACTICE === 'true'
-export const mathPracticeCountingQuestions = countingEnabled ? buildMathPracticeQuestions(mathPracticeCountingFoundationSource, 'ja') : []
-export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracticeQuestions(mathPracticeCountingFoundationSourceZh, 'zh') : []
+const countingStepBEnabled = import.meta.env?.DEV || import.meta.env?.VITE_COUNTING_STEP_B === 'true'
+export const mathPracticeCountingQuestions = countingEnabled ? buildMathPracticeQuestions([
+  ...mathPracticeCountingFoundationSource, ...(countingStepBEnabled ? mathPracticeCountingStepBSource : []),
+], 'ja') : []
+export const mathPracticeCountingQuestionsZh = countingEnabled ? buildMathPracticeQuestions([
+  ...mathPracticeCountingFoundationSourceZh, ...(countingStepBEnabled ? mathPracticeCountingStepBSourceZh : []),
+], 'zh') : []
 export const mathPracticeQuadraticGraphQuestions = buildMathPracticeQuestions(quadraticGraphSource, 'ja')
 export const mathPracticeQuadraticGraphQuestionsZh = buildMathPracticeQuestions(quadraticGraphSourceZh, 'zh')

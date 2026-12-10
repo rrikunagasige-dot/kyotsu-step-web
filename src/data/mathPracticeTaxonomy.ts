@@ -105,7 +105,7 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       id: 'counting-foundation',
       label: { ja: '集合の要素の個数', zh: '集合的元素个数' },
       flow: { ja: '倍数 → 共通部分と和集合 → 補集合', zh: '倍数 → 交集与并集 → 补集' },
-      range: [12, 14],
+      range: [12, 19],
     }],
   },
 ] as const

@@ -3,12 +3,24 @@ import { isLearningAnswerResolved } from '../../domain/learning'
 
 type Label = { ja: string; zh: string }
 type Region = 'union' | 'left-only' | 'outside' | 'overlap' | 'except-overlap'
-type Result = { blankId: string; label: Label; from?: number }
+  | 'left' | 'nested' | 'covered' | 'nested-outside' | 'covered-zero'
+type Result = { blankId: string; label: Label; from?: number; through?: number }
 type Subproblem = {
   blanks: readonly string[]
   results?: readonly Result[]
   region?: Region
   excluded?: { blankId: string; region: Region }
+  figureStages?: readonly { blankId: string; region: Region }[]
+}
+
+const setLabels: Record<number, readonly [Label, Label]> = {
+  12: [{ ja: '2の倍数', zh: '2的倍数' }, { ja: '9の倍数', zh: '9的倍数' }],
+  13: [{ ja: '8の倍数', zh: '8的倍数' }, { ja: '12の倍数', zh: '12的倍数' }],
+  14: [{ ja: 'Aの正解者', zh: '答对A的人' }, { ja: 'Bの正解者', zh: '答对B的人' }],
+  15: [{ ja: '集合A', zh: '集合A' }, { ja: '集合B', zh: '集合B' }],
+  17: [{ ja: '数学の合格者', zh: '数学合格者' }, { ja: '英語の合格者', zh: '英语合格者' }],
+  18: [{ ja: 'Aを購読する世帯', zh: '订阅A的住户' }, { ja: 'Bを購読する世帯', zh: '订阅B的住户' }],
+  19: [{ ja: '風邪薬を持つ人', zh: '带感冒药的人' }, { ja: '胃薬を持つ人', zh: '带胃药的人' }],
 }
 
 const problems: Record<number, readonly Subproblem[]> = {
@@ -57,6 +69,46 @@ const problems: Record<number, readonly Subproblem[]> = {
     { blanks: ['neither-count'], region: 'outside', results: [{ blankId: 'union-count', label: { ja: '(1) 少なくとも一方に正解', zh: '(1) 至少答对一道' } }] },
     { blanks: ['a-only-count'], region: 'left-only' },
   ],
+  15: [
+    { blanks: ['neither-count'], region: 'outside' },
+    { blanks: ['a-only-count'], region: 'left-only' },
+    {
+      blanks: ['a-count'], region: 'left',
+      results: [{ blankId: 'a-only-count', label: { ja: '(2) Aだけの部分', zh: '(2) 只属于A的部分' } }],
+    },
+  ],
+  16: [
+    { blanks: ['range-total', 'multiples-eleven', 'non-eleven'] },
+    {
+      blanks: ['common-step', 'multiples-both', 'eleven-only'],
+      results: [{ blankId: 'multiples-eleven', from: 2, label: { ja: '(1) 11の倍数', zh: '(1) 11的倍数' } }],
+    },
+  ],
+  17: [
+    { blanks: ['union-count', 'both-count'], region: 'overlap', figureStages: [{ blankId: 'union-count', region: 'union' }] },
+    {
+      blanks: ['math-only'], region: 'left-only',
+      results: [{ blankId: 'both-count', label: { ja: '(1) 両方に合格した人数', zh: '(1) 两科都合格的人数' } }],
+    },
+  ],
+  18: [
+    { blanks: ['a-only-percent'], region: 'left-only' },
+    { blanks: ['neither-percent', 'household-total'], region: 'outside',
+      figureStages: [{ blankId: 'neither-percent', region: 'outside' }],
+    },
+  ],
+  19: [
+    { blanks: ['both-max', 'both-min'], region: 'covered', figureStages: [{ blankId: 'both-max', region: 'nested' }] },
+    {
+      blanks: ['neither-expression', 'neither-max', 'neither-min'],
+      region: 'covered-zero',
+      figureStages: [{ blankId: 'neither-max', region: 'nested-outside' }],
+      results: [
+        { blankId: 'both-max', from: 1, through: 1, label: { ja: '(1) 両方の最大人数', zh: '(1) 两种药都带的最大人数' } },
+        { blankId: 'both-min', from: 2, label: { ja: '(1) 両方の最小人数', zh: '(1) 两种药都带的最小人数' } },
+      ],
+    },
+  ],
 }
 
 export function countingPracticeQuestionId(problemNo: number) {
@@ -64,7 +116,7 @@ export function countingPracticeQuestionId(problemNo: number) {
 }
 
 export function countingPracticeProblemNumber(questionId: string) {
-  const match = /^math-a-counting-0(12|13|14)$/.exec(questionId)
+  const match = /^math-a-counting-0(1[2-9])$/.exec(questionId)
   return match ? Number(match[1]) : null
 }
 
@@ -80,16 +132,21 @@ export function countingPracticeProgress(session: LearningSession) {
   const resolved = (id: string) => isLearningAnswerResolved(session.answers[fullId(id)])
   const nextBlank = subproblem.blanks.findIndex((id) => !resolved(id))
   const complete = nextBlank === -1
+  const stageIndex = complete ? subproblem.blanks.length : nextBlank
+  const labels = setLabels[problemNo]
+  const stage = subproblem.figureStages?.filter(({ blankId }) => resolved(blankId)).at(-1)
   return {
     index,
     blankIds: subproblem.blanks.slice(0, complete ? undefined : nextBlank + 1).map(fullId),
     canAdvance: complete && index < subproblems.length - 1,
     results: (subproblem.results ?? [])
-      .filter((result) => resolved(result.blankId) && (complete || nextBlank >= (result.from ?? 0)))
+      .filter((result) => resolved(result.blankId) && stageIndex >= (result.from ?? 0)
+        && (result.through === undefined || stageIndex <= result.through))
       .map((result) => ({ ...result, blankId: fullId(result.blankId) })),
-    figure: subproblem.region && {
+    figure: subproblem.region && labels && {
+      labels,
       variant: complete ? subproblem.region
-        : subproblem.excluded && resolved(subproblem.excluded.blankId) ? subproblem.excluded.region : 'neutral' as const,
+        : subproblem.excluded && resolved(subproblem.excluded.blankId) ? subproblem.excluded.region : stage?.region ?? 'neutral' as const,
       excluded: !complete && Boolean(subproblem.excluded && resolved(subproblem.excluded.blankId)),
     },
   }

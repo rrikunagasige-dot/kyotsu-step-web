@@ -10,7 +10,7 @@ import { isLearningAnswerResolved } from '../../domain/learning'
 import type { Question } from '../../domain/questionSchema'
 import { useI18n } from '../../i18n/runtime'
 import { mathPracticeFigureState } from '../../data/mathPractice/figures'
-import { countingPracticeProblemNumber, countingPracticeProgress } from '../../data/mathPractice/countingPracticePresentation'
+import { countingPracticeProgress } from '../../data/mathPractice/countingPracticePresentation'
 import { RaisedButton } from '../ui/Primitives'
 import {
   isQuadraticPracticeQuestion,
@@ -45,7 +45,6 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   const [review, setReview] = useState<{ sessionId: string; target: MathPracticeTarget } | null>(null)
   const interactive = useMemo(() => new Set(question.learning.variants[session.variant]), [question.learning.variants, session.variant])
   const counting = countingPracticeProgress(session)
-  const countingNumber = countingPracticeProblemNumber(question.questionId)
 
   const firstUnresolvedIndex = question.learning.solutionFlow.findIndex((block) =>
     block.type === 'blank' &&
@@ -165,6 +164,11 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     outside: text('AにもBにも入らない部分', '既不属于A也不属于B的部分'),
     overlap: text('AとBの共通部分', 'A和B的交集'),
     'except-overlap': text('AとBの共通部分の外', 'A和B交集以外的部分'),
+    left: text('集合A全体', '整个集合A'),
+    nested: text('共通部分が最大。Aの全員がBにも入る。', '交集最大。A中的所有人也属于B。'),
+    covered: text('共通部分が最小。AとBを合わせると全体になる。', '交集最小。A和B的并集覆盖全集。'),
+    'nested-outside': text('共通部分が最大のとき、どちらも持たない人が最も多い。', '交集最大时，两种药都不带的人最多。'),
+    'covered-zero': text('全員が少なくとも一方を持つため、どちらも持たない人は0人。', '人人至少带一种药，两种都不带的人数为0。'),
   }
 
   return (
@@ -296,8 +300,8 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
       )}
       {counting?.figure && (
         <CountingPracticeFigure
-          leftLabel={countingNumber === 12 ? text('2の倍数', '2的倍数') : countingNumber === 13 ? text('8の倍数', '8的倍数') : text('Aの正解者', '答对A的人')}
-          rightLabel={countingNumber === 12 ? text('9の倍数', '9的倍数') : countingNumber === 13 ? text('12の倍数', '12的倍数') : text('Bの正解者', '答对B的人')}
+          leftLabel={counting.figure.labels[0][language]}
+          rightLabel={counting.figure.labels[1][language]}
           variant={counting.figure.variant}
           regionLabel={counting.figure.excluded
             ? text(`除く領域 ${regionLabels[counting.figure.variant]}`, `排除的区域 ${regionLabels[counting.figure.variant]}`)

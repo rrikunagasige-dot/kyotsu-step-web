@@ -184,7 +184,7 @@ export const mathPracticeTaxonomy: readonly MathPracticeDomain[] = [
       id: 'counting-circular-repeated',
       label: { ja: '円順列・重複順列', zh: '圆排列与可重复排列' },
       flow: { ja: '回転で重なる並び → 重複を許す選択', zh: '旋转后重合的排列 → 允许重复的选择' },
-      range: [47, 53],
+      range: [47, 59],
     }],
   },
 ] as const

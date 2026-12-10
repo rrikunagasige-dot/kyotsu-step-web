@@ -11,6 +11,7 @@ import { CountingSumProductStepBFigure } from './CountingSumProductStepBFigure'
 import { CountingPermutationsFigure } from './CountingPermutationsFigure'
 import { CountingPermutationsStepBFigure } from './CountingPermutationsStepBFigure'
 import { CountingCircularRepeatedFigure } from './CountingCircularRepeatedFigure'
+import { CountingCircularSolidsFigure } from './CountingCircularSolidsFigure'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import type { ContentBlock, Question } from '../../domain/questionSchema'
@@ -45,6 +46,15 @@ function digitGroupsLabel(content: readonly ContentBlock[], group: (digits: stri
     .join('。')
 }
 
+const countingFigures = [
+  [27, CountingSumProductFigure],
+  [35, CountingSumProductStepBFigure],
+  [41, CountingPermutationsFigure],
+  [46, CountingPermutationsStepBFigure],
+  [53, CountingCircularRepeatedFigure],
+  [59, CountingCircularSolidsFigure],
+] as const
+
 export function MathPracticeReadingFlow({ question, session, onSelect, onAdvanceSubproblem }: {
   question: Question
   session: LearningSession
@@ -57,11 +67,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   const [review, setReview] = useState<{ sessionId: string; target: MathPracticeTarget } | null>(null)
   const interactive = useMemo(() => new Set(question.learning.variants[session.variant]), [question.learning.variants, session.variant])
   const counting = countingPracticeProgress(session)
-  const countingNumber = counting?.problemNo ?? 0
-  const CountingFigure = countingNumber < 28 ? CountingSumProductFigure
-    : countingNumber < 36 ? CountingSumProductStepBFigure
-      : countingNumber < 42 ? CountingPermutationsFigure
-        : countingNumber < 47 ? CountingPermutationsStepBFigure : CountingCircularRepeatedFigure
+  const CountingFigure = counting && counting.problemNo >= 22
+    ? countingFigures.find(([last]) => counting.problemNo <= last)?.[1]
+    : undefined
 
   const firstUnresolvedIndex = question.learning.solutionFlow.findIndex((block) =>
     block.type === 'blank' &&
@@ -338,7 +346,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         />
       )}
 
-      {counting && counting.problemNo >= 22 && (
+      {counting && CountingFigure && (
         <CountingFigure
           problemNo={counting.problemNo}
           subproblemIndex={counting.index}

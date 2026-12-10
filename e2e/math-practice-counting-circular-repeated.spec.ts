@@ -10,6 +10,7 @@ const questions = [
   [[['empty-room', 'a'], ['named-room-unit', 'c'], ['room-groups-total', 'b']]],
   [[['subset-element-choice', 'c'], ['subset-empty', 'd'], ['subset-total', 'a']]],
 ] as const
+const solids = process.env.VITE_COUNTING_CIRCULAR_SOLIDS !== 'false'
 
 async function openQuestion(page: Page, number: number) {
   await page.getByTestId(`math-topic-question-${number - 46}`).click()
@@ -28,7 +29,7 @@ for (const width of [320, 390, 430, 1440]) {
     }, { key: process.env.VITE_STORAGE_NAMESPACE || 'kyotsu-step-store', language: zh ? 'zh' : 'ja' })
     await gotoReady(page, appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-circular-repeated'))
     await expect(page.getByRole('heading', { name: /^47｜/ })).toBeVisible()
-    await expect(page.getByTestId('math-topic-question-nav').locator('button')).toHaveCount(7)
+    await expect(page.getByTestId('math-topic-question-nav').locator('button')).toHaveCount(solids ? 13 : 7)
     if (zh) {
       await openQuestion(page, 53)
       await openQuestion(page, 47)
@@ -145,8 +146,14 @@ for (const width of [320, 390, 430, 1440]) {
       await expect(page.getByTestId('math-practice-complete')).toBeVisible()
       if (number < 53) await page.getByTestId('math-practice-next-question').click()
     }
-    await page.getByTestId('math-practice-back-to-themes').click()
-    await expect(page.getByTestId('math-topic-counting-circular-repeated')).toContainText('7')
+    if (solids) {
+      await page.getByTestId('math-practice-next-question').click()
+      await expect(page.getByRole('heading', { name: /^54｜/ })).toBeVisible()
+      await gotoReady(page, appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic'))
+    } else {
+      await page.getByTestId('math-practice-back-to-themes').click()
+    }
+    await expect(page.getByTestId('math-topic-counting-circular-repeated')).toContainText(solids ? '13' : '7')
     await expect(page.getByTestId('math-topic-counting-permutations')).toContainText('11')
     await expect(page.getByTestId('math-topic-counting-sum-product')).toContainText('14')
     await expect(page.getByTestId('math-topic-counting-research')).toContainText('2')

@@ -73,7 +73,9 @@ describe('math practice title architecture', () => {
       Array.from({ length: 11 }, (_, index) => 36 + index),
     )
     const circular = mathPracticeQuestionsForTopic(mathPracticeCountingQuestions, 'counting-circular-repeated')
-    expect(circular.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual([47, 48, 49, 50, 51, 52, 53])
+    expect(circular.map((question) => mathPracticeProblemNumber(question.questionId))).toEqual(
+      Array.from({ length: 13 }, (_, index) => 47 + index),
+    )
     const counting = [...questions, ...research, ...sumProduct, ...permutations, ...circular]
     expect(counting).toHaveLength(mathPracticeCountingQuestions.length)
     expect(counting.every((question) => mathCommonTestAreaForQuestion(question) === null && !question.simulation.items.length)).toBe(true)

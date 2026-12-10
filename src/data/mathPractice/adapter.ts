@@ -298,7 +298,7 @@ export const mathPracticeQuadraticQuestionsZh = buildMathPracticeQuestions(quadr
 
 const countingEnabled = import.meta.env?.DEV || import.meta.env?.VITE_COUNTING_PRACTICE === 'true'
 const countingStepBEnabled = import.meta.env?.DEV || import.meta.env?.VITE_COUNTING_STEP_B === 'true'
-const countingResearchEnabled = import.meta.env?.DEV || import.meta.env?.VITE_COUNTING_RESEARCH === 'true'
+const countingResearchEnabled = import.meta.env?.VITE_COUNTING_RESEARCH !== 'false'
 export const mathPracticeCountingQuestions = countingEnabled ? buildMathPracticeQuestions([
   ...mathPracticeCountingFoundationSource, ...(countingStepBEnabled ? mathPracticeCountingStepBSource : []),
   ...(countingResearchEnabled ? mathPracticeCountingResearchSource : []),

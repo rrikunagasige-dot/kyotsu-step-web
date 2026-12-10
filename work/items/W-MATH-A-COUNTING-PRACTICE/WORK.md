@@ -1,14 +1,14 @@
 # W-MATH-A-COUNTING-PRACTICE — 数学A「場合の数」の普通練習
 
-- 状態: IMPLEMENTING（P-002）。P-001-R2は受入済み。
+- 状態: VERIFYING（P-002は公開・実配信検査済み、本人の実操作と受入待ち）。P-001-R2は受入済み。
 - 目的: 4STEP数学Aの原問題に沿って、式を立てる前の判断から自分で解く普通練習を作る。
 - 正本: `rrikunagasige-dot/kyotsu-step-web`（ID 1391122224）、確認した `main` は `7c5d90eb367d84d841921a651b85a52ec301732a`。適用規則は憲法、Work OS、数学練習の必読規則。
 - 対象: 第1節の入口を設計し、P-001でSTEP Aの12〜14番・全13小問を代表単位として提案。
 - 保護対象: 既存数学Iの練習ID・進捗・導線、教科書学習、共通テスト、物理。
 - ブランチ: `work/math-a-counting-practice`。正式Workの登録コミットは `6eb4be5c2df618f9712ea12b01e4772ef511d030`。
 - 承認済みProposal: [P-001-R2](PROPOSAL_R2.md) 。提示コミット `85294ce01a00711af57a685bc54e5c9ede795681`、提案本文SHA-256 `a057081ae066e8ea06230d7eaa0bb8a55517ec5c6a444d1f0af8e61fe6ae26fb`。2026-12-10 JSTに本人「全部承認。」。
-- 現在地: 12〜14番は本番ソース `10a68f20d180a0ecd904496e29e03a186649e1cf` で本人受入済み。
-- 次: P-002の公開候補を検証する。候補ソース `75de18a4df185ea591da2a2595cb7672f13bc921`。[候補CI](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48575073226) が進行中。
+- 現在地: 12〜14番は本番ソース `10a68f20d180a0ecd904496e29e03a186649e1cf` で本人受入済み。15〜19番は本番ソース `75de18a4df185ea591da2a2595cb7672f13bc921` で公開・操作検査済み。
+- 次: 本人が15〜19番の実配信版を操作して受入可否を判断する。[実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=75de18a#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) の「問題」4から15番。研究20〜21番は [設計メモ](P003_RESEARCH_DESIGN_NOTES.md) を具体案に引き継ぐ。
 - 一時的な承認代行: 本人の直接指示により、このWorkに限って2026-12-11 10:00 JSTまで。期限到来で終了し、残る後承認は本人に質問で提示する。本人の実操作は代行記録とは別に扱う。
 
 ## 長期目標 — 数え方を選び、根拠を示して解ける

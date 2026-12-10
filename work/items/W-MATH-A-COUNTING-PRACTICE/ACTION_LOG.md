@@ -20,3 +20,4 @@
 - 2026-12-10 JST: 本人がこのWorkの承認判断を翌日10:00 JSTまで一時委任。サインインせず、利用中の連携で進める。期限到来後は承認判断を本人へ戻す。
 - 2026-12-11 JST: 本番の二次関数129〜143番を保持したソースにP-002を再適用。候補 `75de18a4df185ea591da2a2595cb7672f13bc921`、tree `c208de464f2e9fd3fc4e42ae3fbd3d1baafcb717`。ローカル確認版を検査し、[候補CI 48575073226](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48575073226) で同一treeの公開成果物を作成・検証中。待機中に研究20〜21番の設計メモを整理し、数え上げと7領域を独立に検算した。
 - 2026-12-11 JST: 承認代行としてP-002の既存Pages公開を承認。対象は15〜19番の11小問・20判断、候補 `75de18a4df185ea591da2a2595cb7672f13bc921`（tree `c208de464f2e9fd3fc4e42ae3fbd3d1baafcb717`）、CI 48575073226（成功）、成果物 16419206663（sha256:eb0aa7392aa22d3da1e4143cc5db48a1ffa7019e4c3622fb44f201d9ab2fbfbc）。既存の保存先と、直前の配信ハッシュ・別Workの教材が保持されることを条件に公開する。本人の操作・受入は未記録。
+- 2026-12-11 JST: [Pages配信 48576027215](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48576027215) 成功。公開版のsource、publisher、indexのSHA-256、保存キー、旧12〜14番と二次関数のマニフェストを照合。公開版のChromium 13ケースと確認用の直接リンクが合格。本人の実操作および受入確認を待つ。

@@ -22,3 +22,11 @@
 - [実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=10a68f2#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) への直接リンクで12番が開く。本番Chromium 9ケース合格。320・390・430・1440pxで場合の数の全13小問・18判断と二次関数の全18小問を操作。前者は誤答・途中再開・図・参照結果、後者は既存操作と日中のID・採点一致を検査。
 - 物理の出題数について既存の3問／17問の期待値差を保留。今回物理の教材データは更新していない。
 - 本人受入: 2026-12-10 JST「全部承認」。対象は本番12〜14番（13小問・18判断）、配信ソース `10a68f20d180a0ecd904496e29e03a186649e1cf`。
+
+## P-002の実装・本番確認
+
+- 承認済みの15〜19番（11小問・20判断）を、直前の配信ソース `1934996a0e654c4e01d86af82e6c873b325ea8a9` に追加。数理・本文・日中の採点・ベン図・中間値の表示について、制作担当と担当外レビューの報告を突き合わせた。
+- [候補CI 48575073226](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48575073226) 成功。単体・回帰99件、TypeScriptと本番ビルド、Chromium 13件を確認。候補ソース `75de18a4df185ea591da2a2595cb7672f13bc921`、tree `c208de464f2e9fd3fc4e42ae3fbd3d1baafcb717`。成果物 16419206663、SHA-256 `eb0aa7392aa22d3da1e4143cc5db48a1ffa7019e4c3622fb44f201d9ab2fbfbc`。
+- [Pages配信 48576027215](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48576027215) 成功。publisher `6ab97812b6caae1122053f33de368c87493fa5d1`、実配信indexのSHA-256 `69aa571c316cf80cbd5f77b1eba2b2c0470cf7e3fe7f87835cc0b121d257da2c`。保存キー `kyotsu-step-gate3-math-20261023`、既存12〜14番と二次関数の配信情報を照合した。
+- 公開版でChromium 13件合格。320・390・430・1440pxの15〜19番を通し、誤答後の再回答、正答後の図、18・19番の参照結果の出し分け、途中再開、12〜14番の既存の学習履歴、二次関数129〜143番を検査した。日中データの採点は同一IDで検証し、公開版でも日本語と中国語で操作した。
+- [実アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=75de18a#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation) の直接リンクと「問題」4から15番への移動を390pxで確認。公開は期限付きの承認代行を記録。本人の操作と受入を記録する欄は確定待ち。

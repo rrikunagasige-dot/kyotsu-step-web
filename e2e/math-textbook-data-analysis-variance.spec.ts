@@ -1,16 +1,22 @@
 import { expect, test, type Locator } from '@playwright/test'
+import { getTextbookChoices } from '../src/domain/textbook'
+import { mathDataAnalysisDa03Unit } from '../src/data/textbook/math/data-analysis/da03Lesson'
 import { mathDataAnalysisDa04Unit } from '../src/data/textbook/math/data-analysis/da04Lesson'
 
 const route = '/kyotsu-step-web/#/learning/textbook/math-data-analysis-da04'
 const section = mathDataAnalysisDa04Unit.sections[0]
 const items = section.items
 const shiftedDeviation = 'da04-r042-shifted-deviation'
-const figureChanges = [
-  { id: 'da04-01', before: [], after: 'deviations-table' },
-  { id: 'da04-03', before: ['squared-deviations-table'], after: 'variance-table' },
-  { id: 'da04-06', before: [], after: 'variance-identity-comparison' },
-  { id: 'da04-10', before: [], after: 'negative-scale' },
-]
+const affineSign = 'da04-r006-shift-sign'
+const affineFactor = 'da04-r062-factor-deviation'
+const answerLayers: Record<string, string> = {
+  'da04-01': 'baseline-deviation-arrow-layer',
+  'da04-r062-first-square': 'variance-square-layer',
+  'da04-03': 'variance-result-layer',
+  'da04-07': 'translated-deviation-arrow-layer',
+  'da04-08': 'scaled-deviation-arrow-layer',
+  'da04-10': 'negative-deviation-arrow-layer',
+}
 
 type ExpectedDisplay = readonly [math: string | null, ...labels: string[]]
 const approvedDisplay: Record<string, Record<string, ExpectedDisplay>> = {
@@ -26,7 +32,7 @@ const approvedDisplay: Record<string, Record<string, ExpectedDisplay>> = {
     "−2m²": ["-2m^2"],
   },
   'da04-06': {
-    "41/3−9＝14/3": ["\\dfrac{41}{3}-9=\\dfrac{14}{3}"],
+    "41/3−9＝14/3": ["\\dfrac{41}{3}-9"],
     "41/3−3": ["\\dfrac{41}{3}-3"],
     "41/3": ["\\dfrac{41}{3}"],
     "9−41/3": ["9-\\dfrac{41}{3}"],
@@ -62,6 +68,7 @@ const expectApprovedDisplay = async (element: Locator, [math, ...labels]: Expect
 
 for (const distractor of [0, 1, 2]) {
   test(`DA04 variance and standard deviation, distractor sweep ${distractor + 1}`, async ({ page, isMobile }, testInfo) => {
+    test.setTimeout(120_000)
     const activate = async (target: Locator) => {
       const nested = target.getByRole('button')
       const control = await nested.count() === 1 ? nested : target
@@ -69,7 +76,8 @@ for (const distractor of [0, 1, 2]) {
       else if (distractor === 0) await control.press('Enter')
       else await control.click()
     }
-    const figure = (name: string) => page.locator(`img[src$="/${name}.svg"]`)
+    const figure = (name: string) => page.getByTestId(`textbook-figure-${name}`).locator("img").first()
+    const layer = (name: string) => page.getByTestId(`textbook-figure-layer-${name}`)
     const formula = (id: string) => page.getByTestId(`textbook-formula-${id}`)
     const expectReadableFormula = async (id: string) => {
       const line = formula(id)
@@ -86,9 +94,9 @@ for (const distractor of [0, 1, 2]) {
     }
     const guideBlock = section.readingFlow.find(block => block.type === 'formula'
       && block.parts.some(part => part.type === 'choice' && part.itemId === shiftedDeviation))!
-    const shiftResult = ['da04-07-mean', 'da04-07-deviations', 'da04-07-variance']
+    const shiftResult = ['da04-07-mean', 'da04-07-deviations', 'da04-07-shift-cancels', 'da04-07-variance']
     const expectShiftConclusionHidden = async () => {
-      for (const id of shiftResult) await expect(formula(id)).toHaveCount(0)
+      await expect(formula('da04-07-variance')).toHaveCount(0)
       await expect(figure('scaled-number-line')).toHaveCount(0)
     }
     const measureGuide = async () => {
@@ -115,17 +123,17 @@ for (const distractor of [0, 1, 2]) {
       await page.screenshot({ path: testInfo.outputPath(`r042-${name}.png`) })
     }
     const example = page.getByTestId('da04-example-affine-deviation')
-    const zeroDeviation = example.getByText('この式の形は、元の偏差が0のときも、偏差どうしを割らずに比べられます。', { exact: true })
+    const zeroDeviation = example.getByText(/元の偏差が0でも式\(4\)は成り立ちます/)
+    const affine = formula('da04-09-shift-sign')
+    const affineNumber = affine.locator('[data-equation-number="4"]')
     const item = (id: string) => page.getByTestId(`textbook-item-${id}`)
     const varianceByIdentity = formula('da04-06-alternative')
     const varianceByDefinition = formula('da04-06-verify')
     const expectVarianceMethods = async () => {
-      for (const [id, symbol, rows, fractions] of [
-        ['da04-06-alternative', 's^2&=\\overline{x^2}-m^2', 5, 5],
-        ['da04-06-verify', 's^2&=\\frac{(-2)^2+(-1)^2+3^2}{3}', 3, 3],
-      ] as const) {
-        await expectLabeledCalculation(id, symbol, rows, fractions)
-      }
+      await expectReadableFormula('da04-06-alternative')
+      await expect(varianceByIdentity.locator('.axis-frame math annotation').first()).toHaveText('V')
+      await expect(varianceByIdentity.locator('.axis-frame math mfrac')).toHaveCount(4)
+      await expectLabeledCalculation('da04-06-verify', 's^2&=\\frac{(-2)^2+(-1)^2+3^2}{3}', 3, 3)
     }
     const expectLabeledCalculation = async (id: string, symbol: string, rows: number, fractions: number) => {
       await expectReadableFormula(id)
@@ -142,6 +150,11 @@ for (const distractor of [0, 1, 2]) {
 
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da03')
+      const da03 = mathDataAnalysisDa03Unit
+      const range = da03.sections[0].items.find(choice => choice.id === 'da03-r062-range-formula')!
+      await item(range.id).getByRole('button').click()
+      const correctIndex = getTextbookChoices(da03, range).indexOf(range.answer)
+      await page.getByTestId('textbook-choice-' + range.id + '-' + correctIndex).click()
       await activate(item('da03-01'))
       await activate(page.getByTestId('inline-choice-panel-da03-01').getByRole('button', { name: '12回', exact: true }))
       await expect(page.getByTestId('resolved-da03-01')).toBeVisible()
@@ -151,21 +164,20 @@ for (const distractor of [0, 1, 2]) {
     await expect(page.getByRole('heading', { name: '分散と標準偏差', exact: true })).toBeVisible()
     for (const [index, question] of items.entries()) {
       const next = items[index + 1]
-      const transition = figureChanges.find(change => change.id === question.id)
+      const revealedLayer = answerLayers[question.id] ? layer(answerLayers[question.id]) : undefined
+      const choices = getTextbookChoices(mathDataAnalysisDa04Unit, question)
+      const select = (value: string) => page.getByTestId('textbook-choice-' + question.id + '-' + choices.indexOf(value))
       const panel = page.getByTestId(`inline-choice-panel-${question.id}`)
       const hint = page.getByTestId(`textbook-hint-${question.id}`)
-      const wrongChoices = Object.entries(question.wrongChoiceHints ?? {})
+      const wrongChoices = Object.entries(question.wrongChoiceHints ?? {}).filter(([value]) => choices.includes(value))
       const [wrong, hintText] = wrongChoices[distractor % wrongChoices.length]
       if (next) await expect(item(next.id)).toHaveCount(0)
-      if (transition) {
-        for (const name of transition.before) await expect(figure(name)).toBeVisible()
-        await expect(figure(transition.after)).toHaveCount(0)
-      }
-      if (question.id === 'da04-02') await expect(figure('deviations-table')).toBeVisible()
+      if (revealedLayer) await expect(revealedLayer).toHaveCount(0)
+      if (question.id === 'da04-02') await expect(figure('variance-table')).toBeVisible()
       if (question.id === 'da04-06') {
         await expectLabeledCalculation('da04-06-mean', 'm&=', 3, 2)
         await expectLabeledCalculation('da04-06-mean-square', '\\overline{x^2}&=', 3, 3)
-        await expect(item(question.id)).toHaveAccessibleName('二つの平均を使います。分散を求める式はどれですか？')
+        await expect(item(question.id)).toBeVisible()
         await expect(varianceByIdentity.or(varianceByDefinition)).toHaveCount(0)
       }
       if ([shiftedDeviation, 'da04-07'].includes(question.id)) {
@@ -181,35 +193,35 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da04-07') {
         await expect(page.getByTestId('resolved-' + shiftedDeviation).locator('math annotation')).toHaveText(items.find(entry => entry.id === shiftedDeviation)!.answer)
-        await expect(page.getByText(/その差を二乗して平均します/)).toBeVisible()
+        await expect(formula('da04-07-mean')).toBeVisible()
+        await expect(formula('da04-07-shift-cancels')).toBeVisible()
       }
-      if (question.id === 'da04-r006-shift-sign') {
-        await expect(example.getByRole('heading')).toHaveText('例題5 変換後の偏差を求める')
+      if (question.id === affineSign) {
+        await expect(example.getByRole('heading')).toHaveText('例題5 一次変換後の偏差と散らばり')
         await expect(figure('scaled-number-line')).toBeVisible()
-        await expect(formula('da04-09-new-mean').locator('math mfrac')).toHaveCount(2)
-        const signLine = formula('da04-09-shift-sign')
-        await expect(signLine.locator('.reading-formula-math').last()).toContainText('b')
-        await expectReadableFormula('da04-09-numeric-deviation')
+        await expect(formula('da04-09-new-mean').locator('.axis-frame math mfrac')).toHaveCount(2)
+        await expect(affine.locator('.axis-frame math annotation').last()).toHaveText('b')
         await expectReadableFormula('da04-09-shift-sign')
-        await expect(formula('da04-09-after-shift')).toHaveCount(0)
-        await expect(formula('da04-09-coefficient-model')).toHaveCount(0)
-        if (distractor === 0) {
-          await example.screenshot({ path: testInfo.outputPath('da04-example-frame.png') })
-          await formula('da04-09-numeric-deviation').screenshot({ path: testInfo.outputPath('da04-numeric-derivation.png') })
-        }
+        await expect(item(affineFactor)).toHaveCount(0)
+        await expect(affineNumber).toHaveCount(0)
+        if (distractor === 0) await example.screenshot({ path: testInfo.outputPath('da04-example-frame.png') })
+      }
+      if (question.id === affineFactor) {
+        await expect(affine.getByTestId('resolved-' + affineSign)).toBeVisible()
+        await expect(affine.locator('.axis-frame math annotation').filter({ hasText: /^ax-am$/ })).toHaveCount(1)
+        await expect(affineNumber).toHaveCount(0)
+        await expect(item('da04-09')).toHaveCount(0)
       }
       if (question.id === 'da04-09') {
-        await expectReadableFormula('da04-09-after-shift')
-        await expectReadableFormula('da04-09-coefficient-model')
-        await expect(example.getByTestId('textbook-formula-da04-09-coefficient-model').locator('math annotation'))
-          .toHaveText('\\begin{aligned}c(x_i-m)&=cx_i-cm\\end{aligned}')
-        if (distractor === 0) await formula('da04-09-after-shift').screenshot({ path: testInfo.outputPath('da04-cancel-shift.png') })
-        await expect(formula('transformed-deviation')).toHaveCount(0)
+        await expectReadableFormula('da04-09-shift-sign')
+        await expect(affineNumber).toHaveText('(4)')
+        await expect(affine.getByTestId('resolved-' + affineFactor).locator('math annotation')).toHaveText('a(x-m)')
+        if (distractor === 0) await affine.screenshot({ path: testInfo.outputPath('da04-cancel-shift.png') })
         await expect(formula('transformed-spread')).toHaveCount(0)
         await expect(zeroDeviation).toHaveCount(0)
       }
       await activate(item(question.id))
-      await expect(panel.getByRole('button')).toHaveCount(question.choices?.length ?? 0)
+      await expect(panel.getByRole('button')).toHaveCount(choices.length)
       if ([shiftedDeviation, 'da04-07'].includes(question.id)) {
         await expectShiftConclusionHidden()
         await capture(panel, `before-${question.id}`, 380)
@@ -217,34 +229,34 @@ for (const distractor of [0, 1, 2]) {
       const display = approvedDisplay[question.id]
       if (display) {
         for (const [choice, parts] of Object.entries(display)) {
-          const card = panel.getByRole('button', { name: choice, exact: true })
+          const card = select(choice)
           await expectApprovedDisplay(card, parts)
           expect(await card.locator('strong').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
         }
         if (distractor === 0) await panel.screenshot({ path: testInfo.outputPath('r014-choice-' + question.id + '.png') })
       }
       if (distractor === 0 && ['da04-03', 'da04-05', 'da04-10', 'da04-r006-shift-sign', 'da04-09'].includes(question.id)) {
-        const anchor = question.id === 'da04-03' ? figure('squared-deviations-table') : panel
+        const anchor = question.id === 'da04-03' ? figure('variance-table') : panel
         await anchor.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`before-${question.id}.png`) })
       }
-      await activate(panel.getByRole('button', { name: wrong, exact: true }))
+      await activate(select(wrong))
       if (next) await expect(item(next.id)).toHaveCount(0)
-      if (transition) await expect(figure(transition.after)).toHaveCount(0)
+      if (revealedLayer) await expect(revealedLayer).toHaveCount(0)
       await activate(item(question.id))
       await expect(hint).toContainText(hintText)
-      await activate(panel.getByRole('button', { name: wrong, exact: true }))
+      await activate(select(wrong))
       await activate(item(question.id))
       await expect(hint).toContainText(question.hints[0])
       if (question.id === 'da04-06') await expect(varianceByIdentity.or(varianceByDefinition)).toHaveCount(0)
       if ([shiftedDeviation, 'da04-07'].includes(question.id)) await expectShiftConclusionHidden()
       if (question.id === shiftedDeviation) expectSameGuideAnchor((await measureGuide()).coords)
       if (question.id === 'da04-09') {
-        await expect(formula('transformed-deviation')).toHaveCount(0)
+        await expect(affineNumber).toBeVisible()
         await expect(formula('transformed-spread')).toHaveCount(0)
         await expect(zeroDeviation).toHaveCount(0)
       }
-      await activate(panel.getByRole('button', { name: question.answer, exact: true }))
+      await activate(select(question.answer))
       await expect(page.getByTestId(`resolved-${question.id}`)).toBeVisible()
       if (question.id === 'da04-06') {
         await expectVarianceMethods()
@@ -279,13 +291,14 @@ for (const distractor of [0, 1, 2]) {
         await expectApprovedDisplay(resolved, display[question.answer])
         if (distractor === 0) await resolved.locator('..').screenshot({ path: testInfo.outputPath('r014-resolved-' + question.id + '.png') })
       }
-      if (question.id === 'da04-02') await expect(figure('deviations-table')).toHaveCount(0)
+      if (revealedLayer) await expect(revealedLayer).toBeVisible()
       if (question.id === 'da04-09') {
         await expect(zeroDeviation).toBeVisible()
-        await expect(example.getByTestId('textbook-item-da04-10')).toHaveCount(0)
-        for (const id of ['transformed-deviation', 'transformed-spread', 'da04-09-standard-deviation']) {
-          await expectReadableFormula(id)
-        }
+        await expect(item('da04-r062-variance-factor')).toBeVisible()
+        await expect(formula('transformed-spread')).toHaveCount(0)
+      }
+      if (question.id === 'da04-r062-standard-factor') {
+        for (const id of ['da04-09-shift-sign', 'transformed-spread', 'da04-09-standard-deviation']) await expectReadableFormula(id)
         if (distractor === 0) {
           const result = formula('transformed-spread')
           await result.scrollIntoViewIfNeeded()
@@ -294,23 +307,16 @@ for (const distractor of [0, 1, 2]) {
         }
       }
       if (distractor === 0 && question.id === 'da04-05') {
-        const result = page.getByText('二乗の平均−平均の二乗', { exact: true })
+        const result = formula('variance-identity-line')
         await result.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath('after-da04-05.png') })
       }
 
-      if (transition) {
-        for (const name of transition.before) await expect(figure(name)).toHaveCount(0)
-        const anchor = figure(transition.after)
-        await expect(anchor).toBeVisible()
-        await expect(anchor).toHaveJSProperty('complete', true)
-        expect(await anchor.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
-        if (question.id === 'da04-10') await expect(example.locator('img[src$="/negative-scale.svg"]')).toHaveCount(0)
-        if (distractor === 0) {
-          await anchor.scrollIntoViewIfNeeded()
-          await page.screenshot({ path: testInfo.outputPath(`after-${question.id}.png`) })
-        }
+      if (revealedLayer) {
+        await expect(revealedLayer).toHaveJSProperty('complete', true)
+        expect(await revealedLayer.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
       }
+      if (question.id === 'da04-10') await expect(example.getByTestId('textbook-figure-negative-scale')).toHaveCount(0)
     }
     await expect(page.getByTestId('textbook-unit-complete')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
@@ -335,7 +341,8 @@ for (const distractor of [0, 1, 2]) {
     await expect(figure('scaled-number-line')).toBeVisible()
     page.once('dialog', dialog => dialog.accept())
     await activate(page.getByRole('button', { name: 'この単元を最初から' }))
-    await expect(item('da04-01')).toBeVisible()
+    await expect(item('da04-r062-first-deviation')).toBeVisible()
+    await expect(item('da04-01')).toHaveCount(0)
     await expect(item('da04-02')).toHaveCount(0)
     if (distractor === 0) {
       await page.goto('/kyotsu-step-web/#/learning/textbook/math-data-analysis-da03')

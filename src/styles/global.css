@@ -1046,6 +1046,34 @@ button.math-theme-link {
   vertical-align: middle;
 }
 
+.reading-exponent-choice {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.reading-exponent-choice sup {
+  display: inline-flex;
+  min-width: 44px;
+  justify-content: center;
+  line-height: 1;
+}
+
+.reading-exponent-choice .axis-slot {
+  min-height: 44px;
+}
+
+.reading-exponent-choice .axis-slot-hit {
+  top: 0;
+}
+
+[data-textbook-chapter="math-ch05-data-analysis"] .reading-formula-line {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: .3rem;
+  padding-block: .42rem;
+}
+
 .reading-da01-axis .reading-da01-fraction > span + span {
   border-top: 1px solid currentColor;
 }

@@ -1,9 +1,76 @@
 import { validateTextbookUnits } from '../../../../domain/textbookSchema'
+import { choice as c, decision as d, figure, formula as f, fractionHole, frame, heading as h, math as m, orderLessonItems, paragraph as p } from './redesignFlow'
+
+
+const newDecisions = [
+  d('da09-redesign-square', '分散で引く量', '\\bar x^2', ['\\bar x', '\\overline{x^2}'], '平均した値にどの操作をするかを考えます。', 'formula'),
+  d('da09-redesign-clear', '分母3と9を払う数', '9', ['3', '6'], '3と9で割り切れる数を選びます。', 'number'),
+  d('da09-redesign-factor', '2aでくくった括弧の中', 'a-6', ['a+6', 'a-12'], '2aを掛けて、直前の二項に戻るか確かめます。', 'formula'),
+  d('da09-redesign-variance-multiplier', '横の偏差の二乗の倍率', '4', ['2', '1'], '括弧の中の2も二乗します。', 'number'),
+  d('da09-redesign-product-multiplier', '二つの偏差の積の倍率', '2', ['4', '1'], '2が掛かるのは横の偏差だけです。', 'number'),
+]
+const readingFlow = [
+  p('guide-intro', '分散から得点を逆に求め、横の値を変えたときの相関を調べます。最後に表計算で同じ観測の組を保ちます。'),
+  ...frame('da09-example-variance',
+    h('recover-score', '分散から得点を求める', '応用例'),
+    p('given', '3人の得点は2、4、', m('a'), 'で、', m('a>4'), 'です。分散は', m('\\frac83'), 'です。得点', m('a'), 'を含む分散の式を作り、方程式を解きます。'),
+    p('sums', '横線は三つの値の平均を表します。まず得点の平均と、得点を一つずつ二乗した値の平均を求めます。'),
+    f('averages', m('\\bar x=\\frac{2+4+a}{3}=\\frac{6+a}{3}')),
+    f('square-average', m('\\begin{aligned}\\overline{x^2}&=\\frac{2^2+4^2+a^2}{3}\\\\&=\\frac{20+a^2}{3}\\end{aligned}')),
+    p('variance-identity', '分散は、二乗した値の平均から、得点の平均を二乗した値を引いて求めます。'),
+    {
+      ...f('variance-rule', m('\\overline{x^2}-'), c('da09-redesign-square'), m('\\frac83')),
+      equationNumber: 1, axisRows: [{ left: [0, 1], relation: '=', right: [2] }],
+    },
+    p('variance-equation', '二つの平均を式(1)に入れると、', c('da09-01'), 'です。'),
+    p('clear-denominators', '平均の二乗では分母も二乗します。分母3と9を払うには、両辺に', c('da09-redesign-clear'), 'を掛けます。'),
+    f('cleared-distribution', m('\\begin{aligned}9\\cdot\\frac{20+a^2}{3}&-9\\cdot\\frac{(6+a)^2}{9}\\\\&=9\\cdot\\frac83\\end{aligned}')),
+    f('cleared', m('3(20+a^2)-(6+a)^2=24')),
+    p('expand', '後ろの括弧の二乗は', m('36+12a+a^2'), 'です。その括弧全体を引くので、各項に負号を掛けます。'),
+    f('score-sign', m('60+3a^2-36'), c('da09-r021-linear-term'), m('-a^2=24')),
+    f('collect', m('\\begin{aligned}2a^2-12a+24&=24\\\\2a^2-12a&=0\\end{aligned}')),
+    p('factor-intro', '両辺から24を引いた式の左辺を', m('2a'), 'でくくります。'),
+    f('factor', m('2a('), c('da09-redesign-factor'), m(')=0')),
+    p('roots', '積が0なので、', m('2a=0'), 'または', m('a-6=0'), 'です。候補は0と6です。元の条件', m('a>4'), 'を満たす得点は', c('da09-02'), 'です。'),
+    p('check', '6を入れたとき、元の分散', m('\\frac83'), 'になるか確かめます。'),
+    f('check-mean', m('\\bar x=\\frac{2+4+6}{3}=4')),
+    p('check-deviations', '各得点から平均の4を引くと、偏差は−2、0、2です。'),
+    f('check-variance', m('s^2=\\frac{(-2)^2+0^2+2^2}{3}=\\frac83')),
+    figure('variance-check'),
+    p('result', '分散は元の条件と一致します。3人目の得点は6です。'),
+  ),
+  h('transform', '横の値を変えたときの相関係数'),
+  p('data', '三組の記録は (1, 1)、(2, 3)、(3, 2) です。横だけを', m("x'=2x+5"), 'に変えると、相関係数がどう変わるかを調べます。'),
+  p('correlation-symbols', m('s_{xy}'), 'は共分散、', m('s_x'), 'と', m('s_y'), 'は横と縦の標準偏差です。二つの標準偏差が正のとき、相関係数', m('r'), 'は次の式で求めます。'),
+  f('original-correlation', m('r=\\frac{s_{xy}}{s_xs_y}')),
+  p('transformed-data', '横の値は1、2、3から7、9、11に変わります。'),
+  f('means', m("\\bar x=2,\\quad\\overline{x'}=\\frac{7+9+11}{3}=9")),
+  p('deviation-intro', '元の横の偏差を', m('d_x=x-\\bar x'), 'とします。変換後の値からは、新しい横の平均を引きます。'),
+  f('deviation', m("d_x'="), c('da09-r042-transformed-x-deviation')),
+  f('deviation-factor', m("d_x'=2x-4=2(x-2)=2d_x")),
+  p('same-y', '縦はそのままなので、同じ組の縦の偏差は', m('d_y'), 'です。'),
+  p('variance-scale-purpose', '分散を比べるため、横の偏差を二乗します。'),
+  f('variance-scale', m('(2d_x)^2='), c('da09-redesign-variance-multiplier'), m('d_x^2')),
+  p('product-scale-purpose', '共分散を比べるため、同じ組の横と縦の偏差を掛けます。'),
+  f('product-scale', m('(2d_x)d_y='), c('da09-redesign-product-multiplier'), m('d_xd_y')),
+  p('scales', '三組で平均すると、横の分散は4倍、共分散は2倍です。横の標準偏差は', m('\\sqrt{4s_x^2}=2s_x'), 'です。縦は変わりません。'),
+  p('denominator-purpose', '変換後も横と縦の標準偏差は正です。新しい相関係数', m("r'"), 'の分母には、変換後の二つの標準偏差の積が入ります。'),
+  fractionHole('denominator', "r'", '2s_{xy}', 'da09-r042-correlation-scale-denominator'),
+  p('compare', '分子と分母の共通因子2を消し、元の相関係数の式と比べます。三つの結果をまとめると、', c('da09-03'), 'です。'),
+  f('compare-result', m("r'=\\frac{2s_{xy}}{(2s_x)s_y}=\\frac{s_{xy}}{s_xs_y}=r")),
+  figure('linear-transform'),
+  h('spreadsheet', '組を保って並べ替える'),
+  figure('rows-before'),
+  p('sort', '一行が一つの観測です。横の値が小さい順にしながら組を保つには、', c('da09-04'), '方法を使います。'),
+  figure('rows-sorted'),
+  p('spreadsheet-functions', 'B2:B4の横の値3件で、中心と散らばりを求めます。平均は AVERAGE(B2:B4)、分散は VAR.P(B2:B4)、標準偏差は STDEV.P(B2:B4) です。'),
+  p('spreadsheet-correlation', '相関係数では、B列の横の値とC列の縦の値を同じ行どうしで組にします。CORREL(B2:B4,C2:C4) を使います。'),
+]
 
 const rawDa09Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da09',
-  revision: 3,
+  revision: 4,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -20,11 +87,7 @@ const rawDa09Unit = {
     label: '啓林館版 深進数学Ⅰ 第5章 第1節の活用・表計算',
     rightsNote: '準拠ガイド p.185–188 を参照。事例、本文、設問、図表は新規制作。',
   },
-  objectives: [
-    '分散の式から求めた候補を、もとの条件と分散で確かめる',
-    '一方の変量を換えたときの分散、共分散、相関係数を区別する',
-    '表の二つの値を一組として扱い、並べ替えても対応を保つ',
-  ],
+  objectives: ["分散から元の値を求める。変換後の相関を調べ、表計算で観測の組を保つ。"],
   sections: [{
     id: 'lesson',
     number: '01',
@@ -56,348 +119,9 @@ const rawDa09Unit = {
         overlays: [],
       },
     ],
-    readingFlow: [
-      { id: 'recover-score', type: 'heading', exampleFrameId: 'da09-example-variance', text: "応用例　分散から未知の得点を求める" },
-      {
-        id: 'score-start', type: 'paragraph', exampleFrameId: 'da09-example-variance', parts: [
-          { type: 'text', text: "3人の得点は2、4、" },
-          { type: 'math', latex: 'a' },
-          { type: 'text', text: "です。3人目の得点を" },
-          { type: 'math', latex: 'a' },
-          { type: 'text', text: "、平均を" },
-          { type: 'math', latex: '\\bar{x}' },
-          { type: 'text', text: "、分散を" },
-          { type: 'math', latex: 's^2' },
-          { type: 'text', text: "とします。条件は" },
-          { type: 'math', latex: '\\mathord{a>4}' },
-          { type: 'text', text: "で、" },
-          { type: 'math', latex: '\\mathord{s^2=\\frac83}' },
-          { type: 'text', text: "です。" },
-        ],
-      },
-      {
-        id: 'da09-score-sums', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'math', latex: '\\begin{aligned}2+4+a&=6+a\\\\2^2+4^2+a^2&=20+a^2\\end{aligned}' },
-        ],
-      },
-      {
-        id: 'da09-score-averages', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "上は得点の和、下は二乗した得点の和です。平均を求めるときは、3人分の和を3で割ります。" },
-        ],
-      },
-      {
-        id: 'ask-da09-01', type: 'paragraph', exampleFrameId: 'da09-example-variance', parts: [
-          { type: 'text', text: "得点が2、4、aで、分散が" },
-          { type: 'math', latex: "\\frac{8}{3}" },
-          { type: 'text', text: "になる式はどれですか？" },
-          { type: 'choice', itemId: 'da09-01' },
-        ],
-      },
-      {
-        id: 'explain-da09-01', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "得点を二乗した値の平均から、得点の平均の二乗を引きます。平均の二乗の分母は9になります。" },
-        ],
-      },
-      {
-        id: 'equation-steps', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'math', latex: '\\begin{aligned}&\\frac{20+a^2}{3}\\\\&\\quad{}-\\frac{(6+a)^2}{9}=\\frac83\\end{aligned}' },
-        ],
-      },
-      {
-        id: 'da09-01-clear-denominators', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "両辺を9倍して、分母を払います。" },
-        ],
-      },
-      {
-        id: 'da09-01-cleared', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'math', latex: '\\begin{aligned}&3(20+a^2)\\\\&\\quad{}-(6+a)^2=24\\end{aligned}' },
-        ],
-      },
-      {
-        id: 'da09-01-expand', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "後ろのかっこの二乗を展開します。かっこ全体を引くので、その前の負号を残します。" },
-        ],
-      },
-      {
-        id: 'da09-01-square', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'math', latex: '\\begin{aligned}(6+a)^2&=(6+a)(6+a)\\\\&=36+12a+a^2\\end{aligned}' },
-        ],
-      },
-      {
-        id: 'da09-01-expanded', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'math', latex: '\\begin{aligned}&3(20+a^2)\\\\&{}-(36+12a+a^2)=24\\end{aligned}' },
-        ],
-      },
-      {
-        id: 'ask-da09-r021-linear-term', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "後ろのかっこ全体を引くと、かっこの中の" },
-          { type: 'math', latex: '12a' },
-          { type: 'text', text: "は何になりますか？" },
-          { type: 'choice', itemId: 'da09-r021-linear-term' },
-        ],
-      },
-      {
-        id: 'explain-da09-r021-linear-term', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "後ろのかっこの各項に負号をかけて、かっこを外します。" },
-        ],
-      },
-      {
-        id: 'da09-01-distributed', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'math', latex: '\\begin{aligned}&60+3a^2\\\\&\\quad{}-36-12a-a^2=24\\end{aligned}' },
-        ],
-      },
-      {
-        id: 'da09-01-collect', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "同類項をまとめます。両辺から24を引き、左辺を" },
-          { type: 'math', latex: '2a' },
-          { type: 'text', text: "でくくります。" },
-        ],
-      },
-      {
-        id: 'da09-01-factored', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}2a^2-12a+24&=24\\\\2a^2-12a&=0\\\\2a(a-6)&=0\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da09-01-roots', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-01-calculation', parts: [
-          { type: 'text', text: "積が0になるには、少なくとも一方の因数が0です。" },
-          { type: 'math', latex: '\\mathord{2a=0}' },
-          { type: 'text', text: "または" },
-          { type: 'math', latex: '\\mathord{a-6=0}' },
-          { type: 'text', text: "なので、" },
-          { type: 'math', latex: '\\mathord{a=0,6}' },
-          { type: 'text', text: "が候補です。" },
-        ],
-      },
-      {
-        id: 'ask-da09-02', type: 'paragraph', exampleFrameId: 'da09-example-variance', parts: [
-          { type: 'text', text: "候補は0と6です。もとの条件 " },
-          { type: 'math', latex: '\\mathord{a>4}' },
-          { type: 'text', text: " を満たす得点はどれですか？" },
-          { type: 'choice', itemId: 'da09-02' },
-        ],
-      },
-      {
-        id: 'explain-da09-02', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
-          { type: 'text', text: "0は4以下、6は4より大きいので、" },
-          { type: 'math', latex: '\\mathord{a=6}' },
-          { type: 'text', text: "です。元の分散と一致するか確かめるため、三人の得点2、4、6の平均を求めます。" },
-        ],
-      },
-      {
-        id: 'da09-02-mean', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\bar{x}&=\\frac{2+4+6}{3}\\\\&=\\frac{12}{3}\\\\&=4\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da09-02-variance-intro', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
-          { type: 'text', text: "平均4を各得点から引くと偏差は−2、0、2。二乗して足し、3で割ります。" },
-        ],
-      },
-      {
-        id: 'da09-02-variance', type: 'formula', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}s^2&=\\frac{(-2)^2+0^2+2^2}{3}\\\\&=\\frac{4+0+4}{3}\\\\&=\\frac83\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da09-02-result', type: 'paragraph', exampleFrameId: 'da09-example-variance', derivationId: 'da09-02-calculation', parts: [
-          { type: 'text', text: "元の分散" },
-          { type: 'math', latex: "\\frac{8}{3}" },
-          { type: 'text', text: "と一致するので、求める得点は6です。" },
-        ],
-      },
-      { id: 'variance-check', type: 'figure', exampleFrameId: 'da09-example-variance', figureId: 'variance-check' },
-      { id: 'transform', type: 'heading', text: "片方の変量を換える" },
-      {
-        id: 'transform-start', type: 'paragraph', derivationId: 'da09-03-preparation', parts: [
-          { type: 'text', text: "元の組は " },
-          { type: 'math', latex: "(1,1),(2,3),(3,2)" },
-          { type: 'text', text: " です。横の値だけを " },
-          { type: 'math', latex: "\\mathord{x'=2x+5}" },
-          { type: 'text', text: " に換えると、横の記録は7、9、11になります。" },
-        ],
-      },
-      {
-        id: 'da09-03-original-mean', type: 'formula', derivationId: 'da09-03-preparation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-        ], parts: [
-          { type: 'math', latex: "\\bar x" },
-          { type: 'math', latex: "\\frac{1+2+3}{3}" },
-          { type: 'math', latex: "2" },
-        ],
-      },
-      {
-        id: 'da09-03-mean', type: 'formula', derivationId: 'da09-03-preparation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-        ], parts: [
-          { type: 'math', latex: "\\overline{x'}" },
-          { type: 'math', latex: "\\frac{7+9+11}{3}" },
-          { type: 'math', latex: "9" },
-        ],
-      },
-      {
-        id: 'da09-03-deviation-intro', type: 'paragraph', derivationId: 'da09-03-preparation', parts: [
-          { type: 'text', text: "横の偏差は、横の記録から同じ列の平均を引いた差です。変更後の横の偏差を表す式はどれですか？" },
-        ],
-      },
-      {
-        id: 'da09-03-deviation', type: 'formula', derivationId: 'da09-03-preparation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-          { left: [], relation: '=', right: [3], continuation: true },
-          { left: [], relation: '=', right: [4], continuation: true },
-        ], parts: [
-          { type: 'math', latex: "d_x'" },
-          { type: 'choice', itemId: 'da09-r042-transformed-x-deviation' },
-          { type: 'math', latex: "2x-4" },
-          { type: 'math', latex: "2(x-2)" },
-          { type: 'math', latex: "2d_x" },
-        ],
-      },
-      {
-        id: 'da09-03-deviation-pair', type: 'paragraph', derivationId: 'da09-03-denominator-preparation', parts: [
-          { type: 'text', text: "括弧の " },
-          { type: 'math', latex: "x-2" },
-          { type: 'text', text: " は元の横の偏差 " },
-          { type: 'math', latex: "d_x" },
-          { type: 'text', text: " です。縦の値と縦の平均はそのままなので、縦の偏差 " },
-          { type: 'math', latex: "d_y" },
-          { type: 'text', text: " はそのままです。横と縦の元の標準偏差を " },
-          { type: 'math', latex: "s_x,s_y" },
-          { type: 'text', text: " とします。横の新しい標準偏差は、" },
-          { type: 'math', latex: "2d_x" },
-          { type: 'text', text: " を組ごとに二乗し、平均して平方根を取ったものです。" },
-        ],
-      },
-      {
-        id: 'da09-03-standard-deviation-setup', type: 'formula', derivationId: 'da09-03-denominator-preparation', parts: [
-          { type: 'math', latex: "s_x'=\\sqrt{\\overline{(2d_x)^2}}" },
-        ],
-      },
-      {
-        id: 'da09-03-denominator-prompt', type: 'paragraph', derivationId: 'da09-03-denominator-preparation', parts: [
-          { type: 'text', text: "この式の上線は、三つの組について平均することを表します。新しい標準偏差の積 " },
-          { type: 'math', latex: "s_x's_y'" },
-          { type: 'text', text: " を、元の " },
-          { type: 'math', latex: "s_x,s_y" },
-          { type: 'text', text: " で表すとどれですか？" },
-        ],
-      },
-      {
-        id: 'da09-03-denominator-choice', type: 'formula', derivationId: 'da09-03-denominator-preparation',
-        axisRows: [{ left: [0], relation: '=', right: [1] }], parts: [
-          { type: 'math', latex: "s_x's_y'" },
-          { type: 'choice', itemId: 'da09-r042-correlation-scale-denominator' },
-        ],
-      },
-      {
-        id: 'da09-03-statistics-reminder', type: 'paragraph', derivationId: 'da09-03-denominator-preparation', parts: [
-          { type: 'text', text: "分散は偏差の二乗の平均、共分散は同じ組の偏差の積の平均です。相関係数では、共分散を二つの標準偏差の積で割ります。" },
-        ],
-      },
-      {
-        id: 'ask-da09-03', type: 'paragraph', parts: [
-          { type: 'text', text: "横の値の分散、共分散、相関係数はどう変わりますか？" },
-          { type: 'choice', itemId: 'da09-03' },
-        ],
-      },
-      {
-        id: 'da09-03-deviation-square', type: 'formula', derivationId: 'da09-03-calculation', parts: [
-          { type: 'math', latex: "(2d_x)^2=4d_x^2" },
-        ],
-      },
-      {
-        id: 'da09-03-deviation-product', type: 'formula', derivationId: 'da09-03-calculation', parts: [
-          { type: 'math', latex: "(2d_x)d_y=2d_xd_y" },
-        ],
-      },
-      {
-        id: 'da09-03-dispersion', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'text', text: "各組で共通の倍率は、平均の外に出せます。元の共分散を " },
-          { type: 'math', latex: "s_{xy}" },
-          { type: 'text', text: " とします。" },
-        ],
-      },
-      {
-        id: 'da09-03-scaled-statistics', type: 'formula', derivationId: 'da09-03-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [2], relation: '=', right: [3] },
-          { left: [4], relation: '=', right: [5] },
-          { left: [], relation: '=', right: [6], continuation: true },
-          { left: [7], relation: '=', right: [8] },
-        ], parts: [
-          { type: 'math', latex: "(s_x')^2" },
-          { type: 'math', latex: "4s_x^2" },
-          { type: 'math', latex: "s_{xy}'" },
-          { type: 'math', latex: "2s_{xy}" },
-          { type: 'math', latex: "s_x'" },
-          { type: 'math', latex: "\\sqrt{4s_x^2}" },
-          { type: 'math', latex: "2s_x" },
-          { type: 'math', latex: "s_y'" },
-          { type: 'math', latex: "s_y" },
-        ],
-      },
-      {
-        id: 'da09-03-correlation-intro', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'text', text: "このデータでは両方の標準偏差が正なので、相関係数の分母が0になりません。元の相関係数を " },
-          { type: 'math', latex: "r" },
-          { type: 'text', text: "、変換後の相関係数を " },
-          { type: 'math', latex: "r^\\prime" },
-          { type: 'text', text: " とします。" },
-        ],
-      },
-      {
-        id: 'da09-03-correlation', type: 'formula', derivationId: 'da09-03-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-          { left: [], relation: '=', right: [3], continuation: true },
-        ], parts: [
-          { type: 'math', latex: "r'" },
-          { type: 'math', latex: "\\frac{2s_{xy}}{(2s_x)s_y}" },
-          { type: 'math', latex: "\\frac{s_{xy}}{s_xs_y}" },
-          { type: 'math', latex: "r" },
-        ],
-      },
-      {
-        id: 'da09-03-result', type: 'paragraph', derivationId: 'da09-03-calculation', parts: [
-          { type: 'text', text: "分子と分母に共通の2が消え、相関係数は同じです。" },
-        ],
-      },
-      { id: 'linear-transform', type: 'figure', figureId: 'linear-transform' },
-      { id: 'spreadsheet', type: 'heading', text: "同じ行を一組として扱う" },
-      {
-        id: 'spreadsheet-start', type: 'paragraph', parts: [
-          { type: 'text', text: "表で一行が一つの観測を表します。元の行A・B・Cには、それぞれxとyが記録されています。" },
-        ],
-      },
-      { id: 'rows-before', type: 'figure', figureId: 'rows-before' },
-      {
-        id: 'ask-da09-04', type: 'paragraph', parts: [
-          { type: 'text', text: "表でxを大きさ順に並べ替えながら、もとの組を保つにはどうしますか？" },
-          { type: 'choice', itemId: 'da09-04' },
-        ],
-      },
-      {
-        id: 'explain-da09-04', type: 'paragraph', parts: [
-          { type: 'text', text: "行をまとめて並べ替えると、同じxとyの組が保たれます。その組に対して相関係数を使います。" },
-        ],
-      },
-      { id: 'rows-sorted', type: 'figure', figureId: 'rows-sorted' },
-      { id: 'spreadsheet-reference', type: 'heading', text: "表計算の参考" },
-      {
-        id: 'spreadsheet-columns', type: 'paragraph', parts: [
-          { type: 'text', text: "xがB2:B4、yがC2:C4に入っているとします。xの平均は AVERAGE(B2:B4)、分散は VAR.P(B2:B4)、標準偏差は STDEV.P(B2:B4) で求めます。" },
-        ],
-      },
-      {
-        id: 'spreadsheet-correlation', type: 'paragraph', parts: [
-          { type: 'text', text: "相関係数は CORREL(B2:B4,C2:C4) で求めます。xとyの範囲は、同じ観測が同じ行になるように指定します。" },
-        ],
-      },
-    ],
-    items: [
+    readingFlow,
+    items: orderLessonItems(readingFlow, [
+      ...newDecisions,
       {
         id: 'da09-01', label: "分散を表す式を選ぶ",
         prompt: "得点が2、4、aで、分散が8/3になる式はどれですか？", answer: "(2²＋4²＋a²)/3−((2＋4＋a)/3)²＝8/3", answerType: 'text',
@@ -496,7 +220,7 @@ const rawDa09Unit = {
         },
         hints: ["一つの観測のxとyを同じ行のまま動かします。"],
       },
-    ],
+    ]),
   }],
 }
 

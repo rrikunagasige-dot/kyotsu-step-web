@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa02Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da02',
-  revision: 7,
+  revision: 8,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -36,6 +36,13 @@ const rawDa02Unit = {
         src: '/assets/math/textbook/data-analysis/da02/median-before.svg',
         alt: "1、2、2、3、17を小さい順に、1番から5番まで置いた列。",
         overlays: [],
+        answerLayers: {
+          width: 408, height: 116,
+          images: [
+            { id: 'da02-median-highlight', src: '/assets/math/textbook/data-analysis/da02/median-highlight-layer.svg',
+            alt: '3番目の2を強調しています。', afterItemIds: ['da02-02'] },
+          ],
+        },
       },
       {
         id: 'median-after',
@@ -45,9 +52,17 @@ const rawDa02Unit = {
       },
       {
         id: 'extreme-comparison',
-        src: '/assets/math/textbook/data-analysis/da02/extreme-comparison.svg',
-        alt: "最後の値を17から37に変える前後を比較。平均値は5から9に増え、中央値は2のまま。",
-        overlays: [],
+        src: '/assets/math/textbook/data-analysis/da02/extreme-paired-records.svg',
+        alt: '変更前は1、2、2、3、17、変更後は1、2、2、3、37。最後の記録だけが変わりました。', overlays: [],
+        answerLayers: { width: 408, height: 123, images: [{
+          id: 'extreme-paired-median', src: '/assets/math/textbook/data-analysis/da02/extreme-paired-median-layer.svg',
+          alt: '両方の列の3番目の2を強調しています。',
+          afterItemIds: ['da02-r041-sum-change', 'da02-r062-mean-increase', 'da02-r045-middle-values'],
+        }, {
+          id: 'extreme-paired-result', src: '/assets/math/textbook/data-analysis/da02/extreme-paired-result-layer.svg',
+          alt: '平均値は5から9になり、中央値は2のままです。',
+          afterItemIds: ['da02-r041-sum-change', 'da02-r062-mean-increase', 'da02-r045-middle-values', 'da02-05'],
+        }] },
       },
       {
         id: 'class-values-empty',
@@ -59,10 +74,11 @@ const rawDa02Unit = {
           height: 232,
           images: [{
             id: 'class-values-reveal',
-            src: '/assets/math/textbook/data-analysis/da02/class-values-filled.svg',
-            alt: '階級値は上から12.5分、17.5分、22.5分、27.5分。',
+            src: '/assets/math/textbook/data-analysis/da02/class-values-midpoint-layer.svg',
+            alt: '20分以上25分未満の階級値は22.5分です。',
             afterItemIds: ['da02-06'],
-          }],
+          }, { id: 'class-values-other-reveal', src: '/assets/math/textbook/data-analysis/da02/class-values-other-reveal.svg',
+            alt: 'ほかの階級値は12.5分、17.5分、27.5分です。', afterItemIds: ['da02-06'] }],
         },
       },
       {
@@ -72,6 +88,25 @@ const rawDa02Unit = {
         overlays: [],
       },
       {
+        id: 'class-mean-subtotals',
+        src: '/assets/math/textbook/data-analysis/da02/class-mean-subtotals.svg',
+        alt: '通学時間の表。階級の順に人数2、3、5、2人、階級値12.5、17.5、22.5、27.5分です。合計12人です。',
+        overlays: [],
+        answerLayers: {
+          width: 408, height: 232,
+          images: [
+            { id: 'first-subtotal-layer', src: '/assets/math/textbook/data-analysis/da02/class-mean-first-subtotal-layer.svg',
+            alt: '最初の階級の小計は12.5掛ける2で25分です。', afterItemIds: ['da02-r062-first-subtotal'] },
+            { id: 'other-subtotals-layer', src: '/assets/math/textbook/data-analysis/da02/class-mean-other-subtotals-layer.svg',
+            alt: '残りの小計は、17.5掛ける3で52.5分、22.5掛ける5で112.5分、27.5掛ける2で55分です。',
+            afterItemIds: ['da02-r062-first-subtotal', 'da02-r062-first-meaning', 'da02-r037-subtotal-meaning'] },
+            { id: 'largest-class-layer', src: '/assets/math/textbook/data-analysis/da02/class-mean-largest-layer.svg',
+            alt: '度数が最大の階級を強調しています。',
+            afterItemIds: ['da02-r062-first-subtotal', 'da02-r062-first-meaning', 'da02-r037-subtotal-meaning', 'da02-07', 'da02-08'] },
+          ],
+        },
+      },
+      {
         id: 'mean-comparison',
         src: '/assets/math/textbook/data-analysis/da02/mean-comparison.svg',
         alt: "元の記録の平均は236分を12人で割った約19.67分。階級値を使った見積りは245分を12人で割った約20.42分。",
@@ -79,6 +114,12 @@ const rawDa02Unit = {
       },
     ],
     readingFlow: [
+      {
+        id: "da02-opening", type: "paragraph",
+        parts: [
+          { type: "text", text: "一組のデータにはいくつもの特徴があります。まず、同じ合計を一人ずつ等しく分けたときの値から考えます。" },
+        ],
+      },
       { id: 'mean-and-median', type: 'heading', exampleLabel: '導入例', text: '五人の記録を等しく分ける', exampleFrameId: 'da02-example-five-records' },
       {
         id: 'intro', type: 'paragraph', exampleFrameId: 'da02-example-five-records', parts: [
@@ -89,80 +130,53 @@ const rawDa02Unit = {
       },
       { id: 'da02-r041-mean-solution', type: 'marker', kind: 'solution', text: '解法', exampleFrameId: 'da02-example-five-records' },
       {
-        id: 'da02-mean-sum-intro', type: 'paragraph', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
-          { type: 'text', text: '五人それぞれの記録を使います。五人分の合計を' },
-          { type: 'math', latex: 'S' },
-          { type: 'text', text: 'とすると、合計を表す式はどれですか？' },
+        id: "da02-mean-sum-intro", type: "paragraph", exampleFrameId: "da02-example-five-records", derivationId: "da02-mean-calculation",
+        parts: [
+          { type: "text", text: "合計を " },
+          { type: "math", latex: "S" },
+          { type: "text", text: " とします。2と記録した人は二人います。" },
         ],
       },
       {
-        id: 'ask-da02-five-records', type: 'formula', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-        ], parts: [
-          { type: 'math', latex: 'S' },
-          { type: 'choice', itemId: 'da02-r020-five-records' },
-          { type: 'math', latex: '25' },
+        id: "ask-da02-five-records", type: "formula", exampleFrameId: "da02-example-five-records", derivationId: "da02-mean-calculation", axisRows: [{"left":[0],"relation":"=","right":[1]},{"left":[],"relation":"=","right":[2],"continuation":true}],
+        parts: [
+          { type: "math", latex: "S" },
+          { type: "choice", itemId: "da02-r020-five-records" },
+          { type: "math", latex: "25" },
         ],
       },
       {
-        id: 'explain-da02-five-records', type: 'paragraph', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
-          { type: 'text', text: "値が同じでも、記録した人が違えばそれぞれ一人分です。" },
+        id: "mean-share", type: "paragraph", exampleFrameId: "da02-example-five-records", derivationId: "da02-mean-calculation",
+        parts: [
+          { type: "text", text: "等しく分けた一人分を " },
+          { type: "math", latex: "\\bar x" },
+          { type: "text", text: " とします。五人分の合計は元の合計 " },
+          { type: "math", latex: "S" },
+          { type: "text", text: " と同じです。" },
         ],
       },
       {
-        id: 'mean-share', type: 'paragraph', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
-          { type: 'text', text: '分け直した後は、どの人も同じ量を受け取ります。一人分を' },
-          { type: 'math', latex: '\\bar{x}' },
-          { type: 'text', text: 'とします。五人分を合わせると、分け直す前の合計' },
-          { type: 'math', latex: 'S' },
-          { type: 'text', text: 'に戻ります。五人分を表す式はどれですか？' },
+        id: "da02-mean-share-total", type: "formula", exampleFrameId: "da02-example-five-records", derivationId: "da02-mean-calculation", equationNumber: 1, axisRows: [{"left":[0],"relation":"=","right":[1]}],
+        parts: [
+          { type: "math", latex: "S" },
+          { type: "choice", itemId: "da02-r041-equal-share-total" },
         ],
       },
       {
-        id: 'da02-mean-share-total', type: 'formula', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation',
-        axisRows: [{ left: [0], relation: '=', right: [1] }], parts: [
-          { type: 'math', latex: 'S' },
-          { type: 'choice', itemId: 'da02-r041-equal-share-total' },
+        id: "ask-da02-r041-undo-five", type: "paragraph", exampleFrameId: "da02-example-five-records", derivationId: "da02-mean-calculation",
+        parts: [
+          { type: "text", text: "式(1)から一人分を求めるために" },
+          { type: "choice", itemId: "da02-r041-undo-five" },
+          { type: "text", text: "。" },
         ],
       },
       {
-        id: 'ask-da02-r041-undo-five', type: 'paragraph', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
-          { type: 'text', text: 'ここまでで一人分の5倍が合計' },
-          { type: 'math', latex: 'S' },
-          { type: 'text', text: 'に等しいと分かりました。等しさを保ったまま、' },
-          { type: 'math', latex: '\\bar x' },
-          { type: 'text', text: 'だけを取り出すにはどうしますか？' },
-          { type: 'choice', itemId: 'da02-r041-undo-five' },
-        ],
-      },
-      {
-        id: 'da02-mean-undo-result', type: 'formula', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-        ], parts: [
-          { type: 'math', latex: '\\frac{S}{5}' },
-          { type: 'math', latex: '\\frac{5\\bar x}{5}' },
-          { type: 'math', latex: '\\bar x' },
-        ],
-      },
-      {
-        id: 'da02-mean-substitute', type: 'paragraph', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', parts: [
-          { type: 'text', text: '右辺の5が約分され、一人分だけが残ります。合計' },
-          { type: 'math', latex: 'S' },
-          { type: 'text', text: 'に、先に求めた25を入れます。では、一人分はいくつですか？' },
-        ],
-      },
-      {
-        id: 'ask-da02-01', type: 'formula', exampleFrameId: 'da02-example-five-records', derivationId: 'da02-mean-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-          { left: [], relation: '=', right: [3], continuation: true },
-        ], parts: [
-          { type: 'math', latex: '\\bar x' },
-          { type: 'math', latex: '\\frac{S}{5}' },
-          { type: 'math', latex: '\\frac{25}{5}' },
-          { type: 'choice', itemId: 'da02-01' },
+        id: "ask-da02-01", type: "formula", exampleFrameId: "da02-example-five-records", derivationId: "da02-mean-calculation", axisRows: [{"left":[0],"relation":"=","right":[1]},{"left":[],"relation":"=","right":[2],"continuation":true},{"left":[],"relation":"=","right":[3],"continuation":true}],
+        parts: [
+          { type: "math", latex: "\\bar x" },
+          { type: "math", latex: "\\frac S5" },
+          { type: "math", latex: "\\frac{25}5" },
+          { type: "choice", itemId: "da02-01" },
         ],
       },
       {
@@ -174,11 +188,12 @@ const rawDa02Unit = {
           { type: 'text', text: "といいます。" },
         ],
       },
-      { id: 'median-position', type: 'figure', figureId: 'median-before', hideAfterItemId: 'da02-02' },
+      { id: 'median-position', type: 'figure', figureId: 'median-before' },
       {
         id: 'ask-da02-02', type: 'paragraph', parts: [
-          { type: 'text', text: "小さい順の五つの記録で、前にも後ろにも二つずつある記録はどれですか？" },
+          { type: 'text', text: "小さい順の五つの記録で、前にも後ろにも二つずつあるのは" },
           { type: 'choice', itemId: 'da02-02' },
+          { type: 'text', text: "です。" },
         ],
       },
       {
@@ -188,26 +203,32 @@ const rawDa02Unit = {
           { type: 'text', text: "といいます。" },
         ],
       },
-      { id: 'median-highlight', type: 'figure', figureId: 'median-after' },
       {
-        id: 'even-median-positions', type: 'paragraph', parts: [
-          { type: 'text', text: '四つの記録を小さい順に並べます。左右の端を一つずつ除くと、二番目と三番目が残ります。' },
+        id: "even-median-positions", type: "paragraph",
+        parts: [
+          { type: "text", text: "小さい順に1、2、3、17の四つが並びます。両端を一つずつ除くと、中央には" },
+          { type: "choice", itemId: "da02-r062-even-middle-pair" },
+          { type: "text", text: "が残ります。" },
         ],
       },
       {
-        id: 'da02-even-median-center', type: 'formula', parts: [
-          { type: 'math', latex: '1,\\,\\underbrace{2,\\,3}_{\\text{中央の二つ}},\\,17' },
+        id: "da02-even-median-center", type: "formula",
+        parts: [
+          { type: "math", latex: "1,\\,\\underbrace{2,\\,3}_{\\text{中央の二つ}},\\,17" },
         ],
       },
       {
-        id: 'ask-da02-03', type: 'paragraph', parts: [
-          { type: 'text', text: '中央に残った二つの値から、中央値をどう求めますか？' },
-          { type: 'choice', itemId: 'da02-03' },
+        id: "da02-even-median-distance", type: "paragraph", derivationId: "da02-even-median-calculation",
+        parts: [
+          { type: "text", text: "中央の二つの値から等しい距離にある値を、中央値にします。" },
         ],
       },
       {
-        id: 'explain-da02-03', type: 'paragraph', derivationId: 'da02-even-median-calculation', parts: [
-          { type: 'text', text: '中央の2と3から同じ距離にある値を使います。' },
+        id: "ask-da02-03", type: "paragraph",
+        parts: [
+          { type: "text", text: "中央が二つのとき、中央値を求めるには" },
+          { type: "choice", itemId: "da02-03" },
+          { type: "text", text: "。" },
         ],
       },
       {
@@ -234,13 +255,15 @@ const rawDa02Unit = {
       },
       { id: 'mode-and-purpose', type: 'heading', text: "多く現れる値と、目的に応じた比較" },
       {
-        id: 'ask-da02-04', type: 'paragraph', parts: [
-          { type: 'text', text: "一番よく出る値を" },
-          { type: 'term', text: "最頻値" },
-          { type: 'text', text: "といいます。 " },
-          { type: 'math', latex: "4,4,4,8,12" },
-          { type: 'text', text: " の最頻値はいくつですか？" },
-          { type: 'choice', itemId: 'da02-04' },
+        id: "ask-da02-04", type: "paragraph",
+        parts: [
+          { type: "text", text: "一番よく出る値を" },
+          { type: "term", text: "最頻値" },
+          { type: "text", text: "といいます。この記録 " },
+          { type: "math", latex: "4,4,4,8,12" },
+          { type: "text", text: " の最頻値は" },
+          { type: "choice", itemId: "da02-04" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -254,6 +277,7 @@ const rawDa02Unit = {
           { type: 'text', text: '五人の記録は、小さい順に1、2、2、3、17です。最大の値だけを37に変え、平均値と中央値の変化を比べます。' },
         ],
       },
+      { id: 'extreme-comparison', type: 'figure', figureId: 'extreme-comparison', exampleFrameId: 'da02-example-change' },
       { id: 'da02-05-solution', type: 'marker', kind: 'solution', text: '解法', exampleFrameId: 'da02-example-change' },
       {
         id: 'da02-05-change-prompt', type: 'paragraph', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
@@ -289,112 +313,153 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'da02-05-old-mean-caption', type: 'paragraph', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
-          { type: 'text', text: '前後とも5人なので、各合計を5で割ります。' },
+        id: "da02-05-increase", type: "paragraph", exampleFrameId: "da02-example-change", derivationId: "da02-05-calculation",
+        parts: [
+          { type: "text", text: "変更前と同じ五人で分けるので、平均値の増加分は次の式で表せます。" },
         ],
       },
       {
-        id: 'da02-05-old-mean', type: 'formula', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
-          { type: 'math', latex: '\\bar x=\\frac{25}{5}=5' },
+        id: "da02-05-mean-increase", type: "formula", exampleFrameId: "da02-example-change", derivationId: "da02-05-calculation", axisRows: [{"left":[0],"relation":"=","right":[1]},{"left":[],"relation":"=","right":[2],"continuation":true},{"left":[],"relation":"=","right":[3],"continuation":true}],
+        parts: [
+          { type: "math", latex: "\\Delta\\bar x" },
+          { type: "choice", itemId: "da02-r062-mean-increase" },
+          { type: "math", latex: "\\frac{20}{5}" },
+          { type: "math", latex: "4" },
         ],
       },
       {
-        id: 'da02-05-new-mean-prompt', type: 'paragraph', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', parts: [
-          { type: 'text', text: '変更後の平均値を' },
-          { type: 'math', latex: "\\bar x'" },
-          { type: 'text', text: 'とします。' },
+        id: "da02-05-old-mean-caption", type: "paragraph", exampleFrameId: "da02-example-change", derivationId: "da02-05-calculation",
+        parts: [
+          { type: "text", text: "変更前は " },
+          { type: "math", latex: "\\bar x=\\frac{25}{5}=5" },
+          { type: "text", text: " です。変更後は、5に増加分の4を足して9です。" },
         ],
       },
       {
-        id: 'da02-05-means', type: 'formula', exampleFrameId: 'da02-example-change', derivationId: 'da02-05-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-          { left: [], relation: '=', right: [3], continuation: true },
-        ], parts: [
-          { type: 'math', latex: "\\bar x'" },
-          { type: 'choice', itemId: 'da02-r044-new-mean' },
-          { type: 'math', latex: '\\frac{45}{5}' },
-          { type: 'math', latex: '9' },
+        id: "da02-05-new-mean-prompt", type: "paragraph", exampleFrameId: "da02-example-change", derivationId: "da02-05-calculation",
+        parts: [
+          { type: "text", text: "変更後の合計45を5人で割り、平均の増加分から求めた結果を確かめます。" },
         ],
       },
       {
-        id: 'da02-05-middle-intro', type: 'paragraph', exampleFrameId: 'da02-example-change', parts: [
-          { type: 'text', text: '5個の記録では、左にも右にも2個ある3番目が真ん中です。' },
+        id: "da02-05-means", type: "formula", exampleFrameId: "da02-example-change", derivationId: "da02-05-calculation", axisRows: [{"left":[0],"relation":"=","right":[1]},{"left":[],"relation":"=","right":[2],"continuation":true},{"left":[],"relation":"=","right":[3],"continuation":true}],
+        parts: [
+          { type: "math", latex: "\\bar x'" },
+          { type: "choice", itemId: "da02-r044-new-mean" },
+          { type: "math", latex: "\\frac{45}{5}" },
+          { type: "math", latex: "9" },
         ],
       },
       {
-        id: 'da02-05-records', type: 'formula', exampleFrameId: 'da02-example-change', parts: [
-          { type: 'math', latex: '\\begin{aligned}\\text{変更前}\\quad&1,\\,2,\\,2,\\,3,\\,17\\\\\\text{変更後}\\quad&1,\\,2,\\,2,\\,3,\\,37\\end{aligned}' },
+        id: "da02-05-middle-labels", type: "paragraph", exampleFrameId: "da02-example-change", derivationId: "da02-05-calculation",
+        parts: [
+          { type: "text", text: "変更前後の中央値を " },
+          { type: "math", latex: "m,m'" },
+          { type: "text", text: " とします。各列の3番目を読みます。" },
         ],
       },
       {
-        id: 'da02-05-middle-labels', type: 'paragraph', exampleFrameId: 'da02-example-change', parts: [
-          { type: 'text', text: '変更前の中央値を' },
-          { type: 'math', latex: 'm' },
-          { type: 'text', text: '、変更後の中央値を' },
-          { type: 'math', latex: 'm^{\\prime}' },
-          { type: 'text', text: 'とします。' },
+        id: "da02-05-middle-values", type: "formula", exampleFrameId: "da02-example-change", derivationId: "da02-05-calculation", axisRows: [{"left":[0],"relation":"=","right":[1]}],
+        parts: [
+          { type: "math", latex: "(m,m')" },
+          { type: "choice", itemId: "da02-r045-middle-values" },
         ],
       },
       {
-        id: 'da02-05-middle-values', type: 'formula', exampleFrameId: 'da02-example-change', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-        ], parts: [
-          { type: 'math', latex: '(m,m^{\\prime})' },
-          { type: 'choice', itemId: 'da02-r045-middle-values' },
+        id: "ask-da02-05", type: "paragraph", exampleFrameId: "da02-example-change", derivationId: "da02-05-calculation",
+        parts: [
+          { type: "text", text: "この変更では、" },
+          { type: "choice", itemId: "da02-05" },
+          { type: "text", text: "です。" },
         ],
       },
       {
-        id: 'ask-da02-05', type: 'paragraph', exampleFrameId: 'da02-example-change', parts: [
-          { type: 'text', text: '平均値の5と9、中央値の2と2をそれぞれ比べます。この比較から、' },
-          { type: 'choice', itemId: 'da02-05' },
-          { type: 'text', text: 'と分かります。' },
+        id: "da02-05-answer", type: "paragraph", exampleFrameId: "da02-example-change", derivationId: "da02-05-calculation",
+        parts: [
+          { type: "text", text: "答え　平均値は5から9になり、中央値は2のままです。" },
         ],
       },
-      { id: 'extreme-comparison', type: 'figure', figureId: 'extreme-comparison', exampleFrameId: 'da02-example-change' },
       { id: 'class-value-estimate', type: 'heading', exampleLabel: '導入例', text: '平均の見積もりに使う階級値', exampleFrameId: 'da02-example-class-value' },
       {
-        id: 'class-values-context', type: 'paragraph', exampleFrameId: 'da02-example-class-value', parts: [
-          { type: 'text', text: '平均通学時間を見積もるため、階級ごとに一人分の時間を決めます。' },
+        id: "class-values-context", type: "paragraph", exampleFrameId: "da02-example-class-value",
+        parts: [
+          { type: "text", text: "一人ずつの通学時間が分からないので、同じ階級の人は全員がその階級の真ん中の時間だと考えます。" },
         ],
       },
       { id: 'class-values-pending', type: 'figure', figureId: 'class-values-empty', exampleFrameId: 'da02-example-class-value' },
       { id: 'da02-06-solution', type: 'marker', kind: 'solution', text: '解法', exampleFrameId: 'da02-example-class-value' },
       {
-        id: 'da02-06-representative', type: 'paragraph', exampleFrameId: 'da02-example-class-value', parts: [
-          { type: 'text', text: '20分以上25分未満の行には5人います。一人ずつの時間は分からないので、二つの境界の真ん中を5人それぞれの代表にします。その位置を' },
-          { type: 'math', latex: 'c' },
-          { type: 'text', text: '分とします。' },
+        id: "da02-06-representative", type: "paragraph", exampleFrameId: "da02-example-class-value", derivationId: "da02-06-calculation",
+        parts: [
+          { type: "text", text: "20分以上25分未満の真ん中を " },
+          { type: "math", latex: "c" },
+          { type: "text", text: " 分とします。左右の境界の20と25までの距離は等しくなります。" },
         ],
       },
       {
-        id: 'explain-da02-06', type: 'paragraph', exampleFrameId: 'da02-example-class-value', derivationId: 'da02-06-calculation', parts: [
-          { type: 'text', text: '両端までの距離が等しいので、' },
-          { type: 'math', latex: '\\mathord{c-20=25-c}' },
-          { type: 'text', text: 'です。両辺に' },
-          { type: 'math', latex: '\\mathord{c+20}' },
-          { type: 'text', text: 'を足すと、' },
-          { type: 'math', latex: '\\mathord{2c=20+25}' },
-          { type: 'text', text: 'になります。' },
+        id: "explain-da02-06", type: "formula", exampleFrameId: "da02-example-class-value", derivationId: "da02-06-calculation",
+        parts: [
+          { type: "math", latex: "c-20=25-c" },
         ],
       },
       {
-        id: 'da02-06-midpoint', type: 'formula', exampleFrameId: 'da02-example-class-value', derivationId: 'da02-06-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-        ], parts: [
-          { type: 'math', latex: 'c' },
-          { type: 'choice', itemId: 'da02-r041-midpoint-expression' },
-          { type: 'math', latex: '\\frac{45}{2}' },
+        id: "da02-06-add-both-sides", type: "paragraph", exampleFrameId: "da02-example-class-value", derivationId: "da02-06-calculation",
+        parts: [
+          { type: "text", text: "両辺に20を足し、その後で両辺に " },
+          { type: "math", latex: "c" },
+          { type: "text", text: " を足します。" },
         ],
       },
       {
-        id: 'ask-da02-06', type: 'paragraph', exampleFrameId: 'da02-example-class-value', derivationId: 'da02-06-calculation', parts: [
-          { type: 'text', text: '階級の真ん中の値を' },
-          { type: 'term', text: '階級値' },
-          { type: 'text', text: 'といいます。20\u2060分以上25\u2060分未満の階級値は' },
-          { type: 'choice', itemId: 'da02-06' },
-          { type: 'text', text: 'です。' },
+        id: "da02-06-midpoint-transform", type: "formula", exampleFrameId: "da02-example-class-value", derivationId: "da02-06-calculation",
+        axisRows: [
+          { left: [0], relation: "=", right: [1] },
+        ],
+        parts: [
+          { type: "math", latex: "c" },
+          { type: "math", latex: "25-c+20" },
+        ],
+      },
+      {
+        id: "da02-06-midpoint-combine", type: "formula", exampleFrameId: "da02-example-class-value", derivationId: "da02-06-calculation",
+        axisRows: [
+          { left: [0], relation: "=", right: [1] },
+        ],
+        parts: [
+          { type: "math", latex: "2c" },
+          { type: "math", latex: "25+20" },
+        ],
+      },
+      {
+        id: "da02-06-midpoint-reason", type: "paragraph", exampleFrameId: "da02-example-class-value", derivationId: "da02-06-calculation",
+        parts: [
+          { type: "text", text: "両辺を2で割って " },
+          { type: "math", latex: "c" },
+          { type: "text", text: " を求めます。" },
+        ],
+      },
+      {
+        id: "da02-06-midpoint", type: "formula", exampleFrameId: "da02-example-class-value", derivationId: "da02-06-calculation", axisRows: [{"left":[0],"relation":"=","right":[1]},{"left":[],"relation":"=","right":[2],"continuation":true}],
+        parts: [
+          { type: "math", latex: "c" },
+          { type: "choice", itemId: "da02-r041-midpoint-expression" },
+          { type: "math", latex: "\\frac{45}{2}" },
+        ],
+      },
+      {
+        id: "ask-da02-06", type: "paragraph", exampleFrameId: "da02-example-class-value", derivationId: "da02-06-calculation",
+        parts: [
+          { type: "text", text: "この階級の真ん中は" },
+          { type: "choice", itemId: "da02-06" },
+          { type: "text", text: "です。" },
+        ],
+      },
+      {
+        id: "da02-06-result", type: "paragraph", exampleFrameId: "da02-example-class-value", derivationId: "da02-06-calculation",
+        parts: [
+          { type: "text", text: "答え　この階級の真ん中は22.5分です。階級の真ん中を" },
+          { type: "term", text: "階級値" },
+          { type: "text", text: "といいます。ほかの階級値も、両端を足して2で割ります。" },
         ],
       },
       {
@@ -406,38 +471,62 @@ const rawDa02Unit = {
           { type: 'text', text: '階級値を一人分として、クラス全員分の通学時間を見積もります。' },
         ],
       },
-      { id: 'class-values-complete', type: 'figure', figureId: 'class-values-filled', exampleFrameId: 'da02-example-class-mean' },
+      { id: 'class-values-complete', type: 'figure', figureId: 'class-mean-subtotals', exampleFrameId: 'da02-example-class-mean' },
       { id: 'da02-07-solution', type: 'marker', kind: 'solution', text: '解法', exampleFrameId: 'da02-example-class-mean' },
       {
-        id: 'da02-07-first-frequency-intro', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: '階級値に同じ行の度数を掛けると、その階級の通学時間の合計を見積もれます。各行の見積もりを上から' },
-          { type: 'math', latex: 'T_1,T_2,T_3,T_4' },
-          { type: 'text', text: '分とします。最初の行の階級値は12.5分です。' },
+        id: "da02-07-define-subtotals", type: "paragraph", exampleFrameId: "da02-example-class-mean", derivationId: "da02-07-calculation",
+        parts: [
+          { type: "text", text: "上から " },
+          { type: "math", latex: "i" },
+          { type: "text", text: " 行目の小計を " },
+          { type: "math", latex: "T_i" },
+          { type: "text", text: " 分とします。階級値は一人分、度数はその階級の人数です。" },
         ],
       },
       {
-        id: 'da02-07-first-frequency', type: 'formula', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1, 2] },
-          { left: [], relation: '=', right: [3], continuation: true },
-        ], parts: [
-          { type: 'math', latex: 'T_1' },
-          { type: 'math', latex: '12.5\\times' },
-          { type: 'choice', itemId: 'da02-r005-first-frequency' },
-          { type: 'math', latex: '25' },
+        id: "da02-07-first-frequency-intro", type: "paragraph", exampleFrameId: "da02-example-class-mean", derivationId: "da02-07-calculation",
+        parts: [
+          { type: "text", text: "最初の行で、12.5分と見なす人は" },
+          { type: "choice", itemId: "da02-r005-first-frequency" },
+          { type: "text", text: "人です。" },
         ],
       },
       {
-        id: 'ask-da02-r037-subtotal-meaning', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: '20分以上25分未満の行で、' },
-          { type: 'math', latex: '22.5\\times5' },
-          { type: 'text', text: 'は、' },
-          { type: 'choice', itemId: 'da02-r037-subtotal-meaning' },
-          { type: 'text', text: 'です。' },
+        id: "da02-07-first-frequency", type: "paragraph", exampleFrameId: "da02-example-class-mean", derivationId: "da02-07-calculation",
+        parts: [
+          { type: "text", text: "一人分が12.5分なので、2人分の合計を表す式は" },
+          { type: "choice", itemId: "da02-r062-first-subtotal" },
+          { type: "text", text: "です。" },
         ],
       },
       {
-        id: 'da02-07-class-totals', type: 'formula', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'math', latex: '\\begin{aligned}T_2&=17.5\\times3=52.5\\\\T_3&=22.5\\times5=112.5\\\\T_4&=27.5\\times2=55\\end{aligned}' },
+        id: "da02-07-first-product", type: "formula", exampleFrameId: "da02-example-class-mean", derivationId: "da02-07-calculation",
+        parts: [
+          { type: "math", latex: "T_1=12.5\\times2=25" },
+        ],
+      },
+      {
+        id: "da02-07-first-meaning", type: "paragraph", exampleFrameId: "da02-example-class-mean", derivationId: "da02-07-calculation",
+        parts: [
+          { type: "text", text: "25分は、" },
+          { type: "choice", itemId: "da02-r062-first-meaning" },
+          { type: "text", text: "です。" },
+        ],
+      },
+      {
+        id: "ask-da02-r037-subtotal-meaning", type: "paragraph", exampleFrameId: "da02-example-class-mean", derivationId: "da02-07-calculation",
+        parts: [
+          { type: "text", text: "20分以上25分未満の行でも同じ方法を使います。" },
+          { type: "math", latex: "22.5\\times5" },
+          { type: "text", text: " は、" },
+          { type: "choice", itemId: "da02-r037-subtotal-meaning" },
+          { type: "text", text: "です。" },
+        ],
+      },
+      {
+        id: "da02-07-remaining-products", type: "formula", exampleFrameId: "da02-example-class-mean", derivationId: "da02-07-calculation",
+        parts: [
+          { type: "math", latex: "\\begin{aligned}T_2&=17.5\\times3\\\\T_3&=22.5\\times5\\\\T_4&=27.5\\times2\\end{aligned}" },
         ],
       },
       {
@@ -453,10 +542,11 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'da02-07-estimate', type: 'paragraph', exampleFrameId: 'da02-example-class-mean', derivationId: 'da02-07-calculation', parts: [
-          { type: 'text', text: '表の合計欄で全体の人数が分かります。全員分の見積もりから、一人あたりの見積もり' },
-          { type: 'math', latex: 'M' },
-          { type: 'text', text: '分を求めます。' },
+        id: "da02-07-estimate", type: "paragraph", exampleFrameId: "da02-example-class-mean", derivationId: "da02-07-calculation",
+        parts: [
+          { type: "text", text: "表の度数の合計は12人です。一人分の見積もり " },
+          { type: "math", latex: "M" },
+          { type: "text", text: " を得るため、全員分を人数で割ります。" },
         ],
       },
       {
@@ -477,9 +567,11 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'ask-da02-08', type: 'paragraph', parts: [
-          { type: 'text', text: "最初のクラスの度数分布表で、一番多い階級の階級値は何分ですか？" },
-          { type: 'choice', itemId: 'da02-08' },
+        id: "ask-da02-08", type: "paragraph",
+        parts: [
+          { type: "text", text: "最初のクラスの表で、度数が最大の行を読みます。その行の階級値は" },
+          { type: "choice", itemId: "da02-08" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -538,41 +630,73 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'ask-da02-09', type: 'paragraph', derivationId: 'da02-09-calculation', parts: [
-          { type: 'text', text: '直前の度数分布表での見積もりは' },
-          { type: 'math', latex: 'T=245' },
-          { type: 'text', text: '分でした。どちらも同じ12人の記録です。二つの合計に差が出た理由はどれですか？' },
-          { type: 'choice', itemId: 'da02-09' },
+        id: "da02-09-record-count", type: "paragraph", derivationId: "da02-09-calculation",
+        parts: [
+          { type: "text", text: "一人あたりに直すには、どちらも全員分の合計を" },
+          { type: "choice", itemId: "da02-r062-record-count" },
+          { type: "text", text: "人で割ります。" },
         ],
       },
       {
-        id: 'explain-da02-09', type: 'paragraph', derivationId: 'da02-09-calculation', parts: [
-          { type: 'text', text: '度数分布表から求めるときは、一人ずつの実際の通学時間の代わりに、その人が入る階級の真ん中を使いました。' },
+        id: "da02-09-mean-symbols", type: "paragraph", derivationId: "da02-09-calculation",
+        parts: [
+          { type: "text", text: "実際の平均を " },
+          { type: "math", latex: "A" },
+          { type: "text", text: "、階級値からの見積もりを " },
+          { type: "math", latex: "M" },
+          { type: "text", text: " とします。" },
+          { type: "math", latex: "U" },
+          { type: "text", text: " は実測の合計、" },
+          { type: "math", latex: "T" },
+          { type: "text", text: " は見積もりの合計です。どちらも同じ12人です。" },
         ],
       },
       {
-        id: 'da02-09-comparison', type: 'paragraph', derivationId: 'da02-09-calculation', parts: [
-          { type: 'text', text: '実測と見積もりの平均は、それぞれの合計を全12人で割って求めます。' },
+        id: "da02-09-actual-mean", type: "formula", derivationId: "da02-09-calculation",
+        axisRows: [
+          { left: [0], relation: "=", right: [1] },
+          { left: [], relation: "=", right: [2], continuation: true },
+          { left: [], relation: "\\approx", right: [3], continuation: true },
+        ],
+        parts: [
+          { type: "math", latex: "A" },
+          { type: "math", latex: "\\frac{U}{12}" },
+          { type: "math", latex: "\\frac{236}{12}" },
+          { type: "math", latex: "19.67" },
         ],
       },
       {
-        id: 'da02-09-means', type: 'formula', derivationId: 'da02-09-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '\\approx', right: [2], continuation: true },
-          { left: [3], relation: '=', right: [4] },
-          { left: [], relation: '\\approx', right: [5], continuation: true },
-        ], parts: [
-          { type: 'math', latex: '\\text{実測}\\quad\\frac{U}{12}' },
-          { type: 'math', latex: '\\frac{236}{12}' },
-          { type: 'math', latex: '19.67\\,\\text{分}' },
-          { type: 'math', latex: '\\text{見積もり}\\quad\\frac{T}{12}' },
-          { type: 'math', latex: '\\frac{245}{12}' },
-          { type: 'math', latex: '20.42\\,\\text{分}' },
+        id: "da02-09-estimated-mean", type: "formula", derivationId: "da02-09-calculation",
+        axisRows: [
+          { left: [0], relation: "=", right: [1] },
+          { left: [], relation: "=", right: [2], continuation: true },
+          { left: [], relation: "\\approx", right: [3], continuation: true },
+        ],
+        parts: [
+          { type: "math", latex: "M" },
+          { type: "math", latex: "\\frac{T}{12}" },
+          { type: "math", latex: "\\frac{245}{12}" },
+          { type: "math", latex: "20.42" },
         ],
       },
       {
-        id: 'da02-09-result', type: 'paragraph', derivationId: 'da02-09-calculation', parts: [
-          { type: 'text', text: '元の記録なら20分が2回出たと分かります。度数分布表で分かるのは、20分以上25分未満に5人いることです。' },
+        id: "da02-09-mean-unit", type: "paragraph", derivationId: "da02-09-calculation",
+        parts: [
+          { type: "text", text: "どちらも一人あたりの通学時間で、単位は分です。" },
+        ],
+      },
+      {
+        id: "ask-da02-09", type: "paragraph", derivationId: "da02-09-calculation",
+        parts: [
+          { type: "text", text: "元の平均と見積もりで差が出たのは、" },
+          { type: "choice", itemId: "da02-09" },
+          { type: "text", text: "です。" },
+        ],
+      },
+      {
+        id: "explain-da02-09", type: "paragraph", derivationId: "da02-09-calculation",
+        parts: [
+          { type: "text", text: "たとえば元の12分は、見積もりでは12.5分になります。このように各人の記録を階級値に置き換えると、合計が変わることがあります。" },
         ],
       },
       { id: 'mean-comparison', type: 'figure', figureId: 'mean-comparison' },
@@ -647,6 +771,17 @@ const rawDa02Unit = {
         hints: ["値が同じ記録も、一人ずつに対応します。一つずつ位置を数えましょう。"],
       },
       {
+        id: "da02-r062-even-middle-pair", label: "偶数個の中央の二つ",
+        prompt: "中央には【　】が残ります。", answer: "2と3", answerType: "text",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["2と3","1と2","3と17"],
+        wrongChoiceHints: {
+          "1と2": "いちばん左と右を一つずつ除きます。",
+          "3と17": "いちばん左と右を一つずつ除きます。",
+        },
+        hints: ["いちばん左と右を一つずつ除きます。"],
+      },
+      {
         id: 'da02-03', label: "偶数個の中央値を求める",
         prompt: "四つの記録 1,2,3,17 の中央値を、中央にある二つの値からどう求めますか？",
         answer: "2と3の平均をとる", answerType: 'text',
@@ -688,6 +823,17 @@ const rawDa02Unit = {
           '17-37': '最初の文で、置き換える前の値と、置き換えた後の値を確かめましょう。',
         },
         hints: ['取り除いた量と加えた量を区別しましょう。'],
+      },
+      {
+        id: "da02-r062-mean-increase", label: "平均値の増加分",
+        prompt: "平均値の増加分を表す式は【　】です。", answer: "\\frac{\\Delta S}{5}", answerType: "formula",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["\\frac{\\Delta S}{5}","\\frac{S'}{5}","\\frac{37}{5}"],
+        wrongChoiceHints: {
+          "\\frac{S'}{5}": "増えた分だけを五人で分けます。",
+          "\\frac{37}{5}": "増えた分だけを五人で分けます。",
+        },
+        hints: ["増えた分だけを五人で分けます。"],
       },
       {
         id: 'da02-r044-new-mean', label: '変更後の合計から平均値を求める',
@@ -772,6 +918,28 @@ const rawDa02Unit = {
         hints: ["同じ行で階級値の欄と度数の欄を横に見比べましょう。"],
       },
       {
+        id: "da02-r062-first-subtotal", label: "最初の階級の通学時間の合計",
+        prompt: "2人分の合計を表す式は【　】です。", answer: "12.5\\times2", answerType: "formula",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["12.5\\times2","12.5+2","12.5\\div2"],
+        wrongChoiceHints: {
+          "12.5+2": "同じ12.5分を二人分合わせます。",
+          "12.5\\div2": "同じ12.5分を二人分合わせます。",
+        },
+        hints: ["同じ12.5分を二人分合わせます。"],
+      },
+      {
+        id: "da02-r062-first-meaning", label: "最初の小計が表す意味",
+        prompt: "25分は【　】です。", answer: "最初の階級の二人分の合計の見積もり", answerType: "text",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["最初の階級の二人分の合計の見積もり","一人分の通学時間","全員の通学時間"],
+        wrongChoiceHints: {
+          "一人分の通学時間": "最初の階級にいる二人分だけを足しました。",
+          "全員の通学時間": "最初の階級にいる二人分だけを足しました。",
+        },
+        hints: ["最初の階級にいる二人分だけを足しました。"],
+      },
+      {
         id: 'da02-r037-subtotal-meaning', label: "階級ごとの積が表す意味を選ぶ",
         prompt: "表の20分以上25分未満の行で、22.5×5は何を表しますか？",
         answer: "その階級の5人分の通学時間の合計の見積もり", answerType: 'text',
@@ -822,6 +990,17 @@ const rawDa02Unit = {
           "27.5分": "いちばん大きい時間の階級と、度数がいちばん大きい階級を区別しましょう。",
         },
         hints: ["度数が最大の行を選び、その行の区間の真ん中を求めましょう。"],
+      },
+      {
+        id: "da02-r062-record-count", label: "元の記録の人数",
+        prompt: "どちらも全員分の合計を【　】人で割ります。", answer: "12", answerType: "number",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["4","12","245"],
+        wrongChoiceHints: {
+          "4": "階級の数ではなく、調べた人を数えます。",
+          "245": "階級の数ではなく、調べた人を数えます。",
+        },
+        hints: ["階級の数ではなく、調べた人を数えます。"],
       },
       {
         id: 'da02-09', label: "元データと集計値の違いを説明する",

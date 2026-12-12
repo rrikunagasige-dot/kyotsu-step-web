@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="523" viewBox="0 0 408 523">
+  <rect width="408" height="523" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <text x="204" y="25" font-size="18" text-anchor="middle">札幌市</text>
+    <text x="63" y="43" font-size="14" text-anchor="start">支出（円）</text>
+    <path d="M61 193H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="197" font-size="13" text-anchor="end">0</text>
+    <path d="M61 169H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="173" font-size="13" text-anchor="end">300</text>
+    <path d="M61 145H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="149" font-size="13" text-anchor="end">600</text>
+    <path d="M61 121H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="125" font-size="13" text-anchor="end">900</text>
+    <path d="M61 97H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="101" font-size="13" text-anchor="end">1,200</text>
+    <path d="M61 73H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="77" font-size="13" text-anchor="end">1,500</text>
+    <path d="M61 49H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="53" font-size="13" text-anchor="end">1,800</text>
+    <path d="M61 49V193" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="61" y="213" font-size="13" text-anchor="middle">0</text>
+    <path d="M138 49V193" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="138" y="213" font-size="13" text-anchor="middle">10</text>
+    <path d="M215 49V193" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="215" y="213" font-size="13" text-anchor="middle">20</text>
+    <path d="M292 49V193" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="292" y="213" font-size="13" text-anchor="middle">30</text>
+    <path d="M369 49V193" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="369" y="213" font-size="13" text-anchor="middle">40</text>
+    <path d="M61 49V193H369" fill="none" stroke="#687c91" stroke-width="1.5"/>
+    <text x="369" y="237" font-size="14" text-anchor="end">日最高気温の月平均（℃）</text>
+    <text x="204" y="277" font-size="18" text-anchor="middle">名古屋市</text>
+    <text x="63" y="295" font-size="14" text-anchor="start">支出（円）</text>
+    <path d="M61 445H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="449" font-size="13" text-anchor="end">0</text>
+    <path d="M61 421H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="425" font-size="13" text-anchor="end">300</text>
+    <path d="M61 397H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="401" font-size="13" text-anchor="end">600</text>
+    <path d="M61 373H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="377" font-size="13" text-anchor="end">900</text>
+    <path d="M61 349H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="353" font-size="13" text-anchor="end">1,200</text>
+    <path d="M61 325H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="329" font-size="13" text-anchor="end">1,500</text>
+    <path d="M61 301H369" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="53" y="305" font-size="13" text-anchor="end">1,800</text>
+    <path d="M61 301V445" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="61" y="465" font-size="13" text-anchor="middle">0</text>
+    <path d="M138 301V445" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="138" y="465" font-size="13" text-anchor="middle">10</text>
+    <path d="M215 301V445" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="215" y="465" font-size="13" text-anchor="middle">20</text>
+    <path d="M292 301V445" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="292" y="465" font-size="13" text-anchor="middle">30</text>
+    <path d="M369 301V445" fill="none" stroke="#c7d2dc" stroke-width="1"/>
+    <text x="369" y="465" font-size="13" text-anchor="middle">40</text>
+    <path d="M61 301V445H369" fill="none" stroke="#687c91" stroke-width="1.5"/>
+    <text x="369" y="489" font-size="14" text-anchor="end">日最高気温の月平均（℃）</text>
+  </g>
+</svg>

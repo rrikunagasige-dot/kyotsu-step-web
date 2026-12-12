@@ -11,7 +11,7 @@ const figure = (name: string) => readFileSync(resolve(process.cwd(), 'public/ass
 
 describe('DA03 spread and quartiles', () => {
   it('registers ten original choices in order and a first hint for every distractor', () => {
-    expect(unit.revision).toBe(4)
+    expect(unit.revision).toBe(5)
     expect(original.map(item => item.answer)).toEqual([
       '12回', '3.5回', '5.5回', '2回', '4.5', '0.5と8.5', '14だけ', '2と6',
       '範囲は小さくなり、四分位範囲は同じ', '元の記録や測定した状況を確かめる',
@@ -22,17 +22,22 @@ describe('DA03 spread and quartiles', () => {
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
     expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id)).map(item => item.id))
-      .toEqual(['da03-r053-lower-middle-pair', 'da03-r053-upper-middle-pair', 'da03-r005-fence-distance', 'da03-r042-upper-middle-positions'])
-    expect(readingIds[readingIds.indexOf('da03-06') - 1]).toBe('da03-r005-fence-distance')
+      .toEqual([
+        'da03-r062-range-formula', 'da03-r053-lower-middle-pair', 'da03-r053-upper-middle-pair',
+        'da03-r062-whole-median', 'da03-r062-odd-halves', 'da03-r062-width-difference', 'da03-r005-fence-distance',
+        'da03-r062-fence-direction', 'da03-r062-new-range', 'da03-r042-upper-middle-positions',
+      ])
+    expect(readingIds.slice(readingIds.indexOf('da03-06') - 2, readingIds.indexOf('da03-06')))
+      .toEqual(['da03-r005-fence-distance', 'da03-r062-fence-direction'])
     const example = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da03-example-outlier-fences')
     expect(example.map(block => block.id)).toEqual([
-      'da03-example-outlier-fences-heading', 'da03-example-outlier-fences-prompt', 'full-box',
+      'da03-example-outlier-fences-heading', 'da03-example-outlier-fences-prompt', 'outlier-fences', 'da03-example-fence-solution',
       'fence-rule', 'da03-06-distance-rule', 'da03-06-distance',
       'da03-06-offset', 'da03-06-fence-inputs', 'ask-da03-06',
-      'da03-06-fences', 'da03-06-result', 'outlier-fences',
+      'da03-06-fences', 'da03-06-result',
     ])
     expect(section.readingFlow[section.readingFlow.indexOf(example.at(-1)!) + 1]?.id).toBe('ask-da03-07')
-    expect(example[2]).toMatchObject({ figureId: 'full-box' })
+    expect(example[2]).toMatchObject({ figureId: 'outlier-fences' })
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort()).toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
@@ -43,7 +48,7 @@ describe('DA03 spread and quartiles', () => {
     const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
     for (const [half, question, figureId, values, fraction, result] of [
       ['lower', '02', 'halves', '3+4', '7', '3.5'],
-      ['upper', '03', 'central-pair', '5+6', '11', '5.5'],
+      ['upper', '03', 'halves', '5+6', '11', '5.5'],
     ]) {
       const calculation = 'da03-' + question + '-' + half + '-quartile'
       const before = ['ask-da03-r053-' + half + '-middle-pair', calculation + '-setup', 'ask-da03-' + question, calculation]
@@ -62,9 +67,8 @@ describe('DA03 spread and quartiles', () => {
   it('asks for the upper middle positions before comparing the two datasets', () => {
     const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
     const sequence = [
-      'change-largest', 'da03-09-halves', 'ask-da03-r042-upper-middle-positions',
-      'da03-09-compare-positions', 'ask-da03-09', 'da03-09-ranges', 'da03-09-quartiles',
-      'da03-09-fixed-iqr', 'compare-boxes',
+      'change-largest', 'da03-09-halves', 'da03-09-range-first', 'ask-da03-r042-upper-middle-positions',
+      'da03-09-compare-positions', 'da03-09-quartiles', 'da03-09-fixed-iqr', 'ask-da03-09', 'compare-boxes',
     ]
     const positions = sequence.map(index)
     expect(positions[0]).toBeGreaterThanOrEqual(0)
@@ -74,27 +78,30 @@ describe('DA03 spread and quartiles', () => {
       choices: ['2番目と3番目', '1番目と2番目', '3番目と4番目'],
     })
     expect(section.readingFlow[index('da03-09-quartiles')]).toMatchObject({
-      parts: [
-        { latex: 'Q_1' }, { latex: '\\frac{3+4}{2}' }, { latex: '3.5' },
-        { latex: 'Q_3' }, { latex: '\\frac{5+6}{2}' }, { latex: '5.5' },
-      ],
+      parts: [{ latex: expect.stringMatching(/3\.5.*5\.5/) }],
     })
   })
 
-  it('retains both reference figures before the correct-answer result figure', () => {
-    const flow = section.readingFlow
-    const fullBox = flow.findIndex(block => block.id === 'full-box')
-    const fences = flow.findIndex(block => block.id === 'outlier-fences')
-    const question = flow.findIndex(block => block.id === 'ask-da03-08')
-    const explanation = flow.findIndex(block => block.id === 'explain-da03-08')
-    const result = flow.findIndex(block => block.id === 'flagged-box')
-    expect(fullBox).toBeGreaterThan(-1)
-    expect(fullBox).toBeLessThan(fences)
-    expect(fences).toBeLessThan(question)
-    expect(question).toBeLessThan(explanation)
-    expect(explanation).toBeLessThan(result)
-    expect(flow[fullBox]).not.toHaveProperty('hideAfterItemId')
-    expect(flow[fences]).not.toHaveProperty('hideAfterItemId')
+  it('opens the box, fence, and whisker marks on fixed drawings after their choices', () => {
+    const ids = section.readingFlow.map(block => block.id)
+    for (const [figureId, questionId, revealItems] of [
+      ['box-outline', 'ask-da03-05', [['da03-05']]],
+      ['outlier-fences', 'ask-da03-06', [
+        ['da03-r062-fence-direction', 'da03-06'],
+        ['da03-r062-fence-direction', 'da03-06', 'da03-07'],
+      ]],
+      ['flagged-box', 'ask-da03-08', [['da03-08']]],
+    ] as const) {
+      expect(ids.indexOf(figureId)).toBeGreaterThanOrEqual(0)
+      expect(ids.indexOf(figureId)).toBeLessThan(ids.indexOf(questionId))
+      expect(section.readingFlow[ids.indexOf(figureId)]).not.toHaveProperty('hideAfterItemId')
+      const drawing = section.figures.find(figure => figure.id === figureId)!
+      expect(drawing.answerLayers?.images.map(layer => layer.afterItemIds)).toEqual(revealItems)
+    }
+    expect(figure('outlier-fences-reveal-base')).not.toMatch(/>0\.5<|>8\.5</)
+    expect(figure('outlier-fences-reveal-base')).toContain('Q₁ = 3.5')
+    expect(figure('outlier-fences-reveal-base')).toContain('Q₃ = 5.5')
+    expect(figure('flagged-whiskers-base')).not.toContain('M167 59H179')
   })
 
   it('draws the same boxes and different whiskers from the two validated datasets', () => {

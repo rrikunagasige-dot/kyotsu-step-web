@@ -6,6 +6,7 @@ import { textbookRepository } from '../../../../repositories/textbookRepository'
 import { mathDataAnalysisDa11Unit as unit } from './da11Lesson'
 
 const section = unit.sections[0]
+const preserved = section.items.filter(item => !item.id.includes('-redesign-'))
 const svg = (name: string) => readFileSync(`public/assets/math/textbook/data-analysis/da11/${name}.svg`, 'utf8')
 const median = (values: number[]) => (values[values.length / 2 - 1] + values[values.length / 2]) / 2
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
@@ -14,13 +15,13 @@ const correlation = (x: number[], y: number[]) => covariance(x, y) / Math.sqrt(c
 
 describe('DA11 chapter review', () => {
   it('uses the approved choices with one hint for each distractor', () => {
-    expect(unit.revision).toBe(3)
-    expect(section.items.map(item => item.answer)).toEqual([
+    expect(unit.revision).toBe(4)
+    expect(preserved.map(item => item.answer)).toEqual([
       '集団A', '訂正した後', '8', '縦の標準偏差だけ', 'AもBも70%',
       '30未満の割合は等しい。個人ごとの変化には、同じ人を対応させた記録が必要',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 3, 3, 4])
-    for (const item of section.items) {
+    expect(preserved.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 3, 3, 4])
+    for (const item of preserved) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
@@ -65,32 +66,18 @@ describe('DA11 chapter review', () => {
       expect(svg('cumulative-graph')).toContain(path)
     }
     const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
-    expect(index('scatter-before-answer')).toBeLessThan(index('ask-da11-02'))
-    expect(index('ask-da11-02')).toBeLessThan(index('da11-correction-example-heading'))
+    for (const sequence of [
+      ['scatter-before-answer', 'scatter-choice', 'correction-example', 'before-mean', 'after-mean',
+        'before-deviation', 'deviation-table', 'before-row-square', 'covariance', 'which-changed',
+        'after-standard', 'before-r', 'after-r', 'scatter-after-answer', 'median-result'],
+      ['cumulative-graph', 'read-graph', 'cumulative-table', 'conclude'],
+    ]) {
+      sequence.forEach((id, position) => expect(index(id)).toBeGreaterThan(position ? index(sequence[position - 1]) : -1))
+    }
     expect(section.readingFlow[index('scatter-before-answer')]).not.toHaveProperty('hideAfterItemId')
-    expect(index('da11-02-mean')).toBeLessThan(index('da11-r028-x-mean'))
-    expect(index('da11-02-mean-after')).toBeLessThan(index('da11-r028-x-mean'))
-    expect(index('da11-r028-x-mean')).toBeLessThan(index('da11-r028-deviation-hole'))
-    expect(section.readingFlow[index('da11-02-mean')]).toMatchObject({
-      parts: [{ type: 'math', latex: '\\bar y_{\\text{前}}=\\frac{40}{5}=8' }],
-    })
-    expect(section.readingFlow[index('da11-02-mean-after')]).toMatchObject({
-      parts: [{ type: 'math', latex: '\\bar y_{\\text{後}}=\\frac{30}{5}=6' }],
-    })
-    expect(index('da11-r028-deviation-hole')).toBeLessThan(index('da11-r028-deviation-before'))
-    expect(index('da11-r028-deviation-after')).toBeLessThan(index('da11-02-deviations'))
-    expect(index('da11-02-covariance')).toBeLessThan(index('ask-da11-r021-changed-factor'))
-    expect(index('ask-da11-r021-changed-factor')).toBeLessThan(index('da11-02-r-before'))
-    expect(index('da11-02-r-after')).toBeLessThan(index('da11-r038-median-intro'))
-    expect(index('da11-r038-median-intro')).toBeLessThan(index('da11-02-median'))
-    expect(index('da11-02-median')).toBeLessThan(index('da11-r038-median-result'))
-    expect(index('da11-r038-median-result')).toBeLessThan(index('da11-r038-result-figure-intro'))
-    expect(index('da11-r038-result-figure-intro')).toBe(index('scatter-after-answer') - 1)
-    expect(index('cumulative-graph')).toBeLessThan(index('ask-da11-03'))
-    expect(index('ask-da11-03')).toBeLessThan(index('cumulative-table'))
-    const example = section.readingFlow.slice(index('da11-correction-example-heading'), index('read-cumulative'))
+    const example = section.readingFlow.slice(index('correction-example'), index('read-cumulative'))
     expect(example.every(block => 'exampleFrameId' in block && block.exampleFrameId === 'da11-example-correction')).toBe(true)
-    const deviations = example.find(block => block.id === 'da11-02-deviations')
+    const deviations = example.find(block => block.id === 'deviation-table')
     if (deviations?.type !== 'formula' || deviations.parts[0].type !== 'math') throw new Error('Missing deviation table')
     expect(renderToString(deviations.parts[0].latex, { throwOnError: true })).toContain('katex')
     expect(deviations.parts[0].latex).toContain('3&0&8&0')

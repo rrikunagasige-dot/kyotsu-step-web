@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa05Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da05',
-  revision: 1,
+  revision: 2,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -65,6 +65,12 @@ const rawDa05Unit = {
         overlays: [],
       },
       {
+        id: 'reordered-reference-table',
+        src: '/assets/math/textbook/data-analysis/da05/original-table.svg',
+        alt: "元の貝殻の長さと幅の表。Aは長さ20、幅7。Bは長さ30、幅11。Cは長さ40、幅9。Dは長さ50、幅14。Eは長さ60、幅15。単位はミリメートル。",
+        overlays: [],
+      },
+      {
         id: 'reordered-scatter',
         src: '/assets/math/textbook/data-analysis/da05/reordered-scatter.svg',
         alt: "幅の列だけを並べ替えた表から作成。横軸は長さmm、縦軸は幅mm。点は(20,15)、(30,14)、(40,11)、(50,9)、(60,7)。",
@@ -112,8 +118,9 @@ const rawDa05Unit = {
       { id: 'original-scatter', type: 'figure', figureId: 'original-scatter' },
       {
         id: 'ask-da05-01', type: 'paragraph', parts: [
-          { type: 'text', text: "Bの貝殻に対応する点の座標はどれですか？" },
+          { type: 'text', text: "表のBの行を見ます。Bの点の座標は" },
           { type: 'choice', itemId: 'da05-01' },
+          { type: 'text', text: "です。" },
         ],
       },
       {
@@ -123,26 +130,28 @@ const rawDa05Unit = {
       },
       {
         id: 'ask-da05-02', type: 'paragraph', parts: [
-          { type: 'text', text: "Dの貝殻に対応する点は、横軸と縦軸のどこをたどりますか？" },
+          { type: 'text', text: "Bの点を置いたときと同じように、Dの長さと幅を読みます。Dの点を置くためにたどるのは" },
           { type: 'choice', itemId: 'da05-02' },
+          { type: 'text', text: "です。" },
         ],
       },
       {
         id: 'explain-da05-02', type: 'paragraph', parts: [
-          { type: 'text', text: "横50と縦14を組にします。各行を一つずつ点にした図を" },
+          { type: 'text', text: "Dは横軸の50、縦軸の14の位置です。A・C・Eも各自の行から点にします。一組の値を一つの点で表した図を" },
           { type: 'term', text: "散布図" },
           { type: 'text', text: "といいます。" },
         ],
       },
       {
         id: 'ask-da05-03', type: 'paragraph', parts: [
-          { type: 'text', text: "完成した図の点は、全体としてどう並んでいますか？" },
+          { type: 'text', text: "点を左から右へ見ます。点を一つずつ結ぶ必要はありません。全体として、" },
           { type: 'choice', itemId: 'da05-03' },
+          { type: 'text', text: "。" },
         ],
       },
       {
         id: 'explain-da05-03', type: 'paragraph', parts: [
-          { type: 'text', text: "長い貝殻ほど幅も大きい傾向があります。このような傾向を" },
+          { type: 'text', text: "左寄りには幅7mmの点、右寄りには14mmや15mmの点があります。途中で幅が小さくなるところもありますが、全体では右上がりです。このように、二つの量がともに大きくなる傾向を" },
           { type: 'term', text: "正の相関" },
           { type: 'text', text: "といいます。" },
         ],
@@ -150,31 +159,39 @@ const rawDa05Unit = {
       { id: 'keep-pairs', type: 'heading', text: "同じ貝殻の組を保つ" },
       {
         id: 'reordered-caption', type: 'paragraph', parts: [
-          { type: 'text', text: "別の表を考えます。長さの列はそのままにして、幅の列だけを大きい順に並べ替えました。" },
+          { type: 'text', text: "二つの表を比べます。最初は同じ貝殻の長さと幅を測った元の表です。" },
+        ],
+      },
+      { id: 'reordered-reference-table', type: 'figure', figureId: 'reordered-reference-table' },
+      {
+        id: 'reordered-table-intro', type: 'paragraph', parts: [
+          { type: 'text', text: "次は長さの列をそのままにして、幅の列だけを大きい順に並べ替えた表です。" },
         ],
       },
       { id: 'reordered-table', type: 'figure', figureId: 'reordered-table' },
       {
         id: 'ask-da05-04', type: 'paragraph', parts: [
-          { type: 'text', text: "幅の列だけを大きい順に並べ替えました。この表を元の貝殻の散布図に使えますか？" },
+          { type: 'text', text: "二つの表で、長さ20mmに対応する幅を比べます。元の貝殻の散布図には、この並べ替えを" },
           { type: 'choice', itemId: 'da05-04' },
+          { type: 'text', text: "。" },
         ],
       },
       {
         id: 'explain-da05-04', type: 'paragraph', parts: [
-          { type: 'text', text: "数字は同じでも組が変わっています。元の観測値を散布図にするときは同じ行の組を保ちます。" },
+          { type: 'text', text: "元の表では長さ20mmと幅7mmが同じ貝殻です。幅だけを並べ替えると、この二つの記録の組が変わります。" },
         ],
       },
-      { id: 'reordered-scatter', type: 'figure', figureId: 'reordered-scatter', hideAfterItemId: 'da05-05' },
+      { id: 'reordered-scatter', type: 'figure', figureId: 'reordered-scatter' },
       {
         id: 'ask-da05-05', type: 'paragraph', parts: [
-          { type: 'text', text: "並べ替えた表をそのまま点にした図は、全体としてどちら向きですか？" },
+          { type: 'text', text: "並べ替えた表をそのまま点にしました。左端と右端の点の高さを見ます。点の並びは全体として" },
           { type: 'choice', itemId: 'da05-05' },
+          { type: 'text', text: "です。" },
         ],
       },
       {
         id: 'explain-da05-05', type: 'paragraph', parts: [
-          { type: 'text', text: "右下がりの傾向を" },
+          { type: 'text', text: "左端の幅は15mm、右端は7mmです。一方が大きいほど他方が小さくなる傾向を" },
           { type: 'term', text: "負の相関" },
           { type: 'text', text: "といいます。これは並べ替えた組の傾向です。元の貝殻を測って得た傾向は右上がりでした。" },
         ],
@@ -182,19 +199,18 @@ const rawDa05Unit = {
       { id: 'read-strength', type: 'heading', text: "点の集まり方を比べる" },
       {
         id: 'compare-caption', type: 'paragraph', parts: [
-          { type: 'text', text: "別の二つの散布図を同じ目盛りに並べます。向きに加えて、点がどれくらい直線に近いかを見ましょう。" },
+          { type: 'text', text: "目盛りをそろえた二つの図で、点がどちらの直線に近く集まっているかを比べます。" },
         ],
       },
       { id: 'strength-before', type: 'figure', figureId: 'strength-before' },
       {
         id: 'ask-da05-06', type: 'paragraph', parts: [
-          { type: 'text', text: "別の2枚の散布図を同じ目盛りで比べます。点が右上がりの直線により近いのはどちらですか？" },
           { type: 'choice', itemId: 'da05-06' },
         ],
       },
       {
         id: 'explain-da05-06', type: 'paragraph', parts: [
-          { type: 'text', text: "図Aの点は一つの右上がりの直線に沿っています。図Bの点はもっと広く散らばっています。" },
+          { type: 'text', text: "図Aの点は一つの右上がりの直線に沿っています。図Bでは中央付近にも直線から離れた点があります。" },
         ],
       },
       {
@@ -205,24 +221,23 @@ const rawDa05Unit = {
       { id: 'curved-before', type: 'figure', figureId: 'curved-before' },
       {
         id: 'ask-da05-07', type: 'paragraph', parts: [
-          { type: 'text', text: "点が下がってから上がる図です。全体の直線的な傾向について、どれが言えますか？" },
+          { type: 'text', text: "図を左半分と右半分に分け、点の高さの変化を見ます。全体の直線的な傾向について選びます。" },
           { type: 'choice', itemId: 'da05-07' },
         ],
       },
       {
         id: 'explain-da05-07', type: 'paragraph', parts: [
-          { type: 'text', text: "点には曲がった形が見えます。全体を一つの右上がり・右下がりの直線で表す傾向は弱くても、曲がった関係は残ります。" },
+          { type: 'text', text: "左半分では幅が小さくなり、右半分では幅が大きくなります。全体を右上がりや右下がりの一本の直線で表すのは難しくても、曲がった関係は読み取れます。" },
         ],
       },
       { id: 'original-scatter-recap', type: 'figure', figureId: 'original-scatter-recap' },
       {
         id: 'return-to-shells', type: 'paragraph', parts: [
-          { type: 'text', text: "最初の5枚の散布図です。長さ20、30、40mmの3枚を、次に測る貝殻と比べます。" },
+          { type: 'text', text: "長さ20・30・40mmの貝殻を先に見ます。長さ50mmの別の貝殻の幅は、どんな傾向から考えられるでしょうか。" },
         ],
       },
       {
         id: 'ask-da05-08', type: 'paragraph', parts: [
-          { type: 'text', text: "次に測る長さ50mmの貝殻の幅は、この3枚と比べてどうなると予想できますか？" },
           { type: 'choice', itemId: 'da05-08' },
         ],
       },
@@ -244,9 +259,9 @@ const rawDa05Unit = {
         purpose: 'representation-link', scaffoldLevel: 'strong',
         choices: ["(30,11)", "(11,30)"],
         wrongChoiceHints: {
-          "(11,30)": "横軸と縦軸はそれぞれ何を表しますか。",
+          "(11,30)": "座標で先に書くのは、どちらの軸の値ですか。",
         },
-        hints: ["Bの行で長さを先、幅を後に読みましょう。"],
+        hints: ["Bの行の長さを横軸に、幅を縦軸に対応させます。"],
       },
       {
         id: 'da05-02', label: "軸の目盛りから点を置く",
@@ -254,7 +269,7 @@ const rawDa05Unit = {
         purpose: 'representation-link', scaffoldLevel: 'strong',
         choices: ["横の50、縦の14", "横の40、縦の14"],
         wrongChoiceHints: {
-          "横の40、縦の14": "幅14の行にあるもう一つの値を見ましょう。",
+          "横の40、縦の14": "幅14のあるDの行で、長さの列を読みます。",
         },
         hints: ["表のDの行を、長さの欄と幅の欄まで横にたどりましょう。どちらの欄を横軸で読むかも確認しましょう。"],
       },
@@ -275,10 +290,10 @@ const rawDa05Unit = {
         purpose: 'concept-formation', scaffoldLevel: 'medium',
         choices: ["使えない。同じ貝殻の組が変わる", "使える。長さと幅の数字が全部残っている", "使える。長さの列を変えていない"],
         wrongChoiceHints: {
-          "使える。長さと幅の数字が全部残っている": "数が同じでも、それぞれの数字はどの貝殻に対応していますか。",
-          "使える。長さの列を変えていない": "点を決めるには横と縦の両方が必要です。",
+          "使える。長さと幅の数字が全部残っている": "元のAの幅と、並べ替えた後にAの長さと同じ行にある幅を見比べます。",
+          "使える。長さの列を変えていない": "長さの列だけで点が決まるか、横軸と縦軸の量を見ます。",
         },
-        hints: ["Bの幅は、元の表と並べ替えた表で同じでしょうか。"],
+        hints: ["一つの点には、同じ貝殻の長さと幅を使います。"],
       },
       {
         id: 'da05-05', label: "並べ替えた点の向きを読む",

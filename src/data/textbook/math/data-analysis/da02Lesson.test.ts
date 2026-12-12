@@ -23,23 +23,26 @@ describe('DA02 representative values', () => {
     expect(section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id)).map(item => item.id))
       .toEqual([
         'da02-r020-five-records', 'da02-r041-equal-share-total', 'da02-r041-undo-five',
-        'da02-r041-sum-change', 'da02-r044-new-mean', 'da02-r045-middle-values', 'da02-r041-midpoint-expression', 'da02-r005-first-frequency', 'da02-r037-subtotal-meaning',
+        'da02-r062-even-middle-pair', 'da02-r041-sum-change', 'da02-r062-mean-increase',
+        'da02-r044-new-mean', 'da02-r045-middle-values', 'da02-r041-midpoint-expression',
+        'da02-r005-first-frequency', 'da02-r062-first-subtotal', 'da02-r062-first-meaning',
+        'da02-r037-subtotal-meaning', 'da02-r062-record-count',
       ])
     expect(readingIds.slice(0, 4)).toEqual([
       'da02-r020-five-records', 'da02-r041-equal-share-total', 'da02-r041-undo-five', 'da02-01',
     ])
-    expect(readingIds.slice(readingIds.indexOf('da02-07') - 2, readingIds.indexOf('da02-07') + 1))
-      .toEqual(['da02-r005-first-frequency', 'da02-r037-subtotal-meaning', 'da02-07'])
+    expect(readingIds.slice(readingIds.indexOf('da02-07') - 4, readingIds.indexOf('da02-07') + 1))
+      .toEqual(['da02-r005-first-frequency', 'da02-r062-first-subtotal', 'da02-r062-first-meaning', 'da02-r037-subtotal-meaning', 'da02-07'])
     const example = section.readingFlow.filter(block => 'exampleFrameId' in block && block.exampleFrameId === 'da02-example-class-mean')
     expect(example.map(block => block.id)).toEqual([
       'da02-example-class-mean-heading', 'da02-example-class-mean-prompt', 'class-values-complete',
-      'da02-07-solution', 'da02-07-first-frequency-intro', 'da02-07-first-frequency',
-      'ask-da02-r037-subtotal-meaning', 'da02-07-class-totals',
+      'da02-07-solution', 'da02-07-define-subtotals', 'da02-07-first-frequency-intro', 'da02-07-first-frequency',
+      'da02-07-first-product', 'da02-07-first-meaning', 'ask-da02-r037-subtotal-meaning', 'da02-07-remaining-products',
       'da02-07-subtotals', 'da02-07-combined-total', 'da02-07-estimate',
       'da02-07-mean', 'da02-07-result',
     ])
     expect(section.readingFlow[section.readingFlow.indexOf(example.at(-1)!) + 1]?.id).toBe('ask-da02-08')
-    expect(example[2]).toMatchObject({ figureId: 'class-values-filled' })
+    expect(example[2]).toMatchObject({ figureId: 'class-mean-subtotals' })
     expect(section.items.find(item => item.id === 'da02-r037-subtotal-meaning')).toMatchObject({
       answer: 'その階級の5人分の通学時間の合計の見積もり',
       choices: [
@@ -50,7 +53,7 @@ describe('DA02 representative values', () => {
     })
     const estimate = section.items.find(item => item.id === 'da02-07')!
     expect(estimate.choices?.map(choice => textbookDisplayLines(estimate.id, choice)[0]))
-      .toEqual(['\\dfrac{T}{12}', '\\dfrac{\\text{階級値の合計}}{4}', '\\dfrac{T}{4}', '\\dfrac{T}{5}'])
+      .toEqual(['\\dfrac{T}{12}', '\\dfrac{12.5+17.5+22.5+27.5}{4}', '\\dfrac{T}{4}', '\\dfrac{T}{5}'])
     expect(example.find(block => block.id === 'da02-07-combined-total')).toMatchObject({
       parts: [{ latex: '\\begin{aligned}T&=T_1+T_2+T_3+T_4\\\\&=25+52.5\\\\&\\quad+112.5+55\\\\&=245\\end{aligned}' }],
     })
@@ -74,7 +77,7 @@ describe('DA02 representative values', () => {
     const records = [1, 2, 2, 3, 17]
     const sum = records.reduce((total, value) => total + value, 0)
     const [totalChoice, shareTotal, inverseOperation, meanChoice] = section.items
-    expect(unit.revision).toBe(7)
+    expect(unit.revision).toBe(8)
     expect(totalChoice.choices).toEqual([records.join('+'), [...new Set(records)].join('+')])
     expect(totalChoice.answer).toBe(records.join('+'))
     expect(sum).toBe(25)
@@ -92,11 +95,11 @@ describe('DA02 representative values', () => {
   it('places the grounds for later decisions before the original question and the conclusion after it', () => {
     const flow = section.readingFlow
     for (const sequence of [
-      ['da02-mean-share-total', 'ask-da02-r041-undo-five', 'da02-mean-undo-result', 'ask-da02-01'],
-      ['da02-even-median-center', 'ask-da02-03', 'even-median-calculation'],
-      ['da02-05-change', 'da02-05-new-sum', 'da02-05-old-mean', 'da02-05-means', 'da02-05-records', 'da02-05-middle-values', 'ask-da02-05', 'extreme-comparison'],
-      ['class-values-pending', 'da02-06-midpoint', 'ask-da02-06', 'class-values-complete'],
-      ['original-records', 'da02-09-record-totals', 'da02-09-record-sum', 'ask-da02-09', 'da02-09-means', 'mean-comparison'],
+      ['da02-mean-share-total', 'ask-da02-r041-undo-five', 'ask-da02-01'],
+      ['even-median-positions', 'da02-even-median-center', 'da02-even-median-distance', 'ask-da02-03', 'even-median-calculation'],
+      ['extreme-comparison', 'da02-05-change', 'da02-05-new-sum', 'da02-05-mean-increase', 'da02-05-means', 'da02-05-middle-values', 'ask-da02-05', 'da02-05-answer'],
+      ['class-values-pending', 'explain-da02-06', 'da02-06-add-both-sides', 'da02-06-midpoint-transform', 'da02-06-midpoint-combine', 'da02-06-midpoint', 'ask-da02-06', 'class-values-complete'],
+      ['original-records', 'da02-09-record-totals', 'da02-09-record-sum', 'da02-09-record-count', 'da02-09-mean-symbols', 'da02-09-actual-mean', 'da02-09-estimated-mean', 'ask-da02-09', 'mean-comparison'],
     ]) {
       const indexes = sequence.map(id => flow.findIndex(block => block.id === id))
       for (const [index, position] of indexes.entries()) expect(position).toBeGreaterThan(indexes[index - 1] ?? -1)
@@ -107,7 +110,10 @@ describe('DA02 representative values', () => {
       answer: "\\frac{S'}{5}", choices: ['\\frac{\\Delta S}{5}', "\\frac{S'}{5}", '\\frac{37}{5}'],
     })
     expect(section.figures.find(figure => figure.id === 'class-values-empty')?.answerLayers?.images)
-      .toEqual([expect.objectContaining({ id: 'class-values-reveal', afterItemIds: ['da02-06'] })])
+      .toMatchObject([
+        { id: 'class-values-reveal', afterItemIds: ['da02-06'] },
+        { id: 'class-values-other-reveal', afterItemIds: ['da02-06'] },
+      ])
     expect(change?.answer).toBe('37-17')
     expect(midpoint?.answer).toBe('\\frac{20+25}{2}')
     expect((25 + (37 - 17)) / 5).toBe(9)
@@ -120,7 +126,7 @@ describe('DA02 representative values', () => {
     const paragraphs = (candidate: typeof unit) => candidate.sections[0].readingFlow.flatMap(block => block.type === 'paragraph'
       ? block.parts.flatMap(part => part.type === 'text' ? [part.text] : [])
       : []).join('\n')
-    expect(paragraphs(mathDataAnalysisDa01Unit)).toContain(raw)
+    expect(mathDataAnalysisDa01Unit.sections[0].figures.find(figure => figure.id === 'class-a-observations')?.alt).toContain(raw)
     expect(paragraphs(unit)).toContain(raw)
     const classes = [10, 15, 20, 25].map(start => ({ center: start + 2.5, frequency: values.filter(value => start <= value && value < start + 5).length }))
     expect(classes.map(cell => cell.frequency)).toEqual([2, 3, 5, 2])
@@ -130,11 +136,26 @@ describe('DA02 representative values', () => {
       expect(figure('class-values-empty')).not.toContain('>' + center + '</text>')
       expect(figure('class-values-filled')).toContain('>' + center + '</text>')
     }
+    expect(figure('class-mean-subtotals')).not.toMatch(/>12\.5×2=25|>17\.5×3=52\.5/)
+    expect(figure('class-mean-first-subtotal-layer')).toContain('12.5×2=25')
+    expect(figure('class-mean-other-subtotals-layer')).toContain('17.5×3=52.5')
+    const paired = section.figures.find(figure => figure.id === 'extreme-comparison')!
+    expect(paired.answerLayers?.images.map(layer => layer.afterItemIds)).toEqual([
+      ['da02-r041-sum-change', 'da02-r062-mean-increase', 'da02-r045-middle-values'],
+      ['da02-r041-sum-change', 'da02-r062-mean-increase', 'da02-r045-middle-values', 'da02-05'],
+    ])
+    const subtotalTable = section.figures.find(figure => figure.id === 'class-mean-subtotals')!
+    expect(subtotalTable.answerLayers?.images.map(layer => layer.afterItemIds)).toEqual([
+      ['da02-r062-first-subtotal'],
+      ['da02-r062-first-subtotal', 'da02-r062-first-meaning', 'da02-r037-subtotal-meaning'],
+      ['da02-r062-first-subtotal', 'da02-r062-first-meaning', 'da02-r037-subtotal-meaning', 'da02-07', 'da02-08'],
+    ])
+    expect(figure('extreme-paired-records')).not.toMatch(/平均値|中央値/)
     expect(figure('mean-comparison')).toContain('約19.67')
     expect(figure('mean-comparison')).toContain('約20.42')
-    expect(section.figures).toHaveLength(6)
-    for (const { id, alt } of section.figures) {
-      expect(figure(id)).toContain('viewBox=')
+    expect(section.figures).toHaveLength(7)
+    for (const { src, alt } of section.figures) {
+      expect(readFileSync(resolve(process.cwd(), 'public', '.' + src), 'utf8')).toContain('viewBox=')
       expect(alt).toBeTruthy()
     }
   })

@@ -9,19 +9,26 @@ const section = unit.sections[0]
 const svg = (name: string) => readFileSync('public/assets/math/textbook/data-analysis/da08/' + name + '.svg', 'utf8')
 
 describe('DA08 the idea of hypothesis testing', () => {
-  it('keeps seven original questions and places the thirteen guides in reading order', () => {
-    expect(unit.revision).toBe(6)
+  it('keeps seven original questions and places the twenty-four guides in reading order', () => {
+    expect(unit.revision).toBe(7)
     const original = section.items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
     expect(original.map(item => item.id)).toEqual(['da08-01', 'da08-02', 'da08-03', 'da08-04', 'da08-05', 'da08-06', 'da08-07'])
     expect(original.map(item => item.answer)).toEqual([
       '各回の表の確率は1/2で、互いに独立', '結果を知る前', '1/16',
       'この基準では棄却せず、判断を保留する', '棄却します', '100パーセントポイント', '1通り',
     ])
-    expect(section.items.length - original.length).toBe(13)
+    expect(section.items.length - original.length).toBe(24)
     const readingChoices = section.readingFlow.flatMap(block => block.type === 'paragraph' || block.type === 'formula'
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
     expect(readingChoices).toEqual(section.items.map(item => item.id))
+    const redesignedCoin = [
+      'da08-redesign-fair-head', 'da08-redesign-next-head', 'da08-redesign-decision-relation', 'da08-r060-four-tail',
+      'da08-redesign-head-branch', 'da08-redesign-two-toss-product', 'da08-redesign-remaining-two',
+      'da08-redesign-four-percent', 'da08-r060-four-threshold', 'da08-redesign-four-condition',
+      'da08-redesign-five-tail', 'da08-redesign-five-exponent', 'da08-r060-five-threshold', 'da08-redesign-five-condition',
+    ]
+    expect(readingChoices.filter(id => redesignedCoin.includes(id))).toEqual(redesignedCoin)
     for (const item of section.items) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
@@ -31,11 +38,12 @@ describe('DA08 the idea of hypothesis testing', () => {
 
   it('places the rule and the numbered derivations before the decisions they support', () => {
     const sequence = [
-      'da08-example-four-tosses-heading', 'ask-da08-02', 'da08-r060-decision-rule', 'da08-example-four-tosses-prompt',
-      'four-tosses', 'ask-da08-r060-four-tail', 'da08-03-product', 'da08-03-exponent-hole', 'da08-03-four-probability',
-      'da08-r060-four-percent', 'da08-04-threshold', 'explain-da08-04', 'ask-da08-04',
-      'separate-coin-plan', 'da08-05-probability', 'da08-r060-five-percent', 'da08-05-threshold',
-      'explain-da08-05', 'ask-da08-05', 'coin-comparison', 'da08-r060-three-of-four-expression',
+      'da08-example-four-tosses-heading', 'da08-redesign-four-solution', 'ask-da08-02', 'da08-r060-decision-rule',
+      'da08-example-four-tosses-prompt', 'four-tosses', 'ask-da08-r060-four-tail', 'da08-redesign-first-branch',
+      'da08-redesign-two-toss-operation', 'da08-redesign-four-factor', 'da08-03-exponent-hole', 'da08-03-four-probability',
+      'da08-r060-four-percent', 'da08-04-threshold', 'da08-redesign-four-check', 'ask-da08-04',
+      'separate-coin-plan', 'da08-redesign-five-tail-condition', 'da08-redesign-five-power', 'da08-05-probability',
+      'da08-r060-five-percent', 'da08-05-threshold', 'da08-redesign-five-check', 'ask-da08-05', 'coin-comparison', 'da08-r060-three-of-four-expression',
       'card-rule', 'card-counts', 'da08-06-difference-choice', 'da08-06-rates', 'da08-06-without-card-rate',
       'da08-06-rate-difference', 'ask-da08-06', 'card-rates', 'da08-r060-allocation-orders', 'da08-07-choose-four',
       'allocation-example', 'da08-r060-allocation-difference', 'da08-r060-minimum-successes', 'ask-da08-07',
@@ -71,8 +79,13 @@ describe('DA08 the idea of hypothesis testing', () => {
     expect(JSON.stringify(beforeTotal)).not.toMatch(/\b70\b/)
     expect(svg('card-counts')).not.toMatch(/100%|パーセントポイント/)
     expect(svg('allocation-example')).not.toMatch(/1\/70|棄却/)
-    expect(section.figures.find(figure => figure.id === 'four-tosses')?.answerLayers?.images[0].afterItemIds)
-      .toEqual(['da08-r060-four-tail', 'da08-r008-coin-exponent', 'da08-03'])
+    const layers = section.figures.find(figure => figure.id === 'four-tosses')?.answerLayers?.images
+    expect(layers?.map(layer => layer.afterItemIds)).toEqual([
+      ['da08-r060-four-tail'], ['da08-redesign-head-branch'], ['da08-redesign-two-toss-product'], ['da08-redesign-remaining-two'],
+    ])
+    for (const layer of layers ?? []) expect(readFileSync('public' + layer.src, 'utf8')).toContain('viewBox="0 0 408 485"')
+    expect(section.readingFlow[index('da08-03-exponent-hole')]).toMatchObject({ exponentChoiceId: 'da08-r008-coin-exponent' })
+    expect(section.readingFlow[index('da08-redesign-five-power')]).toMatchObject({ exponentChoiceId: 'da08-redesign-five-exponent' })
   })
 
   it('enumerates the coin outcomes and the equal-sized group assignments independently', () => {

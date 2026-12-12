@@ -5,18 +5,19 @@ import { textbookRepository } from '../../../../repositories/textbookRepository'
 import { mathDataAnalysisDa10Unit as unit } from './da10Lesson'
 
 const section = unit.sections[0]
+const preserved = section.items.filter(item => !item.id.includes('-redesign-'))
 const svg = (name: string) => readFileSync(`public/assets/math/textbook/data-analysis/da10/${name}.svg`, 'utf8')
 
 describe('DA10 statistical inquiry', () => {
   it('uses the approved choices and provides feedback for each distractor', () => {
-    expect(unit.revision).toBe(3)
-    expect(section.items.map(item => item.answer)).toEqual([
+    expect(unit.revision).toBe(4)
+    expect(preserved.map(item => item.answer)).toEqual([
       '同じ期間の減少人数と、もとの人口に対する減少割合',
       '両方とも国勢調査の2015年と2020年の人口（人）',
       '5,224,614', '63,617人', '北海道', 'その地域の2015年の人口', '同じ期間の出生・死亡と、転入・転出の人数',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 3, 3, 4, 4])
-    for (const item of section.items) {
+    expect(preserved.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 3, 3, 4, 4])
+    for (const item of preserved) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
@@ -30,34 +31,25 @@ describe('DA10 statistical inquiry', () => {
       return block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
     })
     expect(ids).toEqual([
-      'da10-01', 'da10-02', 'census-population', 'da10-r011-hokkaido-2020', 'da10-r053-akita-loss', 'da10-03', 'population-loss',
-      'da10-04', 'population-loss-rate', 'da10-05', 'inquiry-summary',
+      'da10-01', 'da10-02', 'census-population', 'da10-r011-hokkaido-2020', 'da10-redesign-akita-2020',
+      'da10-r053-akita-loss', 'da10-03', 'population-loss', 'da10-04', 'da10-redesign-hokkaido-base',
+      'da10-redesign-akita-base', 'da10-redesign-larger-rate', 'population-loss-rate', 'da10-05', 'inquiry-summary',
     ])
-    const index = (id: string) => section.readingFlow.findIndex(block => block.id === id)
-    const sequence = [
-      'census-population', 'da10-counts-read-source', 'da10-03-hokkaido-hole', 'da10-03-hokkaido',
-      'da10-03-akita-intro', 'da10-03-akita', 'ask-da10-03', 'explain-da10-03', 'population-loss',
-      'ask-da10-04', 'da10-04-hokkaido-rate', 'da10-04-rounded-rate', 'da10-04-akita-rate', 'population-loss-rate',
-    ]
-    for (const [position, id] of sequence.entries()) {
-      expect(index(id)).toBeGreaterThan(position ? index(sequence[position - 1]) : -1)
-    }
-    expect(section.readingFlow[index('da10-03-hokkaido')]).toMatchObject({
-      parts: [{ latex: expect.stringContaining('D_H&=5{,}381{,}733\\\\&\\quad-5{,}224{,}614') }],
+    const block = (id: string) => section.readingFlow.find(candidate => candidate.id === id)
+    expect(block('hokkaido-subtraction')).toMatchObject({
+      parts: [{ latex: 'D_H=5{,}381{,}733-' }, { itemId: 'da10-r011-hokkaido-2020' }],
     })
-    expect(section.readingFlow[index('da10-03-akita')]).toMatchObject({
-      parts: [
-        { latex: 'D_A' }, { latex: '1{,}023{,}119' }, { latex: '-959{,}502' },
-        { type: 'choice', itemId: 'da10-r053-akita-loss' },
-      ],
+    expect(block('akita-subtraction')).toMatchObject({
+      parts: [{ latex: 'D_A=1{,}023{,}119-' }, { itemId: 'da10-redesign-akita-2020' }],
     })
-    for (const [region, fraction, rounded] of [
-      ['hokkaido', 'r_H&=\\frac{157{,}119}{5{,}381{,}733}', '\\approx0.0292\\\\&=2.92\\%\\\\&\\approx2.9\\%'],
-      ['akita', 'r_A&=\\frac{63{,}617}{1{,}023{,}119}', '\\approx0.0622\\\\&=6.22\\%\\\\&\\approx6.2\\%'],
+    for (const [region, numerator, percent] of [
+      ['hokkaido', '157{,}119', '2.92\\%'], ['akita', '63{,}617', '6.22\\%'],
     ]) {
-      const block = section.readingFlow[index('da10-04-' + region + '-rate')]
-      expect(block).toMatchObject({ parts: [{ latex: expect.stringContaining(fraction) }] })
-      expect(block).toMatchObject({ parts: [{ latex: expect.stringContaining(rounded) }] })
+      expect(block(region + '-rate')).toMatchObject({
+        parts: [{ latex: numerator }, { itemId: 'da10-redesign-' + region + '-base' }],
+        denominatorChoiceId: 'da10-redesign-' + region + '-base',
+      })
+      expect(block(region + '-percent')).toMatchObject({ parts: [{ latex: expect.stringContaining(percent) }] })
     }
     const census = svg('census-population')
     for (const value of ['2015年', '2020年', '5,381,733', '5,224,614', '1,023,119', '959,502', '10月1日']) {

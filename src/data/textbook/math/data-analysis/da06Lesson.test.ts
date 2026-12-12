@@ -19,8 +19,8 @@ function correlation(xs: number[], ys: number[]) {
 }
 
 describe('DA06 covariance and correlation', () => {
-  it('preserves ten ordered original decisions and counts the fourteen guided steps separately', () => {
-    expect(unit.revision).toBe(6)
+  it('preserves ten ordered original decisions and counts the fifteen guided steps separately', () => {
+    expect(unit.revision).toBe(7)
     const original = section.items.filter(item => !isDataAnalysisGuidedItem(unit, item.id))
     expect(original.map(item => item.answer)).toEqual([
       '1', '1/3', '100倍になる', '1/2', '−0.9', '0になり、相関係数を定義できない', '同じ値', '−1/2', 'rは1以下', 'すべて0',
@@ -29,6 +29,7 @@ describe('DA06 covariance and correlation', () => {
     const guides = section.items.filter(item => isDataAnalysisGuidedItem(unit, item.id))
     expect(guides.map(item => [item.id, item.answer])).toEqual([
       ['da06-r039-a-x-mean', '\\bar x'],
+      ['da06-redesign-a-y-mean', '2'],
       ['da06-r039-a-product-factor', 'd_{Ay}'],
       ['da06-r039-zero-axes', 'Bは横、Cは縦'],
       ['da06-r025-pair-count', '3'],
@@ -47,8 +48,8 @@ describe('DA06 covariance and correlation', () => {
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
     expect(readingIds).toEqual(section.items.map(item => item.id))
-    expect(readingIds.slice(0, 13)).toEqual([
-      'da06-r039-a-x-mean', 'da06-r039-a-product-factor', 'da06-01', 'da06-r039-zero-axes',
+    expect(readingIds.slice(0, 14)).toEqual([
+      'da06-r039-a-x-mean', 'da06-redesign-a-y-mean', 'da06-r039-a-product-factor', 'da06-01', 'da06-r039-zero-axes',
       'da06-r025-pair-count', 'da06-02', 'da06-r027-positive-mean', 'da06-r039-positive-factor', 'da06-03',
       'da06-r007-denominator', 'da06-r039-reciprocal', 'da06-04', 'da06-05',
     ])
@@ -92,7 +93,7 @@ describe('DA06 covariance and correlation', () => {
     expect(reading[blockIndex('da06-04-x-variance')]).toMatchObject({ exampleFrameId: 'da06-example-correlation' })
     const boundOrder = [
       'square-difference-mean', 'ask-da06-r038-square-mean-comparison', 'da06-r038-adding-to-both-sides',
-      'ask-da06-09', 'da06-09-upper', 'da06-09-lower', 'ask-da06-10',
+      'da06-redesign-upper-divided', 'ask-da06-09', 'da06-09-upper', 'da06-09-lower', 'ask-da06-10',
     ].map(blockIndex)
     for (const [index, position] of boundOrder.entries()) {
       expect(position).toBeGreaterThan(boundOrder[index - 1] ?? -1)
@@ -112,7 +113,8 @@ describe('DA06 covariance and correlation', () => {
     const steps = [
       ['da06-coordinate-means', 'da06-a-x-deviation', 'da06-a-y-deviation', 'da06-a-product-intro', 'da06-01-product'],
       ['complete-products', 'da06-pair-count', 'da06-02-average', 'da06-r039-sxy-definition'],
-      ['da06-04-denominator', 'da06-r039-reciprocal', 'ask-da06-04', 'da06-04-ratio'],
+      ['da06-r039-correlation-solution', 'notation', 'r-definition', 'da06-04-variance-inputs',
+        'da06-04-x-variance', 'da06-04-y-variance', 'da06-04-denominator', 'da06-r039-reciprocal', 'explain-da06-04'],
     ]
     for (const sequence of steps) {
       const positions = sequence.map(blockIndex)
@@ -123,8 +125,20 @@ describe('DA06 covariance and correlation', () => {
 
   it('continues each calculation within its equation block and asks for the role of the mean', () => {
     const block = (id: string) => section.readingFlow.find(part => part.id === id)
+    expect(block('r-definition')).toMatchObject({
+      equationNumber: 4, exampleFrameId: 'da06-example-correlation',
+      parts: [{ latex: 'r' }, { latex: '\\frac{s_{xy}}{s_xs_y}' }],
+    })
     expect(block('da06-a-x-deviation')).toMatchObject({ parts: [
       { latex: 'd_{Ax}' }, { latex: 'x_A-' }, { itemId: 'da06-r039-a-x-mean' }, { latex: '1-2' }, { latex: '-1' },
+    ] })
+    expect(block('da06-a-y-deviation')).toMatchObject({ parts: [
+      { latex: 'd_{Ay}' }, { latex: 'y_A-\\bar y' }, { latex: '1-' }, { itemId: 'da06-redesign-a-y-mean' }, { latex: '-1' },
+    ] })
+    expect(block('da06-r039-reciprocal')).toMatchObject({ parts: [
+      { latex: 'r' }, { latex: '\\frac{\\frac{1}{3}}{\\frac{2}{3}}' },
+      { latex: '\\frac{1}{3}\\div\\frac{2}{3}' }, { latex: '\\frac{1}{3}\\times' },
+      { itemId: 'da06-r039-reciprocal' }, { latex: '\\frac{1\\times3}{3\\times2}' }, { latex: '\\frac{3}{6}' }, { itemId: 'da06-04' },
     ] })
     expect(block('da06-01-product')).toMatchObject({ parts: [
       { latex: 'p_A' }, { latex: 'd_{Ax}\\times' }, { itemId: 'da06-r039-a-product-factor' },
@@ -137,7 +151,7 @@ describe('DA06 covariance and correlation', () => {
     expect(block('da06-08-deviation')).toBeUndefined()
     expect(section.items[0].prompt).toBe('Aの横の値から引く量を表す記号はどれですか？')
     expect(block('ask-da06-03')).toMatchObject({ parts: [
-      { text: 'どの組にも共通する倍率を平均の外に出すと、共分散は何倍になりますか？' }, { itemId: 'da06-03' },
+      { text: 'どの組にも共通する倍率を平均の外に出すと、共分散は' }, { itemId: 'da06-03' }, { text: '。' },
     ] })
     expect(block('da06-03-covariance')).toMatchObject({ parts: [
       { latex: "s_{x'y}" }, { latex: '100\\overline{(x-\\bar x)(y-\\bar y)}' }, { latex: '100s_{xy}' }, { latex: '\\frac{100}{3}' },

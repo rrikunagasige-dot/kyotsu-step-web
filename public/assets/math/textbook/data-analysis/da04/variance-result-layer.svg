@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="220" viewBox="0 0 408 220">
+  <g font-family="system-ui, sans-serif" fill="#203043">
+<text x="74" y="167" font-size="15" text-anchor="middle" font-weight="400">合計</text>
+    <text x="335" y="167" font-size="15" text-anchor="middle" font-weight="400">8</text>
+    <text x="74" y="201" font-size="15" text-anchor="middle" font-weight="400">二乗の平均</text>
+    <text x="335" y="201" font-size="15" text-anchor="middle" font-weight="400">8/3</text>
+  </g>
+</svg>

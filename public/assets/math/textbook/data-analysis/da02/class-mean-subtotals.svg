@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="232" viewBox="0 0 408 232">
+  <rect width="408" height="232" fill="#fff"/>
+  <rect x="8" y="8" width="392" height="36" fill="#dbeafe"/>
+  <path d="M8 8H400V224H8ZM128 8V224M188 8V224M288 8V224M8 44H400M8 80H400M8 116H400M8 152H400M8 188H400" stroke="#718096" fill="none"/>
+  <text x="68" y="32" font-family="system-ui, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#203043">時間（分）</text>
+  <text x="158" y="32" font-family="system-ui, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#203043">人数</text>
+  <text x="238" y="32" font-family="system-ui, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#203043">階級値（分）</text>
+  <text x="344" y="32" font-family="system-ui, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#203043">小計（分）</text>
+  <text x="68" y="68" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">10以上15未満</text>
+  <text x="158" y="68" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">2</text>
+  <text x="238" y="68" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">12.5</text>
+  <text x="68" y="104" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">15以上20未満</text>
+  <text x="158" y="104" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">3</text>
+  <text x="238" y="104" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">17.5</text>
+  <text x="68" y="140" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">20以上25未満</text>
+  <text x="158" y="140" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">5</text>
+  <text x="238" y="140" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">22.5</text>
+  <text x="68" y="176" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">25以上30未満</text>
+  <text x="158" y="176" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">2</text>
+  <text x="238" y="176" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">27.5</text>
+  <text x="68" y="212" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">合計</text>
+  <text x="158" y="212" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">12</text>
+</svg>

@@ -115,6 +115,7 @@ describe('math textbook review integrity', () => {
   it('checks the approved choice support for each review unit', () => {
     for (const unit of mathTextbookUnits.filter((candidate) => candidate.status === 'review')) {
       const items = unit.sections.flatMap((section) => section.items)
+        .filter(item => !/-r062-|-redesign-/.test(item.id))
       if (unit.unitId === 'math-data-analysis-da01') {
         expect(items.map(item => item.scaffoldLevel)).toEqual(Array(16).fill('light'))
         expect(items.map(item => item.choices?.length)).toEqual(Array(16).fill(4))

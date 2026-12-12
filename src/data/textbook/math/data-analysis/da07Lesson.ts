@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa07Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da07',
-  revision: 1,
+  revision: 2,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -78,89 +78,90 @@ const rawDa07Unit = {
       { id: 'read-sales', type: 'heading', text: "二つの販売数を比べる" },
       {
         id: 'sales-intro', type: 'paragraph', parts: [
-          { type: 'text', text: "売店のある5日間について、冷たい飲み物と日よけ帽子の販売数を記録しました。表の同じ行と散布図の一つの点は、同じ日の記録です。" },
+          { type: 'text', text: "冷たい飲み物と日よけ帽子の5日分の記録です。一日の二つの販売数を一つの点にしました。横は飲み物の本数、縦は帽子の個数です。" },
         ],
       },
       { id: 'sales-table', type: 'figure', figureId: 'sales-table' },
       { id: 'sales-scatter', type: 'figure', figureId: 'sales-scatter' },
       {
         id: 'ask-da07-01', type: 'paragraph', parts: [
-          { type: 'text', text: "この5日間の二つの販売数に、どんな傾向が見えますか？" },
+          { type: 'text', text: "図の左と右で点の高さを見比べます。全体として見られるのは、" },
           { type: 'choice', itemId: 'da07-01' },
+          { type: 'text', text: "です。" },
         ],
       },
       {
         id: 'explain-da07-01', type: 'paragraph', parts: [
-          { type: 'text', text: "右上がりの傾向があり、販売数の間に正の相関が見えます。" },
+          { type: 'text', text: "飲み物が18本の日は帽子3個、45本の日は10個でした。途中では帽子が5個から4個に減っていますが、全体では飲み物が多い日ほど帽子も多く売れる傾向があります。この範囲では正の相関が見えます。" },
         ],
       },
       {
         id: 'ask-da07-02', type: 'paragraph', parts: [
-          { type: 'text', text: "この図だけで、飲み物が多く売れたことを帽子が多く売れた原因と判断できますか？" },
+          { type: 'text', text: "二種類の販売数が一緒に増える傾向が見えました。この図から、飲み物が売れたことが帽子の販売を増やした原因か、どこまで言えるかを選びます。" },
           { type: 'choice', itemId: 'da07-02' },
         ],
       },
       {
         id: 'explain-da07-02', type: 'paragraph', parts: [
-          { type: 'text', text: "因果関係では、原因が結果を生む方向を考えます。相関を手掛かりに、複数の説明を検討します。" },
+          { type: 'text', text: "二つが一緒に多く売れたことは観察できます。飲み物の販売が帽子の販売を増やしたという向きまでは、この図から決まりません。例えば暑さが両方に関わったかもしれません。原因が結果を生む向きを考える関係を因果関係といいます。" },
         ],
       },
       { id: 'consider-factors', type: 'heading', text: "共通する要因を考える" },
+      { id: 'temperature-table', type: 'figure', figureId: 'temperature-table' },
       {
         id: 'ask-da07-03', type: 'paragraph', parts: [
-          { type: 'text', text: "気温が上がると両方が売れやすいという説明を、矢印でどう表しますか？" },
+          { type: 'text', text: "別に記録した気温の列も見ます。暑さが二つの売れ行きに影響したという説明を考えます。矢印は原因として考える量から結果へ向けます。この説明を表す矢印を選びます。" },
           { type: 'choice', itemId: 'da07-03' },
         ],
       },
       {
         id: 'explain-da07-03', type: 'paragraph', parts: [
-          { type: 'text', text: "気温を" },
+          { type: 'text', text: "気温から飲み物の販売数へ、気温から帽子の販売数へ、二本の矢印を引きます。気温は、二つに影響する" },
           { type: 'term', text: "共通要因" },
-          { type: 'text', text: "の候補とする図です。" },
+          { type: 'text', text: "の候補です。この表だけで気温の効果が確認されたわけではありません。" },
         ],
       },
-      { id: 'temperature-table', type: 'figure', figureId: 'temperature-table' },
       { id: 'common-factor', type: 'figure', figureId: 'common-factor' },
       {
         id: 'prepare-da07-04', type: 'paragraph', parts: [
-          { type: 'text', text: "曜日や来店者数も、二つの商品の売れ行きに関わるかもしれません。" },
+          { type: 'text', text: "比べたいのは気温の違いです。曜日と来店者数も売れ方に関わるかもしれません。" },
         ],
       },
       {
         id: 'ask-da07-04', type: 'paragraph', parts: [
-          { type: 'text', text: "気温と販売数の関係を調べるには、どんな日どうしを比べますか？" },
+          { type: 'text', text: "気温と販売数の関係を調べるために、どんな日どうしを比べるかを選びます。" },
           { type: 'choice', itemId: 'da07-04' },
         ],
       },
       {
         id: 'explain-da07-04', type: 'paragraph', parts: [
-          { type: 'text', text: "次の調査では曜日と来店者数も記録します。曜日が同じで来店者数が近い日を選びます。その中で気温が高い日と低い日を比べ、冷たい飲み物と日よけ帽子の販売数をそれぞれ確かめます。" },
+          { type: 'text', text: "この表には曜日と来店者数の列がありません。次の調査ではこの二つも記録します。曜日が同じで来店者数が近い日を選び、その中で気温が高い日と低い日の販売数を、商品ごとに比べます。" },
         ],
       },
       { id: 'multiple-factors', type: 'figure', figureId: 'multiple-factors' },
       { id: 'consider-direction', type: 'heading', text: "影響する向きを考える" },
       {
         id: 'ask-da07-05', type: 'paragraph', parts: [
-          { type: 'text', text: "練習時間とテスト得点に正の相関がありました。得点が練習時間に影響する向きは、どの状況ですか？" },
+          { type: 'text', text: "練習時間とテスト得点に正の相関がありました。得点が、その後の練習時間に影響する場面を選びます。" },
           { type: 'choice', itemId: 'da07-05' },
         ],
       },
       {
         id: 'explain-da07-05', type: 'paragraph', parts: [
-          { type: 'text', text: "練習→得点と、得点→その後の練習は別の候補です。いつ測ったかも調べましょう。" },
+          { type: 'text', text: "得点を見た後、自信がついて練習が増えたなら、得点が先です。練習した結果として得点が上がったという説明とは矢印の向きが逆です。相関だけでは、どちらの説明が成り立つか決められません。" },
         ],
       },
       { id: 'reverse-arrows', type: 'figure', figureId: 'reverse-arrows' },
       { id: 'plan-comparison', type: 'heading', text: "条件をそろえて比較する" },
       {
         id: 'ask-da07-06', type: 'paragraph', parts: [
-          { type: 'text', text: "学習の補助カードで得点が上がるかを新たに調べます。比較の計画としてどれが適切ですか？" },
+          { type: 'text', text: "補助カードで得点が上がるかを調べます。カードと一緒に課題や時間も変えると、何による違いか分かりにくくなります。カードを使う前の成績も、結果に関わるかもしれません。もとの成績に偏りが出にくい分け方を考えます。適切な計画を選びます。" },
           { type: 'choice', itemId: 'da07-06' },
         ],
       },
       {
         id: 'explain-da07-06', type: 'paragraph', parts: [
-          { type: 'text', text: "くじで割り付け、課題と時間を揃えると、カードを使う条件を比べやすくなります。次は、この計画で差が出たとき偶然でも起こるかを確かめます。" },
+          { type: 'text', text: "調べたい違いはカードを使うかどうかです。課題と時間を同じにし、カードを受け取る人をくじで決めます。これなら、もとの成績などを理由に、特定の人を一方の組に集めることを避けられます。得点は実験で確かめます。次は、この計画で生じた差が偶然でも起こるかを考えます。" },
         ],
       },
       { id: 'randomized-plan', type: 'figure', figureId: 'randomized-plan' },
@@ -175,9 +176,9 @@ const rawDa07Unit = {
           "飲み物が多い日ほど帽子は少ない傾向",
         ],
         wrongChoiceHints: {
-          "飲み物が多い日ほど帽子は少ない傾向": "図の右側と左側で点の高さを比べましょう。",
+          "飲み物が多い日ほど帽子は少ない傾向": "左端と右端の点の高さを比べます。",
         },
-        hints: ["二つの販売数が少ない日と、多い日を見比べましょう。"],
+        hints: ["飲み物が少ない日と多い日で、帽子の個数を表す点の高さを比べます。"],
       },
       {
         id: 'da07-02', label: "観測と原因を区別する",
@@ -188,9 +189,9 @@ const rawDa07Unit = {
           "図が右上がりなら原因と判断できる",
         ],
         wrongChoiceHints: {
-          "図が右上がりなら原因と判断できる": "右上がりになる理由が一つに決まるか考えましょう。",
+          "図が右上がりなら原因と判断できる": "二つの売れ行きが共に変わる理由は、ほかにも考えられますか。",
         },
-        hints: ["散布図で観測した値と、実際に起きた順序を区別しましょう。"],
+        hints: ["この図にあるのは二つの販売数です。何が先に起きたかや、ほかの条件が載っているかを確かめます。"],
       },
       {
         id: 'da07-03', label: "共通要因の候補を図にする",
@@ -202,10 +203,10 @@ const rawDa07Unit = {
           "帽子→飲み物",
         ],
         wrongChoiceHints: {
-          "飲み物→気温→帽子": "どの量が二つの変化に先立つ候補でしょうか。",
-          "帽子→飲み物": "二つに影響する第三の量も考えましょう。",
+          "飲み物→気温→帽子": "この説明では、飲み物が売れると気温が上がると述べていますか。",
+          "帽子→飲み物": "もう一つの量である気温は、どこに入りますか。",
         },
-        hints: ["共通する候補を一つ置いて、二方向の矢印を引きましょう。"],
+        hints: ["暑さと二種類の売れ行きのうち、説明の出発点を探します。"],
       },
       {
         id: 'da07-04', label: "近い条件で比較する",
@@ -220,7 +221,7 @@ const rawDa07Unit = {
           "販売数だけで最も売れた1日を選ぶ": "一番多い日だけでは他の条件を揃えられますか。",
           "気温が高かった日の記録をすべて除く": "調べたい気温の違いは残るでしょうか。",
         },
-        hints: ["二つの売れ行きに影響しそうな条件を記録して比べましょう。"],
+        hints: ["条件をそろえるものと、差を残して比べるものを分けます。"],
       },
       {
         id: 'da07-05', label: "影響の方向を確認する",
@@ -237,7 +238,7 @@ const rawDa07Unit = {
           "先生の指導が両方に影響した": "第三の量が両方に影響する説明です。",
           "二つを同じ日に測った": "測った日だけで影響の方向は決まりますか。",
         },
-        hints: ["得点が先にあり、そのあと練習時間が変わる説明を探しましょう。"],
+        hints: ["得点を見た時点と、練習を増やした時点を順に並べます。"],
       },
       {
         id: 'da07-06', label: "比較の計画を選ぶ",
@@ -254,7 +255,7 @@ const rawDa07Unit = {
           "片方の組だけ余分に時間を与える": "カード以外に、時間も違う計画になっています。",
           "前の相関係数だけで決める": "カードの使用を変えた観測が含まれますか。",
         },
-        hints: ["比べたい条件を一つ決め、ほかの条件を揃えましょう。"],
+        hints: ["そろえる条件、変える条件、くじで決めることを一つずつ確かめます。"],
       },
     ],
   }],

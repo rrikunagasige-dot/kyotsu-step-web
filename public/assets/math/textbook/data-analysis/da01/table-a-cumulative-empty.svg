@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="264" viewBox="0 0 304 264">
+  <rect width="304" height="264" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" font-size="16" text-anchor="middle" fill="#203043">
+    <rect x="6" y="6" width="292" height="52" fill="#dbeafe"/>
+    <path d="M6 6H298V254H6ZM86 6V254M149 6V254M208 6V254M6 58H298M6 107H298M6 156H298M6 205H298" stroke="#718096" fill="none"/>
+    <text x="46" y="28" font-weight="600">階級</text>
+    <text x="46" y="48" font-weight="600">（分）</text>
+    <text x="122" y="28" font-weight="600">度数</text>
+    <text x="122" y="48" font-weight="600">（人）</text>
+    <text x="178" y="22" font-size="14" font-weight="600">累積</text>
+    <text x="178" y="37" font-size="14" font-weight="600">度数</text>
+    <text x="178" y="52" font-size="12" font-weight="600">（人）</text>
+    <text x="250" y="28" font-weight="600">累積</text>
+    <text x="250" y="48" font-weight="600">相対度数</text>
+    <text x="46" y="78">10以上</text>
+    <text x="46" y="97">15未満</text>
+    <text x="122" y="88">2</text>
+    <text x="46" y="127">15以上</text>
+    <text x="46" y="146">20未満</text>
+    <text x="122" y="137">3</text>
+    <text x="46" y="176">20以上</text>
+    <text x="46" y="195">25未満</text>
+    <text x="122" y="186">5</text>
+    <text x="46" y="225">25以上</text>
+    <text x="46" y="244">30未満</text>
+    <text x="122" y="235">2</text>
+  </g>
+</svg>

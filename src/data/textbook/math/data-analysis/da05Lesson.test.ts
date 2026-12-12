@@ -91,7 +91,10 @@ describe('DA05 interpreting scatter plots', () => {
   })
 
   it('can open the review unit directly while preserving the public and normal catalogs', async () => {
-    expect(section.figures).toHaveLength(7)
+    expect(section.figures).toHaveLength(8)
+    const flow = section.readingFlow.map(block => block.id)
+    expect(flow.indexOf('reordered-reference-table')).toBeLessThan(flow.indexOf('reordered-table'))
+    expect(flow.indexOf('reordered-table')).toBeLessThan(flow.indexOf('ask-da05-04'))
     for (const { src, alt } of section.figures) {
       expect(figure(src.split('/').at(-1)!.slice(0, -4))).toContain('viewBox=')
       expect(alt).toBeTruthy()

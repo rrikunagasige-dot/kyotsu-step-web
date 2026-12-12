@@ -3,7 +3,7 @@ import { validateTextbookUnits } from '../../../../domain/textbookSchema'
 const rawDa03Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da03',
-  revision: 4,
+  revision: 5,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -38,10 +38,14 @@ const rawDa03Unit = {
         overlays: [],
       },
       {
-        id: 'halves',
-        src: '/assets/math/textbook/data-analysis/da03/halves.svg',
-        alt: "小さい方の四つは2、3、4、4回。大きい方の四つは5、5、6、14回。",
-        overlays: [],
+        id: 'halves', src: '/assets/math/textbook/data-analysis/da03/halves.svg',
+        alt: '小さい方の四つは2、3、4、4回。大きい方の四つは5、5、6、14回。', overlays: [],
+        answerLayers: { width: 408, height: 94, images: [
+          { id: 'halves-lower-layer', src: '/assets/math/textbook/data-analysis/da03/halves-lower-layer.svg',
+            alt: '下半分の2番目と3番目を強調。', afterItemIds: ['da03-r053-lower-middle-pair'] },
+          { id: 'halves-upper-layer', src: '/assets/math/textbook/data-analysis/da03/halves-upper-layer.svg',
+            alt: '上半分の2番目と3番目を強調。', afterItemIds: ['da03-r053-upper-middle-pair'] },
+        ] },
       },
       {
         id: 'central-pair',
@@ -50,10 +54,12 @@ const rawDa03Unit = {
         overlays: [],
       },
       {
-        id: 'box-outline',
-        src: '/assets/math/textbook/data-analysis/da03/box-outline.svg',
-        alt: "数直線の上に3.5から5.5の箱を置いた図。中央値を示す線とひげはまだ描かれていない。",
-        overlays: [],
+        id: 'box-outline', src: '/assets/math/textbook/data-analysis/da03/box-outline.svg',
+        alt: '箱の左端は3.5、右端は5.5です。', overlays: [],
+        answerLayers: { width: 408, height: 139, images: [
+          { id: 'box-median-whiskers-layer', src: '/assets/math/textbook/data-analysis/da03/box-median-whiskers-layer.svg',
+            alt: '中央値の線は4.5。ひげの端は2と14です。', afterItemIds: ['da03-05'] },
+        ] },
       },
       {
         id: 'full-box',
@@ -62,16 +68,22 @@ const rawDa03Unit = {
         overlays: [],
       },
       {
-        id: 'outlier-fences',
-        src: '/assets/math/textbook/data-analysis/da03/outlier-fences.svg',
-        alt: "数直線上の2、3、4、4、5、5、6、14の観測値と、境界0.5および8.5の位置。重複は同じ位置に積んで表示。",
-        overlays: [],
+        id: 'outlier-fences', src: '/assets/math/textbook/data-analysis/da03/outlier-fences-reveal-base.svg',
+        alt: '数直線上に2、3、4、4、5、5、6、14回の観測値があります。第1四分位数3.5と第3四分位数5.5を印で示します。', overlays: [],
+        answerLayers: { width: 408, height: 143, images: [
+          { id: 'outlier-fences-reveal-layer', src: '/assets/math/textbook/data-analysis/da03/outlier-fences-reveal-layer.svg',
+            alt: '境界は0.5と8.5です。', afterItemIds: ['da03-r062-fence-direction', 'da03-06'] },
+          { id: 'outlier-point-layer', src: '/assets/math/textbook/data-analysis/da03/outlier-point-layer.svg',
+            alt: '右の境界の外にある14の点を強調しています。', afterItemIds: ['da03-r062-fence-direction', 'da03-06', 'da03-07'] },
+        ] },
       },
       {
-        id: 'flagged-box',
-        src: '/assets/math/textbook/data-analysis/da03/flagged-box.svg',
-        alt: "箱は3.5から5.5、中央値4.5。ひげの端は観測値の2と6。14を独立した点で示す。",
-        overlays: [],
+        id: 'flagged-box', src: '/assets/math/textbook/data-analysis/da03/flagged-whiskers-base.svg',
+        alt: '箱は3.5から5.5で、中央値は4.5です。14の位置に独立した点があります。', overlays: [],
+        answerLayers: { width: 408, height: 139, images: [
+          { id: 'flagged-whiskers-layer', src: '/assets/math/textbook/data-analysis/da03/flagged-whiskers-layer.svg',
+            alt: 'ひげは観測値の2と6まで伸びています。', afterItemIds: ['da03-08'] },
+        ] },
       },
       {
         id: 'compare-boxes',
@@ -89,19 +101,27 @@ const rawDa03Unit = {
       },
       { id: 'observations', type: 'figure', figureId: 'observations' },
       {
-        id: 'ask-da03-01', type: 'paragraph', parts: [
-          { type: 'text', text: "いちばん小さい値からいちばん大きい値まで、どれくらい離れていますか？" },
-          { type: 'choice', itemId: 'da03-01' },
+        id: "da03-r062-range-intro", type: "paragraph",
+        parts: [
+          { type: "text", text: "一番左は最小値、一番右は最大値です。全体の幅を " },
+          { type: "math", latex: "R" },
+          { type: "text", text: " 回とします。" },
         ],
       },
       {
-        id: 'explain-da03-01', type: 'paragraph', derivationId: 'da03-01-calculation', parts: [
-          { type: 'text', text: "数直線で右端の14と左端の2を確認し、差を取ります。" },
+        id: "da03-r062-range-setup", type: "formula", axisRows: [{"left":[0],"relation":"=","right":[1]}],
+        parts: [
+          { type: "math", latex: "R" },
+          { type: "choice", itemId: "da03-r062-range-formula" },
         ],
       },
       {
-        id: 'da03-01-range', type: 'formula', derivationId: 'da03-01-calculation', parts: [
-          { type: 'math', latex: "14-2=12" },
+        id: "ask-da03-01", type: "paragraph",
+        parts: [
+          { type: "math", latex: "R=14-2" },
+          { type: "text", text: " なので、全体の幅は" },
+          { type: "choice", itemId: "da03-01" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -116,11 +136,13 @@ const rawDa03Unit = {
           { type: 'text', text: "まず中央の位置で、記録を小さい方の四つと大きい方の四つに分けます。" },
         ],
       },
-      { id: 'halves', type: 'figure', figureId: 'halves', hideAfterItemId: 'da03-02' },
+      { id: 'halves', type: 'figure', figureId: 'halves' },
       {
-        id: 'ask-da03-r053-lower-middle-pair', type: 'paragraph', parts: [
-          { type: 'text', text: "下半分は2、3、4、4回です。左端と右端を一つずつ除くと、中央に残る二つはどれですか？" },
-          { type: 'choice', itemId: 'da03-r053-lower-middle-pair' },
+        id: "ask-da03-r053-lower-middle-pair", type: "paragraph",
+        parts: [
+          { type: "text", text: "下半分は2、3、4、4回です。この組の中央にある二つは" },
+          { type: "choice", itemId: "da03-r053-lower-middle-pair" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -136,9 +158,21 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'ask-da03-02', type: 'paragraph', parts: [
-          { type: 'text', text: "この平均は何回ですか？" },
-          { type: 'choice', itemId: 'da03-02' },
+        id: "da03-02-quartile-definition", type: "paragraph", derivationId: "da03-02-calculation",
+        parts: [
+          { type: "text", text: "下半分の中央値を" },
+          { type: "term", text: "第1四分位数" },
+          { type: "text", text: " " },
+          { type: "math", latex: "Q_1" },
+          { type: "text", text: " といいます。" },
+        ],
+      },
+      {
+        id: "ask-da03-02", type: "paragraph",
+        parts: [
+          { type: "text", text: "第1四分位数は" },
+          { type: "choice", itemId: "da03-02" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -147,14 +181,6 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'da03-02-result', type: 'paragraph', derivationId: 'da03-02-calculation', parts: [
-          { type: 'text', text: "下半分の中央値3.5を" },
-          { type: 'term', text: "第1四分位数" },
-          { type: 'text', text: "といい、Q₁と表します。" },
-        ],
-      },
-      { id: 'central-pair', type: 'figure', figureId: 'central-pair' },
-      {
         id: 'upper-half-rule', type: 'paragraph', parts: [
           { type: 'text', text: "大きい方の半分の中央値を" },
           { type: 'term', text: "第3四分位数" },
@@ -162,9 +188,11 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'ask-da03-r053-upper-middle-pair', type: 'paragraph', parts: [
-          { type: 'text', text: "上半分は5、5、6、14回です。左端と右端を一つずつ除くと、中央に残る二つはどれですか？" },
-          { type: 'choice', itemId: 'da03-r053-upper-middle-pair' },
+        id: "ask-da03-r053-upper-middle-pair", type: "paragraph",
+        parts: [
+          { type: "text", text: "上半分は5、5、6、14回です。この組の中央にある二つは" },
+          { type: "choice", itemId: "da03-r053-upper-middle-pair" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -173,9 +201,11 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'ask-da03-03', type: 'paragraph', parts: [
-          { type: 'text', text: "第3四分位数は何回ですか？" },
-          { type: 'choice', itemId: 'da03-03' },
+        id: "ask-da03-03", type: "paragraph",
+        parts: [
+          { type: "text", text: "第3四分位数は" },
+          { type: "choice", itemId: "da03-03" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -184,8 +214,11 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'da03-03-upper-result', type: 'paragraph', derivationId: 'da03-03-calculation', parts: [
-          { type: 'text', text: "上半分の中央値5.5が第3四分位数です。8個全体の中央には4と5が並びます。" },
+        id: "da03-03-upper-result", type: "paragraph",
+        parts: [
+          { type: "text", text: "上半分の中央値5.5が第3四分位数です。8個なので、中央に残る位置は4番目と5番目です。全体の中央にある二つは" },
+          { type: "choice", itemId: "da03-r062-whole-median" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -199,8 +232,19 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'odd-count', type: 'paragraph', derivationId: 'da03-odd-quartiles', parts: [
-          { type: 'text', text: "五つの例を考えます。1、2、3、4、5なら、中央の3を左右の組に含めず、小さい側は1と2、大きい側は4と5です。それぞれの中央値を取ります。" },
+        id: "odd-count", type: "paragraph",
+        parts: [
+          { type: "text", text: "データが五つなら、中央の一つを左右の組から外します。1、2、3、4、5なら、左右は" },
+          { type: "choice", itemId: "da03-r062-odd-halves" },
+          { type: "text", text: "に分かれます。" },
+        ],
+      },
+      {
+        id: "da03-odd-center", type: "paragraph", derivationId: "da03-odd-quartiles",
+        parts: [
+          { type: "text", text: "中央の3を除くと、左右が2件ずつです。全体の中央値 " },
+          { type: "math", latex: "Q_2" },
+          { type: "text", text: " は3です。" },
         ],
       },
       {
@@ -209,21 +253,35 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'ask-da03-04', type: 'paragraph', parts: [
-          { type: 'text', text: "第1四分位数から第3四分位数までは、何回離れていますか？" },
-          { type: 'choice', itemId: 'da03-04' },
+        id: "da03-r062-width-intro", type: "paragraph",
+        parts: [
+          { type: "text", text: "8日の記録に戻ります。第1四分位数は3.5回、第3四分位数は5.5回です。" },
+          { type: "term", text: "四分位範囲" },
+          { type: "text", text: " " },
+          { type: "math", latex: "I" },
+          { type: "text", text: " は、第1四分位数から第3四分位数までの幅です。" },
         ],
       },
       {
-        id: 'da03-04-iqr', type: 'formula', derivationId: 'da03-04-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}&Q_3-Q_1\\\\&=5.5-3.5\\\\&=2\\end{aligned}" },
+        id: "da03-04-iqr", type: "formula", axisRows: [{"left":[0],"relation":"=","right":[1]},{"left":[],"relation":"=","right":[2],"continuation":true}],
+        parts: [
+          { type: "math", latex: "I" },
+          { type: "choice", itemId: "da03-r062-width-difference" },
+          { type: "math", latex: "5.5-3.5" },
         ],
       },
       {
-        id: 'explain-da03-04', type: 'paragraph', derivationId: 'da03-04-calculation', parts: [
-          { type: 'text', text: "中央付近の散らばりを表すこの幅を" },
-          { type: 'term', text: "四分位範囲" },
-          { type: 'text', text: "といいます。この例では2回です。" },
+        id: "ask-da03-04", type: "paragraph",
+        parts: [
+          { type: "text", text: "第1四分位数から第3四分位数までは" },
+          { type: "choice", itemId: "da03-04" },
+          { type: "text", text: "離れています。" },
+        ],
+      },
+      {
+        id: "explain-da03-04", type: "paragraph", derivationId: "da03-04-calculation",
+        parts: [
+          { type: "text", text: "四分位範囲は2回です。データの中央付近の広がりを表します。" },
         ],
       },
       { id: 'build-a-box-plot', type: 'heading', text: "五つの数を図に移し、ひげの端を考える" },
@@ -234,11 +292,13 @@ const rawDa03Unit = {
           { type: 'text', text: "といいます。" },
         ],
       },
-      { id: 'box-outline', type: 'figure', figureId: 'box-outline', hideAfterItemId: 'da03-05' },
+      { id: 'box-outline', type: 'figure', figureId: 'box-outline' },
       {
-        id: 'ask-da03-05', type: 'paragraph', parts: [
-          { type: 'text', text: "箱を第1四分位数から第3四分位数まで描きます。箱の中で中央値を示す線は、どこに引きますか？" },
-          { type: 'choice', itemId: 'da03-05' },
+        id: "ask-da03-05", type: "paragraph",
+        parts: [
+          { type: "text", text: "箱の中で、中央値を示す線は" },
+          { type: "choice", itemId: "da03-05" },
+          { type: "text", text: "の目盛りに引きます。" },
         ],
       },
       {
@@ -257,7 +317,8 @@ const rawDa03Unit = {
           { type: 'text', text: "ある運動を8日間に行った回数は、小さい順に2、3、4、4、5、5、6、14回です。箱の左端は3.5、右端は5.5です。箱の両端から四分位範囲の1.5倍だけ外側に進んだ位置を、外れ値の候補を調べる境界にします。" },
         ],
       },
-      { id: 'full-box', type: 'figure', figureId: 'full-box', exampleFrameId: 'da03-example-outlier-fences' },
+      { id: 'outlier-fences', type: 'figure', figureId: 'outlier-fences', exampleFrameId: 'da03-example-outlier-fences' },
+      { id: 'da03-example-fence-solution', type: 'marker', kind: 'solution', text: '解法', exampleFrameId: 'da03-example-outlier-fences' },
       {
         id: 'fence-rule', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
           { type: 'text', text: "箱の幅は " },
@@ -279,8 +340,19 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'da03-06-offset', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
-          { type: 'text', text: "左へ進むと数は小さくなるので3.5から3を引き、右へ進むと数は大きくなるので5.5に3を足します。" },
+        id: "da03-06-offset", type: "paragraph", exampleFrameId: "da03-example-outlier-fences", derivationId: "da03-06-calculation",
+        parts: [
+          { type: "text", text: "左は " },
+          { type: "math", latex: "Q_1" },
+          { type: "text", text: "、右は " },
+          { type: "math", latex: "Q_3" },
+          { type: "text", text: " から外へ進みます。左の境界を " },
+          { type: "math", latex: "L" },
+          { type: "text", text: "、右の境界を " },
+          { type: "math", latex: "U" },
+          { type: "text", text: " とします。同じ距離を" },
+          { type: "choice", itemId: "da03-r062-fence-direction" },
+          { type: "text", text: "。" },
         ],
       },
       {
@@ -289,9 +361,11 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'ask-da03-06', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', derivationId: 'da03-06-calculation', parts: [
-          { type: 'text', text: "四分位範囲の1.5倍を箱の端から外側に取ると、外れ値の候補を探す境界はどこですか？" },
-          { type: 'choice', itemId: 'da03-06' },
+        id: "ask-da03-06", type: "paragraph", exampleFrameId: "da03-example-outlier-fences", derivationId: "da03-06-calculation",
+        parts: [
+          { type: "text", text: "左、右の順で、境界は" },
+          { type: "choice", itemId: "da03-06" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -304,11 +378,12 @@ const rawDa03Unit = {
           { type: 'text', text: "0.5以下、または8.5以上の値を、外れ値の候補として調べます。境界と等しい値も含めます。" },
         ],
       },
-      { id: 'outlier-fences', type: 'figure', exampleFrameId: 'da03-example-outlier-fences', figureId: 'outlier-fences' },
       {
-        id: 'ask-da03-07', type: 'paragraph', parts: [
-          { type: 'text', text: "元の記録で、0.5以下または8.5以上に当てはまる値はどれですか？" },
-          { type: 'choice', itemId: 'da03-07' },
+        id: "ask-da03-07", type: "paragraph",
+        parts: [
+          { type: "text", text: "0.5以下、または8.5以上の記録は" },
+          { type: "choice", itemId: "da03-07" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -316,10 +391,13 @@ const rawDa03Unit = {
           { type: 'text', text: "2から6までの記録は二つの境界の内側です。14は8.5以上なので、候補は14だけです。" },
         ],
       },
+      { id: 'flagged-box', type: 'figure', figureId: 'flagged-box' },
       {
-        id: 'ask-da03-08', type: 'paragraph', parts: [
-          { type: 'text', text: "14を点で示します。左右のひげの端は、残る記録のどの値ですか？" },
-          { type: 'choice', itemId: 'da03-08' },
+        id: "ask-da03-08", type: "paragraph",
+        parts: [
+          { type: "text", text: "前の数直線で、別の点にした14を除き、残った観測値の両端を読みます。最小値と最大値は、順に" },
+          { type: "choice", itemId: "da03-08" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -327,7 +405,6 @@ const rawDa03Unit = {
           { type: 'text', text: "ひげの左端は2、右端は6。14は独立した点です。元の記録の最大値は14で、もとの範囲も12回です。" },
         ],
       },
-      { id: 'flagged-box', type: 'figure', figureId: 'flagged-box' },
       { id: 'apply-to-another-set', type: 'heading', text: "別のデータで使う" },
       {
         id: 'change-largest', type: 'paragraph', parts: [
@@ -335,8 +412,31 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'da03-09-halves', type: 'formula', derivationId: 'da03-09-preparation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\text{下半分}&\\quad 2,3,4,4\\\\\\text{上半分}&\\quad 5,5,6,8\\end{aligned}" },
+        id: "da03-09-halves", type: "formula", derivationId: "da03-09-preparation",
+        parts: [
+          { type: "math", latex: "\\begin{aligned}\\text{変更前}&\\quad 2,3,4,4,5,5,6,14\\\\\\text{変更後}&\\quad 2,3,4,4,5,5,6,8\\end{aligned}" },
+        ],
+      },
+      {
+        id: "da03-09-range-intro", type: "paragraph", derivationId: "da03-09-preparation",
+        parts: [
+          { type: "text", text: "変更後の範囲を " },
+          { type: "math", latex: "R'" },
+          { type: "text", text: " 回とします。両端は最小値2と最大値8です。" },
+        ],
+      },
+      {
+        id: "da03-09-range-first", type: "formula", derivationId: "da03-09-preparation", axisRows: [{"left":[0],"relation":"=","right":[1]},{"left":[],"relation":"=","right":[2],"continuation":true}],
+        parts: [
+          { type: "math", latex: "R'" },
+          { type: "math", latex: "8-2" },
+          { type: "choice", itemId: "da03-r062-new-range" },
+        ],
+      },
+      {
+        id: "da03-09-previous-range", type: "paragraph", derivationId: "da03-09-preparation",
+        parts: [
+          { type: "text", text: "変更前の範囲は12回です。" },
         ],
       },
       {
@@ -347,8 +447,11 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'ask-da03-r042-upper-middle-positions', type: 'paragraph', parts: [
-          { type: 'choice', itemId: 'da03-r042-upper-middle-positions' },
+        id: "ask-da03-r042-upper-middle-positions", type: "paragraph",
+        parts: [
+          { type: "text", text: "第3四分位数には、上半分の" },
+          { type: "choice", itemId: "da03-r042-upper-middle-positions" },
+          { type: "text", text: "の値を使います。" },
         ],
       },
       {
@@ -361,44 +464,23 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'ask-da03-09', type: 'paragraph', parts: [
-          { type: 'text', text: "14を8に変えると、元の記録の範囲と四分位範囲はどう変わりますか？" },
-          { type: 'choice', itemId: 'da03-09' },
+        id: "da03-09-quartiles", type: "formula", derivationId: "da03-09-preparation",
+        parts: [
+          { type: "math", latex: "\\begin{aligned}Q_1'&=\\frac{3+4}{2}=3.5\\\\Q_3'&=\\frac{5+6}{2}=5.5\\end{aligned}" },
         ],
       },
       {
-        id: 'explain-da03-09', type: 'paragraph', derivationId: 'da03-09-calculation', parts: [
-          { type: 'text', text: "両方の最小値は2です。全体の最大値は14から8に変わりました。" },
+        id: "da03-09-fixed-iqr", type: "formula", derivationId: "da03-09-preparation",
+        parts: [
+          { type: "math", latex: "I'=5.5-3.5=2" },
         ],
       },
       {
-        id: 'da03-09-ranges', type: 'formula', derivationId: 'da03-09-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\text{変更前}\\quad 14-2&=12\\\\\\text{変更後}\\quad 8-2&=6\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da03-09-fixed-quartiles', type: 'paragraph', derivationId: 'da03-09-calculation', parts: [
-          { type: 'text', text: "下半分の中央は3と4、上半分の中央は5と6です。前後で同じ位置に同じ値があります。" },
-        ],
-      },
-      {
-        id: 'da03-09-quartiles', type: 'formula', derivationId: 'da03-09-calculation', axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], relation: '=', right: [2], continuation: true },
-          { left: [3], relation: '=', right: [4] },
-          { left: [], relation: '=', right: [5], continuation: true },
-        ], parts: [
-          { type: 'math', latex: "Q_1" },
-          { type: 'math', latex: "\\frac{3+4}{2}" },
-          { type: 'math', latex: "3.5" },
-          { type: 'math', latex: "Q_3" },
-          { type: 'math', latex: "\\frac{5+6}{2}" },
-          { type: 'math', latex: "5.5" },
-        ],
-      },
-      {
-        id: 'da03-09-fixed-iqr', type: 'formula', derivationId: 'da03-09-calculation', parts: [
-          { type: 'math', latex: "Q_3-Q_1=5.5-3.5=2" },
+        id: "ask-da03-09", type: "paragraph",
+        parts: [
+          { type: "text", text: "最大値を変えた結果、" },
+          { type: "choice", itemId: "da03-09" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -408,9 +490,11 @@ const rawDa03Unit = {
       },
       { id: 'compare-boxes', type: 'figure', figureId: 'compare-boxes' },
       {
-        id: 'ask-da03-10', type: 'paragraph', parts: [
-          { type: 'text', text: "14が外れ値の候補になったとき、次に何を確かめますか？" },
-          { type: 'choice', itemId: 'da03-10' },
+        id: "ask-da03-10", type: "paragraph",
+        parts: [
+          { type: "text", text: "外れ値の候補が見つかったら、まず" },
+          { type: "choice", itemId: "da03-10" },
+          { type: "text", text: "。" },
         ],
       },
       {
@@ -425,6 +509,17 @@ const rawDa03Unit = {
       },
     ],
     items: [
+      {
+        id: "da03-r062-range-formula", label: "全体の幅を表す式",
+        prompt: "全体の幅を求める式は【　】です。", answer: "14-2", answerType: "formula",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["14-2","14+2","2-14"],
+        wrongChoiceHints: {
+          "14+2": "数直線で右端から左端を引きます。",
+          "2-14": "数直線で右端から左端を引きます。",
+        },
+        hints: ["数直線で右端から左端を引きます。"],
+      },
       {
         id: 'da03-01', label: "全体の端と端の差を求める",
         prompt: "いちばん小さい値からいちばん大きい値まで、どれくらい離れていますか？", answer: "12回", answerType: 'text',
@@ -479,6 +574,38 @@ const rawDa03Unit = {
         hints: ["5、5、6、14の真ん中に並ぶ二つを平均しましょう。"],
       },
       {
+        id: "da03-r062-whole-median", label: "全体の中央の二つ",
+        prompt: "8個全体の中央にある二つは【　】です。", answer: "4と5", answerType: "text",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["4と5","3と4","5と6"],
+        wrongChoiceHints: {
+          "3と4": "全体の4番目と5番目を見ます。",
+          "5と6": "全体の4番目と5番目を見ます。",
+        },
+        hints: ["全体の4番目と5番目を見ます。"],
+      },
+      {
+        id: "da03-r062-odd-halves", label: "奇数個の左右の組",
+        prompt: "左右は【　】に分かれます。", answer: "(1,2)と(4,5)", answerType: "text",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["(1,2)と(4,5)","(1,2,3)と(3,4,5)"],
+        wrongChoiceHints: {
+          "(1,2,3)と(3,4,5)": "全体の中央の3を、左右の組のどちらにも入れません。",
+        },
+        hints: ["全体の中央の3を、左右の組のどちらにも入れません。"],
+      },
+      {
+        id: "da03-r062-width-difference", label: "箱の幅に使う差",
+        prompt: "箱の幅に使う差は【　】です。", answer: "Q_3-Q_1", answerType: "formula",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["Q_3-Q_1","Q_2-Q_1","最大値−最小値"],
+        wrongChoiceHints: {
+          "Q_2-Q_1": "箱の左端と右端を使います。",
+          "最大値−最小値": "箱の左端と右端を使います。",
+        },
+        hints: ["箱の左端と右端を使います。"],
+      },
+      {
         id: 'da03-04', label: "箱の幅に当たる値を求める",
         prompt: "第1四分位数から第3四分位数までは、何回離れていますか？", answer: "2回", answerType: 'text',
         purpose: 'relation-selection', scaffoldLevel: 'medium',
@@ -511,6 +638,17 @@ const rawDa03Unit = {
           "4.5": "4.5は箱の中にある中央値です。いまは箱の幅2を1.5倍します。",
         },
         hints: ["箱の幅2と倍率1.5を見て、掛け算を確かめましょう。"],
+      },
+      {
+        id: "da03-r062-fence-direction", label: "左右の境界の向きを選ぶ",
+        prompt: "同じ距離を【　】。", answer: "左で引き、右で足す", answerType: "text",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["左で引き、右で足す","左で足し、右で引く","両方足す"],
+        wrongChoiceHints: {
+          "左で足し、右で引く": "箱の外へ進むには、左側では値が小さく、右側では大きくなります。",
+          "両方足す": "箱の外へ進むには、左側では値が小さく、右側では大きくなります。",
+        },
+        hints: ["箱の外へ進むには、左側では値が小さく、右側では大きくなります。"],
       },
       {
         id: 'da03-06', label: "四分位範囲から境界を計算する",
@@ -547,6 +685,17 @@ const rawDa03Unit = {
           "3.5と5.5": "それは箱の端です。ひげの端は箱より外にある記録も見ます。",
         },
         hints: ["14を候補として別に示したとき、残った記録の最小値と最大値はいくつでしょうか。"],
+      },
+      {
+        id: "da03-r062-new-range", label: "最大値を変えた後の範囲",
+        prompt: "変更後の範囲は【　】回です。", answer: "6", answerType: "number",
+        purpose: "relation-selection", scaffoldLevel: "light",
+        choices: ["6","8","12"],
+        wrongChoiceHints: {
+          "8": "変更後の右端8から、左端2を引きます。",
+          "12": "変更後の右端8から、左端2を引きます。",
+        },
+        hints: ["変更後の右端8から、左端2を引きます。"],
       },
       {
         id: 'da03-r042-upper-middle-positions', label: "上半分の中央にある二つの位置を選ぶ",

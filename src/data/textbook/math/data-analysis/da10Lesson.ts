@@ -1,9 +1,52 @@
 import { validateTextbookUnits } from '../../../../domain/textbookSchema'
+import { choice as c, decision as d, figure, formula as f, fractionHole, frame, heading as h, math as m, orderLessonItems, paragraph as p } from './redesignFlow'
+
+
+const newDecisions = [
+  d('da10-redesign-akita-2020', '秋田県の2020年の人口', '959,502', ['1,023,119', '5,224,614'], '秋田県の行と2020年の列が交わる欄を読みます。', 'number'),
+  d('da10-redesign-hokkaido-base', '北海道の減少割合の分母', '5,381,733', ['5,224,614', '1,023,119'], '同じ地域の減る前の人口を選びます。', 'number'),
+  d('da10-redesign-akita-base', '秋田県の減少割合の分母', '1,023,119', ['959,502', '5,381,733'], '同じ地域の減る前の人口を選びます。', 'number'),
+  d('da10-redesign-larger-rate', '減少割合が大きい地域', '秋田県', ['北海道', '同じ'], '引き算した人数とは区別して、今求めた百分率を比べます。'),
+]
+const readingFlow = [
+  h('pose-question', '比べる問いと資料を決める'),
+  p('intro', '北海道と秋田県では、人口の規模が異なります。2015年から2020年の人口の減り方を比べます。'),
+  p('choose-question', '人口の減り方を比べるために使う量は、', c('da10-01'), 'です。'),
+  p('choose-data', '調査、年、数え方をそろえるため、資料は', c('da10-02'), 'を使います。'),
+  ...frame('da10-example-population-loss',
+    h('compare-counts', '人口表から減った人数を求める', '例題8'),
+    p('difference', '同じ地域で、2015年の人口から2020年の人口を引きます。北海道の減少人数を', m('D_H'), '、秋田県の減少人数を', m('D_A'), 'とします。'),
+    figure('census-population'),
+    p('hokkaido-row', '北海道の行で、2015年の人口から同じ行の2020年の人口を引きます。'),
+    f('hokkaido-subtraction', m('D_H=5{,}381{,}733-'), c('da10-r011-hokkaido-2020')),
+    f('hokkaido-result', m('D_H=157{,}119\\text{人}')),
+    p('akita-row', '秋田県の行でも、2015年の人口から同じ行の2020年の人口を引きます。'),
+    f('akita-subtraction', m('D_A=1{,}023{,}119-'), c('da10-redesign-akita-2020')),
+    p('akita-result', 'この引き算で求めた秋田県の減少人数は', c('da10-r053-akita-loss'), 'です。'),
+    p('compare-loss', '157,119人と63,617人を比べると、減少人数が多い地域は', c('da10-03'), 'です。'),
+    figure('population-loss'),
+  ),
+  h('compare-rates', '減少割合を比べる'),
+  p('rate-meaning', '減少割合は、もとの人口のうち減った人数の割合です。各地域の減少人数を', c('da10-04'), 'で割ります。'),
+  p('rate-names', '北海道の減少割合を', m('r_H'), '、秋田県の減少割合を', m('r_A'), 'とします。分子と分母は同じ地域の値を使います。'),
+  p('percent-purpose', '二地域を同じ単位で比べます。割合の小数に100を掛けて、百分率に直します。'),
+  fractionHole('hokkaido-rate', 'r_H', '157{,}119', 'da10-redesign-hokkaido-base'),
+  f('hokkaido-percent', m('\\begin{aligned}r_H&\\approx0.0292\\\\0.0292\\times100&=2.92\\\\r_H&\\approx2.92\\%\\approx2.9\\%\\end{aligned}')),
+  fractionHole('akita-rate', 'r_A', '63{,}617', 'da10-redesign-akita-base'),
+  f('akita-percent', m('\\begin{aligned}r_A&\\approx0.0622\\\\0.0622\\times100&=6.22\\\\r_A&\\approx6.22\\%\\approx6.2\\%\\end{aligned}')),
+  p('rate-result', '小数第1位までの百分率を比べると、減少割合が大きい地域は', c('da10-redesign-larger-rate'), 'です。'),
+  figure('population-loss-rate'),
+  p('result', '減少人数は北海道の方が多く、2015年の人口に対する減少割合は秋田県の方が大きいと分かります。'),
+  h('conclusion', '人数が変わった背景を調べる'),
+  p('further-data', '人口は出生・死亡や、転入・転出で変わります。どの変化がどの程度あったかを調べる資料は、', c('da10-05'), 'です。'),
+  p('causes', '出生と死亡の差、転入と転出の差をそれぞれ比べます。二つの年の人口だけでは、それぞれの差までは分かりません。'),
+  figure('inquiry-summary'),
+]
 
 const rawDa10Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da10',
-  revision: 3,
+  revision: 4,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -20,11 +63,7 @@ const rawDa10Unit = {
     label: "啓林館版 深進数学Ⅰ 第5章 第2節 統計的探究",
     rightsNote: "教科書p.163–165を参照。事例・本文・図表は新規制作。人口値は総務省統計局『令和2年国勢調査 人口等基本集計 結果の要約』表Ⅰ−2−1。",
   },
-  objectives: [
-    "同じ期間と単位のデータを集める計画を立てる",
-    "二地域の減少人数と、もとの人口に対する割合を比べる",
-    "結論をまとめ、次に調べる資料を選ぶ",
-  ],
+  objectives: ["同じ条件の人口資料を集める。人数と割合を比べ、次に調べたいことを決める。"],
   sections: [{
     id: 'lesson',
     number: '01',
@@ -56,163 +95,9 @@ const rawDa10Unit = {
         overlays: [],
       },
     ],
-    readingFlow: [
-      { id: 'pose-question', type: 'heading', text: "問いを決める" },
-      {
-        id: 'intro', type: 'paragraph', parts: [
-          { type: 'text', text: "北海道と秋田県では、人口の規模が異なります。二つの地域の人口の減り方を比べてみましょう。" },
-        ],
-      },
-      {
-        id: 'ask-da10-01', type: 'paragraph', parts: [
-          { type: 'text', text: "人口規模が異なる二地域の減り方を調べるには、何を比べる問いにしますか？" },
-          { type: 'choice', itemId: 'da10-01' },
-        ],
-      },
-      {
-        id: 'explain-da10-01', type: 'paragraph', parts: [
-          { type: 'text', text: "減少人数と減少割合を比べます。この二つは、人数を比べる問いと、人口規模をそろえて考える問いに対応します。" },
-        ],
-      },
-      { id: 'plan', type: 'heading', text: "比較する資料を選ぶ" },
-      {
-        id: 'ask-da10-02', type: 'paragraph', parts: [
-          { type: 'text', text: "二つの地域を同じ条件で比べるために、どのデータを集めますか？" },
-          { type: 'choice', itemId: 'da10-02' },
-        ],
-      },
-      {
-        id: 'explain-da10-02', type: 'paragraph', parts: [
-          { type: 'text', text: "同じ国勢調査・期間・単位を使います。これで二つの時点の人口から、同じ5年間の変化を比べられます。" },
-        ],
-      },
-      {
-        id: 'compare-counts', type: 'heading', exampleFrameId: 'da10-example-population-loss',
-        exampleLabel: "例題8", text: "減少人数を比べる",
-      },
-      {
-        id: 'da10-counts-example-prompt', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', parts: [
-          { type: 'text', text: "同じ地域の2015年の人口から、2020年の人口を引きます。" },
-        ],
-      },
-      { id: 'census-population', type: 'figure', figureId: 'census-population', exampleFrameId: 'da10-example-population-loss' },
-      {
-        id: 'da10-counts-read-source', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'text', text: "減少人数は、2015年の人口から2020年の人口を引いて求めます。北海道の行では、2015年の人口は5,381,733人です。同じ行の2020年の列を見て、引く数を選びましょう。" },
-        ],
-      },
-      {
-        id: 'da10-03-hokkaido-hole', type: 'formula', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'math', latex: "5{,}381{,}733-" },
-          { type: 'choice', itemId: 'da10-r011-hokkaido-2020' },
-        ],
-      },
-      {
-        id: 'explain-da10-r011-hokkaido-2020', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'text', text: "北海道の減少人数を" },
-          { type: 'math', latex: "D_H" },
-          { type: 'text', text: "とします。北海道の行の2015年の人口から、同じ行の2020年の人口を引きます。" },
-        ],
-      },
-      {
-        id: 'da10-03-hokkaido', type: 'formula', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'math', latex: "\\small \\begin{aligned}D_H&=5{,}381{,}733\\\\&\\quad-5{,}224{,}614\\\\&=157{,}119\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da10-03-akita-intro', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'text', text: "秋田県の減少人数を" },
-          { type: 'math', latex: "D_A" },
-          { type: 'text', text: "とします。秋田県の行で、2015年の1,023,119人から2020年の959,502人を引きます。減少人数は何人ですか？" },
-        ],
-      },
-      {
-        id: 'da10-03-akita', type: 'formula', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation',
-        axisRows: [
-          { left: [0], relation: '=', right: [1] },
-          { left: [], right: [2], continuation: true },
-          { left: [], relation: '=', right: [3], continuation: true },
-        ], parts: [
-          { type: 'math', latex: "D_A" },
-          { type: 'math', latex: "1{,}023{,}119" },
-          { type: 'math', latex: "-959{,}502" },
-          { type: 'choice', itemId: 'da10-r053-akita-loss' },
-        ],
-      },
-      {
-        id: 'ask-da10-03', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', parts: [
-          { type: 'text', text: "2015年から2020年までに、減少した人数が多いのはどちらですか？" },
-          { type: 'choice', itemId: 'da10-03' },
-        ],
-      },
-      {
-        id: 'explain-da10-03', type: 'paragraph', exampleFrameId: 'da10-example-population-loss', derivationId: 'da10-03-calculation', parts: [
-          { type: 'text', text: "北海道は157,119人、秋田県は63,617人減っています。減少人数が多いのは北海道です。" },
-        ],
-      },
-      { id: 'population-loss', type: 'figure', exampleFrameId: 'da10-example-population-loss', figureId: 'population-loss' },
-      { id: 'compare-rates', type: 'heading', text: "もとの人口に対する割合を比べる" },
-      {
-        id: 'ask-da10-04', type: 'paragraph', parts: [
-          { type: 'text', text: "減少割合を求めるには、減少人数を何で割りますか？" },
-          { type: 'choice', itemId: 'da10-04' },
-        ],
-      },
-      {
-        id: 'explain-da10-04', type: 'paragraph', derivationId: 'da10-04-calculation', parts: [
-          { type: 'text', text: "各地域の減少人数を、その地域の2015年の人口で割ります。北海道の減少割合を" },
-          { type: 'math', latex: "r_H" },
-          { type: 'text', text: "、秋田県の減少割合を" },
-          { type: 'math', latex: "r_A" },
-          { type: 'text', text: "とします。" },
-        ],
-      },
-      {
-        id: 'da10-04-hokkaido-intro', type: 'paragraph', derivationId: 'da10-04-calculation', parts: [
-          { type: 'text', text: "北海道の減少人数157,119人を、北海道の2015年の人口5,381,733人で割ります。" },
-        ],
-      },
-      {
-        id: 'da10-04-hokkaido-rate', type: 'formula', derivationId: 'da10-04-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}r_H&=\\frac{157{,}119}{5{,}381{,}733}\\\\&\\approx0.0292\\\\&=2.92\\%\\\\&\\approx2.9\\%\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da10-04-rounded-rate', type: 'paragraph', derivationId: 'da10-04-calculation', parts: [
-          { type: 'text', text: "0.0292と2.92%は同じ割合の表し方です。どちらも分数で表した値を丸めたものです。" },
-        ],
-      },
-      {
-        id: 'da10-04-akita-intro', type: 'paragraph', derivationId: 'da10-04-calculation', parts: [
-          { type: 'text', text: "秋田県の減少人数63,617人を、秋田県の2015年の人口1,023,119人で割ります。" },
-        ],
-      },
-      {
-        id: 'da10-04-akita-rate', type: 'formula', derivationId: 'da10-04-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}r_A&=\\frac{63{,}617}{1{,}023{,}119}\\\\&\\approx0.0622\\\\&=6.22\\%\\\\&\\approx6.2\\%\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da10-04-result', type: 'paragraph', derivationId: 'da10-04-calculation', parts: [
-          { type: 'text', text: "減少人数では北海道のほうが多く、2015年の人口に占める減少割合では秋田県のほうが大きくなります。" },
-        ],
-      },
-      { id: 'population-loss-rate', type: 'figure', figureId: 'population-loss-rate' },
-      { id: 'conclusion', type: 'heading', text: "結論と次の問い" },
-      {
-        id: 'ask-da10-05', type: 'paragraph', parts: [
-          { type: 'text', text: "減り方の違いをさらに調べるなら、どの資料を集めますか？" },
-          { type: 'choice', itemId: 'da10-05' },
-        ],
-      },
-      {
-        id: 'explain-da10-05', type: 'paragraph', parts: [
-          { type: 'text', text: "減少人数は北海道、もとの人口に対する減少割合は秋田県が大きいと分かりました。差が生じた背景を調べるため、出生・死亡と転入・転出を次の資料として確認します。" },
-        ],
-      },
-      { id: 'inquiry-summary', type: 'figure', figureId: 'inquiry-summary' },
-    ],
-    items: [
+    readingFlow,
+    items: orderLessonItems(readingFlow, [
+      ...newDecisions,
       {
         id: 'da10-01', label: "比べる問いを立てる",
         prompt: "人口規模が異なる二地域の減り方を調べるには、何を比べる問いにしますか？", answer: "同じ期間の減少人数と、もとの人口に対する減少割合", answerType: 'text',
@@ -312,7 +197,7 @@ const rawDa10Unit = {
         },
         hints: ["人口を増やす動きと減らす動きを、同じ期間について探しましょう。"],
       },
-    ],
+    ]),
   }],
 }
 

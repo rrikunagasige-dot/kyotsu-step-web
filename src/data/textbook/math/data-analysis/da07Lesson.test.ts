@@ -25,15 +25,15 @@ describe('DA07 correlation and causation', () => {
     }
   })
 
-  it('reveals the temperature and explanations after the corresponding choices', () => {
+  it('uses the temperature records before choosing a hypothesis diagram and then reveals the explanations', () => {
     const milestones = section.readingFlow.flatMap(block => {
       if (block.type === 'figure') return [block.figureId]
       if (block.type !== 'paragraph') return []
       return block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
     })
     expect(milestones).toEqual([
-      'sales-table', 'sales-scatter', 'da07-01', 'da07-02', 'da07-03',
-      'temperature-table', 'common-factor', 'da07-04', 'multiple-factors',
+      'sales-table', 'sales-scatter', 'da07-01', 'da07-02', 'temperature-table',
+      'da07-03', 'common-factor', 'da07-04', 'multiple-factors',
       'da07-05', 'reverse-arrows', 'da07-06', 'randomized-plan',
     ])
     for (const { id, alt } of section.figures.slice(0, 2)) {

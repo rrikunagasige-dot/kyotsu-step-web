@@ -189,8 +189,9 @@ for (const distractor of [0, 1, 2]) {
         await expect(formula('da06-03-covariance')).toHaveCount(0)
       }
       if (question.id === 'da06-r027-positive-mean') {
-        await expect(page.getByTestId('da06-example-positive-rescale'))
-          .toContainText('元の横の値1、2、3を100倍すると、100、200、300になります。縦の値は変えません。')
+        const setup = page.getByTestId('da06-example-positive-rescale').locator('p').filter({ hasText: 'を100倍した値を' })
+        await expect(setup.locator('math annotation')).toHaveText(['x', "x'"])
+        await expect(setup).toContainText('横の値1、2、3は100、200、300になります。縦の値は変えません。')
         await expect(formula('da06-r027-positive-mean').locator('.axis-frame math annotation')
           .filter({ hasText: /^\\frac\{100\+200\+300\}\{3\}$/ })).toHaveCount(1)
         await assertFits('da06-r027-positive-mean')
@@ -198,7 +199,13 @@ for (const distractor of [0, 1, 2]) {
       }
       if (question.id === 'da06-r027-negative-mean-sign') {
         const example = page.getByTestId('da06-example-negative-rescale')
-        await expect(example.locator('math annotation').filter({ hasText: /^x'=-2x\+5$/ })).toHaveCount(1)
+        const condition = example.locator('p').filter({ hasText: '縦の値は変えません。相関係数はどう変わるでしょうか。' })
+        await expect(condition.locator('math annotation')).toHaveText(["x'=-2x+5"])
+        const substitution = example.locator('p').filter({ hasText: 'を順に入れます。' })
+        await expect(substitution.locator('math annotation')).toHaveText(["x'=-2x+5", 'x=1,2,3'])
+        const substitutions = formula('da06-negative-values')
+        await expect(substitutions.locator('[data-axis-row]')).toHaveCount(3)
+        await assertFits('da06-negative-values')
         const heading = example.getByRole('heading', { name: /横の値を−2倍して5を足す/ })
         const title = heading.getByText('横の値を−2倍して5を足す', { exact: true })
         expect(await title.evaluate(async element => {

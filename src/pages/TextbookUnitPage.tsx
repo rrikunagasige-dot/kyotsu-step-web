@@ -888,7 +888,7 @@ export function TextbookUnitPage() {
   }
 
   return (
-    <div className="page-stack textbook-page" data-textbook-subject={unit.subject}>
+    <div className="page-stack textbook-page" data-textbook-subject={unit.subject} data-textbook-chapter={unit.chapter?.chapterId}>
       <header className="session-header">
         <div>
           <p className="eyebrow">

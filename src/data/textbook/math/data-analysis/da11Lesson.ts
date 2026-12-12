@@ -1,9 +1,70 @@
 import { validateTextbookUnits } from '../../../../domain/textbookSchema'
+import { choice as c, decision as d, figure, formula as f, frame, heading as h, math as m, orderLessonItems, paragraph as p } from './redesignFlow'
+
+
+const newDecisions = [
+  d('da11-redesign-square', '訂正前の第3行の偏差の二乗', '64', ['8', '0'], '第3行の縦の偏差を二乗します。', 'number'),
+  d('da11-redesign-product', '訂正した行の偏差の積', '0', ['8', '64'], '同じ行の横の偏差0を、縦の偏差に掛けます。', 'number'),
+  d('da11-redesign-after-standard', '訂正後の縦の標準偏差', '\\sqrt{8}', ['\\sqrt{24}', '8'], '訂正後の縦の分散の平方根を取ります。', 'formula'),
+]
+const readingFlow = [
+  p('intro', '箱ひげ図、散布図、累積割合のグラフを使い、各図のどこから結論が得られるかを確かめます。'),
+  h('read-boxes', '箱ひげ図で中央の半分を比べる'),
+  figure('box-comparison'),
+  p('box-choice', '二つの図は同じ目盛りです。中央の半分が広く散らばっているのは、箱の長い', c('da11-01'), 'です。'),
+  p('box-result', '図の目盛りで箱の両端を読みます。右端から左端を引くと、四分位範囲が出ます。'),
+  f('box-widths', m('\\begin{aligned}\\text{A}&\\quad 6.5-2.5=4\\\\\\text{B}&\\quad 5.5-3.5=2\\end{aligned}')),
+  p('box-extremes', 'どちらも最小値は1、最大値は8です。'),
+  figure('quartile-summary'),
+  h('correct-record', '記録を訂正して図を比べる'),
+  p('correction', '横が3の行の縦の値を、入力違いの16から元の記録の6に訂正します。目盛りは二つの図で同じです。'),
+  figure('scatter-before-answer'),
+  p('scatter-choice', '五つの点が直線に沿って並ぶのは、', c('da11-02'), 'の図です。'),
+  ...frame('da11-example-correction',
+    h('correction-example', '相関係数で見た目を確かめる', '確認例'),
+    p('correlation-purpose', '図で見えた違いを、相関係数で確かめます。'),
+    f('correlation-rule', m('r=\\frac{s_{xy}}{s_xs_y}')),
+    p('correlation-parts', '分子は共分散です。分母は横と縦の標準偏差の積です。各値から同じ軸の平均との差を出し、分子と分母をそれぞれ求めます。'),
+    p('mean-intro', '横の値は訂正前後とも1、2、3、4、5で、平均は3です。縦の値は前後を分けて平均します。'),
+    f('before-mean', m('\\bar y_{\\text{前}}=\\frac{2+4+16+8+10}{5}=8')),
+    f('after-mean', m('\\bar y_{\\text{後}}=\\frac{2+4+6+8+10}{5}=6')),
+    p('deviation-intro', '訂正した行の横の偏差は3−3＝0です。縦は同じ時点の縦の平均を引きます。'),
+    f('before-deviation', m('d_{y,\\text{前}}=16-'), c('da11-r028-previous-y-mean')),
+    f('after-deviation', m('d_{y,\\text{前}}=8,\\qquad d_{y,\\text{後}}=6-6=0')),
+    p('deviation-table-intro', '横の値を行見出しにします。横の各値から3、訂正前の縦の各値から8、訂正後の縦の各値から6を引くと、次の表になります。'),
+    f('deviation-table', m('\\begin{array}{c|rrr}x&\\text{横}&\\text{縦・前}&\\text{縦・後}\\\\\\hline 1&-2&-6&-4\\\\2&-1&-4&-2\\\\3&0&8&0\\\\4&1&0&2\\\\5&2&2&4\\end{array}')),
+    p('variance-explain', '各列の偏差を一つずつ二乗します。その和を5組で割ると分散が出ます。訂正前の第3行では、縦の偏差8を二乗します。'),
+    f('before-row-square', m('8^2='), c('da11-redesign-square')),
+    f('x-variance', m('s_x^2=\\frac{4+1+0+1+4}{5}=2')),
+    f('y-before-variance', m('s_{y,\\text{前}}^2=\\frac{36+16+64+0+4}{5}=24')),
+    f('y-after-variance', m('s_{y,\\text{後}}^2=\\frac{16+4+0+4+16}{5}=8')),
+    p('product-intro', '共分散では同じ行の横と縦の偏差を掛けます。横が3の行は横の偏差が0なので、この行の積は前後とも', c('da11-redesign-product'), 'です。'),
+    p('product-example', '最初の行では、訂正前が', m('(-2)(-6)=12'), '、訂正後が', m('(-2)(-4)=8'), 'です。残りも同じように、表の各行で偏差を掛けます。'),
+    f('before-products', m('12+4+0+0+4=20')),
+    f('after-products', m('8+2+0+2+8=20')),
+    p('covariance', '前後とも積の和を5組で割ると、共分散は4です。'),
+    p('which-changed', '相関係数の分子は共分散で、分母は横と縦の標準偏差の積です。前後で変わった量は、', c('da11-r021-changed-factor'), 'です。'),
+    p('after-sd-intro', '横の分散2の平方根は', m('\\sqrt2'), 'です。縦の分散は訂正前が24、訂正後が8です。それぞれの平方根を分母に使います。'),
+    f('after-standard', m('s_{y,\\text{後}}='), c('da11-redesign-after-standard')),
+    f('before-r', m('\\begin{aligned}r_{\\text{前}}&=\\frac4{\\sqrt2\\sqrt{24}}\\\\&=\\frac4{\\sqrt{48}}\\approx0.577\\end{aligned}')),
+    f('after-r', m('\\begin{aligned}r_{\\text{後}}&=\\frac4{\\sqrt2\\sqrt8}\\\\&=\\frac4{\\sqrt{16}}=1\\end{aligned}')),
+    p('correlation-result', '縦の標準偏差が小さくなり、相関係数は約0.577から1になりました。訂正後の5点は', m('y=2x'), 'に並びます。'),
+    figure('scatter-after-answer'),
+    p('median-result', '縦の値を小さい順に並べると、前は2、4、8、10、16、後は2、4、6、8、10です。中央値は3番目なので、8から6へ変わりました。'),
+  ),
+  h('read-cumulative', '30未満の割合を読む'),
+  p('cumulative-intro', 'AとBは別々の100人です。横軸は階級の境界、縦軸は、その境界より小さい値の割合です。'),
+  figure('cumulative-graph'),
+  p('read-graph', '横軸の30から上にたどり、二本の線の高さを縦軸で読むと、', c('da11-03'), 'です。'),
+  figure('cumulative-table'),
+  p('check-total', '30未満になるのは、表の10以上20未満と20以上30未満の二行です。Aは30%＋40%、Bは20%＋50%で、どちらも70%です。'),
+  p('conclude', '30の位置で線が重なることの意味は、', c('da11-04'), 'です。'),
+]
 
 const rawDa11Unit = {
   schemaVersion: '1.1',
   unitId: 'math-data-analysis-da11',
-  revision: 3,
+  revision: 4,
   status: 'review',
   subject: 'math-1a',
   chapter: {
@@ -20,11 +81,7 @@ const rawDa11Unit = {
     label: "啓林館版 深進数学Ⅰ 第5章 章末問題 A2・A5・B7",
     rightsNote: "教科書p.166–168、準拠ガイドp.189–198を参照。事例、設問、数値、図表は新規制作。",
   },
-  objectives: [
-    "同じ範囲の箱ひげ図から中央の散らばりを比較する",
-    "記録を訂正したときの散布図と計算結果を確認する",
-    "累積のグラフから割合を読み取り、言える範囲を判断する",
-  ],
+  objectives: ["箱ひげ図・散布図・累積割合のグラフの数値を根拠に、短い結論を書く。"],
   sections: [{
     id: 'lesson',
     number: '01',
@@ -68,307 +125,9 @@ const rawDa11Unit = {
         overlays: [],
       },
     ],
-    readingFlow: [
-      { id: 'read-boxes', type: 'heading', text: "箱ひげ図で中央の散らばりを読む" },
-      {
-        id: 'box-intro', type: 'paragraph', parts: [
-          { type: 'text', text: "二つの集団のデータを、同じ目盛りで箱ひげ図にしました。箱の左右の端と、ひげの両端を見比べます。" },
-        ],
-      },
-      { id: 'box-comparison', type: 'figure', figureId: 'box-comparison' },
-      {
-        id: 'ask-da11-01', type: 'paragraph', parts: [
-          { type: 'text', text: "二つの集団の最大値と最小値が同じとき、中央の半分がより広く散らばるのはどちらですか？" },
-          { type: 'choice', itemId: 'da11-01' },
-        ],
-      },
-      {
-        id: 'explain-da11-01', type: 'paragraph', parts: [
-          { type: 'text', text: "両方の範囲は8−1＝7です。Aの箱は2.5から6.5で四分位範囲4、Bは3.5から5.5で四分位範囲2です。中央の半分はAの方が広く散らばります。" },
-        ],
-      },
-      { id: 'quartile-summary', type: 'figure', figureId: 'quartile-summary' },
-      { id: 'correct-record', type: 'heading', text: "記録を訂正して図を比べる" },
-      {
-        id: 'record-intro', type: 'paragraph', parts: [
-          { type: 'text', text: "五つの組のうち、xが3のときのyに入力違いが見つかりました。横と縦の目盛りをそろえ、訂正の前と後を比べます。" },
-        ],
-      },
-      { id: 'scatter-before-answer', type: 'figure', figureId: 'scatter-before-answer' },
-      {
-        id: 'ask-da11-02', type: 'paragraph', parts: [
-          { type: 'text', text: "記録の16を元の値6に訂正します。直線的な傾向がより強いのは、どの散布図ですか？" },
-          { type: 'choice', itemId: 'da11-02' },
-        ],
-      },
-      {
-        id: 'da11-correction-example-heading', type: 'heading', exampleFrameId: 'da11-example-correction',
-        text: "確認例　記録の訂正を相関係数で確かめる",
-      },
-      {
-        id: 'explain-da11-02', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "横の記録を" },
-          { type: 'math', latex: 'x' },
-          { type: 'text', text: "、縦の記録を" },
-          { type: 'math', latex: 'y' },
-          { type: 'text', text: "とします。同じ組を保ったまま、平均から偏差を求め、分散と標準偏差を計算します。同じ組の偏差を使って共分散を求め、相関係数を確かめます。" },
-        ],
-      },
-      {
-        id: 'da11-02-mean-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "平均は五件の合計を5で割ります。訂正前の縦の値を元の組の順に足します。" },
-        ],
-      },
-      {
-        id: 'da11-02-total-before', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: '\\begin{aligned}&2+4+16+8+10\\\\&=40\\end{aligned}' },
-        ],
-      },
-      {
-        id: 'da11-02-mean', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: '\\bar y_{\\text{前}}=\\frac{40}{5}=8' },
-        ],
-      },
-      {
-        id: 'da11-02-mean-after-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正後の縦の値も同じ順で足します。" },
-        ],
-      },
-      {
-        id: 'da11-02-total-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: '\\begin{aligned}&2+4+6+8+10\\\\&=30\\end{aligned}' },
-        ],
-      },
-      {
-        id: 'da11-02-mean-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: '\\bar y_{\\text{後}}=\\frac{30}{5}=6' },
-        ],
-      },
-      {
-        id: 'da11-02-x', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "横の値は訂正前も訂正後も同じです。" },
-        ],
-      },
-      {
-        id: 'da11-r028-x-mean', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\bar x&=\\frac{1+2+3+4+5}{5}\\\\&=\\frac{15}{5}\\\\&=3\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da11-r028-deviation-prompt', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "偏差は、記録の値から、その記録の平均を引いた値です。横の値が3の行を見ます。横の偏差は、横の記録3から横の平均3を引いて0です。訂正前の縦の記録16から、どの平均を引きますか？" },
-        ],
-      },
-      {
-        id: 'da11-r028-deviation-label', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正前の縦の偏差" },
-        ],
-      },
-      {
-        id: 'da11-r028-deviation-hole', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "16-" },
-          { type: 'choice', itemId: 'da11-r028-previous-y-mean' },
-        ],
-      },
-      {
-        id: 'explain-da11-r028-previous-y-mean', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正前の縦の平均は8、訂正後の縦の平均は6です。それぞれの記録から、対応する平均を引きます。" },
-        ],
-      },
-      {
-        id: 'da11-r028-deviation-before', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{gathered}\\text{訂正前の縦の偏差}\\\\16-8=8\\end{gathered}" },
-        ],
-      },
-      {
-        id: 'da11-r028-deviation-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{gathered}\\text{訂正後の縦の偏差}\\\\6-6=0\\end{gathered}" },
-        ],
-      },
-      {
-        id: 'da11-r028-read-deviations', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "表の横の値が3の行に、この三つの偏差を並べます。他の行も同じ方法で求めます。表の「前」と「後」は縦の偏差です。" },
-        ],
-      },
-      {
-        id: 'da11-02-deviations', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: '\\begin{array}{c|rrr}x&\\text{横}&\\text{前}&\\text{後}\\\\\\hline 1&-2&-6&-4\\\\2&-1&-4&-2\\\\3&0&8&0\\\\4&1&0&2\\\\5&2&2&4\\end{array}' },
-        ],
-      },
-      {
-        id: 'da11-02-x-variance-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "表の各列の偏差を二乗して平均します。横の分散を" },
-          { type: 'math', latex: "s_x^2" },
-          { type: 'text', text: "とします。" },
-        ],
-      },
-      {
-        id: 'da11-02-x-variance', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}s_x^2&=\\frac{4+1+0+1+4}{5}\\\\&=\\frac{10}{5}\\\\&=2\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da11-02-y-before', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正前の縦の分散を" },
-          { type: 'math', latex: "s_{y,\\text{前}}^2" },
-          { type: 'text', text: "とします。表の「前」の列を使います。横の値が3の行では、偏差の二乗は" },
-          { type: 'math', latex: "8^2=64" },
-          { type: 'text', text: "です。この64が分子の第3項に入ります。" },
-        ],
-      },
-      {
-        id: 'da11-02-y-variance-before', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}s_{y,\\text{前}}^2&=\\frac{\\begin{gathered}36+16+64\\\\{}+0+4\\end{gathered}}{5}\\\\&=\\frac{120}{5}\\\\&=24\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da11-02-y-after', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正後の縦の分散を" },
-          { type: 'math', latex: "s_{y,\\text{後}}^2" },
-          { type: 'text', text: "とします。表の「後」の列を使います。同じ行では、偏差の二乗は" },
-          { type: 'math', latex: "0^2=0" },
-          { type: 'text', text: "なので、分子の第3項は0です。" },
-        ],
-      },
-      {
-        id: 'da11-02-y-variance-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}s_{y,\\text{後}}^2&=\\frac{\\begin{gathered}16+4+0\\\\{}+4+16\\end{gathered}}{5}\\\\&=\\frac{40}{5}\\\\&=8\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da11-02-standard-deviations', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "各分散の平方根を取ると、標準偏差になります。横は" },
-          { type: 'math', latex: 's_x=\\sqrt{2}' },
-          { type: 'text', text: "です。縦は、訂正前が" },
-          { type: 'math', latex: '\\mathord{s_{y,\\text{前}}=\\sqrt{24}\\text{、}}' },
-          { type: 'text', text: "訂正後が" },
-          { type: 'math', latex: 's_{y,\\text{後}}=\\sqrt{8}' },
-          { type: 'text', text: "です。" },
-        ],
-      },
-      {
-        id: 'da11-02-covariance-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "同じ行の横と縦の偏差を掛けます。最初の行の積は、訂正前が" },
-          { type: 'math', latex: '\\mathord{(-2)(-6)=12}' },
-          { type: 'text', text: "、訂正後が" },
-          { type: 'math', latex: '\\mathord{(-2)(-4)=8}' },
-          { type: 'text', text: "です。横の値が3の行は横の偏差が0なので、積は前後とも0です。各行の積を足します。上が訂正前、下が訂正後です。" },
-        ],
-      },
-      {
-        id: 'da11-02-product-totals', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: '\\begin{aligned}12+4+0+0+4&=20\\\\8+2+0+2+8&=20\\end{aligned}' },
-        ],
-      },
-      {
-        id: 'da11-02-covariance', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: '\\mathord{s_{xy}=\\frac{20}{5}=4}' },
-        ],
-      },
-      {
-        id: 'da11-02-ratio', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "積の合計は前後とも20で、件数はともに5です。したがって共分散は前後とも4です。共分散を標準偏差どうしの積で割ると、相関係数になります。" },
-        ],
-      },
-      {
-        id: 'da11-02-correlation-definition', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: 'r=\\frac{s_{xy}}{s_xs_y}' },
-        ],
-      },
-      {
-        id: 'da11-02-correlation-y', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "相関係数の式の" },
-          { type: 'math', latex: 's_y' },
-          { type: 'text', text: "には、比べる時点の縦の標準偏差を入れます。" },
-        ],
-      },
-      {
-        id: 'ask-da11-r021-changed-factor', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "相関係数の式に入れる三つの量のうち、記録の訂正で変わるのはどれですか？" },
-          { type: 'choice', itemId: 'da11-r021-changed-factor' },
-        ],
-      },
-      {
-        id: 'explain-da11-r021-changed-factor', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "変わるのは、縦の標準偏差だけです。訂正後は" },
-          { type: 'math', latex: '\\sqrt{24}' },
-          { type: 'text', text: "から" },
-          { type: 'math', latex: '\\sqrt{8}' },
-          { type: 'text', text: "に小さくなるので、相関係数の分母が小さくなります。訂正前と訂正後の値を代入します。" },
-        ],
-      },
-      {
-        id: 'da11-02-r-before', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}r_{\\text{前}}&=\\frac4{\\sqrt{2}\\sqrt{24}}\\\\&=\\frac4{\\sqrt{48}}\\\\&\\approx0.577\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da11-02-r-after', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}r_{\\text{後}}&=\\frac4{\\sqrt{2}\\sqrt{8}}\\\\&=\\frac4{\\sqrt{16}}\\\\&=1\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da11-02-result', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "訂正後の相関係数は1です。訂正後の5点は " },
-          { type: 'math', latex: '\\mathord{y=2x}' },
-          { type: 'text', text: " 上に並びます。" },
-        ],
-      },
-      {
-        id: 'da11-r038-median-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "縦の値の中央の位置も比べます。中央値は、縦の値を小さい順に並べたときの中央です。" },
-        ],
-      },
-      {
-        id: 'da11-02-median', type: 'formula', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'math', latex: "\\begin{aligned}\\text{訂正前}&\\quad 2,4,8,10,16\\\\\\text{訂正後}&\\quad 2,4,6,8,10\\end{aligned}" },
-        ],
-      },
-      {
-        id: 'da11-r038-median-result', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "今回は5件なので、小さい順に並べた3番目が中央値です。この例では、中央値も平均と同じ8から6に変わります。相関係数の計算では、先に求めた平均から各値の偏差を取りました。" },
-        ],
-      },
-      {
-        id: 'da11-r038-result-figure-intro', type: 'paragraph', exampleFrameId: 'da11-example-correction', derivationId: 'da11-02-calculation', parts: [
-          { type: 'text', text: "次の散布図で、訂正後の5点が " },
-          { type: 'math', latex: '\\mathord{y=2x}' },
-          { type: 'text', text: " 上に並ぶことを、相関係数が1という計算結果と照らし合わせましょう。" },
-        ],
-      },
-      { id: 'scatter-after-answer', type: 'figure', exampleFrameId: 'da11-example-correction', figureId: 'scatter-after-answer' },
-      { id: 'read-cumulative', type: 'heading', text: "累積のグラフを読む" },
-      {
-        id: 'grouped-intro', type: 'paragraph', parts: [
-          { type: 'text', text: "別々の100人の集団AとBを調べました。階級は10以上20未満、20以上30未満、30以上40未満です。各境界より小さい値の割合をグラフに表します。" },
-        ],
-      },
-      { id: 'cumulative-graph', type: 'figure', figureId: 'cumulative-graph' },
-      {
-        id: 'ask-da11-03', type: 'paragraph', parts: [
-          { type: 'text', text: "二つの累積のグラフで、30未満の割合はそれぞれ何%ですか？" },
-          { type: 'choice', itemId: 'da11-03' },
-        ],
-      },
-      {
-        id: 'explain-da11-03', type: 'paragraph', parts: [
-          { type: 'text', text: "30未満の割合はAで30%＋40%、Bで20%＋50%です。どちらも70%になります。" },
-        ],
-      },
-      { id: 'cumulative-table', type: 'figure', figureId: 'cumulative-table' },
-      {
-        id: 'ask-da11-04', type: 'paragraph', parts: [
-          { type: 'text', text: "二つの線が30の位置で同じ高さになることから、どこまで判断できますか？" },
-          { type: 'choice', itemId: 'da11-04' },
-        ],
-      },
-      {
-        id: 'explain-da11-04', type: 'paragraph', parts: [
-          { type: 'text', text: "同じ高さが示すのは、その境界までに含まれる割合です。一人ひとりの変化を調べるには、同じ人の二つの値を組にした記録を集めます。" },
-        ],
-      },
-    ],
-    items: [
+    readingFlow,
+    items: orderLessonItems(readingFlow, [
+      ...newDecisions,
       {
         id: 'da11-01', label: "箱の長さを比べる",
         prompt: "二つの集団の最大値と最小値が同じとき、中央の半分がより広く散らばるのはどちらですか？", answer: "集団A", answerType: 'text',
@@ -451,7 +210,7 @@ const rawDa11Unit = {
         },
         hints: ["線が重なる一つの位置で分かることと、個人を追って分かることを分けましょう。"],
       },
-    ],
+    ]),
   }],
 }
 

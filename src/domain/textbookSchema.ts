@@ -107,6 +107,8 @@ export const TextbookReadingBlockSchema = z.discriminatedUnion('type', [
     exampleFrameId: IdSchema.optional(),
     denominatorChoiceId: IdSchema.optional(),
     denominatorLeftLatex: z.string().min(1).optional(),
+    numeratorChoiceId: IdSchema.optional(),
+    exponentChoiceId: IdSchema.optional(),
     axisRows: z.array(TextbookAxisRowSchema).min(1).optional(),
   }),
   z.object({ id: IdSchema, type: z.literal('figure'), figureId: IdSchema, hideAfterItemId: IdSchema.optional(), exampleFrameId: IdSchema.optional() }),
@@ -276,17 +278,25 @@ export const TextbookUnitSchema = TextbookUnitBaseSchema.superRefine((unit, cont
           context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, 'hideAfterItemId'], message: '表示条件には同じ節の設問を指定し、回答操作を含まないブロックに付けてください' })
         }
       }
-      if (block.type === 'formula' && block.denominatorChoiceId) {
+      if (block.type === 'formula') {
+        const structuredChoices = [
+          ['denominatorChoiceId', block.denominatorChoiceId],
+          ['numeratorChoiceId', block.numeratorChoiceId],
+          ['exponentChoiceId', block.exponentChoiceId],
+        ].filter(([, itemId]) => itemId !== undefined)
         const slots = block.parts.filter(part => part.type === 'choice')
-        if (block.parts[0]?.type !== 'math' || slots.length !== 1 || slots[0].itemId !== block.denominatorChoiceId) {
-          context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, 'denominatorChoiceId'], message: '先頭の分子と、指定した分母の穴が必要です' })
+        const [entry] = structuredChoices
+        if (entry && (structuredChoices.length !== 1 || block.axisRows
+          || block.parts.length !== 2 || block.parts[0]?.type !== 'math'
+          || slots.length !== 1 || slots[0].itemId !== entry[1])) {
+          context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, entry[0] ?? 'parts'], message: '表示用の数式と、指定された穴を一つずつ指定してください' })
         }
       }
       if (block.type === 'formula' && block.axisRows) {
         const indexes = block.axisRows.flatMap(row => [...row.left, ...row.right])
         const validParts = indexes.length === block.parts.length && new Set(indexes).size === indexes.length
           && indexes.every(index => block.parts[index]?.type === 'math' || block.parts[index]?.type === 'choice')
-        if (!validParts || block.denominatorChoiceId) {
+        if (!validParts) {
           context.addIssue({ code: 'custom', path: ['sections', sectionIndex, 'readingFlow', blockIndex, 'axisRows'], message: '各数式と穴は、式列内で一度ずつ参照してください' })
         }
       }

@@ -263,6 +263,14 @@ const da06RevisionSixGuides = new Set([
   'da06-r039-swapped-factor', 'da06-r039-positive-sum',
 ])
 
+const chapter5RedesignBaseRevisions = [3, 7, 4, 3, 1, 6, 1, 6, 3, 3, 3, 3, 1]
+
+function chapter5RedesignBaseRevision(unit: TextbookUnit) {
+  if (unit.chapter?.chapterId !== 'math-ch05-data-analysis') return undefined
+  const base = chapter5RedesignBaseRevisions[unit.chapter.orderInChapter - 1]
+  return unit.revision === base + 1 ? base : undefined
+}
+
 const chapter5SupportsGuidedProgress = (unit: TextbookUnit) =>
   unit.revision === 2 || (unit.revision === 3
     && (chapter5RevisionThreeUnits.has(unit.unitId) || chapter5RevisionThreeComparisonGuides.has(unit.unitId)))
@@ -272,6 +280,15 @@ const chapter5SupportsGuidedProgress = (unit: TextbookUnit) =>
   || (unit.unitId === da08UnitId && (unit.revision === 5 || unit.revision === 6))
 
 function chapter5GuidesFor(unit: TextbookUnit) {
+  const base = chapter5RedesignBaseRevision(unit)
+  if (base !== undefined) {
+    const code = unit.unitId.slice('math-data-analysis-'.length)
+    const originalId = new RegExp('^' + code + '-[0-9]{2}$')
+    const guides = new Set(unit.sections.flatMap(section => section.items)
+      .filter(item => !originalId.test(item.id))
+      .map(item => item.id))
+    return guides.size > 0 ? guides : undefined
+  }
   if (!chapter5SupportsGuidedProgress(unit)) return undefined
   if (unit.unitId === da02UnitId && unit.revision === 5) return da02RevisionFiveGuides
   if (unit.unitId === da02UnitId && unit.revision === 6) return da02RevisionSixGuides
@@ -295,6 +312,26 @@ export function isDataAnalysisGuidedItem(unit: TextbookUnit, itemId: string): bo
 export function effectiveTextbookProgress(unit: TextbookUnit, progress: TextbookUnitProgress | undefined): TextbookUnitProgress | undefined {
   if (!progress) return undefined
   if (progress.unitRevision === unit.revision) return progress
+  const redesignBase = chapter5RedesignBaseRevision(unit)
+  if (redesignBase !== undefined && progress.unitId === unit.unitId
+    && Number.isInteger(progress.unitRevision) && progress.unitRevision >= 1
+    && progress.unitRevision <= redesignBase) {
+    const prior = effectiveTextbookProgress({ ...unit, revision: redesignBase }, progress)
+    if (!prior) return undefined
+    const { archivedRevisions, ...archive } = prior
+    const currentIds = new Set(unit.sections.flatMap(section => section.items.map(item => item.id)))
+    const answers = Object.fromEntries(Object.entries(archive.answers).filter(([id]) => currentIds.has(id)))
+    const complete = unit.sections.every(section => section.items.every(item => isTextbookItemResolved(item, answers[item.id])))
+    return {
+      ...archive,
+      unitRevision: unit.revision,
+      completedAt: complete ? archive.completedAt : undefined,
+      answers,
+      migratedFromRevision: redesignBase,
+      previousRevisionCompletedAt: archive.completedAt ?? archive.previousRevisionCompletedAt,
+      archivedRevisions: { ...archivedRevisions, [String(redesignBase)]: archive },
+    }
+  }
   if (unit.revision >= 3 && chapter5SupportsGuidedProgress(unit)
     && progress.unitId === unit.unitId && Number.isInteger(progress.unitRevision)
     && progress.unitRevision >= 1 && progress.unitRevision < unit.revision) {

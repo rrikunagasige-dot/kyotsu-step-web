@@ -5,6 +5,7 @@ import { textbookRepository } from '../../../../repositories/textbookRepository'
 import { mathDataAnalysisDa13Unit as unit } from './da13Lesson'
 
 const section = unit.sections[0]
+const preserved = section.items.filter(item => !item.id.includes('-redesign-'))
 const svg = (name: string) => readFileSync(`public/assets/math/textbook/data-analysis/da13/${name}.svg`, 'utf8')
 const sapporo = [[1.1, 846], [1.5, 669], [4.2, 707], [15.7, 811], [19.1, 1024], [23.9, 1207],
   [28, 1480], [28.4, 1673], [24.5, 1088], [18.3, 842], [9.6, 1052], [0.7, 1127]]
@@ -22,13 +23,13 @@ function correlation(rows: number[][]) {
 
 describe('DA13 comparing observations from two cities', () => {
   it('uses the approved choices and provides feedback for each distractor', () => {
-    expect(section.items.map(item => item.answer)).toEqual([
+    expect(preserved.map(item => item.answer)).toEqual([
       '同じ都市・年・月の値を組にする', '日最高気温の月平均（℃）と、二人以上の世帯の1世帯当たり月間支出（円）',
       '(0.7, 1,127)', '両都市とも正の相関が見え、名古屋市の方が直線的な傾向が強い',
       '別年の同じ月も集め、価格や世帯構成が近い条件で比較する',
     ])
-    expect(section.items.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 4, 4])
-    for (const item of section.items) {
+    expect(preserved.map(item => getTextbookChoices(unit, item).length)).toEqual([2, 3, 3, 4, 4])
+    for (const item of preserved) {
       expect(Object.keys(item.wrongChoiceHints ?? {}).sort())
         .toEqual(getTextbookChoices(unit, item).filter(choice => choice !== item.answer).sort())
       expect(item.hints).toHaveLength(1)
@@ -63,10 +64,15 @@ describe('DA13 comparing observations from two cities', () => {
       if (block.type !== 'paragraph') return []
       return block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
     })
-    expect(ids).toEqual(['da13-01', 'da13-02', 'sapporo-two-months', 'da13-03', 'monthly-data',
-      'city-plots', 'da13-04', 'city-correlations', 'da13-05'])
-    const plots = section.readingFlow.find(block => block.type === 'figure' && block.figureId === 'city-plots')
-    expect(plots).toMatchObject({ hideAfterItemId: 'da13-04' })
+    expect(ids).toEqual([
+      'da13-01', 'sapporo-two-months', 'da13-redesign-temperature-column', 'da13-redesign-spending-column',
+      'da13-02', 'monthly-data', 'city-plots', 'da13-03', 'da13-redesign-direction',
+      'da13-04', 'city-correlations', 'da13-05',
+    ])
+    const plots = section.figures.find(figure => figure.id === 'city-plots')
+    expect(plots?.answerLayers?.images.map(layer => layer.afterItemIds)).toEqual([['da13-03']])
+    expect(svg('city-plots-axes')).not.toMatch(/<circle|>12月</)
+    expect(svg('city-plots-points').match(/<circle/g)).toHaveLength(24)
   })
 
   it('allows a direct review link and preserves the published and setup catalogs', async () => {

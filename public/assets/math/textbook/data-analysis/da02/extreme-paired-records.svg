@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="123" viewBox="0 0 408 123">
+  <text x="14" y="31" font-family="system-ui, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#203043">変更前</text>
+  <rect x="102" y="10" width="44" height="30" rx="3" fill="#fff" stroke="#a0aec0" stroke-width="2"/>
+  <text x="124" y="31" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">1</text>
+  <rect x="156" y="10" width="44" height="30" rx="3" fill="#fff" stroke="#a0aec0" stroke-width="2"/>
+  <text x="178" y="31" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">2</text>
+  <rect x="210" y="10" width="44" height="30" rx="3" fill="#fff" stroke="#a0aec0" stroke-width="2"/>
+  <text x="232" y="31" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">2</text>
+  <rect x="264" y="10" width="44" height="30" rx="3" fill="#fff" stroke="#a0aec0" stroke-width="2"/>
+  <text x="286" y="31" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">3</text>
+  <rect x="318" y="10" width="44" height="30" rx="3" fill="#dbeafe" stroke="#1e4b7a" stroke-width="2"/>
+  <text x="340" y="31" font-family="system-ui, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#203043">17</text>
+  <text x="14" y="69" font-family="system-ui, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#203043">変更後</text>
+  <rect x="102" y="48" width="44" height="30" rx="3" fill="#fff" stroke="#a0aec0" stroke-width="2"/>
+  <text x="124" y="69" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">1</text>
+  <rect x="156" y="48" width="44" height="30" rx="3" fill="#fff" stroke="#a0aec0" stroke-width="2"/>
+  <text x="178" y="69" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">2</text>
+  <rect x="210" y="48" width="44" height="30" rx="3" fill="#fff" stroke="#a0aec0" stroke-width="2"/>
+  <text x="232" y="69" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">2</text>
+  <rect x="264" y="48" width="44" height="30" rx="3" fill="#fff" stroke="#a0aec0" stroke-width="2"/>
+  <text x="286" y="69" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#203043">3</text>
+  <rect x="318" y="48" width="44" height="30" rx="3" fill="#dbeafe" stroke="#1e4b7a" stroke-width="2"/>
+  <text x="340" y="69" font-family="system-ui, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#203043">37</text>
+</svg>

@@ -33,7 +33,7 @@ const dataAnalysisRatioDisplay = new Map([
 
 const da02AverageDisplay = new Map([
   ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷12', '\\dfrac{T}{12}'],
-  ['(12.5＋17.5＋22.5＋27.5)÷4', '\\dfrac{\\text{階級値の合計}}{4}'],
+  ['(12.5＋17.5＋22.5＋27.5)÷4', '\\dfrac{12.5+17.5+22.5+27.5}{4}'],
   ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷4', '\\dfrac{T}{4}'],
   ['(12.5×2＋17.5×3＋22.5×5＋27.5×2)÷5', '\\dfrac{T}{5}'],
 ])
@@ -70,7 +70,7 @@ const dataAnalysisChoiceParts = new Map<string, ReadonlyMap<string, readonly Tex
     ["−2m²", [{ math: "-2m^2" }]],
   ])],
   ['da04-06', new Map<string, readonly TextbookChoiceDisplayPart[]>([
-    ["41/3−9＝14/3", [{ math: "\\dfrac{41}{3}-9=\\dfrac{14}{3}" }]],
+    ["41/3−9＝14/3", [{ math: "\\dfrac{41}{3}-9" }]],
     ["41/3−3", [{ math: "\\dfrac{41}{3}-3" }]],
     ["41/3", [{ math: "\\dfrac{41}{3}" }]],
     ["9−41/3", [{ math: "9-\\dfrac{41}{3}" }]],
@@ -143,10 +143,18 @@ export function textbookChoiceAccessibleName(itemId: string, value: string): str
   if (itemId === 'da13-03') {
     return da13CoordinateDisplay.get(value)?.map(part => part.text).join('') ?? value
   }
-  if (itemId === 'da08-r060-four-threshold' || itemId === 'da08-r060-five-threshold' || itemId === 'da08-r060-card-threshold') {
+  if (itemId === 'da08-r060-four-threshold' || itemId === 'da08-r060-five-threshold'
+    || itemId === 'da08-r060-card-threshold' || itemId === 'da08-redesign-decision-relation') {
     if (value === '<') return 'より小さい'
     if (value === '>') return 'より大きい'
     if (value === '=') return '等しい'
+    if (value === '\\le') return '以下'
+    if (value === '\\ge') return '以上'
+  }
+  if (itemId === 'da08-redesign-two-toss-product') {
+    if (value === '\\times') return '掛ける'
+    if (value === '+') return '足す'
+    if (value === '\\div') return '割る'
   }
   if (itemId === 'da08-04' || itemId === 'da08-r035-test-decision') {
     return dataAnalysisChoiceParts.get(itemId)?.get(value)?.map(part => 'text' in part ? part.text : part.math).join('').replace(/。$/, '') ?? value

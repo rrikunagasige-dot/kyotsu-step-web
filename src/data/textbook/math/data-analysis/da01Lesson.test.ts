@@ -22,7 +22,7 @@ describe('DA01 data analysis pilot', () => {
     const originalItems = section.items.filter(item => /^da01-0[1-7]$/.test(item.id))
     expect(originalItems.map(item => item.choices)).toEqual(approvedChoices)
     expect(originalItems.map((item, index) => approvedChoices[index].indexOf(item.answer))).toEqual([1, 1, 0, 0, 2, 1, 2])
-    expect(unit.revision).toBe(3)
+    expect(unit.revision).toBe(4)
     const intermediateItems = section.items.filter(item => /^da01-r(?:004|016)-/.test(item.id))
     expect(intermediateItems.map(({ id, answerType, answer, choices }) => [id, answerType, answer, choices])).toEqual([
       ['da01-r004-b-first', 'number', '3', ['2', '3', '4', '1']],
@@ -42,9 +42,10 @@ describe('DA01 data analysis pilot', () => {
       ? block.parts.flatMap(part => part.type === 'choice' ? [part.itemId] : [])
       : [])
     expect(readingIds).toEqual([
-      'da01-01', 'da01-02', 'da01-03', 'da01-04',
+      'da01-01', 'da01-r062-count-boundary', 'da01-02', 'da01-03', 'da01-04',
       'da01-r004-b-first', 'da01-r004-b-second', 'da01-r004-b-sum', 'da01-r004-b-total', 'da01-05',
-      'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum', 'da01-06', 'da01-07', 'da01-r016-cumulative-total', 'da01-r016-cumulative-meaning',
+      'da01-r004-a-first', 'da01-r004-a-second', 'da01-r004-a-sum', 'da01-06', 'da01-r062-compare-class',
+      'da01-r062-cumulative-start', 'da01-07', 'da01-r016-cumulative-total', 'da01-r016-cumulative-meaning',
     ])
     expect(section.items.map(item => item.id)).toEqual(readingIds)
     for (const item of section.items) {
@@ -69,7 +70,9 @@ describe('DA01 data analysis pilot', () => {
     }
     expect(block('second-histogram')).not.toHaveProperty('hideAfterItemId')
     expect(index('frequency-table-compare')).toBeLessThan(index('da01-a-first'))
-    expect(index('highlighted-histogram')).toBeGreaterThan(index('ask-da01-05'))
+    expect(index('second-histogram')).toBeLessThan(index('da01-b-first'))
+    expect(section.figures.find(figure => figure.id === 'histogram-b')?.answerLayers?.images.map(({ afterItemIds }) => afterItemIds))
+      .toEqual([['da01-r004-b-first'], ['da01-r004-b-second']])
 
     expect(block('da01-b-rate-fraction')).toMatchObject({
       exampleFrameId: 'da01-example-b',
@@ -80,19 +83,23 @@ describe('DA01 data analysis pilot', () => {
         { type: 'choice', itemId: 'da01-r004-b-total' },
       ],
     })
-    expect(block('da01-b-rate-decimal')).toMatchObject({ exampleFrameId: 'da01-example-b', hideAfterItemId: 'da01-05' })
+    expect(block('da01-b-rate-decimal')).toMatchObject({ exampleFrameId: 'da01-example-b', parts: [{ latex: 'r_B=\\frac{7}{10}=0.7' }] })
     expect(index('da01-b-rate-decimal')).toBeLessThan(index('ask-da01-05'))
-    expect(block('da01-b-rate-percent')).toMatchObject({ equationNumber: 1 })
-    expect(index('da01-b-rate-percent')).toBeGreaterThan(index('ask-da01-05'))
-    expect(block('da01-06-first-rate')).toMatchObject({ equationNumber: 2 })
+    expect(index('da01-05-result')).toBeGreaterThan(index('ask-da01-05'))
+    expect(index('da01-06-second')).toBeLessThan(index('da01-a-compare-check'))
     expect(index('da01-06-first-rate')).toBeGreaterThan(index('ask-da01-06'))
     expect(index('da01-a-compare-check')).toBeLessThan(index('da01-06-result'))
     expect(block('da01-05-count')).toMatchObject({ exampleFrameId: 'da01-example-b', parts: [{ latex: 'n_B=3+4=' }, { itemId: 'da01-r004-b-sum' }] })
     expect(block('da01-06-count')).toMatchObject({ exampleFrameId: 'da01-example-a', parts: [{ latex: 'n_A=3+5=' }, { itemId: 'da01-r004-a-sum' }] })
     expect(block('da01-07-rate-fraction')).toMatchObject({ denominatorChoiceId: 'da01-r016-cumulative-total' })
-    expect(index('da01-07-count')).toBeLessThan(index('da01-07-rate-fraction'))
+    expect(index('ask-da01-07')).toBeLessThan(index('da01-07-rate-fraction'))
+    expect(block('ask-da01-07')).toMatchObject({
+      axisRows: [{ right: [1] }, { right: [2], continuation: true }],
+      parts: [{ latex: 'C' }, { itemId: 'da01-07' }, { latex: '10' }],
+    })
     expect(index('da01-07-rate-fraction')).toBeLessThan(index('da01-07-meaning'))
-    expect(index('da01-07-meaning')).toBeLessThan(index('complete-cumulative-table'))
+    expect(index('frequency-table-cumulative')).toBeLessThan(index('ask-da01-07'))
+    expect(index('da01-07-meaning')).toBeLessThan(index('da01-07-result'))
   })
 
   it('rejects a missing wrong-choice hint or a visibility rule on the question itself', () => {
@@ -132,12 +139,12 @@ describe('DA01 data analysis pilot', () => {
   it('keeps the table and axes fixed, with answer-only layers on their original scales', () => {
     const flow = section.readingFlow
     const block = (id: string) => flow.find(candidate => candidate.id === id)
-    for (const [id, requiredItem, width, height] of [
-      ['table-a-empty', 'da01-02', 408, 220],
-      ['histogram-a-start', 'da01-03', 408, 258],
+    for (const [id, requiredItems, width, height] of [
+      ['table-a-empty', ['da01-r062-count-boundary', 'da01-02'], 408, 220],
+      ['histogram-a-start', ['da01-03'], 408, 258],
     ] as const) {
       const figure = section.figures.find(candidate => candidate.id === id)
-      expect(figure?.answerLayers).toMatchObject({ width, height, images: [{ afterItemIds: [requiredItem] }] })
+      expect(figure?.answerLayers).toMatchObject({ width, height, images: expect.arrayContaining([expect.objectContaining({ afterItemIds: requiredItems })]) })
       expect(figure?.alt).not.toMatch(/3人|5人|12人|空欄|だけ/)
       expect(svg(id)).toContain(`viewBox="0 0 ${width} ${height}"`)
       const references = flow.filter(candidate => candidate.type === 'figure' && candidate.figureId === id)
@@ -145,10 +152,22 @@ describe('DA01 data analysis pilot', () => {
       expect(references[0]).not.toHaveProperty('hideAfterItemId')
     }
     expect(block('observations')).not.toHaveProperty('hideAfterItemId')
+    const observations = section.figures.find(figure => figure.id === 'class-a-observations')!
+    expect(observations.answerLayers?.images[0]?.afterItemIds).toEqual(['da01-r062-count-boundary', 'da01-02'])
+    expect(svg('class-a-selected-observations-layer').match(/<rect/g)).toHaveLength(5)
     expect(block('counted-values')).not.toHaveProperty('hideAfterItemId')
     expect(block('frequency-table-compare')).toMatchObject({ figureId: 'table-a-frequency' })
-    expect(block('frequency-table-cumulative')).toMatchObject({ figureId: 'table-a-frequency' })
-    expect(flow.filter(candidate => candidate.type === 'figure' && candidate.figureId === 'table-a-frequency')).toHaveLength(2)
+    expect(block('frequency-table-cumulative')).toMatchObject({ figureId: 'table-a-cumulative' })
+    const cumulative = section.figures.find(figure => figure.id === 'table-a-cumulative')!
+    expect(cumulative.answerLayers?.images.map(layer => layer.afterItemIds)).toEqual([
+      ['da01-r062-cumulative-start', 'da01-07'],
+      ['da01-r062-cumulative-start', 'da01-07', 'da01-r016-cumulative-total', 'da01-r016-cumulative-meaning'],
+    ])
+    expect(svg('table-a-cumulative-empty')).toContain('>（人）<')
+    expect(svg('table-a-cumulative-empty')).not.toMatch(/x="(?:178|250)" y="(?:88|137|186|235)"/)
+    expect(svg('table-a-cumulative-count-layer')).toContain('x="178" y="186">10<')
+    expect(svg('table-a-cumulative-result-layer')).toContain('x="250" y="235">12/12<')
+    expect(flow.filter(candidate => candidate.type === 'figure' && candidate.figureId === 'table-a-frequency')).toHaveLength(1)
     expect(svg('table-a-empty')).toContain('>合計<')
     expect(svg('table-a-empty')).not.toMatch(/x="326\.0" y="(?:65|99|133|167|201)"/)
     const cells = [...svg('table-a-frequency-layer').matchAll(/x="326" y="(\d+)">(\d+)<\/text>/g)]

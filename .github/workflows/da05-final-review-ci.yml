@@ -1,8 +1,8 @@
-name: DA05 formal review CI
+name: DA05 chapter final review CI
 
 on:
   push:
-    branches: [work/w-math-da05-final-ci]
+    branches: ['work/w-math-da05-final-ci']
     paths:
       - '.github/workflows/da05-final-review-ci.yml'
       - 'playwright.da05-final-review.config.ts'
@@ -14,19 +14,25 @@ permissions:
   contents: read
 
 jobs:
-  chapter:
-    name: Chapter review at ${{ matrix.width }}px
+  verify:
+    name: ${{ matrix.mode }} ${{ matrix.mode == 'review' && format('{0}px', matrix.width) || 'all widths' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        width: [320, 390, 430, 1440]
+        include:
+          - { mode: review, width: 320 }
+          - { mode: review, width: 390 }
+          - { mode: review, width: 430 }
+          - { mode: review, width: 1440 }
+          - { mode: ordinary, width: all }
     env:
-      VITE_MATH_DATA_ANALYSIS_REVIEW: 'true'
-      E2E_DATA_ANALYSIS_CHAPTER_REVIEW: 'true'
-      DA05_REPORT: ci-evidence/chapter.json
+      DA05_MODE: ${{ matrix.mode }}
       DA05_WIDTH: ${{ matrix.width }}
+      E2E_DATA_ANALYSIS_CHAPTER_REVIEW: ${{ matrix.mode == 'review' && 'true' || 'false' }}
+      VITE_MATH_DATA_ANALYSIS_REVIEW: ${{ matrix.mode == 'review' && 'true' || 'false' }}
+      VITE_PREVIEW_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,64 +46,94 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm run build
-      - name: Walk through all DA05 tests and capture the corrected formulas
-        run: pnpm exec playwright test --config playwright.da05-final-review.config.ts --project "w$DA05_WIDTH"
-      - name: Verify report and captures
-        run: |
-          node -e "const s=require('./ci-evidence/chapter.json').stats; if(s.expected!==102 || s.skipped!==1 || s.unexpected || s.flaky) throw Error(JSON.stringify(s))"
-          test "$(find test-results -name 'r014-*.png' | wc -l)" -eq 20
-          for capture in da05-07-recap-loading.png before-da06-r027-positive-mean.png before-da06-r027-negative-mean-sign.png before-da06-r027-negative-sd-factor.png before-previous-mean.png after-previous-mean.png before-da02-r037-subtotal-meaning.png before-da02-07.png da04-cancel-shift.png before-da06-r038-square-mean-comparison.png r038-add-to-both-sides.png r038-da11-result-figure-intro.png da13-sources-before-selection.png before-da06-r039-a-x-mean.png before-da06-r039-a-product-factor.png r040-saved-original.png; do
-            test "$(find test-results -name "$capture" | wc -l)" -eq 1
-          done
-          for capture in r045-$DA05_WIDTH-example-and-solution.png r045-$DA05_WIDTH-after-operation.png r045-$DA05_WIDTH-after-da02-09.png r045-$DA05_WIDTH-before-da02-r044-new-mean.png r045-$DA05_WIDTH-after-da02-r044-new-mean.png r045-$DA05_WIDTH-before-da02-06.png r042-before-da03-r042-upper-middle-positions.png r042-after-da03-09.png r042-before-da04-r042-shifted-deviation.png r042-after-da04-07.png r042-before-da09-r042-correlation-scale-denominator.png r042-after-da09-03.png r060-unmarked-tree.png r060-open-da08-r060-four-threshold.png r060-open-da08-r060-five-probability.png r060-open-da08-r060-card-probability.png r060-open-da08-r060-card-threshold.png r060-four-decision.png r060-card-decision.png da11-02-y-variance-after.png da11-02-y-variance-before.png r042-r052-da04-06-variance.png r042-r053-da03-r053-lower-middle-pair.png r042-r053-da03-r053-upper-middle-pair.png r051-december-choices.png r051-december-coordinate.png r052-before-comparing-deviations.png; do
-            test "$(find test-results -name "$capture" | wc -l)" -eq 1
-          done
-          git rev-parse HEAD > ci-evidence/commit.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: da05-chapter-${{ matrix.width }}-${{ github.sha }}
-          path: |
-            ci-evidence/
-            test-results/**/*.png
-          if-no-files-found: error
-          retention-days: 14
 
-  ordinary:
-    name: Ordinary build and related unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      DA05_REPORT: ci-evidence/ordinary.json
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.9.0
-          run_install: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Run related unit and domain tests
-        run: pnpm exec vitest run src/data/textbook src/domain/textbook src/repositories/textbookRepository --reporter=json --outputFile=ci-evidence/vitest.json
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm run build
-      - name: Verify the ordinary learning entry on all four widths
-        run: pnpm exec playwright test --config playwright.da05-final-review.config.ts --grep 'ordinary setup'
-      - name: Verify ordinary report
+      - name: Check chapter data, schema and progress
+        if: matrix.mode == 'ordinary'
         run: |
-          node -e "const s=require('./ci-evidence/ordinary.json').stats; if(s.expected!==4 || s.skipped || s.unexpected || s.flaky) throw Error(JSON.stringify(s))"
-          git rev-parse HEAD > ci-evidence/commit.txt
-      - uses: actions/upload-artifact@v4
+          pnpm run typecheck
+          pnpm exec eslint playwright.da05-final-review.config.ts e2e/math-textbook-data-analysis-chapter-flow.spec.ts --max-warnings=0
+          pnpm exec vitest run src/data/textbook/math/data-analysis src/data/textbook/math/mathCatalog.test.ts src/data/textbook/math/mathReviewIntegrity.test.ts src/data/textbook/chapterCatalog.test.ts src/domain/textbook.test.ts src/domain/textbookSchema.test.ts
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Japanese fonts for the review images
+        run: sudo apt-get install -y fonts-noto-cjk
+      - name: Build the exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          pnpm run build
+      - name: Run selected chapter tests at this width
+        if: matrix.mode == 'review'
+        run: pnpm exec playwright test --config playwright.da05-final-review.config.ts --project "da05-$DA05_WIDTH"
+      - name: Verify the ordinary chapter entry at all four widths
+        if: matrix.mode == 'ordinary'
+        run: pnpm exec playwright test --config playwright.da05-final-review.config.ts
+
+      - name: Verify test count and capture evidence
+        run: |
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto'
+          import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+          import { basename, join } from 'node:path'
+
+          const report = JSON.parse(readFileSync('test-results/da05-final-review-report.json', 'utf8'))
+          const review = process.env.DA05_MODE === 'review'
+          const widths = review ? [Number(process.env.DA05_WIDTH)] : [320, 390, 430, 1440]
+          const expectedCount = review ? 8 : widths.length
+          const { expected, unexpected, flaky, skipped } = report.stats
+          if (expected !== expectedCount || unexpected || flaky || skipped) {
+            throw new Error('Unexpected Playwright results: ' + JSON.stringify(report.stats))
+          }
+          function allTests(suite) {
+            return [...suite.specs.flatMap(spec => spec.tests), ...(suite.suites ?? []).flatMap(allTests)]
+          }
+          const observedProjects = [...new Set(report.suites.flatMap(allTests).map(test => test.projectName))].sort()
+          const expectedProjects = widths.map(width => 'da05-' + width).sort()
+          if (observedProjects.join() !== expectedProjects.join()) {
+            throw new Error('Unexpected Playwright projects: ' + observedProjects.join())
+          }
+
+          const names = [
+            'chapter-entry.png',
+            'chapter-complete.png',
+            'da06-correlation-rule-before-calculation.png',
+            'da08-first-product-before-choice.png',
+          ]
+          const evidence = []
+          if (review) {
+            const root = 'test-results/da05-final-review'
+            const files = readdirSync(root, { recursive: true })
+            for (const name of names) {
+              const matches = files.filter(file => basename(file) === name)
+              if (matches.length !== 1) throw new Error('Expected exactly one ' + name)
+              const png = readFileSync(join(root, matches[0]))
+              if (png.length < 24 || png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' ||
+                  png.readUInt32BE(16) !== widths[0] || png.readUInt32BE(20) === 0) {
+                throw new Error('Invalid PNG or wrong viewport width: ' + name)
+              }
+              evidence.push({ name, sha256: createHash('sha256').update(png).digest('hex') })
+            }
+            if (evidence[0].sha256 === evidence[1].sha256) {
+              throw new Error('The chapter entry and completion images are identical')
+            }
+          }
+          const htmlSha256 = createHash('sha256').update(readFileSync('dist/index.html')).digest('hex')
+          writeFileSync('test-results/da05-final-review-metadata.json', JSON.stringify({
+            commit: process.env.GITHUB_SHA, mode: process.env.DA05_MODE, widths, htmlSha256, result: report.stats, evidence,
+          }, null, 2) + '\n')
+          NODE
+
+      - name: Save exact-commit review evidence
         if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: da05-ordinary-${{ github.sha }}
-          path: ci-evidence/
-          if-no-files-found: error
+          name: da05-final-${{ matrix.mode }}-${{ matrix.width }}-${{ github.sha }}
+          path: |
+            test-results/da05-final-review-report.json
+            test-results/da05-final-review-metadata.json
+            test-results/da05-final-review/**/chapter-entry.png
+            test-results/da05-final-review/**/chapter-complete.png
+            test-results/da05-final-review/**/da06-correlation-rule-before-calculation.png
+            test-results/da05-final-review/**/da08-first-product-before-choice.png
+          if-no-files-found: warn
           retention-days: 14

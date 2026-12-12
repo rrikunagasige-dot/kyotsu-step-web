@@ -19,16 +19,61 @@ import { mathNumbersN12Unit } from '../data/textbook/math/numbers/n12Lesson'
 import { mathNumbersN01Unit, n01SourceToItemIds } from '../data/textbook/math/numbers/n01Lesson'
 import { mathNumbersN03Unit, n03SourceToItemIds } from '../data/textbook/math/numbers/n03Lesson'
 import { mathNumbersN09Unit } from '../data/textbook/math/numbers/n09Lesson'
-import { mathDataAnalysisDa01Unit } from '../data/textbook/math/data-analysis/da01Lesson'
-import { mathDataAnalysisDa02Unit } from '../data/textbook/math/data-analysis/da02Lesson'
-import { mathDataAnalysisDa03Unit } from '../data/textbook/math/data-analysis/da03Lesson'
-import { mathDataAnalysisDa04Unit } from '../data/textbook/math/data-analysis/da04Lesson'
-import { mathDataAnalysisDa08Unit } from '../data/textbook/math/data-analysis/da08Lesson'
-import { mathDataAnalysisDa09Unit } from '../data/textbook/math/data-analysis/da09Lesson'
-import { mathDataAnalysisDa11Unit } from '../data/textbook/math/data-analysis/da11Lesson'
-import { mathDataAnalysisDa10Unit } from '../data/textbook/math/data-analysis/da10Lesson'
-import { mathDataAnalysisDa12Unit } from '../data/textbook/math/data-analysis/da12Lesson'
-import { mathDataAnalysisDa06Unit } from '../data/textbook/math/data-analysis/da06Lesson'
+import { mathDataAnalysisDa01Unit as mathDataAnalysisDa01UnitRedesign } from '../data/textbook/math/data-analysis/da01Lesson'
+import { mathDataAnalysisDa02Unit as mathDataAnalysisDa02UnitRedesign } from '../data/textbook/math/data-analysis/da02Lesson'
+import { mathDataAnalysisDa03Unit as mathDataAnalysisDa03UnitRedesign } from '../data/textbook/math/data-analysis/da03Lesson'
+import { mathDataAnalysisDa04Unit as mathDataAnalysisDa04UnitRedesign } from '../data/textbook/math/data-analysis/da04Lesson'
+import { mathDataAnalysisDa08Unit as mathDataAnalysisDa08UnitRedesign } from '../data/textbook/math/data-analysis/da08Lesson'
+import { mathDataAnalysisDa09Unit as mathDataAnalysisDa09UnitRedesign } from '../data/textbook/math/data-analysis/da09Lesson'
+import { mathDataAnalysisDa11Unit as mathDataAnalysisDa11UnitRedesign } from '../data/textbook/math/data-analysis/da11Lesson'
+import { mathDataAnalysisDa10Unit as mathDataAnalysisDa10UnitRedesign } from '../data/textbook/math/data-analysis/da10Lesson'
+import { mathDataAnalysisDa12Unit as mathDataAnalysisDa12UnitRedesign } from '../data/textbook/math/data-analysis/da12Lesson'
+import { mathDataAnalysisDa06Unit as mathDataAnalysisDa06UnitRedesign } from '../data/textbook/math/data-analysis/da06Lesson'
+
+function beforeChapterRedesign(unit: typeof mathDataAnalysisDa01UnitRedesign) {
+  return {
+    ...unit,
+    revision: unit.revision - 1,
+    sections: unit.sections.map(section => ({
+      ...section,
+      items: section.items.filter(item => !/-r062-|-redesign-/.test(item.id)),
+    })),
+  }
+}
+
+const mathDataAnalysisDa01Unit = beforeChapterRedesign(mathDataAnalysisDa01UnitRedesign)
+const mathDataAnalysisDa02Unit = beforeChapterRedesign(mathDataAnalysisDa02UnitRedesign)
+const mathDataAnalysisDa03Unit = beforeChapterRedesign(mathDataAnalysisDa03UnitRedesign)
+const mathDataAnalysisDa04Unit = beforeChapterRedesign(mathDataAnalysisDa04UnitRedesign)
+const mathDataAnalysisDa06Unit = beforeChapterRedesign(mathDataAnalysisDa06UnitRedesign)
+const mathDataAnalysisDa08Unit = beforeChapterRedesign(mathDataAnalysisDa08UnitRedesign)
+const mathDataAnalysisDa09Unit = beforeChapterRedesign(mathDataAnalysisDa09UnitRedesign)
+const mathDataAnalysisDa10Unit = beforeChapterRedesign(mathDataAnalysisDa10UnitRedesign)
+const mathDataAnalysisDa11Unit = beforeChapterRedesign(mathDataAnalysisDa11UnitRedesign)
+const mathDataAnalysisDa12Unit = beforeChapterRedesign(mathDataAnalysisDa12UnitRedesign)
+
+it.each([
+  mathDataAnalysisDa01UnitRedesign, mathDataAnalysisDa02UnitRedesign, mathDataAnalysisDa03UnitRedesign,
+  mathDataAnalysisDa04UnitRedesign, mathDataAnalysisDa06UnitRedesign, mathDataAnalysisDa08UnitRedesign,
+  mathDataAnalysisDa09UnitRedesign, mathDataAnalysisDa10UnitRedesign, mathDataAnalysisDa11UnitRedesign,
+  mathDataAnalysisDa12UnitRedesign,
+])('opens new judgment slots while preserving prior history in $unitId', lesson => {
+  const previous = beforeChapterRedesign(lesson)
+  const saved = previous.sections[0].items.reduce<TextbookUnitProgress | undefined>(
+    (progress, item, index) => answerTextbookItem(progress, previous, item, item.answer, index + 1), undefined,
+  )!
+  const migrated = effectiveTextbookProgress(lesson, saved)!
+  expect(migrated.answers).toEqual(saved.answers)
+  expect(migrated.archivedRevisions?.[String(previous.revision)]).toEqual(saved)
+  expect(migrated.completedAt).toBeUndefined()
+  const newItems = lesson.sections[0].items.filter(item => !saved.answers[item.id])
+  expect(newItems).not.toHaveLength(0)
+  expect(newItems.every(item => isDataAnalysisGuidedItem(lesson, item.id))).toBe(true)
+  const resumed = JSON.parse(JSON.stringify(migrated)) as TextbookUnitProgress
+  const complete = newItems.reduce((progress, item, index) =>
+    answerTextbookItem(progress, lesson, item, item.answer, 100 + index), resumed)
+  expect(complete.completedAt).toBe(99 + newItems.length)
+})
 
 const unit = builtInTextbookUnits[0]
 const firstItem = unit.sections[0].items[0]

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="408" height="143" viewBox="0 0 408 143">
+  <g font-family="system-ui, sans-serif" fill="#203043">
+    <path d="M47 29V100" fill="none" stroke="#633e80" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="47" y="22" font-size="15" text-anchor="middle">0.5</text>
+    <path d="M239 29V100" fill="none" stroke="#633e80" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="239" y="22" font-size="15" text-anchor="middle">8.5</text>
+  </g>
+</svg>

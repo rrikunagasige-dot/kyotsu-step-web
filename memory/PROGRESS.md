@@ -310,3 +310,7 @@ Gate① initial eight and prior review blocks already accepted; latest R5 N06-Q1
 ## 章全体の本人受入
 
 2026-12-11、原本121〜237相当と章末演習A・Bについて、本人が公開版の確認依頼に「確認して受け入れる」と回答した。対象は公開ソース `20ed5970617231a653a4bf06c6b7d2864a62eb8b`。数学範囲の実装・公開・検証・本人受入を完了。物理練習の既存の問題数の差は検証記録に記載した。
+
+## 2026-12-12 二次関数の練習モード R-002
+
+原本121〜237相当と章末A・Bの130問・324小問。全テーマの排版と個別の導出を再設計し、式中の判断を表示順に沿って配置。旧回答は移し替えず、同じ意味の判断に保持する。公開ソース `e41125253b9420e8735bacb7859d421fed503b5f`。[Work](../work/items/W-MATH-PRACTICE-QUADRATIC/WORK.md) ・ [候補CI](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48981373538)。本人による修正版の確認は待機中。

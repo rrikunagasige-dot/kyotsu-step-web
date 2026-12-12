@@ -46,7 +46,7 @@ for (const width of [320, 390, 430, 1440]) {
         }
         const pageOverflow = await page.evaluate(() => ({
           width: document.documentElement.scrollWidth,
-          elements: [...document.querySelectorAll('main *')].flatMap(element => {
+          elements: Array.from(document.querySelectorAll('main *')).flatMap(element => {
             const right = element.getBoundingClientRect().right
             return right > window.innerWidth + 1
               ? [{ className: element.getAttribute('class'), right: Math.round(right), text: element.textContent?.slice(0, 80) }]

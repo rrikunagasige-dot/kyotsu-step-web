@@ -134,3 +134,9 @@
 - 公開コミット `1fb3b03c9a67956af44dd2e5c1c5a9ee5ef21d6d`、配信index SHA-256 `7036f83d2d81d4bcc537395d6de428439721f9583c3c4ee88d1818980d2e947d`、マニフェストSHA-256 `9f6c130d502667725f8ab734fc6a92db688b0e7317df0dcd116ab165df6e9fde`。先行配信 `3098d9221df5f7d1b1f5d286237a26f7830a03dd` と過去14件の配信記録、既存保存キー `kyotsu-step-gate3-math-20261023` を照合。確認用ビルドのHTMLと主要JS・CSS5件は本番と同じSHA-256。 [Pages配信 48642870395](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48642870395)
 - 本番Chromium 66件が合格。320・390・430・1440pxで章内確認7問21判断、ヒントの押下・閉じた再開、採点前の読み上げ、順序外解放の防止、通常と任意の完了・履歴の独立、原典70問の既存導線と二次関数を確認。 [章内確認](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=77c3943#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-review) [任意6番](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=77c3943#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-review-optional)
 - 15〜81番と章内確認7問の本人操作・受入は本人の回答待ち。
+
+## V-FINAL — 本人受入と完了照合
+
+- 2026-12-11（日本時間）、公開版の15〜81番と章内確認7問（任意第6問を含む）について、本人確認の問いに「全部承認」と回答。 対象は配信ソース `77c39437d624f43ad47d7647014ec641033fee73`、公開コミット `1fb3b03c9a67956af44dd2e5c1c5a9ee5ef21d6d`。修正指示の記載なし。12〜14番の先行受入はP-001-R2の記録を参照。
+- 2026-12-12（日本時間）の再照合で、公開アプリがHTTP 200を返すことと、配信記録が同じソース、P-001〜P-015の15区分、章内確認1〜7番を示すことを確認。公開時の4画面幅のChromium 66件と単体・回帰104件は上記P-015を参照。
+- 引き渡しZIPのSHA-256は `616c03bb11d6038108b717920d134c8bafbdece1eddd485185bd682ed793b868`。366ファイル、確認用HTML・主要アセット5件の一致、Work資料へのZIP内リンク切れ0件を再確認。 [引き渡し記録](HANDOFF.md)

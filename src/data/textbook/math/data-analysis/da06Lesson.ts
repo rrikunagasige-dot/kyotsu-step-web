@@ -631,10 +631,19 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'ask-da06-06', type: 'paragraph', derivationId: "da06-06-calculation", parts: [
-          { type: 'text', text: "（4）の分母は " },
+        id: 'da06-06-substitute-denominator', type: 'paragraph', derivationId: "da06-06-calculation", parts: [
+          { type: 'text', text: "式(4)の分母 " },
           { type: 'math', latex: "s_xs_y" },
-          { type: 'text', text: " です。今求めた横の標準偏差をこの積に入れ、分母と相関係数について当てはまるものを選びます。" },
+          { type: 'text', text: " に、横の標準偏差を入れます。" },
+        ],
+      },
+      {
+        id: 'da06-06-judgment-intro', type: 'paragraph', derivationId: "da06-06-calculation", parts: [
+          { type: 'text', text: "分母と相関係数を確かめます。" },
+        ],
+      },
+      {
+        id: 'ask-da06-06', type: 'paragraph', derivationId: "da06-06-calculation", parts: [
           { type: 'choice', itemId: "da06-06" },
         ],
       },
@@ -650,28 +659,53 @@ const rawDa06Unit = {
       },
       {
         id: 'explain-da06-06', type: 'paragraph', derivationId: "da06-06-calculation", parts: [
-          { type: 'text', text: "分母が0なので、相関係数は定義できません。二つの標準偏差が正で、分子の共分散が0の場合は、相関係数は0になります。" },
+          { type: 'text', text: "分母が0になり、相関係数は定義できません。" },
+        ],
+      },
+      {
+        id: 'da06-06-constant-axis-reminder', type: 'paragraph', parts: [
+          { type: 'text', text: "図では、横の値がすべて同じでした。" },
         ],
       },
       {
         id: "zero-example", type: "paragraph", parts: [
-          { type: "text", text: "前の散布図で、横の平均は40です。20と60、30と50の点は、それぞれ同じ高さにあります。" },
+          { type: "text", text: "前の単元で見た、中央が低い散布図を思い出します。" },
+        ],
+      },
+      {
+        id: 'da06-zero-pair-positions', type: 'paragraph', parts: [
+          { type: 'text', text: "横の平均は40です。20と60、30と50の点は、組ごとに同じ高さです。" },
+        ],
+      },
+      {
+        id: 'da06-zero-pair-deviations', type: 'paragraph', parts: [
+          { type: 'text', text: "組の中では、横の偏差は大きさが同じで符号が逆です。縦の偏差は同じです。" },
         ],
       },
       {
         id: "da06-zero-pair-cancellation", type: "paragraph", parts: [
-          { type: "text", text: "各組の横の偏差は符号が逆で、大きさが同じです。縦の偏差は同じなので、偏差の積が打ち消し合います。中央では横の偏差が0です。" },
+          { type: "text", text: "組ごとに偏差の積が打ち消し合います。中央の点は横の偏差が0です。" },
         ],
       },
       {
         id: "da06-zero-correlation-result", type: "paragraph", parts: [
-          { type: "text", text: "積の平均、つまり共分散は0です。両軸の値は変化するので、相関係数も0です。図には曲がった傾向があります。" },
+          { type: "text", text: "積の平均、つまり共分散は0です。両方の値にばらつきがあるので、標準偏差はどちらも正です。" },
+        ],
+      },
+      {
+        id: 'da06-zero-curved-reminder', type: 'paragraph', parts: [
+          { type: 'text', text: "相関係数は0です。この散布図には曲がった傾向が見えます。" },
         ],
       },
       { id: 'properties', type: 'heading', text: "軸を入れ替えたり、値を変換したりする" },
       {
         id: 'da06-07-product-intro', type: 'paragraph', derivationId: "da06-07-calculation", parts: [
-          { type: 'text', text: "同じ点の横と縦だけを入れ替えます。交換した後に横になるのは、元の縦です。（3）の一組の積を、交換後の横の偏差から書きましょう。" },
+          { type: 'text', text: "横と縦を入れ替えると、元の縦が横になります。" },
+        ],
+      },
+      {
+        id: 'da06-07-product-order', type: 'paragraph', derivationId: 'da06-07-calculation', parts: [
+          { type: 'text', text: "この順で、式(3)の偏差の積を書きます。" },
         ],
       },
       {
@@ -693,11 +727,21 @@ const rawDa06Unit = {
         ],
       },
       {
-        id: 'ask-da06-07', type: 'paragraph', derivationId: "da06-07-calculation", parts: [
-          { type: 'text', text: "二つの標準偏差がともに正のとき、交換後の（4）の分母は " },
+        id: 'da06-07-swapped-standard-deviations', type: 'paragraph', derivationId: "da06-07-calculation", parts: [
+          { type: 'text', text: "二つの標準偏差はともに正です。交換後の式(4)の分母は " },
           { type: 'math', latex: "s_y s_x" },
-          { type: 'text', text: " です。交換前後で、相関係数がどうなるかを選びます。" },
+          { type: 'text', text: " です。" },
+        ],
+      },
+      {
+        id: 'ask-da06-07', type: 'paragraph', derivationId: "da06-07-calculation", parts: [
+          { type: 'text', text: "交換前後の相関係数を比べます。" },
           { type: 'choice', itemId: "da06-07" },
+        ],
+      },
+      {
+        id: 'da06-07-product-invariance', type: 'paragraph', derivationId: 'da06-07-calculation', parts: [
+          { type: 'text', text: "積は、掛ける順を替えても同じです。" },
         ],
       },
       {

@@ -130,19 +130,24 @@ const rawDa05Unit = {
       },
       {
         id: 'explain-da05-01', type: 'paragraph', parts: [
-          { type: 'text', text: "表のBの行から、長さ30 mmを横軸、幅11 mmを縦軸に取ります。" },
+          { type: 'text', text: "長さ30 mmを横に、幅11 mmを縦に取ります。" },
         ],
       },
       {
         id: 'ask-da05-02', type: 'paragraph', parts: [
-          { type: 'text', text: "Bの点を置いたときと同じように、Dの長さと幅を読みます。Dの点を置くためにたどるのは" },
+          { type: 'text', text: "Dの行から、長さと幅を読み取ります。点を置く位置は" },
           { type: 'choice', itemId: 'da05-02' },
           { type: 'text', text: "です。" },
         ],
       },
       {
         id: 'explain-da05-02', type: 'paragraph', parts: [
-          { type: 'text', text: "Dは横軸の50、縦軸の14の位置です。A・C・Eも各自の行から点にします。一組の値を一つの点で表した図を" },
+          { type: 'text', text: "A・C・Eも、表の同じ行を一つの点にします。" },
+        ],
+      },
+      {
+        id: 'da05-scatter-definition', type: 'paragraph', parts: [
+          { type: 'text', text: "組になった値を点で表した図を" },
           { type: 'term', text: "散布図" },
           { type: 'text', text: "といいます。" },
         ],
@@ -236,13 +241,18 @@ const rawDa05Unit = {
       { id: 'curved-before', type: 'figure', figureId: 'curved-before' },
       {
         id: 'ask-da05-07', type: 'paragraph', parts: [
-          { type: 'text', text: "図を左半分と右半分に分け、点の高さの変化を見ます。全体の直線的な傾向について選びます。" },
+          { type: 'text', text: "左半分と右半分で、点の高さの変化を比べます。" },
           { type: 'choice', itemId: 'da05-07' },
         ],
       },
       {
         id: 'explain-da05-07', type: 'paragraph', parts: [
-          { type: 'text', text: "左半分では幅が小さくなり、右半分では幅が大きくなります。全体を右上がりや右下がりの一本の直線で表すのは難しくても、曲がった関係は読み取れます。" },
+          { type: 'text', text: "左半分では幅が小さくなり、右半分では大きくなります。" },
+        ],
+      },
+      {
+        id: 'da05-curved-result', type: 'paragraph', parts: [
+          { type: 'text', text: "全体を一本の直線で表すのは難しいですが、曲がった関係が見えます。" },
         ],
       },
       { id: 'original-scatter-recap', type: 'figure', figureId: 'original-scatter-recap' },

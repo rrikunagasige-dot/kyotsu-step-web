@@ -92,23 +92,28 @@ const rawDa07Unit = {
       },
       {
         id: "explain-da07-01", type: "paragraph", parts: [
-          { type: "text", text: "飲み物が18本の日は帽子3個、45本の日は10個です。途中には下がる点もありますが、全体では正の相関が見えます。" },
+          { type: "text", text: "飲み物が18本の日は帽子3個、45本の日は10個です。" },
         ],
       },
       {
         id: 'ask-da07-02', type: 'paragraph', parts: [
-          { type: 'text', text: "二種類の販売数が一緒に増える傾向が見えました。この図から、飲み物が売れたことが帽子の販売を増やした原因か、どこまで言えるかを選びます。" },
+          { type: 'text', text: "飲み物の販売が、帽子の販売を増やしたと言えますか？" },
           { type: 'choice', itemId: 'da07-02' },
         ],
       },
       {
         id: "explain-da07-02", type: "paragraph", parts: [
-          { type: "text", text: "一緒に多く売れた事実から、飲み物が帽子の売れ行きを変えたかは決まりません。" },
+          { type: "text", text: "図にあるのは二つの販売数です。" },
         ],
       },
       {
         id: "da07-causation-definition", type: "paragraph", parts: [
-          { type: "text", text: "たとえば、暑さが両方に影響した可能性があります。原因が結果を生む関係を" },
+          { type: "text", text: "暑さが、飲み物と帽子の両方の販売に影響した可能性があります。" },
+        ],
+      },
+      {
+        id: 'da07-causation-term', type: 'paragraph', parts: [
+          { type: 'text', text: "原因が結果を生む関係を" },
           { type: "term", text: "因果関係" },
           { type: "text", text: "といいます。" },
         ],
@@ -145,7 +150,7 @@ const rawDa07Unit = {
       },
       {
         id: 'ask-da07-04', type: 'paragraph', parts: [
-          { type: 'text', text: "気温と販売数の関係を調べるために、どんな日どうしを比べるかを選びます。" },
+          { type: 'text', text: "気温の影響を調べます。どの日どうしを比べますか？" },
           { type: 'choice', itemId: 'da07-04' },
         ],
       },
@@ -156,28 +161,38 @@ const rawDa07Unit = {
       },
       {
         id: "da07-04-comparison", type: "paragraph", parts: [
-          { type: "text", text: "曜日が同じで来店者数が近い日を選びます。その中で気温の高い日と低い日の販売数を、商品ごとに比べます。" },
+          { type: "text", text: "曜日が同じで、来店者数が近い日を選びます。" },
+        ],
+      },
+      {
+        id: 'da07-04-temperature-comparison', type: 'paragraph', parts: [
+          { type: 'text', text: "その中で気温の高い日と低い日の販売数を、商品ごとに比べます。" },
         ],
       },
       { id: 'multiple-factors', type: 'figure', figureId: 'multiple-factors' },
       { id: 'consider-direction', type: 'heading', text: "影響する向きを考える" },
       {
+        id: 'da07-05-positive-correlation', type: 'paragraph', parts: [
+          { type: 'text', text: "練習時間とテスト得点には正の相関がありました。" },
+        ],
+      },
+      {
         id: 'ask-da07-05', type: 'paragraph', parts: [
-          { type: 'text', text: "練習時間とテスト得点に正の相関がありました。得点が、その後の練習時間に影響する場面を選びます。" },
+          { type: 'text', text: "得点を見たあとで練習時間が変わる場面を選びます。" },
           { type: 'choice', itemId: 'da07-05' },
         ],
       },
       {
         id: "explain-da07-05", type: "paragraph", parts: [
-          { type: "text", text: "得点を見て練習が増えた場合は、得点から練習へ矢印が向きます。" },
+          { type: "text", text: "この場面では、得点が先で、練習時間が変わるのはその後です。" },
         ],
       },
+      { id: 'reverse-arrows', type: 'figure', figureId: 'reverse-arrows' },
       {
         id: "da07-05-direction-limit", type: "paragraph", parts: [
           { type: "text", text: "練習で得点が上がる説明とは逆向きです。相関からは向きを決められません。" },
         ],
       },
-      { id: 'reverse-arrows', type: 'figure', figureId: 'reverse-arrows' },
       { id: 'plan-comparison', type: 'heading', text: "条件をそろえて比較する" },
       {
         id: "da07-card-experiment-purpose", type: "paragraph", parts: [

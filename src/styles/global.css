@@ -696,6 +696,59 @@ button.math-theme-link {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.math-practice-reading-flow.math-practice-derivation {
+  gap: .65rem;
+  border-width: 1px;
+}
+
+.math-practice-derivation-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .3rem;
+  min-inline-size: 0;
+}
+
+.math-practice-derivation .math-practice-reading-block {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.math-practice-derivation-step > p {
+  margin: 0;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.math-practice-derivation-step > p .katex,
+.math-practice-derivation-step > p .katex-html {
+  white-space: normal;
+}
+
+.math-practice-derivation-step .math-practice-inline-answer > .content-renderer {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.math-practice-derivation-equation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0 .2rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline-start: .4rem;
+  line-height: 1.9;
+}
+
+.math-practice-derivation .reading-inline-blank {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+.math-practice-derivation-prompt {
+  column-gap: .35rem;
+}
+
 .math-practice-dependency-links {
   display: grid;
   gap: .42rem;

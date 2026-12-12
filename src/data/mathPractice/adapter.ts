@@ -10,6 +10,7 @@ import { mathPracticeProofsBatchCSource } from './proofsBatchC'
 import { mathPracticeProofsBatchCSourceZh } from './proofsBatchC.zh'
 import { mathPracticeFunctionsBatchDSource } from './functionsBatchD'
 import { mathPracticeFunctionsBatchDSourceZh } from './functionsBatchD.zh'
+import { reviseFunctionsBatchD } from './functionsBatchDRevision'
 import { quadraticPracticeSource, quadraticPracticeSourceZh } from './quadraticFoundation'
 import { mathPracticeCountingFoundationSource, mathPracticeCountingFoundationSourceZh } from './countingFoundation'
 import { mathPracticeCountingStepBSource, mathPracticeCountingStepBSourceZh } from './countingStepB'
@@ -124,6 +125,10 @@ function createBlank(questionId: string, blank: MathPracticeSourceQuestion['blan
     correctOptionIds: correct.map((choice) => optionId(questionId, blank.id, choice)),
     knowledgeTags: blank.knowledgeTags,
     skillTag: blank.skillTag,
+    ...(blank.derivation && { derivation: {
+      ...blank.derivation,
+      expression: blank.derivation.expression?.map((part) => part ?? ''),
+    } }),
     explanation: [{
       id: `${questionId}-${blank.id}-explanation`,
       type: 'text',
@@ -297,14 +302,14 @@ const mathPracticePublishedSource = [
   ...mathPracticeSetsBatchASource,
   ...mathPracticePropositionsBatchBSource,
   ...mathPracticeProofsBatchCSource,
-  ...mathPracticeFunctionsBatchDSource,
+  ...reviseFunctionsBatchD(mathPracticeFunctionsBatchDSource, 0),
 ].sort((left, right) => left.problemNo - right.problemNo)
 const mathPracticePublishedSourceZh = [
   ...mathPracticePilotSourceZh,
   ...mathPracticeSetsBatchASourceZh,
   ...mathPracticePropositionsBatchBSourceZh,
   ...mathPracticeProofsBatchCSourceZh,
-  ...mathPracticeFunctionsBatchDSourceZh,
+  ...reviseFunctionsBatchD(mathPracticeFunctionsBatchDSourceZh, 1),
 ].sort((left, right) => left.problemNo - right.problemNo)
 
 export const mathPracticePilotQuestions = buildMathPracticeQuestions(mathPracticePublishedSource, 'ja')

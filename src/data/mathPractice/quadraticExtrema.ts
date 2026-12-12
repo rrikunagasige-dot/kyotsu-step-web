@@ -1,5 +1,6 @@
-import { both, createPracticeQuestion, decision, math, option, practiceTargets } from './quadraticAuthoring'
+import { applyPracticePartRevisions, both, createPracticeQuestion, decision, math, option, practiceTargets, withDerivation } from './quadraticAuthoring'
 import type { Copy, Part, PracticeQuestion } from './quadraticAuthoring'
+import { extremaRevisions } from './quadraticRevision124173'
 
 type Step = ReturnType<typeof decision>
 const axisHint: Copy = ['平方完成した式の括弧が0になる入力を探します。', '找出配方后使括号为0的自变量。']
@@ -45,15 +46,30 @@ const unbounded = [
 ] as const
 const unboundedParts = unbounded.map(([expression, axis, height, up, completed]) => {
   const vertex = [height, axis] as const
+  const firstExample = expression === 'x^2-4x-4'
   return part(math('y=' + expression),
-    formula('axis', axisPrompt, 'x=' + format(axis), 'x=' + format(axis.startsWith('-') ? axis.slice(1) : '-' + axis), 'x=0',
-      both('$y=' + completed + '$'), axisHint, axisHint),
-    choose('result', resultPrompt, up ? result(none, vertex) : result(vertex, none),
+    ...(firstExample ? [withDerivation(formula('square-constant', ['平方を作るために補う定数は？', '应补上哪个常数来构成完全平方？'], '4', '-4', '2',
+      ['括弧の中に加えた $4$ を外側で引くので、元の式と等しいままです。', '括号内加了 $4$，再从括号外减去 $4$，所以值保持不变。'],
+      ['足す数は、一次の係数の半分を二乗した値です。', '要加的是一次项系数的一半的平方。'],
+      ['$-4$ の半分の $-2$ を二乗します。', '把 $-4$ 的一半 $-2$ 平方。']), {
+      before: [['二乗が $0$ になるところで最小値を調べられるよう、平方を作ります。', '先配出平方，这样就能用平方项等于 $0$ 时的情况来判断最小值。']],
+      expression: ['y=(x^2-4x+', ')-(-2)^2-4'],
+      after: [both('$y=(x-2)^2-4-4$'), both('$y=(x-2)^2-8$')],
+    })] : []),
+    withDerivation(formula('axis', axisPrompt, 'x=' + format(axis), 'x=' + format(axis.startsWith('-') ? axis.slice(1) : '-' + axis), 'x=0',
+      firstExample ? ['平方の中が $0$ になる入力が、対称軸の位置を決めます。', '使平方括号内等于 $0$ 的自变量，决定了对称轴的位置。']
+        : both('$y=' + completed + '$'), axisHint, axisHint), firstExample ? { expression: ['(x-2)^2=0\\quad\\Longrightarrow', ''] } : {}),
+    withDerivation(choose('result', resultPrompt, up ? result(none, vertex) : result(vertex, none),
       up ? result(vertex, none) : result(none, vertex), result(vertex, vertex),
       up ? ['上向きで頂点が最も低く、両側で値は際限なく大きくなります。', '开口向上，顶点最低，函数值向两侧可以无限增大。']
         : ['下向きで頂点が最も高く、両側で値は際限なく小さくなります。', '开口向下，顶点最高，函数值向两侧可以无限减小。'],
       ['二次の係数の符号を見て、頂点が高い側か低い側かを確かめます。', '根据二次项系数的符号判断顶点是最高点还是最低点。'],
-      ['定義域は実数全体です。頂点と反対側に値の限界があるか考えます。', '定义域为全体实数，思考与顶点相反一侧的函数值是否有界。']),
+      ['定義域は実数全体です。頂点と反対側に値の限界があるか考えます。', '定义域为全体实数，思考与顶点相反一侧的函数值是否有界。']), firstExample ? {
+      before: [[
+        '平方項は $0$ 以上です。対称軸から離れていくと、この項はどこまで大きくなりますか。',
+        '平方项不小于 $0$。离对称轴越来越远时，这一项能增大到哪里？',
+      ]],
+    } : {}),
   )
 })
 
@@ -82,7 +98,7 @@ const fixedRows: Record<number, Fixed[]> = {
   ],
 }
 export const extremaIntervals: Record<number, ExtremaInterval[]> = fixedRows
-const fixedParts = (number: number) => fixedRows[number].map((row) => {
+const fixedParts = (number: number) => fixedRows[number].map((row, index) => {
   const left = row.leftClosed ? '\\le ' : '<'
   const right = row.rightClosed ? '\\le ' : '<'
   const otherResult = number === 146 && !row.max[0] ? result(row.other, row.min)
@@ -95,11 +111,25 @@ const fixedParts = (number: number) => fixedRows[number].map((row) => {
       row.left + (row.leftClosed ? '<' : '\\le ') + 'x' + right + row.right,
       row.left + left + 'x' + (row.rightClosed ? '<' : '\\le ') + row.right,
       ['等号のある端は黒丸、等号のない端は白丸で表します。', '不等式带等号的端点画实心圆，不带等号的端点画空心圆。'], endHint, endHint),
-    formula('axis', axisPrompt, 'x=' + format(row.axis),
+    withDerivation(formula('axis', axisPrompt, 'x=' + format(row.axis),
       'x=' + (row.axis === '0' ? '1' : format(row.axis.startsWith('-') ? row.axis.slice(1) : '-' + row.axis)), 'x=' + (row.axis === '0' ? '-1' : '0'),
       ['軸が区間に入るかを確かめ、そのうえで端と頂点の値を比べます。', '先检查对称轴是否落在区间内，再比较端点与顶点的函数值。'], axisHint, axisHint),
-    choose('result', resultPrompt, result(row.max, row.min), otherResult, result(row.min, row.max),
-      row.explanation, number === 146 ? endHint : distanceHint, substituteHint),
+      number === 146 && index === 0 ? {
+        before: [
+          both('$y=-2(x^2+2x)+1$'),
+          both('$y=-2((x+1)^2-1)+1$'),
+          both('$y=-2(x+1)^2+3$'),
+        ],
+        expression: ['(x+1)^2=0\\quad\\Longrightarrow', ''],
+      } : {}),
+    withDerivation(choose('result', resultPrompt, result(row.max, row.min), otherResult, result(row.min, row.max),
+      row.explanation, number === 146 ? endHint : distanceHint, substituteHint), number === 146 && index === 0 ? {
+      before: [
+        both('$-2(-2+1)^2+3=1$'), both('$-2(1+1)^2+3=-5$'),
+        ['左端の高さ $1$ は取れます。右端の高さ $-5$ は $x$ が $1$ に近づいたときの値で、右端そのものは取りません。', '可以取到左端的纵坐标 $1$。右端的 $-5$ 是 $x$ 趋近 $1$ 时的值，但定义域不包含右端点。'],
+        ['区間内では $-1\\le x+1<2$ なので、$(x+1)^2<4$ です。', '区间内有 $-1\\le x+1<2$，故 $(x+1)^2<4$。'],
+      ],
+    } : {}),
   )
 })
 
@@ -108,16 +138,17 @@ const compareResult: Copy = ['場合分けした値は？', '分情况得到的�
 const maxLabel: Copy = ['最大値を求めよう。', '求最大值。']
 const minLabel: Copy = ['最小値を求めよう。', '求最小值。']
 const piece = (...rows: string[]) => '\\begin{cases}' + rows.join('\\\\') + '\\end{cases}'
-const cases = (st: Copy, boundary: string, wrongA: string, wrongB: string, rows: [string, string, string], why: Copy, explanation: Copy) =>
-  part(st, formula('boundary', boundaryPrompt, boundary, wrongA, wrongB, why, distanceHint, axisHint),
-    formula('result', compareResult, rows[0], rows[1], rows[2], explanation, distanceHint, substituteHint))
+type CaseDerivation = { boundary?: Parameters<typeof withDerivation>[1]; result?: Parameters<typeof withDerivation>[1] }
+const cases = (st: Copy, boundary: string, wrongA: string, wrongB: string, rows: [string, string, string], why: Copy, explanation: Copy, derive?: CaseDerivation) =>
+  part(st, withDerivation(formula('boundary', boundaryPrompt, boundary, wrongA, wrongB, why, distanceHint, axisHint), derive?.boundary ?? {}),
+    withDerivation(formula('result', compareResult, rows[0], rows[1], rows[2], explanation, distanceHint, substituteHint), derive?.result ?? {}))
 const graphPrompt: Copy = ['グラフの切替点とその高さは？', '图像的分界点及其高度是什么？']
 const rangePrompt: Copy = ['変数の範囲は？', '变量的取值范围是什么？']
 const expressionPrompt: Copy = ['比べる量を式にすると？', '如何用式子表示要比较的量？']
 const finalPrompt: Copy = ['求める値は？', '所求的值是什么？']
 const conditionHint: Copy = ['求めた値が、最初に与えられた条件を満たすか確かめます。', '检查求得的值是否满足题目最初给出的条件。']
 
-const questions: PracticeQuestion[] = [
+const originalQuestions: PracticeQuestion[] = [
   question(144, ['実数全体での最大と最小', '全体实数上的最大值与最小值'], extremaPrompt, unboundedParts),
   question(145, ['閉区間で候補を比べる', '比较闭区间的候选点'], extremaPrompt, fixedParts(145)),
   question(146, ['開いた端と取れる値', '开端点与可取得的函数值'], extremaPrompt, fixedParts(146)),
@@ -139,18 +170,46 @@ const questions: PracticeQuestion[] = [
   question(149, ['固定区間で軸を動かす', '固定区间中移动对称轴'], both('$y=3x^2-6ax+2\\quad(0\\le x\\le2)$'), [
     cases(minLabel, 'a=0,2', 'a=1', 'a=-2,0', [piece('2&(a<0)', '-3a^2+2&(0\\le a\\le2)', '14-12a&(a>2)'), piece('14-12a&(a<0)', '-3a^2+2&(0\\le a\\le2)', '2&(a>2)'), piece('2&(a\\le1)', '14-12a&(a>1)')],
       ['軸 $x=a$ が区間の左右の端を通る位置で分けます。', '以对称轴 $x=a$ 经过区间左右端的位置作为分界。'],
-      ['軸にいちばん近い点は、順に左端 $0$、頂点の入力 $a$、右端 $2$ です。', '离对称轴最近的点依次为左端 $0$、顶点横坐标 $a$、右端 $2$。']),
+      ['軸にいちばん近い点は、順に左端 $0$、頂点の入力 $a$、右端 $2$ です。', '离对称轴最近的点依次为左端 $0$、顶点横坐标 $a$、右端 $2$。'], {
+        boundary: { before: [both('$y=3(x^2-2ax)+2$'), both('$y=3(x-a)^2-3a^2+2$'), [
+          '放物線は上に開き、対称軸は $x=a$ です。区間 $0\\le x\\le2$ の左右端に軸が重なる条件を考えます。',
+          '抛物线开口向上，对称轴为 $x=a$。考虑对称轴与区间 $0\\le x\\le2$ 的两个端点重合的条件。',
+        ]] },
+        result: { before: [[
+          '軸が区間より左にあれば左端が近く、右にあれば右端が近くなります。軸が区間内にあれば平方項を $0$ にできます。',
+          '对称轴在区间左侧时左端最近，在区间右侧时右端最近。对称轴在区间内时，平方项可以取到 $0$。',
+        ], both('$f(0)=2$'), both('$f(a)=2-3a^2$'), both('$f(2)=14-12a$')] },
+      }),
     cases(maxLabel, 'a=1', 'a=0,2', 'a=2', [piece('14-12a&(a<1)', '2&(a\\ge1)'), piece('2&(a<1)', '14-12a&(a\\ge1)'), piece('-3a^2+2&(0\\le a\\le2)', '2&\\text{otherwise}')],
       ['両端が軸から等距離になるのは、軸が区間の中央を通るときです。', '对称轴经过区间中点时，两端与轴等距。'],
       ['遠い側は $a<1$ で右端、$a>1$ で左端。$a=1$ では両端で2です。', '$a<1$ 时右端更远，$a>1$ 时左端更远。$a=1$ 时两端均为2。']),
   ]),
   question(150, ['下向きの放物線と動く軸', '开口向下的抛物线与移动的轴'], both('$y=-x^2+4ax-a\\quad(0\\le x\\le2)$'), [
     cases(maxLabel, 'a=0,1', 'a=0,2', 'a=1/2', [piece('-a&(a<0)', '4a^2-a&(0\\le a\\le1)', '7a-4&(a>1)'), piece('7a-4&(a<0)', '4a^2-a&(0\\le a\\le1)', '-a&(a>1)'), piece('-a&(a<1/2)', '7a-4&(a\\ge1/2)')],
-      ['下向きの軸は $x=2a$。$2a=0,2$ をそれぞれ $a$ について解きます。', '开口向下，轴为 $x=2a$。分别对 $a$ 解 $2a=0,2$。'],
-      ['最大となる入力は区間内で軸に最も近い点です。左から $0,2a,2$ です。', '最大值在区间内离轴最近处取得，自左向右依次是 $0,2a,2$。']),
+      ['軸が左端と重なるのは $2a=0$、右端と重なるのは $2a=2$ のときです。', '对称轴与左端重合时 $2a=0$，与右端重合时 $2a=2$。'],
+      ['最大となる入力は区間内で軸に最も近い点です。左から $0,2a,2$ です。', '最大值在区间内离轴最近处取得，自左向右依次是 $0,2a,2$。'], {
+        boundary: { before: [both('$y=-(x^2-4ax)-a$'), both('$y=-(x-2a)^2+4a^2-a$'), [
+          '放物線は下に開き、対称軸は $x=2a$ です。軸が左右の端に重なる $a$ を調べます。',
+          '抛物线开口向下，对称轴为 $x=2a$。求轴与两个端点重合时的 $a$。',
+        ], both('$2a=0\\quad\\text{or}\\quad 2a=2$')] },
+        result: { before: [[
+          '軸が左にあれば左端、区間内にあれば頂点、右にあれば右端が、区間内で軸に最も近い点です。',
+          '对称轴在区间左侧、区间内或区间右侧时，区间内最近的点分别是左端、顶点、右端。',
+        ], both('$f(0)=-a$'), both('$f(2a)=4a^2-a$'), both('$f(2)=7a-4$')] },
+      }),
     cases(minLabel, 'a=1/2', 'a=1', 'a=0,1', [piece('7a-4&(a<1/2)', '-a&(a\\ge1/2)'), piece('-a&(a<1/2)', '7a-4&(a\\ge1/2)'), piece('4a^2-a&(0\\le a\\le1)', '-a&\\text{otherwise}')],
-      ['軸が区間中央に来る条件 $2a=1$ を解きます。', '解出对称轴经过区间中点的条件 $2a=1$。'],
-      ['軸から遠い端が最小。$a=1/2$ では両端で $-1/2$ です。', '距离对称轴较远的端点取最小值。$a=1/2$ 时两端均为 $-1/2$。']),
+      ['両端の高さが等しくなるところで、最小値を取る端が切り替わります。', '两端等高处，就是取得最小值的端点发生切换的位置。'],
+      ['軸から遠い端が最小です。$a=1/2$ では両端で $-1/2$ です。', '距离对称轴较远的端点取最小值。$a=1/2$ 时两端均为 $-1/2$。'], {
+        boundary: { before: [[
+          '下に開くので、最小値の候補は左右の端です。どちらが低いか、右端の値から左端の値を引いて比べます。',
+          '因为抛物线开口向下，最小值只可能在两个端点。用右端值减左端值来比较高低。',
+        ], both('$f(0)=-a\\qquad f(2)=7a-4$'), both('$f(2)-f(0)=(7a-4)-(-a)=8a-4$')],
+          expression: ['8a-4=0\\quad\\Longrightarrow', ''] },
+        result: { before: [[
+          '$a<1/2$ なら差は負なので右端が低く、$a>1/2$ なら差は正なので左端が低くなります。',
+          '$a<1/2$ 时差为负，所以右端较低；$a>1/2$ 时差为正，所以左端较低。',
+        ]] },
+      }),
   ]),
   question(151, ['M(a) の式とグラフ', 'M(a) 的表达式与图像'], both('$y=-x^2+2ax\\quad(0\\le x\\le1)$'), [
     cases(['最大値 $M(a)$ を求めよう。', '求最大值 $M(a)$。'], 'a=0,1', 'a=1/2', 'a=-1,0',
@@ -180,10 +239,18 @@ const questions: PracticeQuestion[] = [
   question(154, ['最大値と最小値から係数を決める', '用最大值与最小值确定系数'],
     ['最大値6、最小値3となる係数を求めよう。', '确定使最大值为6、最小值为3的系数。'], [
       part(math('y=ax^2+2ax+b\\quad(-2\\le x\\le1,\\ a>0)'),
-        formula('input', ['最大、最小を取る入力を順に選ぼう。', '依次选择取得最大值与最小值的自变量。'], '1,-1', '-2,-1', '-1,1',
-          ['軸 $x=-1$ の頂点が最小、軸から2離れた右端が最大です。', '对称轴 $x=-1$ 上的顶点取最小值，距轴2个单位的右端取最大值。'], distanceHint, distanceHint),
+        withDerivation(formula('input', ['最大、最小を取る入力を順に選ぼう。', '依次选择取得最大值与最小值的自变量。'], '1,-1', '-2,-1', '-1,1',
+          ['軸 $x=-1$ の頂点が最小、軸から2離れた右端が最大です。', '对称轴 $x=-1$ 上的顶点取最小值，距轴2个单位的右端取最大值。'], distanceHint, distanceHint), {
+          before: [both('$y=a(x+1)^2+b-a$'), both('$|-2-(-1)|=1\\qquad |1-(-1)|=2$'), [
+            '$a>0$ なので、対称軸から遠いほど値は大きく、近いほど小さくなります。',
+            '由于 $a>0$，离对称轴越远，函数值越大；离得越近，函数值越小。',
+          ]],
+        }),
         formula('equations', ['条件を表す連立方程式は？', '哪组方程表示题目条件？'], '3a+b=6,\\;-a+b=3', 'b=6,\\;-a+b=3', '3a+b=3,\\;-a+b=6', ['それぞれ $x=1,-1$ を代入します。', '依次代入 $x=1,-1$。']),
-        formula('result', finalPrompt, '(a,b)=(3/4,15/4)', '(3/4,9/4)', '(-3/4,9/4)', both('$4a=3,\\ b=3+a=15/4$'), substituteHint, conditionHint)),
+        withDerivation(formula('result', ['最大値が $6$、最小値が $3$ となる係数は？', '最大值为 $6$、最小值为 $3$ 时的系数是什么？'], '(a,b)=(3/4,15/4)', '(3/4,9/4)', '(-3/4,9/4)', both('$4a=3,\\ b=3+a=15/4$'), substituteHint, conditionHint), {
+          before: [both('$(3a+b)-(-a+b)=6-3$'), both('$4a=3$')],
+          after: [['得られた $a=3/4$ は $a>0$ を満たします。', '得到的 $a=3/4$ 满足 $a>0$。']],
+        })),
     ]),
   question(155, ['最小値を別の変数の関数として読む', '将最小值视为另一个变量的函数'], both('$y=x^2+2kx+k$'), [
     part(['$x$ を動かし、最小値 $m$ を $k$ の式で表そう。', '改变 $x$，把最小值 $m$ 表示为 $k$ 的式子。'],
@@ -211,11 +278,21 @@ const questions: PracticeQuestion[] = [
   ]),
   question(158, ['M(a) と m(a) を描き分ける', '分别绘制 M(a) 与 m(a)'], both('$f(x)=-x^2+2x+2\\quad(a\\le x\\le a+1)$'), [
     part(['最大値 $M(a)$ を求め、$b=M(a)$ の図を描こう。', '求最大值 $M(a)$ 并绘制 $b=M(a)$。'],
-      formula('boundary', boundaryPrompt, 'a=0,1', 'a=1/2', 'a=1,2', ['下向きなので、最大側は軸 $x=1$ に近い点です。', '开口向下，最大值在离轴 $x=1$ 较近的一侧取得。'], distanceHint, axisHint),
+      withDerivation(formula('boundary', ['頂点が区間のどちらかの端に重なるのはどの $a$？', '顶点在哪些 $a$ 的取值下与区间端点重合？'], 'a=0,1', 'a=1/2', 'a=1,2', ['下向きなので、最大側は軸 $x=1$ に近い点です。', '开口向下，最大值在离轴 $x=1$ 较近的一侧取得。'], distanceHint, axisHint), {
+        before: [both('$f(x)=-(x-1)^2+3$'), [
+          '頂点の横座標 $1$ が区間に含まれる条件は $a\\le1\\le a+1$ です。',
+          '顶点的横坐标 $1$ 位于区间内的条件是 $a\\le1\\le a+1$。',
+        ]],
+      }),
       formula('formula', compareResult, piece('-a^2+3&(a<0)', '3&(0\\le a\\le1)', '-a^2+2a+2&(a>1)'),
         piece('-a^2+2a+2&(a<0)', '3&(0\\le a\\le1)', '-a^2+3&(a>1)'), piece('3&(a<1/2)', '-a^2+3&(a\\ge1/2)'),
-        ['元の式に、近い順の候補 $a+1,1,a$ を場合ごとに代入します。', '按分类将离轴最近的候选输入 $a+1,1,a$ 代回原式。']),
-      formula('result', graphPrompt, '(0,3),(1,3)', '(0,2),(1,2)', '(0,3),(1,2)', ['結果の横軸は $a$、縦軸は $b$。両端で一定の枝と曲線がつながります。', '结果图横轴为 $a$，纵轴为 $b$。水平段与曲线在两个端点相连。'])),
+        ['元の式に、場合ごとに軸に最も近い候補 $a+1,1,a$ を代入します。', '按分类将离轴最近的候选输入 $a+1,1,a$ 代回原式。']),
+      withDerivation(formula('result', graphPrompt, '(0,3),(1,3)', '(0,2),(1,2)', '(0,3),(1,2)', ['結果の横軸は $a$、縦軸は $b$。両端で一定の枝と曲線がつながります。', '结果图横轴为 $a$，纵轴为 $b$。水平段与曲线在两个端点相连。']), {
+        before: [[
+          'ここからは入力 $x$ のグラフではなく、区間の位置 $a$ と、その区間で取る最大値 $b=M(a)$ のグラフを描きます。',
+          '接下来画的是区间位置 $a$ 与该区间上的最大值 $b=M(a)$ 的关系图。',
+        ]],
+      })),
     part(['最小値 $m(a)$ を求め、$b=m(a)$ の図を描こう。', '求最小值 $m(a)$ 并绘制 $b=m(a)$。'],
       formula('boundary', boundaryPrompt, 'a=1/2', 'a=0,1', 'a=1', ['区間中央 $a+1/2$ が軸 $x=1$ に重なると両端が同じ高さです。', '当区间中点 $a+1/2$ 与轴 $x=1$ 重合，两端的函数值相等。'], distanceHint, axisHint),
       formula('formula', compareResult, piece('-a^2+2a+2&(a<1/2)', '-a^2+3&(a\\ge1/2)'),
@@ -265,17 +342,31 @@ const questions: PracticeQuestion[] = [
   question(163, ['非負条件を定義域に残す', '将非负条件保留在定义域中'],
     ['$x$ の範囲と、$x^2+2y^2$ の最大値・最小値を求めよう。', '求 $x$ 的范围及 $x^2+2y^2$ 的最大值与最小值。'], [
       part(math('x\\ge0,\\quad y\\ge0,\\quad x+y=4'),
-        formula('range', rangePrompt, '0\\le x\\le4', '0<x<4', 'x\\ge0', ['残った条件 $4-x\\ge0$ と $x\\ge0$ を同時に満たします。', '须同时满足剩下的条件 $4-x\\ge0$ 与 $x\\ge0$。'], endHint, conditionHint),
-        formula('model', expressionPrompt, '3x^2-16x+32', '3x^2-8x+32', '2x^2-8x+16', both('$x^2+2(4-x)^2=3x^2-16x+32$')),
-        formula('result', ['最大値と最小値は？', '最大值与最小值是什么？'], '32,\\;32/3', '16,\\;32/3', '32,\\;0',
-          ['軸は $x=8/3$。$(0,4)$ で最大32、$(8/3,4/3)$ で最小 $32/3$ です。', '对称轴为 $x=8/3$。在 $(0,4)$ 处取最大值32，在 $(8/3,4/3)$ 处取最小值 $32/3$。'], distanceHint, conditionHint)),
+        withDerivation(formula('range', rangePrompt, '0\\le x\\le4', '0<x<4', 'x\\ge0', ['残った条件 $4-x\\ge0$ と $x\\ge0$ を同時に満たします。', '须同时满足剩下的条件 $4-x\\ge0$ 与 $x\\ge0$。'], endHint, conditionHint), {
+          before: [both('$y=4-x\\ge0$')],
+        }),
+        withDerivation(formula('model', expressionPrompt, '3x^2-16x+32', '3x^2-8x+32', '2x^2-8x+16',
+          ['展開した式を平方完成して、頂点の高さと端の高さを比較します。', '把展开式配方，再比较顶点和端点的纵坐标。']), {
+          expression: ['x^2+2(4-x)^2=', ''],
+          after: [both('$3x^2-16x+32=3(x-8/3)^2+32/3$')],
+        }),
+        withDerivation(formula('result', ['両端と頂点を比べると、最大値と最小値は？', '比较两个端点和顶点后，最大值和最小值是什么？'], '32,\\;32/3', '16,\\;32/3', '32,\\;0',
+          ['軸は $x=8/3$。$(0,4)$ で最大32、$(8/3,4/3)$ で最小 $32/3$ です。', '对称轴为 $x=8/3$。在 $(0,4)$ 处取最大值32，在 $(8/3,4/3)$ 处取最小值 $32/3$。'], distanceHint, conditionHint), {
+          before: [both('$f(0)=32\\qquad f(4)=16$'), ['頂点の入力 $8/3$ は区間内です。', '顶点的自变量 $8/3$ 在区间内。']],
+        })),
     ]),
   question(164, ['置換した変数の範囲と元の入力', '换元后的取值范围与原来的自变量'], extremaPrompt, [
     part(math('y=-2x^4+4x^2+3'),
       formula('range', ['$t=x^2$ とおいたとき、$t$ の範囲は？', '令 $t=x^2$ 后，$t$ 的范围是什么？'], 't\\ge0', 't>0', 't\\in\\mathbb{R}', ['実数の二乗は0以上で、$x=0$ で0も取ります。', '实数的平方非负，$x=0$ 时可以取到0。'], endHint, conditionHint),
-      formula('input', ['$t$ で考えると最大を取る入力は？', '用 $t$ 表示时，在哪个自变量取得最大值？'], 't=1', 't=-1', 't=0', both('$y=-2(t-1)^2+5$')),
-      choose('result', resultPrompt, result(['5','\\pm1'], none), result(['5','1'], none), result(none, ['5','\\pm1']),
-        ['$t=1$ から $x=\\pm1$。$t$ を大きくすると $y$ は際限なく小さくなります。', '由 $t=1$ 得 $x=\\pm1$。随着 $t$ 增大，$y$ 可以无限减小。'], conditionHint, distanceHint)),
+      withDerivation(formula('input', ['$t$ で考えると最大を取る入力は？', '用 $t$ 表示时，在哪个自变量取得最大值？'], 't=1', 't=-1', 't=0',
+        ['平方の部分が $0$ になる $t$ は、$t\\ge0$ の範囲に入っています。', '使平方项为 $0$ 的 $t$ 在 $t\\ge0$ 的范围内。']), {
+        before: [both('$y=-2t^2+4t+3$'), both('$y=-2(t-1)^2+5$')],
+        expression: ['(t-1)^2=0\\quad\\Longrightarrow', ''],
+      }),
+      withDerivation(choose('result', resultPrompt, result(['5','\\pm1'], none), result(['5','1'], none), result(none, ['5','\\pm1']),
+        ['$t=1$ から $x=\\pm1$。$t$ を大きくすると $y$ は際限なく小さくなります。', '由 $t=1$ 得 $x=\\pm1$。随着 $t$ 增大，$y$ 可以无限减小。'], conditionHint, distanceHint), {
+        before: [both('$t=x^2=1$'), ['元の入力 $x$ に戻し、同じ平方になる負の値も残します。', '换回原来的自变量 $x$，同时保留平方等于 $1$ 的负值。']],
+      })),
     part(math('y=(x^2-2x)^2+4(x^2-2x)-1'),
       formula('range', ['$t=x^2-2x$ とおいたとき、$t$ の範囲は？', '令 $t=x^2-2x$ 后，$t$ 的范围是什么？'], 't\\ge-1', 't\\ge0', 't\\in\\mathbb{R}', both('$t=(x-1)^2-1\\ge-1$')),
       formula('input', ['$t$ で考えると最小を取る入力は？', '用 $t$ 表示时，在哪个自变量取得最小值？'], 't=-1', 't=-2', 't=0', ['$y=(t+2)^2-5$ の軸 $t=-2$ は範囲外。最も近い範囲の端は $t=-1$ です。', '$y=(t+2)^2-5$ 的轴 $t=-2$ 在范围外，最近的范围端点是 $t=-1$。'], conditionHint, distanceHint),
@@ -284,6 +375,7 @@ const questions: PracticeQuestion[] = [
   ]),
 ]
 
+const questions = applyPracticePartRevisions(originalQuestions, extremaRevisions)
 const section = { id: 'quadratic-extrema', title: ['2次関数の最大と最小', '二次函数的最大值与最小值'] } satisfies Parameters<typeof createPracticeQuestion>[2]
 export const quadraticExtremaTargets = practiceTargets(questions)
 export const quadraticExtremaSource = questions.map((entry) => createPracticeQuestion(entry, 0, section))

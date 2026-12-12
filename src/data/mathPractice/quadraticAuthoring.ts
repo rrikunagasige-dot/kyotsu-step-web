@@ -3,7 +3,12 @@ import { mathPracticeSourceQuestionId } from './quadraticReviewIdentity'
 
 export type Copy = [ja: string, zh: string]
 type Choice = [label: Copy, hint?: Copy]
-type Decision = { id: string; prompt: Copy; choices: Choice[]; answer: number; explanation: Copy }
+type Derivation = {
+  before?: Copy[]
+  expression?: [prefix: string, suffix?: string]
+  after?: Copy[]
+}
+type Decision = { id: string; prompt: Copy; choices: Choice[]; answer: number; explanation: Copy; derivation?: Derivation }
 export type Part = { stem: Copy; decisions: Decision[] }
 
 export const both = (text: string): Copy => [text, text]
@@ -12,8 +17,41 @@ export const option = (label: Copy, hint?: Copy): Choice => [label, hint]
 export const decision = (id: string, prompt: Copy, answer: number, explanation: Copy, ...choices: Choice[]): Decision =>
   ({ id, prompt, answer, explanation, choices })
 
+export function withDerivation(item: Decision, derivation: Derivation): Decision {
+  return derivation.before?.length || derivation.expression || derivation.after?.length
+    ? { ...item, derivation }
+    : item
+}
+
+function expressionLabel(expression: Derivation['expression'], label: string): string {
+  const latex = /^\$([^$]+)\$$/.exec(label)?.[1]
+  return expression && latex !== undefined
+    ? '$' + [expression[0], latex, expression[1]].filter(Boolean).join(' ') + '$'
+    : label
+}
+
 export type PracticeQuestion = { number: number; title: Copy; prompt: Copy; parts: Part[] }
 type PracticeSection = { id: MathPracticeSourceQuestion['section']; title: Copy }
+
+export type PracticePartRevisions = Record<number, Record<number, (part: Part) => Part>>
+
+export function applyPracticePartRevisions(questions: PracticeQuestion[], revisions: PracticePartRevisions): PracticeQuestion[] {
+  return questions.map(question => {
+    const revision = revisions[question.number]
+    if (!revision) return question
+    return { ...question, parts: question.parts.map((part, index) => revision[index + 1]?.(part) ?? part) }
+  })
+}
+
+export function revisePracticePart(part: Part, spec: {
+  steps?: Record<string, Derivation>
+  insertBefore?: Record<string, Decision[]>
+}): Part {
+  return { ...part, decisions: part.decisions.flatMap(item => [
+    ...(spec.insertBefore?.[item.id] ?? []),
+    spec.steps?.[item.id] ? withDerivation(item, spec.steps[item.id]) : item,
+  ]) }
+}
 
 export const practiceTargets = (questions: PracticeQuestion[], section?: PracticeSection['id']) => Object.fromEntries(questions.map(({ number, parts }) => [
   mathPracticeSourceQuestionId(number, section),
@@ -43,12 +81,20 @@ export function createPracticeQuestion(entry: PracticeQuestion, locale: 0 | 1, s
         ...(i !== item.answer && hint ? { wrongReason: hint[locale] } : {}),
       }))
       const ordered = [...choices.slice(offset), ...choices.slice(0, offset)]
+      const derivation = item.derivation
       blanks.push({ id, prompt: item.prompt[locale], choices: ordered, explanation: item.explanation[locale],
+        ...(derivation && { derivation: {
+          before: derivation.before?.map((line) => line[locale]),
+          expression: derivation.expression,
+          after: derivation.after?.map((line) => line[locale]),
+        } }),
         skillTag: 'condition-reading', knowledgeTags: [section.id] })
       guide.push({ type: 'blank', blankId: id })
       guide.push({ type: 'content', blocks: [{ type: 'text', text: item.explanation[locale] }] })
       if (step === part.decisions.length - 1) {
-        simulation.push({ id, label: '(' + (index + 1) + ')', prompt: item.prompt[locale],
+        const expression = derivation?.expression
+        const prompt = expression ? item.prompt[locale] + ' ' + expressionLabel(expression, '$\\square$') : item.prompt[locale]
+        simulation.push({ id, label: '(' + (index + 1) + ')', prompt,
           answerType: 'single-choice', choices: ordered, score: 1, estimatedSeconds: 45,
           knowledgeTags: [section.id], skillTags: ['condition-reading'] })
       }
@@ -60,7 +106,11 @@ export function createPracticeQuestion(entry: PracticeQuestion, locale: 0 | 1, s
     knowledgeTags: [section.id], skillTags: ['condition-reading'],
     problem, guide, blanks, simulation,
     fullExplanation: entry.parts.map((part, index) =>
-      '(' + (index + 1) + ') ' + part.decisions.map((item) =>
-        item.choices[item.answer][0][locale] + '。' + item.explanation[locale]).join(' ')).join('\n'),
+      '(' + (index + 1) + ') ' + part.decisions.flatMap((item) => [
+        ...(item.derivation?.before?.map((line) => line[locale]) ?? []),
+        expressionLabel(item.derivation?.expression, item.choices[item.answer][0][locale]) + '。',
+        ...(item.derivation?.after?.map((line) => line[locale]) ?? []),
+        item.explanation[locale],
+      ]).join(' ')).join('\n'),
   }
 }

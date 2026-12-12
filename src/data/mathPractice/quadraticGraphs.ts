@@ -1,4 +1,5 @@
-import { math, option, decision, createPracticeQuestion, practiceTargets, type Copy, type Part, type PracticeQuestion } from './quadraticAuthoring'
+import { applyPracticePartRevisions, both, math, option, decision, withDerivation, createPracticeQuestion, practiceTargets, type Copy, type Part, type PracticeQuestion } from './quadraticAuthoring'
+import { graphRevisions } from './quadraticRevision124173'
 
 type Parabola = {
   stem: string; a: number; p: number; q: number; d: number; distanceText?: string
@@ -77,8 +78,21 @@ function graphPart(row: Parabola, number: number): Part {
   const stem: Copy = row.original
     ? ['$' + row.stem + '$（元のグラフ $' + row.original + '$）', '$' + row.stem + '$（原图像 $' + row.original + '$）']
     : math(row.stem)
-  return { stem,
-    decisions: [...square, ...position, ...transform, opening, points] }
+  const firstOpeningExample = number === 129 && row.a === -3
+  return {
+    stem,
+    decisions: [...square, ...position, ...transform,
+      firstOpeningExample ? withDerivation(opening, { before: [[
+        '頂点は原点です。二次の係数が $-3<0$ であることから、頂点以外の高さの符号を考えます。',
+        '顶点在原点。根据二次项系数 $-3<0$，判断顶点以外的纵坐标符号。',
+      ]] }) : opening,
+      firstOpeningExample ? withDerivation(points, {
+        before: [both('$(-1)^2=1^2$')],
+        expression: ['f(-1)=f(1)=', ''],
+        after: [['原点と、軸の左右にある同じ高さの2点をグラフで確かめます。', '在图中核对原点及轴两侧等高的两点。']],
+      }) : points,
+    ],
+  }
 }
 
 const translatedPoints = [[3,5],[-1,2],[-3,-4],[1,-1]]
@@ -114,17 +128,25 @@ const squareParts: Part[] = squareRows.map(([stem, half, square, finished], i) =
         ['二次項・一次項・定数項をそれぞれまとめます。', '分别合并二次项、一次项和常数项。'],
         option(math(expansion[0])), option(math(expansion[1]), ['一次の項になる積を2つとも計算しよう。', '计算产生一次项的两个乘积。']),
         option(math(expansion[2]), ['符号がある項どうしの積を確認しよう。', '检查带符号项相乘的结果。']))] : []),
-      decision('half', ['二次係数をくくった後、一次の係数の半分は？', '提取二次项系数后，一次项系数的一半是多少？'], 0,
+      withDerivation(decision('half', ['二次係数をくくった後、一次の係数の半分は？', '提取二次项系数后，一次项系数的一半是多少？'], 0,
         ['平方の括弧内には、くくった後の一次係数の半分を入れます。', '平方括号内使用提取后二分之一的一次项系数。'],
         option(math(half)), option(math(flip(half)), ['くくった後の一次係数の符号を保持しよう。', '保留提取后一次项系数的符号。']),
-        option(math('2\\cdot(' + half + ')'), ['ここでは一次係数の半分を選びます。', '这里应取一次项系数的一半。'])),
-      decision('adjust', ['括弧の中に補う平方の定数項は？', '括号内需要补上哪个平方常数？'], 0,
+        option(math('2\\cdot(' + half + ')'), ['ここでは一次係数の半分を選びます。', '这里应取一次项系数的一半。'])), i === 0 ? {
+        before: [['二次の係数は $1$ です。一次の係数を半分にして、平方に使う値を決めます。', '二次项系数是 $1$。把一次项系数减半，确定平方中要用的数。']],
+        expression: ['\\frac{-4}{2}=', ''],
+      } : {}),
+      withDerivation(decision('adjust', ['括弧の中に補う平方の定数項は？', '括号内需要补上哪个平方常数？'], 0,
         ['選んだ半分の値を二乗し、同じ量を引いて等式を保ちます。', '平方刚求出的一半，再减去相同的量以保持等式。'],
         option(math(square)), option(math(flip(square)), ['実数の平方は負になりません。', '实数的平方不会为负。']),
-        option(math(square + '+1'), ['半分の値をそのまま二乗しよう。', '直接平方刚得到的一半。'])),
-      decision('complete', ['調整まで終えた式は？', '调整后的平方形式是什么？'], 0,
+        option(math(square + '+1'), ['半分の値をそのまま二乗しよう。', '直接平方刚得到的一半。'])), i === 0 ? {
+        before: [['括弧の中で一次の係数の半分を二乗した数を加え、括弧の外で同じ数を引きます。', '把一次项系数的一半平方后加在括号内，再在括号外减去同一个数。']],
+        expression: ['(x^2-4x+', ')-(-2)^2+7'],
+        after: [both('$x^2-4x+4=(x-2)^2$'), both('$-4+7=3$')],
+      } : {}),
+      withDerivation(decision('complete', ['調整まで終えた式は？', '调整后的平方形式是什么？'], 0,
         ['平方部分を展開し、一次項と定数項も元の式に戻ることを確認できます。', '展开平方部分，可以检查一次项和常数项是否还原。'],
-        option(math(finished)), option(math(finished + '+1'), constantHint), option(math(finished + '-1'), constantHint)),
+        option(math(finished)), option(math(finished + '+1'), constantHint), option(math(finished + '-1'), constantHint)), i === 0
+        ? { expression: ['x^2-4x+7=', ''] } : {}),
     ],
   }
 })
@@ -171,15 +193,27 @@ const reflectRows = [
   ['2x^2+x','-2x^2-x','2x^2-x','-2x^2+x'],
   ['-x^2-x-6','x^2+x+6','-x^2+x-6','x^2-x+6'],
 ] as const
-const reflectedFunctions: Part[] = reflectRows.map(([stem,a,b,c]) => ({
+const reflectedFunctions: Part[] = reflectRows.map(([stem,a,b,c], index) => ({
   stem: math('y='+stem),
   decisions: [
-    transformationChoice('reflect-x', ['$x$ 軸について対称な式は？', '关于 $x$ 轴对称后的式子是什么？'], a,b,c,
-      ['同じ入力で出力全体の符号を変えます。', '输入不变，将整个输出变号。'], [signHint, signHint]),
-    transformationChoice('reflect-y', ['$y$ 軸について対称な式は？', '关于 $y$ 轴对称后的式子是什么？'], b,a,c,
-      ['出力の符号を変えず、入力を $-x$ にします。', '不改变输出的符号，将输入换成 $-x$。'], [signHint, movedHint]),
-    transformationChoice('reflect-origin', ['原点について対称な式は？', '关于原点对称后的式子是什么？'], c,a,b,
-      ['元の式の入力を $-x$ に置き換え、それから出力全体の符号を変えます。', '先把原式的输入换成 $-x$，再将整个输出变号。'], [movedHint, signHint]),
+    ...(index === 0 ? [withDerivation(decision('reflect-action', [
+      '横軸・縦軸・原点に関する対称移動で、符号を変える座標は順にどれ？',
+      '关于横轴、纵轴和原点对称时，依次改变哪些坐标的符号？',
+    ], 0, ['横軸からの距離を保って反対側へ移すと、縦座標だけが反対符号になります。', '关于横轴对称到另一侧时，到横轴的距离不变，只有纵坐标变号。'],
+      option(['縦座標、横座標、両方', '纵坐标、横坐标、两者']),
+      option(['横座標、縦座標、両方', '横坐标、纵坐标、两者'], ['横軸について反転しても、点は横に動きません。', '关于横轴翻折时，点不会横向移动。']),
+      option(['両方、横座標、縦座標', '两者、横坐标、纵坐标'], ['原点をはさんで反対側へ移すと、横と縦が両方とも反対符号になります。', '移动到原点的正对面，横、纵坐标都变号。'])), {
+      before: [['元の式を $f(x)=-x+1$ とおき、点の動きから新しい式を作ります。', '令原函数为 $f(x)=-x+1$，从点的变化写出新方程。']],
+    })] : []),
+    withDerivation(transformationChoice('reflect-x', ['$x$ 軸について対称な式は？', '关于 $x$ 轴对称后的式子是什么？'], a,b,c,
+      ['同じ入力で出力全体の符号を変えます。', '输入不变，将整个输出变号。'], [signHint, signHint]), index === 0
+      ? { before: [both('$-f(x)=-(-x+1)$')], expression: ['y=', ''] } : {}),
+    withDerivation(transformationChoice('reflect-y', ['$y$ 軸について対称な式は？', '关于 $y$ 轴对称后的式子是什么？'], b,a,c,
+      ['出力の符号を変えず、入力を $-x$ にします。', '不改变输出的符号，将输入换成 $-x$。'], [signHint, movedHint]), index === 0
+      ? { before: [both('$f(-x)=-(-x)+1$')], expression: ['y=', ''] } : {}),
+    withDerivation(transformationChoice('reflect-origin', ['原点について対称な式は？', '关于原点对称后的式子是什么？'], c,a,b,
+      ['元の式の入力を $-x$ に置き換え、それから出力全体の符号を変えます。', '先把原式的输入换成 $-x$，再将整个输出变号。'], [movedHint, signHint]), index === 0
+      ? { before: [both('$-f(-x)=-(x+1)$')], expression: ['y=', ''] } : {}),
   ],
 }))
 
@@ -193,7 +227,7 @@ export const piecewiseRows = [
    { expr: '-x^2+2x', condition: 'x\\ge1', left: 1, right: null, closedLeft: true, closedRight: false, a: -1, b: 2, c: 0 }],
 ] as const
 const closingHint: Copy = ['等号がある側だけが、その端点を含みます。', '只有带等号的一侧才包含对应端点。']
-const piecewiseParts: Part[] = piecewiseRows.map((rows) => ({
+const piecewiseParts: Part[] = piecewiseRows.map((rows, index) => ({
   stem: math('y=\\begin{cases}' + rows.map((r) => r.expr + '&(' + r.condition + ')').join('\\\\') + '\\end{cases}'),
   decisions: [
     ...rows.map((row, i) => {
@@ -202,9 +236,16 @@ const piecewiseParts: Part[] = piecewiseRows.map((rows) => ({
       const swapped = row.condition === '0\\le x<1' ? '0<x\\le1'
         : row.condition.includes('\\ge') ? row.condition.replace('\\ge','>')
           : row.condition.replace('<','\\le')
-      return transformationChoice('piece-' + (i+1), [
+      const piece = transformationChoice('piece-' + (i+1), [
         '$y=' + row.expr + '$ の枝を描く範囲は？', '在哪个范围内绘制 $y=' + row.expr + '$ 这一段？',
       ], row.condition, swapped, opposite, closingHint, [closingHint, ['式が指定された範囲の外へは延長しません。', '不要把这一段延伸到指定范围之外。']])
+      return index === 0 && i === 1 ? withDerivation(piece, {
+        before: [both('$-2+2=0$'), both('$2-2=0$')],
+        after: [[
+          'どちらの式でも境界の高さは $0$ ですが、$x=2$ を含むのは右側の枝です。したがって図には点 $(2,0)$ が一つ現れます。',
+          '两式在边界的纵坐标都是 $0$，但只有右侧这段包含 $x=2$，所以图上只有一个点 $(2,0)$。',
+        ]],
+      }) : piece
     }),
   ],
 }))
@@ -212,7 +253,7 @@ const piecewiseParts: Part[] = piecewiseRows.map((rows) => ({
 const question = (number: number,title: Copy,prompt: Copy,parts: Part[]): PracticeQuestion => ({number,title,prompt,parts})
 const draw: Copy = ['グラフを描き、軸と頂点を求めよう。', '绘制图像并确定对称轴和顶点。']
 const shiftDraw: Copy = ['グラフを描き、軸・頂点と、元のグラフからの移動を答えよう。', '绘制图像，指出对称轴、顶点和与原图像相比的平移量。']
-const questions = [
+const originalQuestions = [
   question(129,['放物線の開く向き','抛物线的开口方向'],['それぞれのグラフを描き、上に凸か下に凸かを答えよう。','绘制各图像，并判断抛物线的开口方向。'],graphRows[129].map((r)=>graphPart(r,129))),
   question(130,['点の平行移動','点的平移'],['右へ2、下へ3の移動で、各点の移動先と、各点に移る移動元を求めよう。','在右移2、下移3的变换中，求每个已知点的对应终点，以及移动至该已知点的起点。'],translationParts),
   question(131,['上下に動く放物線','放物线的竖直平移'],draw,graphRows[131].map((r)=>graphPart(r,131))),
@@ -224,9 +265,18 @@ const questions = [
   question(137,['頂点で比べる平行移動','用顶点比较平移'],['1本目の放物線から2本目への平行移動を求めよう。','求从第一条抛物线到第二条抛物线的平移。'],[{
     stem: math('y=x^2-4x+4\\quad\\to\\quad y=x^2+2x-1'),
     decisions: [
-      transformationChoice('start-square',['元の式を平方完成すると？','原式配方后是什么？'],'(x-2)^2','(x+2)^2','(x-2)^2+4',['元の頂点は $(2,0)$ です。','原顶点是 $(2,0)$。']),
-      transformationChoice('end-square',['移動後の式を平方完成すると？','平移后的式子配方后是什么？'],'(x+1)^2-2','(x-1)^2-2','(x+1)^2-1',['移動先の頂点は $(-1,-2)$ です。','新顶点是 $(-1,-2)$。']),
-      transformationChoice('shift',['移動量（横・縦）は？','平移量（横向，纵向）是什么？'],'(-3,-2)','(3,2)','(-1,-2)',['移動先から移動元の座標を引きます。','用新顶点坐标减原顶点坐标。'],[movedHint,zeroHint]),
+      withDerivation(transformationChoice('start-square',['元の式を平方完成すると？','原式配方后是什么？'],'(x-2)^2','(x+2)^2','(x-2)^2+4',['元の頂点は $(2,0)$ です。','原顶点是 $(2,0)$。']), {
+        before: [['移動前と移動先で、平方が $0$ になるときの座標を比べます。', '比较平移前后平方项为 $0$ 时的坐标。']],
+        expression: ['x^2-4x+4=', ''],
+      }),
+      withDerivation(transformationChoice('end-square',['移動後の式を平方完成すると？','平移后的式子配方后是什么？'],'(x+1)^2-2','(x-1)^2-2','(x+1)^2-1',['移動先の頂点は $(-1,-2)$ です。','新顶点是 $(-1,-2)$。']), {
+        before: [both('$x^2+2x-1=(x^2+2x+1)-1-1$')],
+        expression: ['x^2+2x-1=', ''],
+      }),
+      withDerivation(transformationChoice('shift',['移動量（横・縦）は？','平移量（横向，纵向）是什么？'],'(-3,-2)','(3,2)','(-1,-2)',['移動先から移動元の座標を引きます。','用新顶点坐标减原顶点坐标。'],[movedHint,zeroHint]), {
+        expression: ['(-1-2,-2-0)=', ''],
+        after: [['横が $-3$、縦が $-2$ なので、左へ $3$、下へ $2$ の平行移動です。', '横向是 $-3$，纵向是 $-2$，所以向左平移 $3$、向下平移 $2$。']],
+      }),
     ],
   }]),
   question(138,['平行移動後の式','平移后的方程'],['それぞれ横に1、縦に−2移した式を求めよう。','求各图像右移1、下移2后的方程。'],[
@@ -273,6 +323,7 @@ const questions = [
   }]),
   question(143,['区間ごとのグラフ','分段函数图像'],['式ごとに指定範囲だけを描き、境界点の開閉も確かめよう。','只在各式的指定区间绘图，并核对端点是否包含。'],piecewiseParts),
 ]
+const questions = applyPracticePartRevisions(originalQuestions, graphRevisions)
 const section = { id: 'quadratic-graphs', title: ['2次関数のグラフ', '二次函数的图像'] } satisfies Parameters<typeof createPracticeQuestion>[2]
 export const quadraticGraphTargets = practiceTargets(questions)
 export const quadraticGraphSource = questions.map((entry) => createPracticeQuestion(entry, 0, section))

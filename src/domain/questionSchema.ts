@@ -44,6 +44,11 @@ const LearningBlankSchema = z.object({
   knowledgeTags: z.array(IdSchema).min(1),
   skillTag: z.enum(['reading', 'condition-reading', 'law-selection', 'equation-building', 'calculation', 'graph-reading', 'case-classification', 'unit', 'conclusion']),
   explanation: z.array(ContentBlockSchema).min(1),
+  derivation: z.object({
+    before: z.array(z.string().min(1)).optional(),
+    expression: z.array(z.string()).min(1).max(2).optional(),
+    after: z.array(z.string().min(1)).optional(),
+  }).optional(),
   shortPracticeQuestionId: IdSchema.optional(),
 })
 

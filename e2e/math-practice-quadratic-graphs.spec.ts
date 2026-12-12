@@ -44,7 +44,16 @@ for (const width of [320, 390, 430, 1440]) {
           await expect(page.getByTestId('quadratic-open-endpoint')).toHaveCount(0)
           await expect(page.getByTestId('quadratic-closed-point')).toHaveCount(count - 1)
         }
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1)
+        const pageOverflow = await page.evaluate(() => ({
+          width: document.documentElement.scrollWidth,
+          elements: [...document.querySelectorAll('main *')].flatMap(element => {
+            const right = element.getBoundingClientRect().right
+            return right > window.innerWidth + 1
+              ? [{ className: element.getAttribute('class'), right: Math.round(right), text: element.textContent?.slice(0, 80) }]
+              : []
+          }).slice(0, 10),
+        }))
+        expect(pageOverflow.width, JSON.stringify(pageOverflow.elements)).toBeLessThanOrEqual(width+1)
         if (targetIndex < targets.length - 1) await page.getByTestId('quadratic-next-subproblem').click()
       }
       if (questionIndex < mathPracticeQuadraticGraphQuestions.length - 1) await page.getByTestId('math-topic-question-' + (questionIndex + 2)).click()

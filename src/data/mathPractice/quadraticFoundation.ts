@@ -1,4 +1,5 @@
-import { both, math, option, decision, createPracticeQuestion, practiceTargets, type Copy, type Part } from './quadraticAuthoring'
+import { applyPracticePartRevisions, both, math, option, decision, withDerivation, createPracticeQuestion, practiceTargets, type Copy, type Part } from './quadraticAuthoring'
+import { foundationRevisions } from './quadraticRevision124173'
 
 const quadrants: Copy[] = [['第1象限', '第一象限'], ['第2象限', '第二象限'], ['第3象限', '第三象限'], ['第4象限', '第四象限']]
 const coordinates = ['(5,2)', '(-3,-5)', '(-4,6)', '(8,-3)']
@@ -10,7 +11,7 @@ const quadrantParts: Part[] = [0, 2, 1, 3].map((answer, index) => {
   ]
   return {
     stem: math(coordinates[index]),
-    decisions: [decision('quadrant', ['点がある象限は？', '点位于哪个象限？'], answer, explanation,
+    decisions: [withDerivation(decision('quadrant', ['点がある象限は？', '点位于哪个象限？'], answer, explanation,
       ...quadrants.map((label, n) => {
         const left = n === 1 || n === 2
         const up = n < 2
@@ -20,7 +21,10 @@ const quadrantParts: Part[] = [0, 2, 1, 3].map((answer, index) => {
             ? ['第2座標の符号から、横軸の上下を見直そう。', '根据第二坐标的符号，重新判断点在横轴上方还是下方。']
             : explanation
         return option(label, hint)
-      }))],
+      })), index === 0 ? { before: [[
+        '$x=5>0$ なので原点から右へ、$y=2>0$ なので上へ進みます。',
+        '$x=5>0$ 表示从原点向右，$y=2>0$ 表示向上。',
+      ]] } : {})],
   }
 })
 
@@ -101,16 +105,30 @@ const rangeParts: Part[] = quadraticRangeRows.map((row, index) => {
   return {
     stem: math(rangeStems[index]),
     decisions: [
-      decision('direction', ['この範囲で直線はどう変化する？', '直线在指定范围内如何变化？'], direction,
+      withDerivation(decision('direction', ['この範囲で直線はどう変化する？', '直线在指定范围内如何变化？'], direction,
         ['傾きの符号から、左右の高さの関係を判断できます。', '斜率的符号决定左右两侧纵坐标的大小关系。'],
         option(['増加する', '递增'], ['傾きが負なら右に進むほど下がります。', '斜率为负时，向右移动纵坐标变小。']),
         option(['減少する', '递减'], ['傾きが正なら右に進むほど上がります。', '斜率为正时，向右移动纵坐标变大。']),
-        option(['一定', '恒定'], ['傾きは0ですか。', '斜率是0吗？'])),
+        option(['一定', '恒定'], ['傾きは0ですか。', '斜率是0吗？'])), index === 2 ? { before: [[
+          'まず傾き $3$ の符号を見て、右へ進んだときの高さの変化を調べます。',
+          '先看斜率 $3$ 的符号，判断向右移动时纵坐标如何变化。',
+        ]] } : {}),
       decision('boundary-values', endpointsPrompt, 0,
         ['端を含まない場合も、境界の高さを計算できます。', '即使不包含端点，也可以算出边界的纵坐标。'],
         option(math(endOptions[0])),
         option(math(endOptions[1]), ['左と右を区別し、有限な端だけなら代入時の符号を確認しよう。', '区分左右；只有一个有限端点时，检查代入的符号。']),
         option(math(endOptions[2]), ['代入後に傾きとの積と定数項を確認しよう。', '代入后检查斜率与横坐标的乘积以及常数项。'])),
+      ...(index === 2 ? [withDerivation(decision('range-upper', ['値域の上端にはどの不等号が入る？', '值域上界处应填哪个不等号？'], 0,
+        ['$x=1$ は区間に入らないので、$y$ は $4$ に近づきますが、$4$ は取りません。', '$x=1$ 不在区间内，所以 $y$ 接近 $4$，但取不到 $4$。'],
+        option(math('<')),
+        option(math('\\le'), ['$x=1$ は区間に入らないので $y=4$ は取れません。', '$x=1$ 不在区间内，因而取不到 $y=4$。']),
+        option(math('>'), ['右に進むほど高くなります。右端より左側で高さが $4$ を超えるでしょうか。', '图像向右上升。右端左侧的纵坐标会超过 $4$ 吗？'])), {
+        before: [both('$f(-2)=3(-2)+1=-5$'), both('$f(1)=3(1)+1=4$'), [
+          '左端 $x=-2$ は含みます。右端 $x=1$ は、右側の境界の高さを調べるために代入しました。',
+          '区间包含左端 $x=-2$。代入右端 $x=1$ 是为了计算右侧边界的纵坐标。',
+        ]],
+        expression: ['-5\\le y', '4'],
+      })] : []),
       decision('range', ['値域は？', '值域是什么？'], 0,
         ['境界の高さは、対応する端の入力を含むときだけ値域に含まれます。', '只有定义域包含相应端点时，边界的纵坐标才属于值域。'],
         option(math(intervals[index][0])),
@@ -191,18 +209,27 @@ const inverseParts: Part[] = inverseStems.map((stem, index) => ({
         option(math(inverseMatches[index][0])),
         option(math(inverseMatches[index][1]), ['増減の向きと、どちら側の端を含むかを確かめよう。', '确认增减方向及哪一端属于相应范围。']),
         option(math(inverseMatches[index][2]), ['異なる2つの端の高さが同じなら、値域は一点になります。', '若两个端点高度相同，值域只有一个值。'])),
-    decision('solve', ['条件を満たす $(a,b)$ を求めよう。', '求满足条件的 $(a,b)$。'], 0, inverseExplanations[index],
+    withDerivation(decision('solve', ['条件を満たす $(a,b)$ を求めよう。', '求满足条件的 $(a,b)$。'], 0, inverseExplanations[index],
       option(math(inverseResults[index][0])),
       option(math(inverseResults[index][1]), index === 3
         ? ['増加の場合に加えて減少の場合も求めよう。', '除了递增，还要检查递减情形。']
         : ['端の対応を使って、元の条件へ代入しよう。', '使用端点的对应关系，代入原条件检查。']),
       option(math(inverseResults[index][2]), index === 3
         ? ['減少の場合に加えて増加の場合も求めよう。', '除了递减，还要检查递增情形。']
-        : ['求めた定数で端の高さが両方合うか確認しよう。', '用得到的常数检查两端的纵坐标。'])),
+        : ['求めた定数で端の高さが両方合うか確認しよう。', '用得到的常数检查两端的纵坐标。'])), index === 2 ? {
+      before: [both('$a+b=5\\quad(x=1)$'), both('$3a+b=1\\quad(x=3)$'), [
+        '下の式から上の式を引くと、切片 $b$ が消えます。',
+        '用第二式减去第一式，消去截距 $b$。',
+      ], both('$2a=1-5=-4$')],
+      after: [[
+        '傾き $a=-2$ は負で、開いた左端の高さは $5$、含まれる右端の高さは $1$ です。',
+        '斜率 $a=-2$ 为负，开左端的纵坐标是 $5$，包含的右端纵坐标是 $1$。',
+      ]],
+    } : {}),
   ],
 }))
 
-const questions: { number: number; title: Copy; prompt: Copy; parts: Part[] }[] = [
+const originalQuestions: { number: number; title: Copy; prompt: Copy; parts: Part[] }[] = [
   { number: 124, title: ['座標と象限', '坐标与象限'], prompt: ['各点がどの象限にあるかを答えよう。', '判断各点所在的象限。'], parts: quadrantParts },
   { number: 125, title: ['直線と放物線を描く', '绘制直线与抛物线'], prompt: ['それぞれの関数のグラフを描こう。', '绘制各函数的图像。'], parts: graphParts },
   { number: 126, title: ['グラフ・値域・最大と最小', '图像、值域与最值'], prompt: ['指定範囲でグラフを描き、値域と、存在する最大値・最小値を求めよう。', '在指定范围绘图，求值域及存在的最大值、最小值。'], parts: rangeParts },
@@ -210,6 +237,7 @@ const questions: { number: number; title: Copy; prompt: Copy; parts: Part[] }[] 
   { number: 128, title: ['値域から定数を求める', '根据值域求常数'], prompt: ['定義域と値域をもとに $a,b$ を求めよう。', '根据定义域和值域求 $a,b$。'], parts: inverseParts },
 ]
 
+const questions = applyPracticePartRevisions(originalQuestions, foundationRevisions)
 export const quadraticPracticeTargets = practiceTargets(questions)
 const foundation = { id: 'quadratic-foundation', title: ['関数とグラフ', '函数与图像'] } as const
 export const quadraticPracticeSource = questions.map((entry) => createPracticeQuestion(entry, 0, { ...foundation, title: [...foundation.title] }))

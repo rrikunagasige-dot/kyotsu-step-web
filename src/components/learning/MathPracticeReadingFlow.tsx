@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { InlineMath } from 'react-katex'
 import { MathPracticeContentRenderer, MathPracticeInlineText } from './MathPracticeRichText'
@@ -18,13 +18,15 @@ import { CountingCombinationGroupsRoutesFigure } from './CountingCombinationGrou
 import { CountingCombinationStringsNecklacesFigure } from './CountingCombinationStringsNecklacesFigure'
 import { CountingRepeatedCombinationsFigure } from './CountingRepeatedCombinationsFigure'
 import { CountingCrossTopicReviewFigure } from './CountingCrossTopicReviewFigure'
+import { hasPracticeMathAxis, practiceAxisOutsideLines, PracticeMathAxis } from './PracticeMathAxis'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
-import type { ContentBlock, Question } from '../../domain/questionSchema'
+import type { ContentBlock, LearningBlank, Question } from '../../domain/questionSchema'
 import { useI18n } from '../../i18n/runtime'
 import { mathPracticeFigureState } from '../../data/mathPractice/figures'
 import { countingPracticeProgress } from '../../data/mathPractice/countingPracticePresentation'
 import { countingReviewNumber } from '../../data/mathPractice/countingReviewIdentity'
+import { usesRevisedFunctionLayout } from '../../data/mathPractice/functionsBatchDRevision'
 import { RaisedButton } from '../ui/Primitives'
 import {
   isQuadraticPracticeQuestion,
@@ -67,6 +69,35 @@ const countingFigures = [
   [81, CountingRepeatedCombinationsFigure],
 ] as const
 
+function QuadraticDerivationRow({ blank, control, latex }: {
+  blank: LearningBlank
+  control?: ReactNode
+  latex?: string
+}) {
+  const expression = blank.derivation?.expression
+  if (!expression && !control) return null
+  const [prefix, suffix] = expression ?? []
+  if (!expression) {
+    return <div className="math-practice-reading-line math-practice-derivation-prompt">
+      <span><MathPracticeInlineText value={blank.prompt} /></span>
+      {control}
+    </div>
+  }
+  return <div className="math-practice-derivation-equation">
+    {latex === undefined ? <>
+      {prefix && <InlineMath math={prefix} />}
+      {control}
+      {suffix && <InlineMath math={suffix} />}
+    </> : <InlineMath math={[prefix, latex, suffix].filter(Boolean).join(' ')} />}
+  </div>
+}
+
+function DerivationLines({ lines }: { lines?: string[] }) {
+  return lines?.map((line, index) =>
+    <p key={index}><MathPracticeInlineText value={line} /></p>,
+  )
+}
+
 export function MathPracticeReadingFlow({ question, session, onSelect, onAdvanceSubproblem, onOpenHint }: {
   question: Question
   session: LearningSession
@@ -87,7 +118,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     ? countingFigures.find(([last]) => counting.problemNo <= last)?.[1]
     : undefined
 
-  const firstUnresolvedIndex = question.learning.solutionFlow.findIndex((block) =>
+  const isQuadraticPractice = isQuadraticPracticeQuestion(question.questionId)
+  const usesDerivationLayout = isQuadraticPractice || usesRevisedFunctionLayout(question.questionId)
+  const firstUnresolvedIndex = isQuadraticPractice && session.completedAt ? -1 : question.learning.solutionFlow.findIndex((block) =>
     block.type === 'blank' &&
     interactive.has(block.blankId) &&
     !isLearningAnswerResolved(session.answers[block.blankId]),
@@ -100,7 +133,6 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     ? question.learning.solutionFlow[firstUnresolvedIndex].blankId
     : null
   const targets = mathPracticeTargetsForQuestion(question.questionId)
-  const isQuadraticPractice = isQuadraticPracticeQuestion(question.questionId)
   const reviewTarget = review?.sessionId === session.sessionId ? review.target : null
   const currentTarget = reviewTarget ?? mathPracticeTargetForBlank(
     question.questionId,
@@ -111,11 +143,12 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   const resolvedLocalBlankIds = useMemo(() => {
     const prefix = `${question.questionId}-`
     return new Set(
-      Object.entries(session.answers)
-        .filter(([, answer]) => isLearningAnswerResolved(answer))
-        .map(([blankId]) => blankId.startsWith(prefix) ? blankId.slice(prefix.length) : blankId),
+      question.learning.solutionFlow.slice(0, isQuadraticPractice ? visibleThrough + 1 : undefined).flatMap((block) => {
+        if (block.type !== 'blank' || !isLearningAnswerResolved(session.answers[block.blankId])) return []
+        return [block.blankId.startsWith(prefix) ? block.blankId.slice(prefix.length) : block.blankId]
+      }),
     )
-  }, [question.questionId, session.answers])
+  }, [isQuadraticPractice, question.questionId, question.learning.solutionFlow, session.answers, visibleThrough])
 
   const figureId = currentTarget
     ? mathPracticeFigureState(question.questionId, currentTarget.id, resolvedLocalBlankIds)
@@ -175,6 +208,29 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   const entriesForTarget = (target: MathPracticeTarget) =>
     flowEntries.filter(({ index }) => targetIdForFlowIndex(index) === target.id)
 
+  const renderQuadraticAnswer = (blank: LearningBlank, key: string, showAnswerId = false) => {
+    const content = correctContent(question, blank.id)
+    const first = content[0]
+    const latex = first?.type === 'text' ? /^\$([^$]+)\$$/.exec(first.text)?.[1] : undefined
+    const inlineFormula = content.length === 1 && latex !== undefined && blank.derivation?.expression
+    const useAxis = Boolean(inlineFormula) && hasPracticeMathAxis(blank)
+    const lines = useAxis ? practiceAxisOutsideLines(blank) : blank.derivation
+    return <div className="math-practice-derivation-step" key={key} data-testid={showAnswerId ? `answer-${blank.id}` : undefined}>
+      <DerivationLines lines={lines?.before} />
+      {inlineFormula
+        ? useAxis
+          ? <PracticeMathAxis blank={blank} value={latex} onActivate={() => {}} />
+          : <QuadraticDerivationRow blank={blank} latex={latex} />
+        : <div className="math-practice-reading-line math-practice-derivation-prompt">
+            <span><MathPracticeInlineText value={blank.prompt} /></span>
+            <div className="reading-inline-answer math-practice-inline-answer">
+              <MathPracticeContentRenderer blocks={content} assets={question.assets} />
+            </div>
+          </div>}
+      <DerivationLines lines={lines?.after} />
+    </div>
+  }
+
   const renderResolvedTarget = (target: MathPracticeTarget) => (
     <div className="math-practice-dependency-detail" data-testid={`math-practice-dependency-detail-${target.id}`}>
       {entriesForTarget(target).map(({ block }) => {
@@ -186,6 +242,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           )
         }
         const blank = question.learning.blanks[block.blankId]
+        if (usesDerivationLayout) return renderQuadraticAnswer(blank, block.id)
         return (
           <div className="math-practice-reading-line" key={block.id}>
             <span><MathPracticeInlineText value={blank.prompt} /></span>
@@ -381,7 +438,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         />
       )}
 
-      <article className="math-practice-reading-flow" data-testid="math-practice-reading-flow">
+      <article className={`math-practice-reading-flow${usesDerivationLayout ? ' math-practice-derivation' : ''}`} data-testid="math-practice-reading-flow">
       {renderedEntries.map(({ block }) => {
         if (block.type === 'content') {
           return (
@@ -400,6 +457,10 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         const readingLabel = (content: readonly ContentBlock[]) => readsDigitGroups
           ? digitGroupsLabel(content, (digits) => text(`${digits}の組`, `${digits}为一组`))
           : content.flatMap((item) => item.type === 'text' ? [...item.text] : []).join('、')
+
+        if (usesDerivationLayout && (!isInteractive || session.completedAt || isLearningAnswerResolved(answer))) {
+          return renderQuadraticAnswer(blank, block.id, isInteractive && isLearningAnswerResolved(answer))
+        }
 
         if (!isInteractive) {
           return (
@@ -451,23 +512,37 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           choiceGroupLabel = text('左の添字n＋1、C、右の添字n−1', '左下标n＋1、C、右下标n−1')
         }
 
+        const control = (
+          <button
+            type="button"
+            data-testid={`blank-${block.blankId}`}
+            className={`reading-inline-blank${isWrong ? ' reading-inline-blank--wrong' : ''}`}
+            aria-expanded={isOpen}
+            aria-describedby={usesDerivationLayout && blank.derivation?.expression ? `prompt-${blank.id}` : undefined}
+            onClick={() => setOpenBlankId(isOpen ? null : block.blankId)}
+          >
+            {isWrong && <X size={14} aria-hidden="true" />}
+            <strong>{isWrong ? text('もう一度', '重新选择') : text('選択', '选择')}</strong>
+          </button>
+        )
+        const toggleChoice = () => setOpenBlankId(isOpen ? null : block.blankId)
+        const useAxis = usesDerivationLayout && hasPracticeMathAxis(blank)
+
         return (
           <div className="math-practice-reading-block" key={block.id}>
-            <div className="math-practice-reading-line">
+            {usesDerivationLayout ? <div className="math-practice-derivation-step">
+              <DerivationLines lines={useAxis ? practiceAxisOutsideLines(blank).before : blank.derivation?.before} />
+              {blank.derivation?.expression && <p id={`prompt-${blank.id}`}><MathPracticeInlineText value={blank.prompt} /></p>}
+              {useAxis
+                ? <PracticeMathAxis blank={blank} active={isOpen} wrong={isWrong} onActivate={toggleChoice} />
+                : <QuadraticDerivationRow blank={blank} control={control} />}
+            </div> : <div className="math-practice-reading-line">
               <span><MathPracticeInlineText value={blank.prompt} /></span>
-              {!isCountingReview && <button
-                type="button"
-                data-testid={`blank-${block.blankId}`}
-                className={`reading-inline-blank${isWrong ? ' reading-inline-blank--wrong' : ''}`}
-                onClick={() => setOpenBlankId(isOpen ? null : block.blankId)}
-              >
-                {isWrong && <X size={14} aria-hidden="true" />}
-                <strong>{isWrong ? text('もう一度', '重新选择') : text('選択', '选择')}</strong>
-              </button>}
-            </div>
+              {!isCountingReview && control}
+            </div>}
 
             {isOpen && (
-              <div className="reading-inline-choice-panel" data-testid={`inline-choice-panel-${block.blankId}`}>
+              <div className="reading-inline-choice-panel" id={`choice-panel-${block.blankId}`} data-testid={`inline-choice-panel-${block.blankId}`}>
                 {!isCountingReview && <div className="reading-inline-choice-panel__head">
                   <span><MathPracticeInlineText value={blank.prompt} /></span>
                 </div>}

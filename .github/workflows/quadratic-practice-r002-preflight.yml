@@ -1,0 +1,60 @@
+name: Quadratic practice R-002 candidate
+
+on:
+  push:
+    branches: [work/math-practice-quadratic-r002]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      VITE_BASE_PATH: /kyotsu-step-web/
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+      VITE_COUNTING_PRACTICE: 'true'
+      VITE_COUNTING_STEP_B: 'true'
+      E2E_USE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Verify catalogs, grading, and the shared textbook reader
+        run: >-
+          pnpm exec vitest run src/data/mathPractice src/data/mathPracticeTaxonomy.test.ts
+          src/data/questionCatalog.test.ts src/data/questionCatalog.zh.test.ts
+          src/domain/learning.test.ts src/components/textbook/N08ConstructionReadingFlowV7.test.tsx
+          --maxWorkers 1 --testTimeout 20000
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify the complete quadratic practice chapter and counting regression
+        run: >-
+          pnpm exec playwright test math-practice-quadratic math-practice-counting-cross-topic-review
+          --project=desktop-chromium --workers=2
+      - name: Verify earlier function questions
+        run: >-
+          pnpm exec playwright test e2e/math-practice-pilot.spec.ts --grep '118|119|120'
+          --project=desktop-chromium --workers=2
+      - name: Verify the math and physics textbook entry
+        run: >-
+          pnpm exec playwright test e2e/math-textbook-set-smoke.spec.ts --grep 'physics remains available'
+          --project=desktop-chromium --workers=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadratic-practice-r002-browser-report
+          path: playwright-report/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quadratic-practice-r002-release-payload
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error

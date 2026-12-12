@@ -1,4 +1,5 @@
-import { both, createPracticeQuestion, decision, math, option, practiceTargets } from './quadraticAuthoring'
+import { applyPracticePartRevisions, both, createPracticeQuestion, decision, math, option, practiceTargets, withDerivation } from './quadraticAuthoring'
+import { rootPositionRevisions } from './quadraticRevision217End'
 import type { Copy, Part, PracticeQuestion } from './quadraticAuthoring'
 
 type Options = readonly [correct: string, distractorA: string, distractorB: string]
@@ -46,9 +47,18 @@ const intervalCases = [
 const questions = [
   question(217,['解の境界から係数を戻す','根据解集的边界还原系数'],['解が $x<-3$ または $x>2$ となるように $a,b$ を求めよう。','求使解集为 $x<-3$ 或 $x>2$ 的 $a,b$。'],[
     part(math('ax^2+x+b>0'),
-      condition(['a(x+3)(x-2),\\ a>0','a(x-3)(x+2),\\ a>0','a(x+3)(x-2),\\ a<0'],
-        ['境界の−3、2を零点に持ち、外側が正なので上向きです。','−3与2为零点，外侧为正，因而开口向上。'],factorHint,axisHint),
-      answer(['(a,b)=(1,-6)','(1,6)','(-1,6)'],both('$a(x+3)(x-2)=ax^2+ax-6a$'),substituteHint,substituteHint)),
+      withDerivation(step('condition',['−3と2が解の境界です。左辺をどの因数で表せますか。','−3 与2是解的边界，左侧可写成哪些因式？'],
+        ['a(x+3)(x-2),\\ a>0','a(x-3)(x+2),\\ a>0','a(x+3)(x-2),\\ a<0'],
+        ['二つの零点の外側で正になるので、放物線は上に開きます。','两零点外侧为正，因此抛物线开口向上。'],factorHint,axisHint),
+        { before:[['境界の値では左辺が0になります。','在边界上，左侧等于0。']] }),
+      withDerivation(step('linear-coefficient',['両式の $x$ の係数を比べると、$a$ はいくつですか。','比较两式的 $x$ 项系数，$a$ 是多少？'],['1','-1','-6'],
+        ['元の式の $x$ の係数は1なので、展開後の $x$ の係数 $a$ も1です。','原式的 $x$ 项系数是1，因此展开后 $x$ 的系数 $a$ 也是1。'],
+        ['符号を反転する操作はありません。元の式の $x$ の係数を読みます。','这里没有反号操作，直接看原式的 $x$ 项系数。'],
+        ['定数項ではなく、二つの式で $x$ に掛かる数を比べます。','比较两式乘在 $x$ 上的数，不是常数项。']),
+        { before:[both('$a(x+3)(x-2)=ax^2+ax-6a$'),both('$ax^2+x+b=ax^2+ax-6a$')],expression:['a=',''] }),
+      withDerivation(step('result',['求めた $a$ を使うと、$(a,b)$ はどの組ですか。','代入求得的 $a$，$(a,b)$ 是哪一组？'],
+        ['(a,b)=(1,-6)','(1,6)','(-1,6)'],both('$b=-6\\cdot1=-6$'),substituteHint,substituteHint),
+        { before:[both('$b=-6a$')] })),
   ]),
   question(218,['復元した係数で別の不等式を解く','用还原的系数解另一不等式'],
     ['最初の不等式の解が $1<x<5/4$ のとき、次の不等式の解を求めよう。','已知第一个不等式的解为 $1<x<5/4$，求第二个不等式的解。'],[
@@ -83,10 +93,22 @@ const questions = [
       parameter(['[-2,0)\\cup(3,4]','(-2,0)\\cup(3,4)','(-\\infty,-2)\\cup(4,\\infty)'],['−2と4では片方が重解。0と3では、もう一方が異なる2解をもちません。','在−2和4处，一个方程有重根。在0和3处，另一个方程没有两个不同的实数解。'])),
   ]),
   question(221,['根の大小と重なる場合','根的顺序与重合情况'],['$a$ によって根を並べ替え、場合ごとに不等式を解こう。','根据 $a$ 的取值排列两根，分情况解不等式。'],
-    intervalCases.map(row=>part(math(row.stem),
-      step('factor',boundPrompt,[row.factor,row.wrongFactor,'(x-a)^2'],['左辺を積にして、二つの根を読みます。','将左侧因式分解为乘积，读出两个根。'],factorHint,factorHint),
-      condition([row.split,row.wrongSplit,'x=a'],['二つの根が等しくなるところが、大小の切替です。','两根相等时，大小顺序发生切换。'],factorHint,axisHint),
-      answer([row.correct,row.wrong,row.wrongEqual],row.reason)))),
+    intervalCases.map((row,index) => {
+      const factor = step('factor',boundPrompt,[row.factor,row.wrongFactor,'(x-a)^2'],
+        ['左辺を積にして、二つの根を読みます。','将左侧因式分解为乘积，读出两个根。'],factorHint,factorHint)
+      const boundary = step('condition',['二つの根が重なる $a$ の値は？','两个根重合时，$a$ 是多少？'],
+        [row.split,row.wrongSplit,'x=a'],['二つの根が等しくなるところが、大小の切替です。','两根相等时，大小顺序发生切换。'],factorHint,axisHint)
+      const ranges = step('result',['根の順序ごとに、もとの不等式の解は？','按两根顺序分类，原不等式的解是什么？'],
+        [row.correct,row.wrong,row.wrongEqual],row.reason)
+      return index === 0 ? part(math(row.stem),factor,
+        withDerivation(boundary,{ before:[both('$x=a,\\quad x=2$')] }),
+        withDerivation(ranges,{ before:[
+          ['数直線で $a$ が2より左、同じ位置、右の三つに分けます。','在数轴上按 $a$ 位于2的左边、与2重合、位于2的右边分三种情形。'],
+          ['異なる二根では、二つの因数が異符号になるのは根の間です。','有两个不同的根时，两个因式在两根之间异号。'],
+          both('$a=2:\\quad (x-2)^2\\ge0$'),
+        ] }),
+      ) : part(math(row.stem),factor,boundary,ranges)
+    })),
   question(222,['開区間に整数がちょうど二つ入る条件','开区间内恰有两个整数的条件'],
     ['不等式を満たす整数がちょうど2個になる $a$ の範囲を求めよう。','求使不等式恰有两个整数解的 $a$ 的范围。'],[
       part(math('x^2-(a+1)x+a<0'),
@@ -107,8 +129,12 @@ const questions = [
   question(224,['正と負の根が一つずつある条件','一正一负两个根的条件'],
     ['横軸の正の部分と負の部分にそれぞれ交点があるように、$m$ を求めよう。','求使图像与横轴正半轴、负半轴各有一个交点的 $m$。'],[
     part(math('y=x^2+2(m-1)x+5-m^2'),
-      condition(['f(0)<0','f(0)>0','f(0)=0'],['上向きで0が二つの根の間に入るには、$x=0$ の高さが負です。','开口向上时，若0在两根之间，则 $x=0$ 的函数值为负。'],axisHint,intervalHint),
-      parameter(['m<-\\sqrt5,\\quad \\sqrt5<m','-\\sqrt5<m<\\sqrt5','m\\le-\\sqrt5,\\quad \\sqrt5\\le m'],both('$5-m^2<0$'))),
+      withDerivation(step('condition',['0を二つの根の間に置くには、$x=0$ の高さを0とどう比べますか。','若0在两根之间，$x=0$ 的函数值与0应是什么关系？'],
+        ['<','>','='],['上に開く放物線は、異なる二根の間で横軸より下にあります。','开口向上的抛物线在两根之间位于横轴下方。'],axisHint,intervalHint),
+        { before:[['正と負の根が一つずつあれば、数直線上で0が二つの根の間に入ります。','若一根为正、一根为负，则数轴上的0在两根之间。']],expression:['f(0)','0'] }),
+      withDerivation(parameter(['m<-\\sqrt5,\\quad \\sqrt5<m','-\\sqrt5<m<\\sqrt5','m\\le-\\sqrt5,\\quad \\sqrt5\\le m'],
+        ['等号では0が根になります。0は正でも負でもないため、境界は含めません。','若取等号，0成为根。0既不为正也不为负，因此不含边界。']),
+        { before:[both('$5-m^2<0$'),both('$m^2>5$')] })),
   ]),
   question(225,['指定値より左右にある根を調べる','判断根在指定值的哪一侧'],both('$f(x)=x^2+2mx+2m+3$'),[
     part(['異なる二つの負の解をもつ。','有两个不同的负实根。'],
@@ -132,8 +158,15 @@ const questions = [
   ]),
   question(227,['端点の符号から根の存在を示す','由端点处符号证明根的存在'],['$a<b<c$。左辺を $f(x)$ とし、異なる2つの根が $(a,b),(b,c)$ にそれぞれあることを示そう。','$a<b<c$。记左侧为 $f(x)$，证明 $(a,b),(b,c)$ 各有一个根。'],[
     part(math('(x-b)(x-c)+(x-c)(x-a)+(x-a)(x-b)=0'),
-      condition(['f(a)>0,\\ f(b)<0,\\ f(c)>0','f(a)<0,\\ f(b)>0,\\ f(c)<0','f(a)=0,\\ f(b)=0,\\ f(c)=0'],
-        ['$f(a)=(a-b)(a-c)$、$f(b)=(b-c)(b-a)$、$f(c)=(c-a)(c-b)$。各積の符号を比べます。','$f(a)=(a-b)(a-c)$，$f(b)=(b-c)(b-a)$，$f(c)=(c-a)(c-b)$，检查每个乘积的符号。'],substituteHint,substituteHint),
+      withDerivation(step('condition',['三つの端点で残る積は、順にどの符号になりますか。','三个端点各自剩下的乘积，符号依次是什么？'],
+        ['f(a)>0,\\ f(b)<0,\\ f(c)>0','f(a)<0,\\ f(b)>0,\\ f(c)<0','f(a)=0,\\ f(b)=0,\\ f(c)=0'],
+        ['隣り合う端点の値は、どちらの組でも異符号です。','两组相邻端点的函数值都异号。'],substituteHint,substituteHint),
+        { before:[
+          ['端点を入れると、各行で二つの積が0になり、一つだけ残ります。','代入每个端点时，有两个乘积为0，只留下一个。'],
+          both('$f(a)=(a-b)(a-c)$'),
+          both('$f(b)=(b-c)(b-a)$'),
+          both('$f(c)=(c-a)(c-b)$'),
+        ] }),
       decision('result',['この符号から、どのように示せる？','怎样由这些符号得到证明？'],0,
         ['連続な関数は符号が逆の端点の間で0を取ります。区間は重ならず、左辺は二次式なのでこれらが全てです。','连续函数在两端异号时中间必取0。两个区间不重叠，且左侧为二次式，所以这两个根就是全部。'],
         option(['連続性から各開区間に根があり、二次式なので2根がすべて。','由连续性得两个开区间各有一根，二次式至多两根。']),
@@ -166,30 +199,48 @@ const questions = [
   ]),
   question(230,['円の条件で変数を消去する','用圆的条件消去变量'],['補足・発展問題。最大値と最小値、および対応する入力を求めよう。','补充与拓展题。求最大值、最小值及对应的自变量。'],[
     part(both('$x^2+y^2=1,\\quad x^2-y^2+2x$'),
-      condition(['2x^2+2x-1,\\quad -1\\le x\\le1','2x^2+2x-1,\\quad x\\in\\mathbb R','x^2+2x-1,\\quad -1\\le x\\le1'],
-        ['$y^2=1-x^2\\ge0$ を元の式に代入し、$x$ の範囲も残します。','将 $y^2=1-x^2\\ge0$ 代回原式，并保留 $x$ 的范围。'],commonHint,substituteHint),
-      step('values',['最大値、最小値の順に選ぼう。','依次选择最大值和最小值。'],['3,\\ -3/2','3,\\ -1','-1,\\ -3/2'],
+      withDerivation(step('condition',['$y^2$ を消去すると、求める式と $x$ の範囲は？','消去 $y^2$ 后，所求表达式和 $x$ 的范围是什么？'],
+        ['2x^2+2x-1,\\quad -1\\le x\\le1','2x^2+2x-1,\\quad x\\in\\mathbb R','x^2+2x-1,\\quad -1\\le x\\le1'],
+        ['円の条件で得た $x$ の範囲を保ったまま最大・最小を調べます。','保留圆的条件给出的 $x$ 范围，再求最大值和最小值。'],commonHint,substituteHint),
+        { before:[both('$y^2=1-x^2\\ge0$'),both('$x^2-y^2+2x=x^2-(1-x^2)+2x$')] }),
+      withDerivation(step('values',['最大値、最小値の順に選ぼう。','依次选择最大值和最小值。'],['3,\\ -3/2','3,\\ -1','-1,\\ -3/2'],
         ['$x=1$ で最大、$x=-1/2$ で最小です。','$x=1$ 时取最大值，$x=-1/2$ 时取最小值。'],axisHint,substituteHint),
-      answer(['(1,0),\\quad (-1/2,\\pm\\sqrt3/2)','(1,0),\\quad (-1/2,\\sqrt3/2)','(1,0),\\quad (-1/2,0)'],
-        ['最大のとき $y^2=0$、最小のとき $y^2=3/4$。最小に対応する $y$ は正負の二つです。','取最大值时 $y^2=0$，取最小值时 $y^2=3/4$。对应最小值的 $y$ 有正负两个。'],substituteHint,substituteHint)),
+        { before:[both('$g(x)=2\\left(x+\\frac12\\right)^2-\\frac32$'),
+          ['軸 $x=-\\frac12$ は区間内です。軸から左右の端までの距離を比べて値の最大を調べます。','对称轴 $x=-\\frac12$ 落在区间内。比较左右端点到对称轴的距离，以确定最大值。']] }),
+      withDerivation(step('result',['最大と最小を取る $(x,y)$ の組は？','取得最大值和最小值的 $(x,y)$ 分别是什么？'],
+        ['(1,0),\\quad (-1/2,\\pm\\sqrt3/2)','(1,0),\\quad (-1/2,\\sqrt3/2)','(1,0),\\quad (-1/2,0)'],
+        ['最小に対応する $y$ は、正負の二つです。','对应最小值的 $y$ 有正负两个。'],substituteHint,substituteHint),
+        { before:[both('$x=1:\\quad y^2=1-1^2=0$'),both('$x=-\\frac12:\\quad y^2=1-\\frac14=\\frac34$')] })),
   ]),
   question(231,['変数を一つずつ固定して最小値を求める','逐个固定变量求最小值'],['補足・発展問題。$x,y$ は互いに関係なく動く。','补充与拓展题。$x,y$ 可以独立变化。'],[
     part(['$z=x^2-6xy+10y^2+2y$。$y$ を固定したときの最小値 $m$ を $y$ の式で表そう。','$z=x^2-6xy+10y^2+2y$。固定 $y$，用 $y$ 表示最小值 $m$。'],
-      condition(['z=(x-3y)^2+y^2+2y','z=(x-3y)^2+10y^2+2y','z=(x+3y)^2+y^2+2y'],
-        ['まず $x$ の式を平方完成します。','先把关于 $x$ 的式子配方。'],substituteHint,substituteHint),
-      answer(['m=y^2+2y\\;(x=3y)','m=10y^2+2y\\;(x=3y)','m=y^2+2y\\;(x=-3y)'],['固定した $y$ について、$x=3y$ なら平方項が0です。','对固定的 $y$，取 $x=3y$ 时平方项为0。'])),
+      withDerivation(step('condition',['$y$ を固定し、$x$ の項を平方完成すると？','固定 $y$，对 $x$ 的项配方后是什么？'],
+        ['z=(x-3y)^2+y^2+2y','z=(x-3y)^2+10y^2+2y','z=(x+3y)^2+y^2+2y'],
+        ['余る $y$ の項は、次の小問で最小値を求めるために使います。','剩下的 $y$ 项用于下一小题求最小值。'],substituteHint,substituteHint),
+        { before:[both('$z=(x^2-6xy+9y^2)-9y^2+10y^2+2y$')] }),
+      step('result',['平方項を0にする入力と、そのときの最小値 $m$ は？','使平方项为0的输入与此时的最小值 $m$ 是什么？'],
+        ['m=y^2+2y\\;(x=3y)','m=10y^2+2y\\;(x=3y)','m=y^2+2y\\;(x=-3y)'],
+        ['固定した $y$ について、$x=3y$ なら平方項が0です。','对固定的 $y$，取 $x=3y$ 时平方项为0。'])),
     part(['前の小問で得た $m$ の最小値と、そのときの $y$ を求めよう。','求上一小题得到的 $m$ 的最小值及对应的 $y$。'],
-      condition(['m=(y+1)^2-1','m=(y-1)^2-1','m=(y+1)^2+1'],['今度は $y$ の式を平方完成します。','现在把关于 $y$ 的式子配方。'],substituteHint,substituteHint),
-      answer(['m=-1\\;(y=-1)','m=-1\\;(y=1)','m=1\\;(y=-1)'],both('$y+1=0$'))),
+      withDerivation(step('condition',['(1)の最小値 $m$ を、今度は $y$ について平方完成すると？','现在对 (1) 得到的最小值 $m$ 关于 $y$ 配方，结果是什么？'],
+        ['m=(y+1)^2-1','m=(y-1)^2-1','m=(y+1)^2+1'],
+        ['平方の外には、式の値を変えないために引いた1が残ります。','平方外保留减去的1，以保持表达式的值。'],substituteHint,substituteHint),
+        { before:[both('$m=y^2+2y=(y^2+2y+1)-1$')] }),
+      step('result',['$m$ が最小となる $y$ と、そのときの値は？','使 $m$ 最小的 $y$ 及对应最小值是什么？'],
+        ['m=-1\\;(y=-1)','m=-1\\;(y=1)','m=1\\;(y=-1)'],both('$y+1=0$'))),
     part(['$z$ の最小値と、そのときの $(x,y)$ を求めよう。','求 $z$ 的最小值及此时的 $(x,y)$。'],
-      condition(['x=3y,\\quad y=-1','x=-3y,\\quad y=-1','x=3y,\\quad y=1'],
-        ['二つの平方を同時に0にする条件を使います。','令两个平方项同时为0。'],commonHint,substituteHint),
-      answer(['z=-1,\\quad (x,y)=(-3,-1)','z=-1,\\quad (x,y)=(3,-1)','z=1,\\quad (x,y)=(-3,-1)'],
-        both('$z=(x-3y)^2+(y+1)^2-1\\ge-1$'),substituteHint,substituteHint)),
+      withDerivation(step('condition',['二つの平方項を同時に0にする条件は？','使两个平方项同时为0的条件是什么？'],
+        ['x=3y,\\quad y=-1','x=-3y,\\quad y=-1','x=3y,\\quad y=1'],
+        ['(1)で求めた $x$ と $y$ の関係に、(2)で求めた $y$ を代入します。','把 (2) 求得的 $y$ 代入 (1) 求得的 $x,y$ 关系。'],commonHint,substituteHint),
+        { before:[both('$z=(x-3y)^2+(y+1)^2-1$')] }),
+      step('result',['$z$ の最小値と、そのときの座標は？','$z$ 的最小值与对应坐标是什么？'],
+        ['z=-1,\\quad (x,y)=(-3,-1)','z=-1,\\quad (x,y)=(3,-1)','z=1,\\quad (x,y)=(-3,-1)'],
+        both('$z\\ge-1,\\quad x=3\\cdot(-1)=-3$'),substituteHint,substituteHint)),
   ]),
 ]
 
 const section = { id:'quadratic-root-positions', title:['根の位置と最大・最小','根的位置与最大最小值'] } satisfies Parameters<typeof createPracticeQuestion>[2]
-export const quadraticRootPositionTargets=practiceTargets(questions)
-export const quadraticRootPositionSource=questions.map(entry=>createPracticeQuestion(entry,0,section))
-export const quadraticRootPositionSourceZh=questions.map(entry=>createPracticeQuestion(entry,1,section))
+const revisedQuestions = applyPracticePartRevisions(questions, rootPositionRevisions)
+export const quadraticRootPositionTargets=practiceTargets(revisedQuestions)
+export const quadraticRootPositionSource=revisedQuestions.map(entry=>createPracticeQuestion(entry,0,section))
+export const quadraticRootPositionSourceZh=revisedQuestions.map(entry=>createPracticeQuestion(entry,1,section))

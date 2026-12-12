@@ -1,5 +1,6 @@
-import { both, createPracticeQuestion, decision, math, option, practiceTargets } from './quadraticAuthoring'
+import { applyPracticePartRevisions, both, createPracticeQuestion, decision, math, option, practiceTargets, withDerivation } from './quadraticAuthoring'
 import type { Copy, Part, PracticeQuestion } from './quadraticAuthoring'
+import { equationPartRevisions } from './quadraticRevision174216'
 
 type MethodRow = {
   stem: string
@@ -8,6 +9,8 @@ type MethodRow = {
   roots: string
   rootsWrong: [string, string]
   note: Copy
+  prepareLead?: Copy[]
+  rootLead?: Copy[]
 }
 
 const rootsPrompt: Copy = ['元の方程式の実数解は？', '原方程的实数解是什么？']
@@ -24,20 +27,26 @@ function choice(id: string, prompt: Copy, correct: string, wrongA: string, wrong
 }
 
 function methodParts(rows: MethodRow[], prompt: Copy, hint: Copy): Part[] {
-  return rows.map(row => ({
-    stem: math(row.stem),
-    decisions: [
-      choice('prepare', prompt, row.next, ...row.nextWrong, row.note, signHint, wholeHint),
-      choice('roots', rootsPrompt, row.roots, ...row.rootsWrong, ['求めた値を元の式へ入れて、等式が成り立つことを確かめます。', '将求得的值代回原式，确认等式成立。'], hint, verify),
-    ],
-  }))
+  return rows.map((row) => {
+    const prepare = choice('prepare', prompt, row.next, ...row.nextWrong, row.note, signHint, wholeHint)
+    const roots = choice('roots', rootsPrompt, row.roots, ...row.rootsWrong,
+      ['求めた値を元の式へ入れて、等式が成り立つことを確かめます。', '将求得的值代回原式，确认等式成立。'], hint, verify)
+    return {
+      stem: math(row.stem),
+      decisions: [
+        row.prepareLead ? withDerivation(prepare, { before: row.prepareLead }) : prepare,
+        row.rootLead ? withDerivation(roots, { before: row.rootLead }) : roots,
+      ],
+    }
+  })
 }
 
 const part = (stem: string, ...decisions: Part['decisions']): Part => ({ stem: math(stem), decisions })
 const question = (number: number, title: Copy, prompt: Copy, parts: Part[]): PracticeQuestion => ({ number, title, prompt, parts })
 const factoring: MethodRow[] = [
   { stem:'x^2-4x=0', next:'x(x-4)=0', nextWrong:['x(x+4)=0','x-4=0'], roots:'x=0,4', rootsWrong:['x=4','x=0,-4'],
-    note:['共通因数 $x$ をくくります。$x$ で割ると解0を落とします。', '提取公因数 $x$。直接除以 $x$ 会遗漏解0。'] },
+    note:['共通因数 $x$ をくくります。$x$ で割ると解0を落とします。', '提取公因数 $x$。直接除以 $x$ 会遗漏解0。'],
+    rootLead:[['積が0なら、少なくとも一方の因数が0です。$x=0$ と $x-4=0$ を別々に考えます。','乘积为0时，至少一个因式为0。分别考虑 $x=0$ 和 $x-4=0$。']] },
   { stem:'x^2-3x+2=0', next:'(x-1)(x-2)=0', nextWrong:['(x+1)(x+2)=0','(x-1)(x+2)=0'], roots:'x=1,2', rootsWrong:['x=-1,-2','x=2'],
     note:['和が−3、積が2となる組は−1と−2です。', '和为−3、积为2的一对数是−1和−2。'] },
   { stem:'x^2+4x-5=0', next:'(x+5)(x-1)=0', nextWrong:['(x-5)(x+1)=0','(x+5)(x+1)=0'], roots:'x=-5,1', rootsWrong:['x=5,-1','x=-5,-1'],
@@ -70,7 +79,14 @@ const formulaRows = [
 
 const arrange: MethodRow[] = [
   { stem:'-x^2-2x+1=0', next:'(x+1)^2=2', nextWrong:['(x-1)^2=2','(x+1)^2=0'], roots:'x=-1\\pm\\sqrt2', rootsWrong:['x=1\\pm\\sqrt2','x=-1+\\sqrt2'],
-    note:['両辺に−1を掛けて $x^2+2x-1=0$ とし、平方完成します。', '将两边乘以−1，得到 $x^2+2x-1=0$，再配方。'] },
+    prepareLead:[
+      ['両辺に−1を掛け、定数を右辺に移します。','等式两边乘以 −1，再把常数移到右边。'],
+      both('$x^2+2x-1=0$'),
+      both('$x^2+2x=1$'),
+      ['左辺を平方にするために1を足します。等式を保つには右辺にも同じ数を足します。','为使左边成为平方，要加上1。右边也要加上同一个数，以保持等式。'],
+    ],
+    note:both('$x^2+2x+1=1+1$'),
+    rootLead:[both('$x+1=\\pm\\sqrt{2}$'),['正負の両方を残したまま、両辺から1を引きます。','保留正、负两个平方根，再从两边减去1。']] },
   { stem:'(x+2)(x+3)=2', next:'(x+1)(x+4)=0', nextWrong:['(x+2)(x+3)=0','(x-1)(x-4)=0'], roots:'x=-1,-4', rootsWrong:['x=-2,-3','x=1,4'],
     note:['展開して右辺の2を移項すると $x^2+5x+4=0$ です。', '展开并将右侧的2移项后得到 $x^2+5x+4=0$。'] },
   { stem:'0.2x^2-0.5x-1.2=0', next:'2x^2-5x-12=0', nextWrong:['2x^2-5x-1.2=0','2x^2+5x-12=0'], roots:'x=4,-3/2', rootsWrong:['x=-4,3/2','x=4,-3'],
@@ -126,8 +142,16 @@ const questions = [
         ['正なら2個、0なら重解1個、負なら0個です。','判别式为正时有两个，为0时有一个重根，为负时没有。'],discriminantHint,discriminantHint)))),
   question(180,['解の個数を係数の範囲に直す','由解的个数求系数范围'],['指定の実数解の条件を満たす $m$ の範囲を求めよう。','求使实数解满足给定条件的 $m$ 的范围。'],[
     { ...part('x^2+3x+m=0',
-      choice('condition',['異なる2つの実数解をもつ条件は？','有两个不同实数解的条件是什么？'],'9-4m>0','9-4m\\ge0','9+4m>0',both('$D=9-4m$'),discriminantHint,signHint),
-      choice('result',rangePrompt,'m<9/4','m\\le9/4','m>9/4',['$-4$ で割るため不等号の向きは逆になります。重解は含めません。','两边除以 $-4$ 时不等号反向，重根不满足条件。'],verify,signHint)),
+      withDerivation(choice('discriminant-sign',['異なる2つの実数解をもつには、判別式と0をどの不等号で結びますか。','要有两个不同的实数解，判别式与0之间应填哪个不等号？'],'>','\\ge','<',
+        ['判別式が正のときだけ、二つの解は異なります。','判别式为正时，两个实数解才不同。'],
+        ['等号を含めると、$D=0$ の重解も入ります。異なる二つではありません。','包含等号会把 $D=0$ 的重根也算进去，重根不是两个不同的解。'],
+        ['判別式が負なら、解の公式の平方根部分が実数になりません。','判别式为负时，求根公式的根号部分不是实数。']),
+        { before:[both('$D=3^2-4\\cdot1\\cdot m=9-4m$')],expression:['D','0'] }),
+      withDerivation(choice('result',rangePrompt,'m<9/4','m\\le9/4','m>9/4',
+        ['$-4$ で割るため不等号の向きは逆になります。重解は含めません。','两边除以 $-4$ 时不等号反向，重根不满足条件。'],
+        ['端の $m=9/4$ では $D=0$ で、二つの根が一つに重なります。','边界 $m=9/4$ 时 $D=0$，两根重合。'],
+        ['負の数 $-4$ で割ると、不等号の向きが逆になります。','两边除以负数 $-4$，不等号方向要反转。']),
+        { before:[both('$9-4m>0$'),both('$-4m>-9$')] })),
       stem: ['異なる2つの実数解。$x^2+3x+m=0$','有两个不同实数解。$x^2+3x+m=0$'] },
     { ...part('x^2-4x-m=0',
       choice('condition',['実数解をもたない条件は？','没有实数解的条件是什么？'],'16+4m<0','16+4m\\le0','16-4m<0',both('$D=16+4m$'),discriminantHint,signHint),
@@ -141,7 +165,8 @@ const questions = [
   question(181,['重解と二次の係数を確かめる','确认重根与二次项系数'],['重解をもつように $m$ を決め、その重解を求めよう。','求使方程有重根的 $m$，并求重根。'],[
     part('3x^2-8x+m=0',
       choice('condition',['重解の条件は？','有重根的条件是什么？'],'64-12m=0','64+12m=0','8-12m=0',both('$D=64-12m$'),discriminantHint,signHint),
-      choice('result',parameterPrompt,'m=16/3,\\ x=4/3','m=16/3,\\ x=-4/3','m=4/3,\\ x=16/3',both('$x=-b/(2a)=8/6=4/3$'),signHint,verify)),
+      withDerivation(choice('result',parameterPrompt,'m=16/3,\\ x=4/3','m=16/3,\\ x=-4/3','m=4/3,\\ x=16/3',both('$x=-b/(2a)=8/6=4/3$'),signHint,verify),
+        { before:[both('$12m=64$'),['重解では解の公式の根号が0になり、横座標は $-b/(2a)$ です。','有重根时，求根公式的根号项为0，横坐标为 $-b/(2a)$。']] })),
     part('4x^2+(m-1)x+1=0',
       choice('condition',['重解の条件は？','有重根的条件是什么？'],'(m-1)^2=16','(m+1)^2=16','(m-1)^2=4',both('$D=(m-1)^2-16$'),discriminantHint,signHint),
       choice('result',parameterPrompt,'m=-3:\\ x=1/2;\\quad m=5:\\ x=-1/2','m=-3:\\ x=-1/2;\\quad m=5:\\ x=1/2','m=5:\\ x=-1/2',
@@ -171,16 +196,20 @@ const questions = [
   ]),
   question(183,['共通する実数解を確かめる','验证共同的实数解'],['共通の実数解をもつ $m$ と、その解を求めよう。','求使两个方程有共同实数解的 $m$，并求该解。'],[
     part('x^2+(m+3)x+8=0,\\quad x^2+5x+4m=0',
-      choice('difference',['二つの式の差を因数分解すると？','两式相减再因式分解后是什么？'],'(m-2)(x-4)=0','(m+2)(x-4)=0','(m-2)(x+4)=0',
-        both('$(m-2)x+8-4m=(m-2)(x-4)$'),signHint,wholeHint),
-      choice('check',['$m=2$ のとき同じ形になった式の判別式は？','$m=2$ 时，两式相同，其判别式是多少？'],'-7','7','0',
-        ['共通の式は $x^2+5x+8=0$、判別式は $25-32=-7$ です。','共同的方程是 $x^2+5x+8=0$，判别式为 $25-32=-7$。'],discriminantHint,verify),
-      choice('result',parameterPrompt,'m=-9,\\ x=4','m=2,\\ x=4','m=9,\\ x=-4',
-        ['$x=4$ を2式目に戻すと $16+20+4m=0$。$m=-9$ を1式目に入れても成り立ちます。','将 $x=4$ 代回第二式得 $16+20+4m=0$。将 $m=-9$ 代回第一式也成立。'],verify,signHint)),
+      withDerivation(choice('difference',['二つの式の差を因数分解すると？','两式相减再因式分解后是什么？'],'(m-2)(x-4)=0','(m+2)(x-4)=0','(m-2)(x+4)=0',
+        ['共通の実数解があるなら、$m=2$ または $x=4$ です。','若两式有共同的实数解，则 $m=2$ 或 $x=4$。'],signHint,wholeHint),
+        { before:[both('$(m+3-5)x+8-4m=0$'),both('$(m-2)x-4(m-2)=0$')] }),
+      withDerivation(choice('check',['$m=2$ のとき同じ形になった式の判別式は？','$m=2$ 时，两式相同，其判别式是多少？'],'-7','7','0',
+        ['判別式が負なので、同じ式であっても共通の実数解はありません。','判别式为负，因此即使两式相同，也没有共同的实数解。'],discriminantHint,verify),
+        { before:[both('$m=2:\\quad x^2+5x+8=0$')],expression:['D=5^2-4\\cdot1\\cdot8=',''] }),
+      withDerivation(choice('result',parameterPrompt,'m=-9,\\ x=4','m=2,\\ x=4','m=9,\\ x=-4',
+        ['$m=-9,\\ x=4$ を1式目に代入しても $16-24+8=0$ となります。','$m=-9,\\ x=4$ 代回第一式，得到 $16-24+8=0$，也成立。'],verify,signHint),
+        { before:[['残った $x=4$ を2式目に代入し、$m$ を求めます。','把剩下的 $x=4$ 代入第二式，求 $m$。'],both('$16+20+4m=0$'),both('$4m=-36$')] })),
   ]),
 ]
 
 const section = { id: 'quadratic-equations', title: ['2次方程式','二次方程'] } satisfies Parameters<typeof createPracticeQuestion>[2]
-export const quadraticEquationTargets = practiceTargets(questions)
-export const quadraticEquationSource = questions.map(entry => createPracticeQuestion(entry,0,section))
-export const quadraticEquationSourceZh = questions.map(entry => createPracticeQuestion(entry,1,section))
+const revisedQuestions = applyPracticePartRevisions(questions, equationPartRevisions)
+export const quadraticEquationTargets = practiceTargets(revisedQuestions)
+export const quadraticEquationSource = revisedQuestions.map(entry => createPracticeQuestion(entry,0,section))
+export const quadraticEquationSourceZh = revisedQuestions.map(entry => createPracticeQuestion(entry,1,section))

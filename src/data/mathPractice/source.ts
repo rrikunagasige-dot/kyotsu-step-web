@@ -19,6 +19,11 @@ export type MathPracticeSourceBlank = {
   skillTag: LearningBlank['skillTag']
   knowledgeTags: string[]
   explanation: string
+  derivation?: {
+    before?: string[]
+    expression?: [prefix: string, suffix?: string]
+    after?: string[]
+  }
 }
 
 export type MathPracticeGuideNode =

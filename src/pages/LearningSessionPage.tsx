@@ -6,6 +6,7 @@ import { MathPracticeReadingFlow } from '../components/learning/MathPracticeRead
 import { MathPracticeContentRenderer } from '../components/learning/MathPracticeRichText'
 import { countingPracticeProgress } from '../data/mathPractice/countingPracticePresentation'
 import { countingReviewNumber } from '../data/mathPractice/countingReviewIdentity'
+import { isQuadraticPracticeQuestion } from '../data/mathPractice/presentation'
 import { BottomSheet, ErrorState, ProgressBar, RaisedButton, StatusBadge } from '../components/ui/Primitives'
 import { activeBlankIds, isLearningAnswerResolved } from '../domain/learning'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
@@ -81,6 +82,11 @@ export function LearningSessionPage() {
 
   const activeBlank = session.activeBlankId ? question.learning.blanks[session.activeBlankId] : undefined
   const completedCount = enabledBlankIds.filter((id) => isLearningAnswerResolved(session.answers[id])).length
+  const completedBeforeRevision = session.completedAt && completedCount < enabledBlankIds.length
+    && isQuadraticPracticeQuestion(question.questionId)
+  const savedCompletion = completedBeforeRevision
+    ? Object.values(session.answers).filter(isLearningAnswerResolved).length
+    : null
   const finalBlank = finalBlankId ? question.learning.blanks[finalBlankId] : undefined
   const finalAnswer = finalBlankId ? session.answers[finalBlankId] : undefined
   const finalWrongSelection = finalAnswer && !isLearningAnswerResolved(finalAnswer)
@@ -269,7 +275,11 @@ export function LearningSessionPage() {
         </>
       ) : (
         <>
-          <ProgressBar label={text('空欄の進み具合', '填空进度')} value={completedCount} max={enabledBlankIds.length} />
+          <ProgressBar
+            label={completedBeforeRevision ? text('改訂前の完了記録', '修订前的完成记录') : text('空欄の進み具合', '填空进度')}
+            value={savedCompletion ?? completedCount}
+            max={savedCompletion ?? enabledBlankIds.length}
+          />
           <section data-testid="standard-problem">
             {mathPracticeTopic && mathTopicQuestions.length > 0 && (
               <nav className="math-topic-question-nav" aria-label={text('テーマ内の問題', '主题内题目')} data-testid="math-topic-question-nav">

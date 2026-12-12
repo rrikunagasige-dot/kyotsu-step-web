@@ -1,5 +1,6 @@
-import { both, createPracticeQuestion, decision, math, option, practiceTargets } from './quadraticAuthoring'
+import { applyPracticePartRevisions, both, createPracticeQuestion, decision, math, option, practiceTargets, withDerivation } from './quadraticAuthoring'
 import type { Copy, Part, PracticeQuestion } from './quadraticAuthoring'
+import { intersectionPartRevisions } from './quadraticRevision174216'
 
 type Triad = readonly [correct: string, wrongA: string, wrongB: string]
 type FunctionCoefficients = readonly [a: number, b: number, c: number]
@@ -46,18 +47,36 @@ const commonRows = [
   ['y=x^2-3x+2,\\quad y=-x^2+x+2','2x(x-2)=0','2(x-2)=0','2x(x+2)=0','(0,2),(2,0)','(0,0),(2,0)','(0,2)'],
   ['y=x^2-4x+5,\\quad y=-x^2+8x-13','2(x-3)^2=0','2(x+3)^2=0','2x^2-12x-18=0','(3,2)','(3,0)','(-3,2)'],
 ] as const
-const commonParts = commonRows.map(([stem,right,badA,badB,points,wrongA,wrongB]) => part(math(stem),
-  eq([right,badA,badB],['二つの式を等置して、右辺を0に整理します。','令两式右侧相等，整理为右侧等于0。']),
-  points !== null && wrongA !== null && wrongB !== null
+const commonParts = commonRows.map(([stem,right,badA,badB,points,wrongA,wrongB], index) => {
+  const equation = eq([right,badA,badB],['二つの式を等置して、右辺を0に整理します。','令两式右侧相等，整理为右侧等于0。'])
+  const result = points !== null && wrongA !== null && wrongB !== null
     ? point([points,wrongA,wrongB],['左の式と右の式のどちらに根を代入しても同じ高さになります。','将根代回任一原式，得到相同的纵坐标。'])
     : decision('result', ['共有点は？','有没有交点？'],0,
       ['$D=(-8)^2-4\\cdot4\\cdot5=-16$ なので実数の横座標がありません。','$D=(-8)^2-4\\cdot4\\cdot5=-16$，因此没有实数横坐标。'],
-      option(['共有点なし','没有交点']),option(math('(1,-2)'),signHint),option(math('(0,-4),(2,0)'),equalHint)),
-))
+      option(['共有点なし','没有交点']),option(math('(1,-2)'),signHint),option(math('(0,-4),(2,0)'),equalHint))
+  if (index !== 0) return part(math(stem), equation, result)
+  return part(math(stem),
+    withDerivation(equation, { before: [
+      ['共有点では二つのグラフの高さが同じです。','交点处，两条图线的纵坐标相等。'],
+      both('$x^2=x+2$'),
+    ] }),
+    withDerivation(result, { before: [
+      both('$(x-2)(x+1)=0$'),
+      both('$x=-1,\\ 2$'),
+      ['求まった二つの横座標を $y=x+2$ に戻し、対応する縦座標を求めます。','把两个横坐标代回 $y=x+2$，求各自对应的纵坐标。'],
+    ], after:[both('$y(-1)=-1+2=1$'),both('$y(2)=2+2=4$')] }),
+  )
+})
 
 const questions = [
-  make(184,['横軸との共有点の座標','与横轴的交点坐标'],axisPrompt,xAxisRows.map(([stem,a,b,c,d,e,f]) =>
-    part(math('y='+stem),eq([a,b,c],axisHint),point([d,e,f],['方程式の解を横座標とし、縦座標を0にします。','将方程的根作为横坐标，纵坐标为0。'])))),
+  make(184,['横軸との共有点の座標','与横轴的交点坐标'],axisPrompt,xAxisRows.map(([stem,a,b,c,d,e,f], index) => {
+    const equation = eq([a,b,c],axisHint)
+    const result = point([d,e,f],['方程式の解を横座標とし、縦座標を0にします。','将方程的根作为横坐标，纵坐标为0。'])
+    return index === 0 ? part(math('y='+stem),
+      withDerivation(equation, { before:[axisHint,both('$2x^2-x-6=0$')] }),
+      withDerivation(result, { before:[both('$2x+3=0\\quad\\text{or}\\quad x-2=0$'),both('$x=-\\frac32,\\ 2$')] }),
+    ) : part(math('y='+stem),equation,result)
+  })),
   make(185,['判別式で共有点を数える','用判别式判断交点个数'],['$x$ 軸との共有点の個数を求めよう。','求与 $x$ 轴的交点个数。'],counts.map(([stem,d,b,c,count]) =>
     part(math('y='+stem),
       choose('discriminant',['判別式 $D$ は？','判别式 $D$ 是多少？'],[d,b,c],['$y=0$ とした式の $b^2-4ac$ を計算します。','令 $y=0$，计算对应方程的 $b^2-4ac$。'],axisHint,rootHint),
@@ -72,8 +91,15 @@ const questions = [
   ]),
   make(187,['接する係数と接点','相切时的系数与切点'],['横軸に接するときの $m$ と接点を求めよう。','求与横轴相切时的 $m$ 与切点。'],[
     part(math('y=x^2+2mx+m+2'),
-      condition(['4(m+1)(m-2)=0','4(m-1)(m+2)=0','4(m+1)(m-2)>0'],['接するので判別式が0になります。','相切时判别式为0。']),
-      answer(['m=-1:(1,0),\\quad m=2:(-2,0)','m=-1:(-1,0),\\quad m=2:(2,0)','m=2:(-2,0)'],['重解の横座標は $x=-m$ です。$m$ の候補ごとに求めます。','重根的横坐标为 $x=-m$。分别代入每个 $m$。'],coordinateHint)),
+      withDerivation(condition(['4(m+1)(m-2)=0','4(m-1)(m+2)=0','4(m+1)(m-2)>0'],
+        ['接するので判別式が0になります。','相切时判别式为0。']),
+        { before:[axisHint,both('$D=(2m)^2-4(m+2)$'),both('$D=4(m^2-m-2)$')] }),
+      withDerivation(choose('result',['$m$ の値と接点の対応は？','$m$ 与切点如何对应？'],
+        ['m=-1:(1,0),\\quad m=2:(-2,0)','m=-1:(-1,0),\\quad m=2:(2,0)','m=2:(-2,0)'],
+        ['横軸との接点なので縦座標は0です。','切点位于横轴上，因此纵坐标为0。'],
+        ['重解の横座標は $m$ そのものではなく、$-m$ です。','重根的横坐标是 $-m$，不是 $m$。'],
+        ['積が0になるもう一つの $m$ も確かめます。','还要找出使乘积为0的另一个 $m$。']),
+        { before:[both('$m=-1,\\ 2$'),both('$x=-\\frac{2m}{2}=-m$')] })),
     part(math('y=x^2-\\sqrt5 x+m^2+2m'),
       condition(['4m^2+8m-5=0','4m^2-8m-5=0','4m^2+8m+5=0'],both('$D=5-4(m^2+2m)=0$')),
       answer(['m=1/2,-5/2:\\ (\\sqrt5/2,0)','m=1/2,-5/2:\\ (-\\sqrt5/2,0)','m=1/2:\\ (\\sqrt5/2,0)'],
@@ -92,8 +118,11 @@ const questions = [
   ]),
   make(190,['零点を因数として使う','把零点写为因式'],['条件を満たす放物線の式を求めよう。','求满足条件的抛物线方程。'],[
     part(['$(-4,0),(-2,0),(0,-4)$ を通る。','经过 $(-4,0),(-2,0),(0,-4)$。'],
-      eq(['y=a(x+4)(x+2)','y=a(x-4)(x-2)','y=a(x+4)^2'],['横軸との2交点が二つの零点を与えます。','与横轴的两交点给出两个零点。']),
-      answer(['y=-(x+4)(x+2)/2','y=(x+4)(x+2)/2','y=-(x+4)(x+2)'],both('$-4=8a\\Rightarrow a=-1/2$'))),
+      withDerivation(eq(['y=a(x+4)(x+2)','y=a(x-4)(x-2)','y=a(x+4)^2'],['横軸との2交点が二つの零点を与えます。','与横轴的两交点给出两个零点。']),
+        { before:[['零点 $r$ に対応する因数は $x-r$ です。ここでは $r=-4$ と $r=-2$ を使います。','零点 $r$ 对应因式 $x-r$。这里使用 $r=-4$ 和 $r=-2$。']] }),
+      withDerivation(choose('result',['$(0,-4)$ を通る放物線の式は？','经过 $(0,-4)$ 的抛物线方程是什么？'],
+        ['y=-(x+4)(x+2)/2','y=(x+4)(x+2)/2','y=-(x+4)(x+2)'],both('$a=-\\frac12$'),substituteHint,substituteHint),
+        { before:[both('$-4=a(0+4)(0+2)$'),both('$-4=8a$')] })),
     part(['$(2,0)$ で横軸に接し、$(-2,12)$ を通る。','在 $(2,0)$ 与横轴相切，且经过 $(-2,12)$。'],
       eq(['y=a(x-2)^2','y=a(x+2)^2','y=a(x-2)(x+2)'],['接点の横座標2は重解です。','切点的横坐标2是重根。']),
       answer(['y=3(x-2)^2/4','y=3(x+2)^2/4','y=3(x-2)^2'],both('$12=16a\\Rightarrow a=3/4$'))),
@@ -127,8 +156,15 @@ const questions = [
   make(196,['放物線と直線が接する条件','抛物线与直线相切的条件'],['発展問題。接する $k$ と、そのときの接点を求めよう。','拓展题。求使两者相切的 $k$ 与切点。'],[
     part(math('y=x^2-4x+2,\\quad y=2x+k'),
       eq(['x^2-6x+2-k=0','x^2-2x+2-k=0','x^2-6x+2+k=0'],equalHint),
-      condition(['28+4k=0','28-4k=0','28+4k>0'],['接するので、等置した方程式が重解をもちます。','相切时，令两式相等得到的方程有重根。']),
-      answer(['k=-7,\\ (3,-1)','k=-7,\\ (3,0)','k=7,\\ (3,13)'],['重解 $x=3$ を直線の式に戻すと $y=2\\cdot3-7=-1$ です。','将重根 $x=3$ 代入直线，得到 $y=2\\cdot3-7=-1$。'],coordinateHint)),
+      withDerivation(condition(['28+4k=0','28-4k=0','28+4k>0'],['接するので、等置した方程式が重解をもちます。','相切时，令两式相等得到的方程有重根。']),
+        { before:[both('$D=(-6)^2-4(2-k)$'),both('$D=28+4k$')] }),
+      withDerivation(choose('result',['$k$ と接点の座標の組は？','$k$ 和切点坐标如何配对？'],
+        ['k=-7,\\ (3,-1)','k=-7,\\ (3,0)','k=7,\\ (3,13)'],
+        ['直線でも放物線でも、$x=3$ での高さは $-1$ です。','在直线和抛物线上，$x=3$ 时的纵坐标都是 $-1$。'],
+        ['この接点は $x$ 軸上とは限りません。直線に横座標3を代入して縦座標を確かめます。','切点不一定在 $x$ 轴上。把横坐标3代入直线，求出纵坐标。'],
+        ['接するときの係数は、$28+4k=0$ を解いて確かめます。','解 $28+4k=0$ 来确认相切时的系数。']),
+        { before:[both('$4k=-28$'),both('$x=-\\frac{-6}{2}=3$'),['この横座標を直線 $y=2x+k$ に戻します。','把这个横坐标代回直线 $y=2x+k$。']],
+          after:[both('$y=2\\cdot3-7=-1$')] })),
   ]),
 ]
 
@@ -155,6 +191,7 @@ export const intersectionFigures: Record<number,IntersectionFigure[]> = {
 }
 
 const section = {id:'quadratic-intersections',title:['グラフと共有点','图像与交点']} satisfies Parameters<typeof createPracticeQuestion>[2]
-export const quadraticIntersectionTargets = practiceTargets(questions)
-export const quadraticIntersectionSource = questions.map(entry=>createPracticeQuestion(entry,0,section))
-export const quadraticIntersectionSourceZh = questions.map(entry=>createPracticeQuestion(entry,1,section))
+const revisedQuestions = applyPracticePartRevisions(questions, intersectionPartRevisions)
+export const quadraticIntersectionTargets = practiceTargets(revisedQuestions)
+export const quadraticIntersectionSource = revisedQuestions.map(entry=>createPracticeQuestion(entry,0,section))
+export const quadraticIntersectionSourceZh = revisedQuestions.map(entry=>createPracticeQuestion(entry,1,section))

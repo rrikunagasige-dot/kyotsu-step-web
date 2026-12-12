@@ -313,4 +313,4 @@ Gate① initial eight and prior review blocks already accepted; latest R5 N06-Q1
 
 ## 2026-12-12 二次関数の練習モード R-002
 
-原本121〜237相当と章末A・Bの130問・324小問。全テーマの排版と個別の導出を再設計し、式中の判断を表示順に沿って配置。旧回答は移し替えず、同じ意味の判断に保持する。公開ソース `e41125253b9420e8735bacb7859d421fed503b5f`。[Work](../work/items/W-MATH-PRACTICE-QUADRATIC/WORK.md) ・ [候補CI](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48981373538)。本人による修正版の確認は待機中。
+原本121〜237相当と章末A・Bの130問・324小問。全テーマの排版と個別の導出を再設計し、式中の判断を表示順に沿って配置。旧回答は移し替えず、同じ意味の判断に保持する。公開ソース `e41125253b9420e8735bacb7859d421fed503b5f`。[Work](../work/items/W-MATH-PRACTICE-QUADRATIC/WORK.md) ・ [候補CI](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48981373538)。公開版でのブラウザー操作19件に合格。本人による修正版の確認は待機中。[公開検証](../work/items/W-MATH-PRACTICE-QUADRATIC/VERIFICATION.md#r-002-公開版の実操作)

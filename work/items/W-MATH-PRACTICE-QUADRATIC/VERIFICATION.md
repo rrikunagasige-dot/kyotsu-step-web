@@ -71,4 +71,11 @@ P-006の保存済みセッションの検査は、公開ストレージの名前
 
 - 型検査と単体検査94件、明示数式と式内候補の厳密組版1254種類。算術・代数の比較と数式の表示は、異なる検査として記録した。
 - Chromiumで320・390・430・1440pxの通し操作、式中の穴、等号の列、誤答からの再回答、保存済みの途中結果を再開したときの図の表示順を確認。既存の118〜120と「場合の数」、数学と物理の教科書入口の回帰も確認。[候補CI](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48981373538)
-- 配信成果物 `16619786896`、SHA-256 `sha256:6201f732a878d1b5a07ef96a432a139ac3a95159ddaed97f546df3ed0835a71c`。公開版の実操作と本人確認は別の日時・証拠で追記する。
+- 配信成果物 `16619786896`、SHA-256 `sha256:6201f732a878d1b5a07ef96a432a139ac3a95159ddaed97f546df3ed0835a71c`。公開版の実操作は下記に記録した。
+
+## R-002 公開版の実操作
+
+- 配信ソース `e41125253b9420e8735bacb7859d421fed503b5f`、配信設定 `5a715c26ebf0375a50f6df15f7d2755aed0ca26e`。公開 HTML の SHA-256 `43317ef92e6e36183c4670007d3811b7f33b9fa39046faa765e2020092e4e028` と配信時の記録を照合し、アプリのスクリプトが取得できることを確認。保存キー `kyotsu-step-gate3-math-20261023` を維持した。[配信結果](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48984747453)
+- 320pxで全テーマ、既存118〜120、場合の数の総合演習を操作した。平方完成の式中入力、誤答後の再回答、等号の整列、保存と再開は320・390・430・1440pxで確認。新しい境界の穴に答えるまで、前の版の保存データから再開しても図を先に表示しない。公開版 Chromium 19件合格。
+- 初回の配信処理は成果物ハッシュの接頭辞の扱いで検証停止。表記を修正し、同じ候補と成果物を再検証して配信した。[初回の結果](https://github.com/rrikunagasige-dot/kyotsu-step-web/actions/runs/48984615483)
+- 公開版の検証は完了。本人による修正版の確認は待機中。[公開アプリ](https://rrikunagasige-dot.github.io/kyotsu-step-web/?v=e4112525#/learning/setup?mode=practice&subject=math-1a&exercise=basic)

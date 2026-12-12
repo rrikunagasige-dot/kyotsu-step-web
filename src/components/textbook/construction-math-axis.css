@@ -2,13 +2,6 @@
 :is(.n08-axis-reader,.practice-axis-reader){--axis-offset:0px;--axis-column-gap:4px;--axis-row-gap:4px;--axis-note-gap:6px;--axis-paragraph-gap:8px}
 :is(.n08-axis-reader,.practice-axis-reader) .axis-group{position:relative;width:100%;margin-block:8px;font-size:18px}
 :is(.n08-axis-reader,.practice-axis-reader) .axis-frame{width:max-content;max-width:100%;margin-inline:auto}
-.practice-axis-reader .axis-frame{margin-inline:0 auto}
-.practice-axis-reader{--practice-axis-size:clamp(14px,4.8vw,18px);padding-inline-start:0}
-.practice-axis-reader :is(.axis-group,.axis-probe,.axis-envelope-probe){font-size:var(--practice-axis-size)}
-.practice-axis-reader .axis-equation--wrap{grid-template-columns:0 var(--axis-relation) minmax(0,1fr);width:100%}
-.practice-axis-reader .axis-equation--wrap .axis-cell--right .axis-run,
-.practice-axis-reader .axis-equation--wrap .axis-cell--right .katex,
-.practice-axis-reader .axis-equation--wrap .axis-cell--right .katex-html{white-space:normal;max-inline-size:100%}
 :is(.n08-axis-reader,.practice-axis-reader) .axis-equation{display:grid;grid-template-columns:var(--axis-left) var(--axis-relation) var(--axis-right);column-gap:var(--axis-column-gap);align-items:baseline;width:max-content;max-width:100%;margin-top:var(--axis-row-gap)}
 :is(.n08-axis-reader,.practice-axis-reader) .axis-equation:first-child{margin-top:0}
 :is(.n08-axis-reader,.practice-axis-reader) .axis-cell{min-width:0;display:block;white-space:nowrap}
@@ -47,3 +40,12 @@
 :is(.n08-axis-reader,.practice-axis-reader) .axis-source-range--selected{border-bottom:3px solid #07558b;background:#edf5fa}
 /* Override the shared first/typeset-theme paragraph margins only for r7. */
 .textbook-reading-flow.n08-axis-reader[data-typeset-theme] .reading-paragraph{margin-block:var(--axis-paragraph-gap);line-height:1.8}
+
+.math-practice-derivation-equation.practice-axis-reader{--practice-axis-size:clamp(14px,4.8vw,18px);display:block;min-inline-size:0;padding-inline:0}
+.practice-axis-reader :is(.axis-group,.axis-probe,.axis-envelope-probe){font-size:var(--practice-axis-size)}
+.practice-axis-reader .axis-group{min-inline-size:0;max-inline-size:100%}
+.practice-axis-reader .axis-frame{margin-inline:0 auto;max-inline-size:100%}
+.practice-axis-reader .axis-equation{grid-template-columns:minmax(0,var(--axis-left)) minmax(0,var(--axis-relation)) minmax(0,1fr);width:100%}
+.practice-axis-reader .axis-equation--wrap .axis-cell--right .axis-run,
+.practice-axis-reader .axis-equation--wrap .axis-cell--right .katex,
+.practice-axis-reader .axis-equation--wrap .axis-cell--right .katex-html{white-space:normal;max-inline-size:100%}

@@ -41,7 +41,7 @@ export function NeutralFrameProbe({ plan, onMeasure }: { plan: NeutralFramePlan;
 
 /** Fixed mathematical frame. Its envelope does not depend on the active draft;
  * the visible glyph union may compact inside it after resolution. */
-export function ConstructionMathRow({ id, rows, envelope, number, visibleState }: { id: string; rows: AxisMathRow[]; envelope: FrameEnvelope; number?: number; visibleState?: unknown }) {
+export function ConstructionMathRow({ id, rows, envelope, number, visibleState, responsiveFont = false }: { id: string; rows: AxisMathRow[]; envelope: FrameEnvelope; number?: number; visibleState?: unknown; responsiveFont?: boolean }) {
   const root = useRef<HTMLDivElement>(null), probe = useRef<HTMLSpanElement>(null)
   const [geometry, setGeometry] = useState<{ axis: number; narrow: boolean; below: boolean; status: string }>({ axis: 0, narrow: false, below: false, status: 'UNVERIFIED' })
   useLayoutEffect(() => {
@@ -50,7 +50,7 @@ export function ConstructionMathRow({ id, rows, envelope, number, visibleState }
     let alive = true, raf: number | undefined
     const update = () => {
       if (!alive || node.getBoundingClientRect().width <= 0) return
-      const axis = measureMathAxis(axisProbe)
+      const axis = measureMathAxis(axisProbe, responsiveFont ? parseFloat(getComputedStyle(node).fontSize) : undefined)
       if (axis.status !== 'VERIFIED' || !validateFrameEnvelope(envelope)) { setGeometry(g => g.status === 'UNVERIFIED' ? g : { ...g, status: 'UNVERIFIED' }); return }
       const available = node.clientWidth
       node.style.setProperty('--axis-body-width', available + 'px')
@@ -75,7 +75,7 @@ export function ConstructionMathRow({ id, rows, envelope, number, visibleState }
     void document.fonts?.ready.then(schedule)
     window.addEventListener('resize', schedule)
     return () => { alive = false; if (raf !== undefined) cancelAnimationFrame(raf); observer?.disconnect(); window.removeEventListener('resize', schedule) }
-  }, [envelope, rows, number, geometry.narrow, geometry.below])
+  }, [envelope, rows, number, geometry.narrow, geometry.below, responsiveFont])
   const width = geometry.narrow ? Math.max(envelope.leftPx, envelope.relationPx + envelope.rightPx + 4) : envelope.leftPx + envelope.relationPx + envelope.rightPx + 8
   const style = { '--axis-offset': geometry.axis + 'px', '--axis-left': (geometry.narrow ? 0 : envelope.leftPx) + 'px', '--axis-relation': envelope.relationPx + 'px', '--axis-right': envelope.rightPx + 'px', '--axis-frame-width': width + 'px' } as CSSProperties
   const cell = (content: ReactNode, name: string, hit: boolean, line = 0) => <span data-axis-physical-line={line} data-axis-cell={name} className={'axis-cell axis-cell--' + name}><span className="axis-run">{hit && <span className="axis-hit-strut" aria-hidden="true" />}<i className="axis-baseline" data-axis-baseline aria-hidden="true" />{content}</span></span>

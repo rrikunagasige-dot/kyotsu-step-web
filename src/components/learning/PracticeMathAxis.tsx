@@ -125,6 +125,7 @@ export function PracticeMathAxis({ blank, active, wrong, value, onActivate }: {
     {measured?.id === plan.id && <ConstructionMathRow
       id={plan.id}
       envelope={measured}
+      responsiveFont
       rows={[...rows.slice(0, precedingCount), {
         id: plan.id,
         sourceNodeId: blank.id,

@@ -4,7 +4,7 @@ export const AxisPartAdvances = createContext<Record<string, number>>({})
 /** Actual inline baselines, never glyph-box centres. An unavailable measurement
  * is explicit; consumers must not convert it to zero or a verified result. */
 export type AxisMeasurement = { status: 'VERIFIED'; axisPx: number; baselineY: number; mathFontPx: number } | { status: 'UNVERIFIED'; reason: string }
-export function measureMathAxis(probe: HTMLElement): AxisMeasurement {
+export function measureMathAxis(probe: HTMLElement, expectedFontPx = 18): AxisMeasurement {
   const marker = probe.querySelector<HTMLElement>('[data-axis-baseline]')
   const rule = probe.querySelector<HTMLElement>('.frac-line')
   const math = probe.querySelector<HTMLElement>('.katex')
@@ -13,7 +13,10 @@ export function measureMathAxis(probe: HTMLElement): AxisMeasurement {
   const rect = rule.getBoundingClientRect(), style = getComputedStyle(rule)
   const border = parseFloat(style.borderBottomWidth), mathFontPx = parseFloat(getComputedStyle(math).fontSize)
   const axisPx = baselineY - (rect.bottom - border / 2)
-  if (![baselineY, rect.width, border, axisPx, mathFontPx].every(Number.isFinite) || rect.width <= 0 || border <= 0 || axisPx <= 0 || mathFontPx !== 18) return { status: 'UNVERIFIED', reason: 'invalid-axis-or-font' }
+  if (![baselineY, rect.width, border, axisPx, mathFontPx, expectedFontPx].every(Number.isFinite)
+    || rect.width <= 0 || border <= 0 || axisPx <= 0 || Math.abs(mathFontPx - expectedFontPx) > 0.02) {
+    return { status: 'UNVERIFIED', reason: 'invalid-axis-or-font' }
+  }
   return { status: 'VERIFIED', baselineY, axisPx, mathFontPx }
 }
 

@@ -147,7 +147,7 @@ function graphFromVertex(form: string, p: string, q: string, a: string, distance
 function completeSquare(source: string, innerCoefficient: string, bracket: string, adjust: string | string[], expansion?: string) {
   const [start, end] = bracket.split('@')
   return amend({
-    ...(expansion === undefined ? {} : { expand: { before: [['積から二次・一次・定数の項を別々に集めます。', '把乘积展开，再分别整理二次项、一次项与常数项。'] as Copy], expression: line(source + '=') } }),
+    ...(expansion === undefined ? {} : { expand: { before: [['積から二次・一次・定数の項を別々に集めます。', '把乘积展开，再分别整理二次项、一次项与常数项。'] as Copy], expression: line(expansion + '=') } }),
     half: { before: mathRows(source), expression: line('\\dfrac{' + innerCoefficient + '}{2}=') },
     adjust: {
       before: [['括弧の中で足した平方の値は、外の係数を掛けてから差し引きます。', '括号内加上的平方值，要先乘外部系数再减去。']],

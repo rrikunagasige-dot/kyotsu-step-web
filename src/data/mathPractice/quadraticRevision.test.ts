@@ -19,6 +19,9 @@ describe('the chapter-wide derivation revision', () => {
           const steps = target.blankIds.map(id => question.learning.blanks[question.questionId + '-' + id])
           expect(steps.every(Boolean), question.questionId + '/' + target.id).toBe(true)
           expect(steps.some(step => step.derivation), question.questionId + '/' + target.id).toBe(true)
+          for (const step of steps) {
+            expect(step.prompt, step.id).not.toMatch(/^(使う条件は|求める結果は|先に確定する式や条件は|求める式や値は)？$/)
+          }
         }
       }
       expect(partCount).toBe(309)

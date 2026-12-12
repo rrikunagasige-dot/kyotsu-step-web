@@ -1,5 +1,6 @@
 import type { MathPracticeSourceBlank, MathPracticeSourceQuestion } from './source'
-import { mathPracticeSourceQuestionId } from './quadraticReviewIdentity'
+import { mathPracticeSourceQuestionId, quadraticReviewLetter } from './quadraticReviewIdentity'
+import { practicePrompt } from './quadraticPracticePrompts'
 
 export type Copy = [ja: string, zh: string]
 type Choice = [label: Copy, hint?: Copy]
@@ -71,10 +72,12 @@ export function createPracticeQuestion(entry: PracticeQuestion, locale: 0 | 1, s
   const guide: MathPracticeSourceQuestion['guide'] = []
   const blanks: MathPracticeSourceBlank[] = []
   const simulation: MathPracticeSourceQuestion['simulation'] = []
+  const key = (quadraticReviewLetter(section.id)?.toUpperCase() ?? '') + entry.number
   entry.parts.forEach((part, index) => {
     const prefix = 'p' + (index + 1) + '-'
     part.decisions.forEach((item, step) => {
       const id = prefix + item.id
+      const learnerPrompt = practicePrompt(key, id, item.prompt)[locale]
       const offset = (entry.number + index + step) % item.choices.length
       const choices = item.choices.map(([label, hint], i) => ({
         id: 'c' + (i + 1), label: label[locale], correct: i === item.answer,
@@ -82,7 +85,7 @@ export function createPracticeQuestion(entry: PracticeQuestion, locale: 0 | 1, s
       }))
       const ordered = [...choices.slice(offset), ...choices.slice(0, offset)]
       const derivation = item.derivation
-      blanks.push({ id, prompt: item.prompt[locale], choices: ordered, explanation: item.explanation[locale],
+      blanks.push({ id, prompt: learnerPrompt, choices: ordered, explanation: item.explanation[locale],
         ...(derivation && { derivation: {
           before: derivation.before?.map((line) => line[locale]),
           expression: derivation.expression,
@@ -93,7 +96,7 @@ export function createPracticeQuestion(entry: PracticeQuestion, locale: 0 | 1, s
       guide.push({ type: 'content', blocks: [{ type: 'text', text: item.explanation[locale] }] })
       if (step === part.decisions.length - 1) {
         const expression = derivation?.expression
-        const prompt = expression ? item.prompt[locale] + ' ' + expressionLabel(expression, '$\\square$') : item.prompt[locale]
+        const prompt = expression ? learnerPrompt + ' ' + expressionLabel(expression, '$\\square$') : learnerPrompt
         simulation.push({ id, label: '(' + (index + 1) + ')', prompt,
           answerType: 'single-choice', choices: ordered, score: 1, estimatedSeconds: 45,
           knowledgeTags: [section.id], skillTags: ['condition-reading'] })

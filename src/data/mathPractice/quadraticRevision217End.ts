@@ -6,11 +6,11 @@ function derive(before: Copy[], after?: Copy[]) {
   })
 }
 
-function addStep(item: ReturnType<typeof decision>, before: Copy[], after?: Copy[]) {
+function addStep(item: ReturnType<typeof decision>, before: Copy[], after?: Copy[], beforeId?: string) {
   return (part: Part) => {
     const final = part.decisions.at(-1)!
     return revisePracticePart(part, {
-      insertBefore: { [final.id]: [item] },
+      insertBefore: { [beforeId ?? final.id]: [item] },
       steps: { [final.id]: { before, after } },
     })
   }
@@ -188,7 +188,7 @@ export const chapterARevisions: PracticePartRevisions = {
   }), [
     ['二つの平方が同時に0になる入力を探します。', '找出使两个平方项同时等于0的取值。'],
     both('$y-1=0$'), both('$x-y+3=0$'),
-  ]) },
+  ], undefined, 'model') },
   14: { 1: derive([
     both('$f(x)=(x-a)^2-a^2+2a$'),
     ['軸が区間の左、内側、右にある順に、最小となる入力は $0,a,2$ です。', '轴位于区间左侧、内部、右侧时，最小值分别在 $0,a,2$ 处取得。'],

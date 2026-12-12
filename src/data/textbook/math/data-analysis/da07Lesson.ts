@@ -91,8 +91,8 @@ const rawDa07Unit = {
         ],
       },
       {
-        id: 'explain-da07-01', type: 'paragraph', parts: [
-          { type: 'text', text: "飲み物が18本の日は帽子3個、45本の日は10個でした。途中では帽子が5個から4個に減っていますが、全体では飲み物が多い日ほど帽子も多く売れる傾向があります。この範囲では正の相関が見えます。" },
+        id: "explain-da07-01", type: "paragraph", parts: [
+          { type: "text", text: "飲み物が18本の日は帽子3個、45本の日は10個です。途中には下がる点もありますが、全体では正の相関が見えます。" },
         ],
       },
       {
@@ -102,23 +102,39 @@ const rawDa07Unit = {
         ],
       },
       {
-        id: 'explain-da07-02', type: 'paragraph', parts: [
-          { type: 'text', text: "二つが一緒に多く売れたことは観察できます。飲み物の販売が帽子の販売を増やしたという向きまでは、この図から決まりません。例えば暑さが両方に関わったかもしれません。原因が結果を生む向きを考える関係を因果関係といいます。" },
+        id: "explain-da07-02", type: "paragraph", parts: [
+          { type: "text", text: "一緒に多く売れた事実から、飲み物が帽子の売れ行きを変えたかは決まりません。" },
+        ],
+      },
+      {
+        id: "da07-causation-definition", type: "paragraph", parts: [
+          { type: "text", text: "たとえば、暑さが両方に影響した可能性があります。原因が結果を生む関係を" },
+          { type: "term", text: "因果関係" },
+          { type: "text", text: "といいます。" },
         ],
       },
       { id: 'consider-factors', type: 'heading', text: "共通する要因を考える" },
       { id: 'temperature-table', type: 'figure', figureId: 'temperature-table' },
       {
-        id: 'ask-da07-03', type: 'paragraph', parts: [
-          { type: 'text', text: "別に記録した気温の列も見ます。暑さが二つの売れ行きに影響したという説明を考えます。矢印は原因として考える量から結果へ向けます。この説明を表す矢印を選びます。" },
-          { type: 'choice', itemId: 'da07-03' },
+        id: "da07-temperature-explanation", type: "paragraph", parts: [
+          { type: "text", text: "同じ日の気温の列を見ます。暑さが両方に影響したと考えます。" },
         ],
       },
       {
-        id: 'explain-da07-03', type: 'paragraph', parts: [
-          { type: 'text', text: "気温から飲み物の販売数へ、気温から帽子の販売数へ、二本の矢印を引きます。気温は、二つに影響する" },
-          { type: 'term', text: "共通要因" },
-          { type: 'text', text: "の候補です。この表だけで気温の効果が確認されたわけではありません。" },
+        id: "ask-da07-03", type: "paragraph", parts: [
+          { type: "text", text: "矢印は原因から結果に向けます。この説明を表す矢印は" },
+          { type: "choice", itemId: "da07-03" },
+          { type: "text", text: "です。" },
+        ],
+      },
+      {
+        id: "explain-da07-03", type: "paragraph", parts: [
+          { type: "text", text: "気温から二つの販売数に矢印を引きます。気温は二つの販売数に共通する要因の候補です。" },
+        ],
+      },
+      {
+        id: "da07-temperature-evidence-limit", type: "paragraph", parts: [
+          { type: "text", text: "この表だけでは気温の効果を確かめきれません。" },
         ],
       },
       { id: 'common-factor', type: 'figure', figureId: 'common-factor' },
@@ -134,8 +150,13 @@ const rawDa07Unit = {
         ],
       },
       {
-        id: 'explain-da07-04', type: 'paragraph', parts: [
-          { type: 'text', text: "この表には曜日と来店者数の列がありません。次の調査ではこの二つも記録します。曜日が同じで来店者数が近い日を選び、その中で気温が高い日と低い日の販売数を、商品ごとに比べます。" },
+        id: "explain-da07-04", type: "paragraph", parts: [
+          { type: "text", text: "今の表にない曜日と来店者数を、次の調査で記録します。" },
+        ],
+      },
+      {
+        id: "da07-04-comparison", type: "paragraph", parts: [
+          { type: "text", text: "曜日が同じで来店者数が近い日を選びます。その中で気温の高い日と低い日の販売数を、商品ごとに比べます。" },
         ],
       },
       { id: 'multiple-factors', type: 'figure', figureId: 'multiple-factors' },
@@ -147,24 +168,45 @@ const rawDa07Unit = {
         ],
       },
       {
-        id: 'explain-da07-05', type: 'paragraph', parts: [
-          { type: 'text', text: "得点を見た後、自信がついて練習が増えたなら、得点が先です。練習した結果として得点が上がったという説明とは矢印の向きが逆です。相関だけでは、どちらの説明が成り立つか決められません。" },
+        id: "explain-da07-05", type: "paragraph", parts: [
+          { type: "text", text: "得点を見て練習が増えた場合は、得点から練習へ矢印が向きます。" },
+        ],
+      },
+      {
+        id: "da07-05-direction-limit", type: "paragraph", parts: [
+          { type: "text", text: "練習で得点が上がる説明とは逆向きです。相関からは向きを決められません。" },
         ],
       },
       { id: 'reverse-arrows', type: 'figure', figureId: 'reverse-arrows' },
       { id: 'plan-comparison', type: 'heading', text: "条件をそろえて比較する" },
       {
-        id: 'ask-da07-06', type: 'paragraph', parts: [
-          { type: 'text', text: "補助カードで得点が上がるかを調べます。カードと一緒に課題や時間も変えると、何による違いか分かりにくくなります。カードを使う前の成績も、結果に関わるかもしれません。もとの成績に偏りが出にくい分け方を考えます。適切な計画を選びます。" },
-          { type: 'choice', itemId: 'da07-06' },
+        id: "da07-card-experiment-purpose", type: "paragraph", parts: [
+          { type: "text", text: "補助カードで得点が上がるかを調べます。課題や時間も変えると、何が得点に影響したか分かりにくくなります。" },
         ],
       },
       {
-        id: 'explain-da07-06', type: 'paragraph', parts: [
-          { type: 'text', text: "調べたい違いはカードを使うかどうかです。課題と時間を同じにし、カードを受け取る人をくじで決めます。これなら、もとの成績などを理由に、特定の人を一方の組に集めることを避けられます。得点は実験で確かめます。次は、この計画で生じた差が偶然でも起こるかを考えます。" },
+        id: "ask-da07-06", type: "paragraph", parts: [
+          { type: "text", text: "もとの成績が一方の組に偏りにくい計画は" },
+          { type: "choice", itemId: "da07-06" },
+          { type: "text", text: "です。" },
+        ],
+      },
+      {
+        id: "explain-da07-06", type: "paragraph", parts: [
+          { type: "text", text: "課題と時間をそろえ、カードを受け取る人はくじで決めます。" },
+        ],
+      },
+      {
+        id: "da07-randomization-purpose", type: "paragraph", parts: [
+          { type: "text", text: "くじなら、もとの成績で組を選び分けずに済みます。" },
         ],
       },
       { id: 'randomized-plan', type: 'figure', figureId: 'randomized-plan' },
+      {
+        id: 'da07-next-experiment', type: 'paragraph', parts: [
+          { type: 'text', text: '次の単元では、実験で出た差が偶然でも起こるかを調べます。' },
+        ],
+      },
     ],
     items: [
       {

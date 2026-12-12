@@ -110,17 +110,22 @@ const rawDa05Unit = {
     readingFlow: [
       { id: 'pair-rows', type: 'heading', text: "表の1行を散布図の1点にする" },
       {
-        id: 'intro', type: 'paragraph', parts: [
-          { type: 'text', text: "5枚の貝殻A〜Eの長さと幅を測ったとします。どちらの単位もmmです。同じ貝殻の記録が表の同じ行にあります。横軸を長さ、縦軸を幅とします。" },
+        id: "intro", type: "paragraph", parts: [
+          { type: "text", text: "5枚の貝殻A〜Eの長さと幅を測りました。単位はmmです。" },
         ],
       },
       { id: 'original-table', type: 'figure', figureId: 'original-table' },
+      {
+        id: "da05-pairs-and-axes", type: "paragraph", parts: [
+          { type: "text", text: "同じ貝殻の長さと幅を一組にします。散布図の横軸は長さ、縦軸は幅です。" },
+        ],
+      },
       { id: 'original-scatter', type: 'figure', figureId: 'original-scatter' },
       {
-        id: 'ask-da05-01', type: 'paragraph', parts: [
-          { type: 'text', text: "表のBの行を見ます。Bの点の座標は" },
-          { type: 'choice', itemId: 'da05-01' },
-          { type: 'text', text: "です。" },
+        id: "ask-da05-01", type: "paragraph", parts: [
+          { type: "text", text: "表のBの行を見ます。Bの点の座標は" },
+          { type: "choice", itemId: "da05-01" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -150,10 +155,15 @@ const rawDa05Unit = {
         ],
       },
       {
-        id: 'explain-da05-03', type: 'paragraph', parts: [
-          { type: 'text', text: "左寄りには幅7mmの点、右寄りには14mmや15mmの点があります。途中で幅が小さくなるところもありますが、全体では右上がりです。このように、二つの量がともに大きくなる傾向を" },
-          { type: 'term', text: "正の相関" },
-          { type: 'text', text: "といいます。" },
+        id: "explain-da05-03", type: "paragraph", parts: [
+          { type: "text", text: "左寄りには幅7mmの点、右寄りには14mmと15mmの点があります。途中で下がるところもありますが、全体では右上がりです。" },
+        ],
+      },
+      {
+        id: "da05-positive-correlation-definition", type: "paragraph", parts: [
+          { type: "text", text: "一方が大きいほど、もう一方も大きくなる傾向を" },
+          { type: "term", text: "正の相関" },
+          { type: "text", text: "といいます。" },
         ],
       },
       { id: 'keep-pairs', type: 'heading', text: "同じ貝殻の組を保つ" },
@@ -190,10 +200,15 @@ const rawDa05Unit = {
         ],
       },
       {
-        id: 'explain-da05-05', type: 'paragraph', parts: [
-          { type: 'text', text: "左端の幅は15mm、右端は7mmです。一方が大きいほど他方が小さくなる傾向を" },
-          { type: 'term', text: "負の相関" },
-          { type: 'text', text: "といいます。これは並べ替えた組の傾向です。元の貝殻を測って得た傾向は右上がりでした。" },
+        id: "explain-da05-05", type: "paragraph", parts: [
+          { type: "text", text: "並べ替えた図では、左端の幅が15mm、右端が7mmです。" },
+        ],
+      },
+      {
+        id: "da05-negative-correlation-definition", type: "paragraph", parts: [
+          { type: "text", text: "一方が大きいほど、もう一方が小さくなる傾向を" },
+          { type: "term", text: "負の相関" },
+          { type: "text", text: "といいます。元の組を表した図では、右上がりでした。" },
         ],
       },
       { id: 'read-strength', type: 'heading', text: "点の集まり方を比べる" },
@@ -242,8 +257,13 @@ const rawDa05Unit = {
         ],
       },
       {
-        id: 'explain-da05-08', type: 'paragraph', parts: [
-          { type: 'text', text: "長さ20、30、40mmの3枚の幅は、順に7、11、9mmです。図には右上がりの傾向があります。次に測る長さ50mmの貝殻も、この3枚より幅が大きめと予想できます。Dの幅は14mmでした。次の貝殻も14mmかは、測って確かめます。" },
+        id: "explain-da05-08", type: "paragraph", parts: [
+          { type: "text", text: "長さ20・30・40mmの3点は、全体として右上がりです。長さ50mmの貝殻は、幅も大きめと予想できます。" },
+        ],
+      },
+      {
+        id: "da05-08-measurement", type: "paragraph", parts: [
+          { type: "text", text: "実測したDの幅は14mmです。別の貝殻の幅は、測って確かめます。" },
         ],
       },
       {

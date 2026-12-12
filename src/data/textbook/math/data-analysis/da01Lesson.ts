@@ -217,11 +217,20 @@ const rawDa01Unit = {
         ],
       },
       {
-        id: 'after-da01-03-1', type: 'paragraph',
-        parts: [
-          { type: 'text', text: "20分から25分までの幅を使い、度数の5人に合わせて長方形を描きました。ほかの階級も同じように描くと、隣り合う長方形がつながります。この図を" },
-          { type: 'term', text: "ヒストグラム" },
-          { type: 'text', text: "といいます。ここでは階級の幅がすべて同じ5分なので、棒の高さを比べると人数を比べられます。" },
+        id: "after-da01-03-1", type: "paragraph", parts: [
+          { type: "text", text: "20分から25分までを横幅とし、度数5人に合わせて長方形を描きました。" },
+        ],
+      },
+      {
+        id: "da01-histogram-definition", type: "paragraph", parts: [
+          { type: "text", text: "各階級の長方形をつないだ図を" },
+          { type: "term", text: "ヒストグラム" },
+          { type: "text", text: "といいます。" },
+        ],
+      },
+      {
+        id: "da01-histogram-equal-width", type: "paragraph", parts: [
+          { type: "text", text: "階級の幅はどれも5分です。棒の高さで人数を比べられます。" },
         ],
       },
       { id: 'read-the-plot', type: 'heading', text: "図から言える範囲を確かめる" },
@@ -233,9 +242,13 @@ const rawDa01Unit = {
         ],
       },
       {
-        id: "after-da01-04-1", type: "paragraph",
-        parts: [
-          { type: "text", text: "20分以上25分未満の棒が最も高く、この階級は5人です。全体12人の半分は6人です。この図では、その5人の各記録までは分かりません。" },
+        id: "after-da01-04-1", type: "paragraph", parts: [
+          { type: "text", text: "最も高い棒は20分以上25分未満で、5人です。" },
+        ],
+      },
+      {
+        id: "da01-04-reading-limit", type: "paragraph", parts: [
+          { type: "text", text: "全体12人の半分は6人です。各人の通学時間まではこの図から分かりません。" },
         ],
       },
       {
@@ -411,11 +424,15 @@ const rawDa01Unit = {
         ],
       },
       {
-        id: "da01-06-result", type: "paragraph", exampleFrameId: "da01-example-a", derivationId: "da01-06-calculation",
-        parts: [
-          { type: "text", text: "答え　割合はBの方が大きいです。1階級の度数を全体の人数で割った値を" },
+        id: "da01-06-result", type: "paragraph", exampleFrameId: "da01-example-a", derivationId: "da01-06-calculation", parts: [
+          { type: "text", text: "答え　Bの割合の方が大きくなりました。" },
+        ],
+      },
+      {
+        id: "da01-relative-frequency-definition", type: "paragraph", exampleFrameId: "da01-example-a", derivationId: "da01-06-calculation", parts: [
+          { type: "text", text: "一つの階級の度数を全体の人数で割った値を" },
           { type: "term", text: "相対度数" },
-          { type: "text", text: "といいます。同じクラスの相対度数は、同じ人数を分母にするので足せます。" },
+          { type: "text", text: "といいます。同じクラスでは分母が同じなので、階級を合わせるときは足せます。" },
         ],
       },
       {
@@ -501,10 +518,20 @@ const rawDa01Unit = {
         ],
       },
       {
-        id: 'da01-07-result', type: 'paragraph', exampleFrameId: 'da01-example-cumulative', derivationId: 'da01-07-calculation', parts: [
-          { type: 'text', text: "答え　25分未満は10人、クラスの約83%です。累積度数を全体の人数で割った値を" },
-          { type: 'term', text: "累積相対度数" },
-          { type: 'text', text: "といいます。表の累積は各階級の上端未満までです。度数と累積度数の単位は人です。" },
+        id: "da01-07-result", type: "paragraph", exampleFrameId: "da01-example-cumulative", derivationId: "da01-07-calculation", parts: [
+          { type: "text", text: "答え　25分未満は10人で、全体の約83%です。" },
+        ],
+      },
+      {
+        id: "da01-cumulative-rate-definition", type: "paragraph", exampleFrameId: "da01-example-cumulative", derivationId: "da01-07-calculation", parts: [
+          { type: "text", text: "累積度数を全体の人数で割った値を" },
+          { type: "term", text: "累積相対度数" },
+          { type: "text", text: "といいます。" },
+        ],
+      },
+      {
+        id: "da01-cumulative-table-reading", type: "paragraph", exampleFrameId: "da01-example-cumulative", derivationId: "da01-07-calculation", parts: [
+          { type: "text", text: "累積は各階級の上端未満までです。度数と累積度数の単位は人です。" },
         ],
       },
       { id: 'closing-summary', type: 'marker', kind: 'summary', text: "まとめ" },

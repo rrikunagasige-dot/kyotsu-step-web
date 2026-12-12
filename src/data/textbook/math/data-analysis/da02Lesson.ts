@@ -575,8 +575,13 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: 'explain-da02-08', type: 'paragraph', derivationId: 'da02-08-interpretation', parts: [
-          { type: 'text', text: "度数が最大の5になるのは20分以上25分未満の階級です。ここでは、この階級の値を前に求めた階級値22.5分で代表させます。この求め方で得る最頻値は、最も人数の多い階級を代表する値です。" },
+        id: "explain-da02-08", type: "paragraph", derivationId: "da02-08-interpretation", parts: [
+          { type: "text", text: "度数が最大の5人なのは20分以上25分未満です。" },
+        ],
+      },
+      {
+        id: "da02-08-grouped-mode", type: "paragraph", derivationId: "da02-08-interpretation", parts: [
+          { type: "text", text: "この階級の代表値22.5分を、まとめたデータの最頻値とします。" },
         ],
       },
       {
@@ -638,17 +643,17 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: "da02-09-mean-symbols", type: "paragraph", derivationId: "da02-09-calculation",
-        parts: [
-          { type: "text", text: "実際の平均を " },
+        id: "da02-09-mean-symbols", type: "paragraph", derivationId: "da02-09-calculation", parts: [
+          { type: "text", text: "実際の平均と、階級値から見積もった平均を比べます。" },
+        ],
+      },
+      {
+        id: "da02-09-actual-mean-symbols", type: "paragraph", derivationId: "da02-09-calculation", parts: [
+          { type: "text", text: "実際の平均を" },
           { type: "math", latex: "A" },
-          { type: "text", text: "、階級値からの見積もりを " },
-          { type: "math", latex: "M" },
-          { type: "text", text: " とします。" },
+          { type: "text", text: "とします。実測の合計" },
           { type: "math", latex: "U" },
-          { type: "text", text: " は実測の合計、" },
-          { type: "math", latex: "T" },
-          { type: "text", text: " は見積もりの合計です。どちらも同じ12人です。" },
+          { type: "text", text: "を12人で割ります。" },
         ],
       },
       {
@@ -666,6 +671,16 @@ const rawDa02Unit = {
         ],
       },
       {
+        id: "da02-09-estimated-mean-symbols", type: "paragraph", derivationId: "da02-09-calculation",
+        parts: [
+          { type: "text", text: "階級値からの見積もりを" },
+          { type: "math", latex: "M" },
+          { type: "text", text: "とします。階級値から出した合計" },
+          { type: "math", latex: "T" },
+          { type: "text", text: "も、同じ12人で割ります。" },
+        ],
+      },
+      {
         id: "da02-09-estimated-mean", type: "formula", derivationId: "da02-09-calculation",
         axisRows: [
           { left: [0], relation: "=", right: [1] },
@@ -680,8 +695,7 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: "da02-09-mean-unit", type: "paragraph", derivationId: "da02-09-calculation",
-        parts: [
+        id: "da02-09-mean-unit", type: "paragraph", derivationId: "da02-09-calculation", parts: [
           { type: "text", text: "どちらも一人あたりの通学時間で、単位は分です。" },
         ],
       },
@@ -694,16 +708,30 @@ const rawDa02Unit = {
         ],
       },
       {
-        id: "explain-da02-09", type: "paragraph", derivationId: "da02-09-calculation",
-        parts: [
-          { type: "text", text: "たとえば元の12分は、見積もりでは12.5分になります。このように各人の記録を階級値に置き換えると、合計が変わることがあります。" },
+        id: "explain-da02-09", type: "paragraph", derivationId: "da02-09-calculation", parts: [
+          { type: "text", text: "元の12分を階級値に置くと、12.5分になります。" },
+        ],
+      },
+      {
+        id: "da02-09-grouped-total", type: "paragraph", derivationId: "da02-09-calculation", parts: [
+          { type: "text", text: "各人の値を置き換えるため、合計が変わることがあります。" },
         ],
       },
       { id: 'mean-comparison', type: 'figure', figureId: 'mean-comparison' },
       { id: 'summary-marker', type: 'marker', kind: 'summary', text: 'まとめ' },
       {
-        id: 'summary', type: 'paragraph', parts: [
-          { type: 'text', text: "合計を等しく分けた値、順に並べた中央、一番よく現れる値は、データの別の特徴を伝えます。階級値を使うと、区間にまとめたデータから平均を見積もれます。中心が同じでも、どのくらい広がっているかは同じでしょうか。" },
+        id: "summary", type: "paragraph", parts: [
+          { type: "text", text: "平均値は合計を等しく分けた値、中央値は中央の値、最頻値は最もよく現れる値です。" },
+        ],
+      },
+      {
+        id: "da02-summary-grouped-mean", type: "paragraph", parts: [
+          { type: "text", text: "階級にまとめたデータの平均は、階級値で見積もれます。" },
+        ],
+      },
+      {
+        id: "da02-summary-spread", type: "paragraph", parts: [
+          { type: "text", text: "次はデータの散らばりを調べます。" },
         ],
       },
     ],

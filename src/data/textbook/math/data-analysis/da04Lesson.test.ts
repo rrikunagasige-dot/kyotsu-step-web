@@ -110,7 +110,7 @@ describe('DA04 variance and standard deviation', () => {
     const start = frame.findIndex(block => block.id === 'da04-09-shift-sign')
     expect(frame.slice(start).map(block => block.id)).toEqual([
       'da04-09-shift-sign', 'ask-da04-09',
-      'da04-09-zero-deviation', 'da04-09-square-factor', 'da04-09-variance-intro',
+      'da04-09-zero-deviation', 'da04-transformed-spread-purpose', 'da04-09-square-factor', 'da04-09-variance-intro',
       'transformed-spread', 'da04-09-root-intro', 'da04-09-standard-deviation', 'da04-09-result',
     ])
     expect(frame[start]).toMatchObject({

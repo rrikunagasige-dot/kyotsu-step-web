@@ -40,8 +40,10 @@ const readingFlow = [
     p('result', '分散は元の条件と一致します。3人目の得点は6です。'),
   ),
   h('transform', '横の値を変えたときの相関係数'),
-  p('data', '三組の記録は (1, 1)、(2, 3)、(3, 2) です。横だけを', m("x'=2x+5"), 'に変えると、相関係数がどう変わるかを調べます。'),
-  p('correlation-symbols', m('s_{xy}'), 'は共分散、', m('s_x'), 'と', m('s_y'), 'は横と縦の標準偏差です。二つの標準偏差が正のとき、相関係数', m('r'), 'は次の式で求めます。'),
+  p("data", "三組の記録は (1, 1)、(2, 3)、(3, 2) です。"),
+  p("da09-correlation-transform-purpose", "横の値だけを", m("x'=2x+5"), "に変えたとき、相関係数がどう変わるかを調べます。"),
+  p("correlation-symbols", m("s_{xy}"), "は共分散、", m("s_x"), "と", m("s_y"), "は横と縦の標準偏差です。"),
+  p("da09-correlation-conditions", "二つの標準偏差が正のとき、相関係数", m("r"), "を次の式で求めます。"),
   f('original-correlation', m('r=\\frac{s_{xy}}{s_xs_y}')),
   p('transformed-data', '横の値は1、2、3から7、9、11に変わります。'),
   f('means', m("\\bar x=2,\\quad\\overline{x'}=\\frac{7+9+11}{3}=9")),
@@ -63,8 +65,11 @@ const readingFlow = [
   figure('rows-before'),
   p('sort', '一行が一つの観測です。横の値が小さい順にしながら組を保つには、', c('da09-04'), '方法を使います。'),
   figure('rows-sorted'),
-  p('spreadsheet-functions', 'B2:B4の横の値3件で、中心と散らばりを求めます。平均は AVERAGE(B2:B4)、分散は VAR.P(B2:B4)、標準偏差は STDEV.P(B2:B4) です。'),
-  p('spreadsheet-correlation', '相関係数では、B列の横の値とC列の縦の値を同じ行どうしで組にします。CORREL(B2:B4,C2:C4) を使います。'),
+  p("spreadsheet-functions", "B2:B4の横の値3件を使います。"),
+  p("da09-spreadsheet-mean", "平均は AVERAGE(B2:B4) です。"),
+  p("da09-spreadsheet-variance", "分散は VAR.P(B2:B4)、標準偏差は STDEV.P(B2:B4) です。"),
+  p("spreadsheet-correlation", "相関係数では、B列とC列の同じ行を組にします。"),
+  p("da09-spreadsheet-correlation-formula", "CORREL(B2:B4,C2:C4) を使います。"),
 ]
 
 const rawDa09Unit = {

@@ -302,10 +302,15 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'explain-da03-05', type: 'paragraph', parts: [
-          { type: 'text', text: "箱は3.5から5.5までで、中の線は中央値の4.5です。この図では全体の端である2と14まで線を伸ばします。箱と両側のひげを使う図を" },
-          { type: 'term', text: "箱ひげ図" },
-          { type: 'text', text: "といいます。" },
+        id: "explain-da03-05", type: "paragraph", parts: [
+          { type: "text", text: "箱の端は3.5と5.5で、箱の中の線は中央値の4.5です。" },
+        ],
+      },
+      {
+        id: "da03-05-whiskers", type: "paragraph", parts: [
+          { type: "text", text: "両側のひげは2と14までです。箱とひげを使う図を" },
+          { type: "term", text: "箱ひげ図" },
+          { type: "text", text: "といいます。" },
         ],
       },
       {
@@ -313,8 +318,13 @@ const rawDa03Unit = {
         exampleLabel: "例題4", text: "外れ値の境界を求める",
       },
       {
-        id: 'da03-example-outlier-fences-prompt', type: 'paragraph', exampleFrameId: 'da03-example-outlier-fences', parts: [
-          { type: 'text', text: "ある運動を8日間に行った回数は、小さい順に2、3、4、4、5、5、6、14回です。箱の左端は3.5、右端は5.5です。箱の両端から四分位範囲の1.5倍だけ外側に進んだ位置を、外れ値の候補を調べる境界にします。" },
+        id: "da03-example-outlier-fences-prompt", type: "paragraph", exampleFrameId: "da03-example-outlier-fences", parts: [
+          { type: "text", text: "8日分の記録を小さい順に並べました。2、3、4、4、5、5、6、14回です。" },
+        ],
+      },
+      {
+        id: "da03-outlier-box-ends", type: "paragraph", exampleFrameId: "da03-example-outlier-fences", parts: [
+          { type: "text", text: "箱の左端は3.5、右端は5.5です。" },
         ],
       },
       { id: 'outlier-fences', type: 'figure', figureId: 'outlier-fences', exampleFrameId: 'da03-example-outlier-fences' },
@@ -455,12 +465,17 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'da03-09-compare-positions', type: 'paragraph', derivationId: 'da03-09-preparation', parts: [
-          { type: 'text', text: "上半分の2番目は5、3番目は6です。以前の上半分 " },
-          { type: 'math', latex: "5,5,6,14" },
-          { type: 'text', text: " と並べ、同じ位置を比べます。下半分は " },
-          { type: 'math', latex: "2,3,4,4" },
-          { type: 'text', text: " です。次に、変更前と変更後それぞれについて、記録全体の範囲と、二つの四分位数の差を考えます。" },
+        id: "da03-09-compare-positions", type: "paragraph", derivationId: "da03-09-preparation", parts: [
+          { type: "text", text: "上半分で使うのは2番目の5と3番目の6です。" },
+        ],
+      },
+      {
+        id: "da03-09-comparison-inputs", type: "paragraph", derivationId: "da03-09-preparation", parts: [
+          { type: "text", text: "変更前の上半分" },
+          { type: "math", latex: "5,5,6,14" },
+          { type: "text", text: "と同じ位置を比べます。下半分は" },
+          { type: "math", latex: "2,3,4,4" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -498,8 +513,13 @@ const rawDa03Unit = {
         ],
       },
       {
-        id: 'explain-da03-10', type: 'paragraph', parts: [
-          { type: 'text', text: "候補として印を付けたら、転記や測定の状況を確かめます。理由が分かるまでは元の14も記録に残します。同じ箱の幅でも、両端や離れた点は異なります。" },
+        id: "explain-da03-10", type: "paragraph", parts: [
+          { type: "text", text: "外れ値の候補を見つけたら、転記や測定を確認します。理由が分かるまで14は記録に残します。" },
+        ],
+      },
+      {
+        id: "da03-10-box-width-limit", type: "paragraph", parts: [
+          { type: "text", text: "箱の幅が同じでも、両端や離れた点は異なることがあります。" },
         ],
       },
       {

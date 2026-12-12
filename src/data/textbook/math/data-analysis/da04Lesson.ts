@@ -208,8 +208,13 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: 'square-reason', type: 'paragraph', parts: [
-          { type: 'text', text: "違いがあっても、符号つきの偏差は平均すると0になります。離れた大きさを一つの値にするため、ここでは偏差をそれぞれ二乗します。" },
+        id: "square-reason", type: "paragraph", parts: [
+          { type: "text", text: "符号つきの偏差は、平均すると0になります。" },
+        ],
+      },
+      {
+        id: "da04-square-purpose", type: "paragraph", parts: [
+          { type: "text", text: "離れ方の大きさを調べるため、偏差を二乗します。" },
         ],
       },
       {
@@ -341,19 +346,23 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: "variance-middle-term", type: "paragraph", derivationId: "da04-variance-expand",
-        parts: [
+        id: "variance-middle-term", type: "paragraph", derivationId: "da04-variance-expand", parts: [
           { type: "text", text: "式(1)の各項を平均します。" },
           { type: "math", latex: "x^2" },
-          { type: "text", text: " の平均を " },
+          { type: "text", text: "の平均を" },
           { type: "math", latex: "A" },
-          { type: "text", text: " とします。どの記録にも共通する " },
+          { type: "text", text: "とします。" },
+        ],
+      },
+      {
+        id: "da04-average-common-factor", type: "paragraph", derivationId: "da04-variance-expand", parts: [
+          { type: "text", text: "どの記録にも共通する" },
           { type: "math", latex: "-2m" },
-          { type: "text", text: " は平均の外に出せます。残った各 " },
+          { type: "text", text: "は平均の外に出せます。残った各" },
           { type: "math", latex: "x" },
-          { type: "text", text: " の平均は " },
+          { type: "text", text: "の平均は" },
           { type: "math", latex: "m" },
-          { type: "text", text: " です。" },
+          { type: "text", text: "です。" },
         ],
       },
       {
@@ -675,19 +684,24 @@ const rawDa04Unit = {
       },
       { id: "da04-affine-solution", type: "marker", kind: "solution", text: "解法", exampleFrameId: "da04-example-affine-deviation" },
       {
-        id: "transform-mean", type: "paragraph", exampleFrameId: "da04-example-affine-deviation", derivationId: "da04-09-calculation",
-        parts: [
-          { type: "text", text: "変換前の平均を " },
+        id: "transform-mean", type: "paragraph", exampleFrameId: "da04-example-affine-deviation", derivationId: "da04-09-calculation", parts: [
+          { type: "text", text: "変換前の平均を" },
           { type: "math", latex: "m" },
-          { type: "text", text: "、変換後の平均を " },
+          { type: "text", text: "、変換後の平均を" },
           { type: "math", latex: "m'" },
-          { type: "text", text: " とします。" },
+          { type: "text", text: "とします。" },
+        ],
+      },
+      {
+        id: "da04-transform-total-offset", type: "paragraph", exampleFrameId: "da04-example-affine-deviation", derivationId: "da04-09-calculation", parts: [
           { type: "math", latex: "n" },
-          { type: "text", text: " 個すべてに同じ " },
+          { type: "text", text: "個すべてに同じ" },
           { type: "math", latex: "a,b" },
-          { type: "text", text: " を使うので、合計には " },
+          { type: "text", text: "を使います。各記録に" },
+          { type: "math", latex: "b" },
+          { type: "text", text: "を足すので、合計には" },
           { type: "math", latex: "nb" },
-          { type: "text", text: " が加わります。" },
+          { type: "text", text: "が加わります。" },
         ],
       },
       {
@@ -729,13 +743,17 @@ const rawDa04Unit = {
         ],
       },
       {
-        id: "da04-09-zero-deviation", type: "paragraph", exampleFrameId: "da04-example-affine-deviation", derivationId: "da04-09-calculation",
-        parts: [
-          { type: "text", text: "元の偏差が0でも式(4)は成り立ちます。元の分散・標準偏差を " },
+        id: "da04-09-zero-deviation", type: "paragraph", exampleFrameId: "da04-example-affine-deviation", derivationId: "da04-09-calculation", parts: [
+          { type: "text", text: "元の偏差が0でも式(4)は成り立ちます。" },
+        ],
+      },
+      {
+        id: "da04-transformed-spread-purpose", type: "paragraph", exampleFrameId: "da04-example-affine-deviation", derivationId: "da04-09-calculation", parts: [
+          { type: "text", text: "元の分散・標準偏差を" },
           { type: "math", latex: "V,s" },
-          { type: "text", text: "、変換後を " },
+          { type: "text", text: "、変換後を" },
           { type: "math", latex: "V',s'" },
-          { type: "text", text: " とします。分散のため、変換後の偏差を二乗します。" },
+          { type: "text", text: "とします。変換後の分散を求めるため、偏差を二乗します。" },
         ],
       },
       {

@@ -1,7 +1,7 @@
 import { countingHeading, countingSentence } from '../../data/mathPractice/countingReading'
 import { useLayoutEffect, useRef, useMemo, useState, type ReactNode } from 'react'
 import { CountingEquation, CountingText, DivisorNotes } from './CountingEquation'
-import { countingExpression, countingUnit, countingCopy, countingSolution, countingLead, countingFeedback, type CountingLead } from '../../data/mathPractice/countingSteps'
+import { countingKey, countingExpression, countingUnit, countingCopy, countingSolution, countingLead, countingFeedback, type CountingLead } from '../../data/mathPractice/countingSteps'
 import { CountingRule } from './CountingRule'
 import { X } from 'lucide-react'
 import { InlineMath } from 'react-katex'
@@ -100,6 +100,20 @@ function DerivationLines({ lines }: { lines?: string[] }) {
   return lines?.map((line, index) =>
     <p key={index}><MathPracticeInlineText value={line} /></p>,
   )
+}
+
+// The rule must not give away the operation the learner is choosing.
+const ruleAfterChoice: Record<string, string> = {
+  '37.2': 'derive-1-word-total',
+  '39.1': 'derive-1-driver-all',
+  '40.1': 'derive-1-six-digit-total',
+  '51.1': 'derive-1-fixed-length-total',
+  '55.2': 'derive-1-alternating-circle-total',
+  '62.1': 'derive-1-rooms-allowed-empty',
+  '63.1': 'derive-1-three-rooms-total',
+  '66.1': 'derive-1-heptagon-triangles',
+  '75.1': 'derive-1-strict-total',
+  '29.1': 'derive-1-even-product',
 }
 
 // These brief choices don't create graded answers. Only the following blank
@@ -288,7 +302,10 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   }
   const atQuestion = current && !finished
   const introduceMultiples = current && [12,13].includes(counting.problemNo) && counting.index < 2
+  const ruleChoice = current && !isCountingReview
+    ? ruleAfterChoice[counting.problemNo + '.' + (counting.index + 1)] : undefined
   const postponeRule = atQuestion && !introduceMultiples && (isCountingReview ||
+    (ruleChoice && !resolvedLocalBlankIds.has(ruleChoice)) ||
     (counting.problemNo === 56 && !resolvedLocalBlankIds.has('circle-duplicate-count')) ||
     (counting.problemNo === 58 && !resolvedLocalBlankIds.has('cube-side-orbit')) ||
     (counting.problemNo === 34 && counting.index === 0) || [12,13,15,18,19,20,21,22,25,26,30,36,41,42,43,45,46,48,54,57,59,60,64,68,69,70,71,72,73,74,77,78,79,81].includes(counting.problemNo))
@@ -621,7 +638,8 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           <CountingText value={before} />{slot}<CountingText value={after} />
         </p>
         const answer = session.answers[block.blankId]
-        const guideKey = current && !isCountingReview ? counting.problemNo + '-' + localId(block.blankId) : ''
+        const guideKey = current ? countingKey(counting.problemNo) + '-' + localId(block.blankId) : ''
+        const bookSplit = guideKey === 'R5-derive-1-answer' && !session.completedAt
         const lead = guideKey ? countingLead[language][guideKey] : undefined
         const isInteractive = interactive.has(block.blankId)
         const readsDigitGroups = block.blankId === 'math-a-counting-041-multiple-three-groups'
@@ -689,6 +707,10 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
               {!session.completedAt && lead?.map((it, i) => <p key={i} className="reading-paragraph"><CountingText value={it.why} /></p>)}
               {keepPrompt && <div className="counting-intent">{prompt}</div>}
               {line}
+              {bookSplit && <p className="reading-paragraph" data-testid="book-product-why">{text(
+                '数学の本の選び方を一つ決めるごとに、物理の本のどの選び方も組み合わせられます。同じ内訳では掛け、数学の冊数が違う組は重ならないので足します。',
+                '每选定一组数学书，都能搭配任意一组符合册数的物理书。同一分法内用乘法，数学书册数不同的两类互不重叠，所以相加。'
+              )}</p>}
               {current && copyFor(block.blankId) ? <p className="reading-paragraph">
                 <CountingText value={copyFor(block.blankId)![2][blank.options.findIndex(o => blank.correctOptionIds.includes(o.id))][1]} />
               </p> : !block.blankId.includes('-derive-') && <MathPracticeContentRenderer blocks={blank.explanation} assets={question.assets} />}
@@ -750,7 +772,13 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
             {current && sentence && (copyFor(block.blankId) || ['amount-unit','forbidden-edge-unit'].includes(localId(block.blankId))) && <div className="counting-intent">{prompt}</div>}
             {divisorRule && <div className="counting-intent">{prompt}</div>}
             {divisorRule && <CountingEquation id={block.blankId} expression={divisorRule} rule />}
-            {sentence ? inSentence(slot) : usesDerivationLayout ? <div className="math-practice-derivation-step">
+            {bookSplit ? <div data-testid="book-split">
+              <p className="reading-paragraph">{text(
+                '数学の本を1冊か2冊選びます。数学の本の組を一つ決めたら、物理の本は何通り選べますか。数学の組を替えるとどうなりますか。',
+                '数学书可以选1本或2本。固定一组数学书，物理书有多少种选法？换一组数学书又怎样？'
+              )}</p>
+              <div className="math-practice-reading-line">{prompt}{slot}</div>
+            </div> : sentence ? inSentence(slot) : usesDerivationLayout ? <div className="math-practice-derivation-step">
               <DerivationLines lines={useAxis ? practiceAxisOutsideLines(blank).before : blank.derivation?.before} />
               {blank.derivation?.expression && <p id={`prompt-${blank.id}`}><MathPracticeInlineText value={blank.prompt} /></p>}
               {useAxis

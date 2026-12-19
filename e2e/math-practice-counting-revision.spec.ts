@@ -22,7 +22,12 @@ for (const lang of ['ja','zh']) test('counting revision layout ' + lang, async (
     for (let no=start; no<=end; no++) {
       if (topic==='review' && no===6) continue
       await expect(nav.locator('[aria-expanded]')).toHaveText(new RegExp('^' + no + ' '),{timeout:25000})
-      const first = page.locator('.reading-inline-blank').first()
+      const startsWithLead = [39,51,62,63,66].includes(no)
+      const first = startsWithLead ? page.getByTestId('lead-toggle') : page.locator('.reading-inline-blank').first()
+      if (startsWithLead) {
+        await expect(page.locator('.reading-inline-blank')).toHaveCount(0)
+        await expect(page.getByTestId('counting-rule')).toHaveCount(0)
+      }
       await expect(first).toBeVisible()
       await expect(page.locator('.counting-progress')).toContainText(lang === 'ja' ? '空欄の進み具合' : '填空进度')
       if (no<10) {
@@ -52,7 +57,7 @@ for (const lang of ['ja','zh']) test('counting revision layout ' + lang, async (
 })
 
 // These checks precede, and must not change, the original graded sequence.
-const leadKeys: Record<string, string> = {"34-derive-1-amount-one": "1302","46-lex-before": "13021","69-at-least-one-total": "13","71-derive-1-odd-sum-total": "30","79-vote-total": "203","28-derive-2-count-one": "2","36-derive-1-permutation-five-three": "2"}
+const leadKeys: Record<string, string> = {"34-derive-1-amount-one": "1302","46-lex-before": "13021","69-at-least-one-total": "13","71-derive-1-odd-sum-total": "30","79-vote-total": "203","28-derive-2-count-one": "2","36-derive-1-permutation-five-three": "2","18-derive-1-household-total": "1","37-derive-1-word-total": "2","39-derive-1-driver-all": "0","40-derive-1-six-digit-total": "3","51-derive-1-fixed-length-total": "1","55-derive-1-alternating-circle-total": "2","62-derive-1-rooms-allowed-empty": "0","63-derive-1-three-rooms-total": "3","66-derive-1-heptagon-triangles": "1","75-derive-1-strict-total": "2","73-forbidden-edge-unit": "0","73-avoid-edge-total": "3"}
 
 // Expected answer positions, indexed by the printed problem number.
 const keys: Record<number,string> = {
@@ -188,6 +193,8 @@ for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.s
         await expect(page.getByTestId('counting-rule')).toHaveCount(0)
       }
       const id = (await current.getAttribute('data-testid'))!.slice(6)
+      const deferred = ["37-derive-1-word-total","39-derive-1-driver-all","40-derive-1-six-digit-total","51-derive-1-fixed-length-total","55-derive-1-alternating-circle-total","62-derive-1-rooms-allowed-empty","63-derive-1-three-rooms-total","66-derive-1-heptagon-triangles","75-derive-1-strict-total","29-derive-1-even-product"].includes(id.slice('math-a-counting-0'.length))
+      if (deferred) await expect(page.getByTestId('counting-rule')).toHaveCount(0)
       const keepPrompt = [
         'math-a-counting-025-derive-1-product-at-least',
         'math-a-counting-034-amount-unit',
@@ -274,6 +281,7 @@ for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.s
       }
       await page.getByTestId('option-'+id+'-'+key).click()
       await expect(page.getByTestId('answer-'+id)).toBeVisible()
+      if (deferred) await expect(page.getByTestId('counting-rule')).toBeVisible()
       if (keepPrompt) {
         const resolved = page.locator('.math-practice-reading-block').filter({has:page.getByTestId('answer-'+id)})
         const retained = resolved.locator('.counting-intent')

@@ -41,6 +41,10 @@ for (const width of [320, 390, 430, 1440]) {
     await gotoReady(page, appRoute(setup + '&topic=counting-foundation'))
     await expect(page.getByRole('heading', { name: /^12｜/ })).toBeVisible()
     const ordinaryUrl = page.url()
+    for (const choice of [0,2]) {
+      await page.getByTestId('lead-toggle').click()
+      await page.getByTestId('lead-choice-' + choice).click()
+    }
     await page.getByTestId('blank-math-a-counting-012-two-count').press('Enter')
     await page.getByTestId('option-math-a-counting-012-two-count-a').click()
     const ordinaryBefore = (await storedState(page, storage)).learningSessions[storedSessionId(ordinaryUrl)]
@@ -71,6 +75,13 @@ for (const width of [320, 390, 430, 1440]) {
         const chosen = key === 'derive-1-answer' ? 'cbad'[(number - 1) % 4] : correctChoices[number - 1][index === 0 ? 1 : index === 2 ? 0 : 2]
         const errors = ['a', 'b', 'c', 'd'].filter(choice => choice !== chosen)
         const control = page.getByTestId('blank-' + blank)
+        if (key === 'derive-1-answer' && (number === 4 || number === 5)) {
+          await expect(control).toHaveCount(0)
+          for (const choice of number === 4 ? [1] : [1]) {
+            await page.getByTestId('lead-toggle').click()
+            await page.getByTestId('lead-choice-' + choice).click()
+          }
+        }
         await expect(control).toBeVisible()
         await expect(panel).toHaveCount(0)
         await control.press('Enter')

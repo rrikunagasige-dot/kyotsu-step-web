@@ -22,7 +22,7 @@ for (const lang of ['ja','zh']) test('counting revision layout ' + lang, async (
     for (let no=start; no<=end; no++) {
       if (topic==='review' && no===6) continue
       await expect(nav.locator('[aria-expanded]')).toHaveText(new RegExp('^' + no + ' '),{timeout:25000})
-      const startsWithLead = [39,51,62,63,66].includes(no)
+      const startsWithLead = [12,14,15,16,17,18,19,22,23,24,25,27,29,31,32,35,37,39,42,43,49,51,54,55,56,58,59,62,63,65,66,70,72,73,74,78,80].includes(no)
       const first = startsWithLead ? page.getByTestId('lead-toggle') : page.locator('.reading-inline-blank').first()
       if (startsWithLead) {
         await expect(page.locator('.reading-inline-blank')).toHaveCount(0)
@@ -57,7 +57,7 @@ for (const lang of ['ja','zh']) test('counting revision layout ' + lang, async (
 })
 
 // These checks precede, and must not change, the original graded sequence.
-const leadKeys: Record<string, string> = {"34-derive-1-amount-one": "1302","46-lex-before": "13021","69-at-least-one-total": "13","71-derive-1-odd-sum-total": "30","79-vote-total": "203","28-derive-2-count-one": "2","36-derive-1-permutation-five-three": "2","18-derive-1-household-total": "1","37-derive-1-word-total": "2","39-derive-1-driver-all": "0","40-derive-1-six-digit-total": "3","51-derive-1-fixed-length-total": "1","55-derive-1-alternating-circle-total": "2","62-derive-1-rooms-allowed-empty": "0","63-derive-1-three-rooms-total": "3","66-derive-1-heptagon-triangles": "1","75-derive-1-strict-total": "2","73-forbidden-edge-unit": "0","73-avoid-edge-total": "3"}
+const leadKeys: Record<string, string> = {"34-derive-1-amount-one": "1302","46-lex-before": "13021","69-at-least-one-total": "13","71-derive-1-odd-sum-total": "30","79-vote-total": "203","28-derive-2-count-one": "2","36-derive-1-permutation-five-three": "2","18-derive-1-household-total": "1","37-derive-1-word-total": "2","39-derive-1-driver-all": "0","40-derive-1-six-digit-total": "3","51-derive-1-fixed-length-total": "1","55-derive-1-alternating-circle-total": "2","62-derive-1-rooms-allowed-empty": "0","63-derive-1-three-rooms-total": "3","66-derive-1-heptagon-triangles": "1","75-derive-1-strict-total": "2","73-forbidden-edge-unit": "0","73-avoid-edge-total": "13","12-two-count": "02","12-common-step": "1011","12-common-count": "102","12-derive-1-union-count": "2","13-derive-1-non-eight-count": "0","13-common-step": "10","14-derive-1-union-count": "1","14-derive-1-neither-count": "0","14-derive-1-a-only-count": "0","15-derive-1-neither-count": "2","15-derive-1-a-only-count": "1","16-range-total": "2","16-derive-1-multiples-eleven": "0","16-common-step": "22","17-union-count": "0","17-derive-1-math-only": "2","18-derive-1-a-only-percent": "1","18-derive-1-neither-percent": "2","18-household-total": "1","19-both-max": "2","19-derive-1-both-min": "1","19-neither-expression": "2","20-pair-divisors": "0","20-triple-count": "2","21-city-counts": "0","22-prefix-aa": "0","23-stop-length": "2","23-five-throws": "2","24-two-total": "0","24-remaining-sum": "0","25-derive-1-sum-five-six": "1","25-derive-1-sum-at-most": "0","26-route-repeat": "0","27-derive-1-book-pairs": "1","28-sum-one": "0","28-derive-1-count-two": "0","28-derive-1-count-three": "0","29-odd-complement": "2","30-derive-1-odd-sum-total": "0","31-next-edges": "2","31-derive-1-position-total": "0","32-fruit-complement": "2","33-loop-total": "0","34-fifty-exchange": "1","34-derive-1-amount-three": "0","35-coin-equation": "0","35-derive-1-payment-combinations": "2","37-number-slots": "1","40-derive-1-six-digit-multiples": "0","41-derive-1-three-digit-evens": "0","42-threshold-prefix": "2","43-derive-1-adult-block": "1","43-child-gaps": "2","44-alternate-total": "1","45-two-between-span": "2","46-third-letter-block": "1","49-repeat-digit": "0","54-neighbor-block": "2","54-opposite-place": "1","55-child-block-count": "0","56-choose-ordered-line": "2","57-necklace-reversal": "2","58-cube-opposite-choice": "2","59-prism-ordered-bases": "0","60-threshold-tens": "2","61-derive-1-fixed-elements": "1","63-derive-1-exactly-one-empty": "1","64-choose-zero-five": "0","64-choose-complement": "0","65-derive-1-postcards-total": "2","66-derive-1-heptagon-quadrilaterals": "1","67-parallelogram-total": "0","68-derive-1-multiset-seven-total": "1","69-derive-1-two-of-each-total": "0","69-both-fixed-count": "2","70-one-edge-third": "2","70-two-shared-edges": "0","72-derive-1-unequal-two-groups": "0","72-derive-1-unequal-three-groups": "1","72-derive-1-named-six-six": "1","72-derive-1-four-triples-labels": "1","73-direction-count": "0","74-even-positions": "0","75-derive-1-weak-total": "1","76-derive-1-three-e-orders": "0","76-two-e-sets": "0","76-all-letter-sets": "2","77-derive-1-paired-necklaces": "2","77-all-necklaces": "2","77-center-gap": "0","78-apple-separators": "0","78-derive-1-apple-remaining": "2","80-nonnegative-model": "2","80-derive-1-positive-transform": "0","81-die-separators": "2","R4-derive-1-answer": "1","R5-derive-1-answer": "1"}
 
 // Expected answer positions, indexed by the printed problem number.
 const keys: Record<number,string> = {
@@ -134,7 +134,7 @@ const keys: Record<number,string> = {
 }
 
 for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.slice(0,7)) test('solve all steps ' + topic + ' at ' + width, async ({page}) => {
-  test.setTimeout(240000)
+  test.setTimeout(420000)
   await page.setViewportSize({width,height:844})
   await page.goto(appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-' + topic))
   for (let no=start; no<=end; no++) {
@@ -152,7 +152,7 @@ for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.s
           expect(visibleRule).toContain('今の組での順位をkとする')
           expect(visibleRule).toContain('固定した後に残る文字数をm')
           expect(visibleRule?.replaceAll('−','-')).toContain('k-1=q×m!+r')
-          await expect(page.getByTestId('counting-model')).toContainText('現在の順位')
+          await expect(page.getByTestId('counting-model')).toContainText('BAFCED')
           await expect(page.getByTestId('counting-model')).toBeVisible()
         }
         await advance.click()
@@ -168,7 +168,7 @@ for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.s
           const toggle = page.getByTestId('lead-toggle')
           await expect(toggle).toHaveAttribute('aria-expanded','false')
           await toggle.click()
-          const wrong = page.getByTestId('lead-choice-' + ((Number(correct) + 1) % 4))
+          const wrong = page.getByTestId('lead-choice-' + ((Number(correct) + 1) % await lead.getByRole('group').getByRole('button').count()))
           await wrong.click()
           const hint = lead.getByRole('status')
           const firstHint = hint.getByTestId('lead-first-hint')
@@ -217,6 +217,7 @@ for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.s
       if (id.endsWith('036-permutation-variable')) await expect(current).toHaveAccessibleName(/固定/)
 
       if (id.endsWith('derive-1-count-three')) {
+        await expect(page.getByTestId('counting-rule')).toHaveCount(0)
         const block = page.locator('.math-practice-reading-block').filter({has:current})
         await expect(block.locator('.counting-equation')).toHaveAttribute('data-equation','正の約数の個数＝(a＋1)(b＋1)(c＋1)')
         await expect(block.locator('.counting-calculation')).toHaveAttribute('data-equation','＝(3＋1)(□＋1)(2＋1)')
@@ -273,8 +274,7 @@ for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.s
       expect(Math.abs((await current.boundingBox())!.x - hit.x), id).toBeLessThan(1.5)
       expect(await axes(),id).toEqual(initialAxes)
       if (id.endsWith('derive-1-factor-three')) {
-        await expect(page.getByTestId('counting-rule').locator('.counting-equation').first()).toContainText('正の約数の個数')
-        await expect(page.getByTestId('counting-rule').locator('.counting-equation .typeset-right .katex-html').first()).toHaveText('(a+1)(b+1)(c+1)')
+        await expect(page.getByTestId('counting-rule')).toHaveCount(0)
         await expect(page.getByTestId('standard-guide')).not.toContainText('3420')
         await page.reload()
         await current.click()
@@ -282,6 +282,10 @@ for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.s
       await page.getByTestId('option-'+id+'-'+key).click()
       await expect(page.getByTestId('answer-'+id)).toBeVisible()
       if (deferred) await expect(page.getByTestId('counting-rule')).toBeVisible()
+      if (id.endsWith('-028-derive-1-count-three')) {
+        await expect(page.getByTestId('counting-rule').locator('.counting-equation').first()).toContainText('正の約数の個数')
+        await expect(page.getByTestId('counting-rule').locator('.counting-equation .typeset-right .katex-html').first()).toHaveText('(a+1)(b+1)(c+1)')
+      }
       if (keepPrompt) {
         const resolved = page.locator('.math-practice-reading-block').filter({has:page.getByTestId('answer-'+id)})
         const retained = resolved.locator('.counting-intent')

@@ -16,7 +16,7 @@ describe('protected earlier work', () => {
     const legacy = exercises.map(ex => exerciseFor(questionKey(ex), 1)!)
     expect(legacy.flatMap(ex => ex.nodes)).toHaveLength(576)
     expect(legacy.flatMap(ex => ex.nodes.flatMap(n => n.options))).toHaveLength(2281)
-    expect(updates.map(x => x.id)).toEqual(['317.3','318.2','320','321','323.2','324.2','325.1','325.2','332','334.1','334.2','335.2','336.2','341.2','346','348','350.2','352','A35.3','B40'])
+    expect(updates.map(x => x.id)).toEqual(['317.3','318.2','320','321','323.2','324.2','325.1','325.2','332','334.1','334.2','335.2','336.2','341.2','342','344','346','348','350.2','352','A35.3','B39','B40'])
     expect(updates.filter(x => currentRevision(questionKey(x)) === 3).map(x => x.id)).toEqual(['321','324.2'])
     expect(exercises.filter(ready)).toHaveLength(78)
     for (const ex of exercises) {
@@ -101,6 +101,9 @@ it.each([
   ['324.2',5,'3.2','少なくとも一方','この3個の中'],
   ['324.2',5,'3.0','大小を比べよう','その記録より軽いもの'],
   ['346',4,'7','後の0も','選んだ7は何番目'],
+  ['342',4,'5だけ','右端の生徒','得点表の後半'],
+  ['344',1,'例外なく短くなる','同じ得点でも','しかも高い点'],
+  ['B39',4,'少なくとも一つある','線上の点まで','同じ人の理科'],
 ] as const)('binds feedback to the saved revision of %s at %i for %s',(id,i,selected,before,after)=>{
   const ex=exercises.find(x=>x.id===id)!
   const key=questionKey(ex)

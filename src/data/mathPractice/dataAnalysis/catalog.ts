@@ -4,6 +4,7 @@ import raw from './chapter.json'
 import legacy from './legacy.json'
 import beforeP057 from './beforeP057.json'
 import beforeP058 from './beforeP058.json'
+import beforeP060 from './beforeP060.json'
 
 export const topics = [
   { id: 'organize', title: 'データを整理する', flow: '度数分布・代表値・箱ひげ図・分散' },
@@ -132,7 +133,7 @@ function adapt(ex: Exercise, revision: number): Question {
 
 const prior: Exercise[] = legacy
 const previous = new Map(prior.map(ex => [questionKey(ex), ex]))
-const saved: Exercise[] = [...beforeP057, ...beforeP058]
+const saved: Exercise[] = [...beforeP057, ...beforeP058, ...beforeP060]
 const beforeChanges = new Map(saved.map(ex => [questionKey(ex), ex]))
 export const priorPracticePaper = { ...paperContent, edition: 'P-033-local', questions: exercises.map(ex => beforeChanges.get(questionKey(ex)) ?? ex) }
 export const previousPaper = { ...paperContent, edition: 'P-004', questions: priorPracticePaper.questions.map(ex => previous.get(questionKey(ex)) ?? ex) }

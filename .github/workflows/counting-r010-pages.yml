@@ -1,0 +1,118 @@
+name: Publish verified counting practice R-010
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/counting-r010-pages.yml']
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+env:
+  SOURCE: d02654a4db8ebf437f24e3e35b3129e085df09e8
+  PREVIOUS: e41125253b9420e8735bacb7859d421fed503b5f
+  PREVIOUS_RELEASE: d7d32340875cf10b1f655582da4af3e96b2c74447dd85b87381d546cff0849a6
+  PREVIOUS_INDEX: 43317ef92e6e36183c4670007d3811b7f33b9fa39046faa765e2020092e4e028
+  SITE: https://rrikunagasige-dot.github.io/kyotsu-step-web/
+jobs:
+  prepare:
+    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web' && github.ref == 'refs/heads/main' && github.event.before == 'f2631828abdb76271350d31edd3b8e798e0fdfe3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d02654a4db8ebf437f24e3e35b3129e085df09e8
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify source tree and reviews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse HEAD^)" = "$PREVIOUS"
+          test "$(git rev-parse HEAD^{tree})" = '06af57f0f90a10b868ae04b5a921e637258bded6'
+          for id in 50467378961 50467378908 50467378985; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" > "$RUNNER_TEMP/$id.json"
+            jq -e --arg sha "$SOURCE" --argjson id "$id" '.id == $id and .head_sha == $sha and .head_repository.id == 1391122224 and .head_branch == "qa/counting-r009-20261219" and .event == "push" and .status == "completed" and .conclusion == "success"' "$RUNNER_TEMP/$id.json"
+          done
+          jq -e '.workflow_id == 460194777' "$RUNNER_TEMP/50467378961.json"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - name: Compile verified application
+        env:
+          VITE_COUNTING_PRACTICE: 'true'
+          VITE_COUNTING_STEP_B: 'true'
+          VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+        run: pnpm run build
+      - name: Match all 258 assets and retain prior metadata
+        run: |
+          set -eu
+          curl --fail --silent --show-error --retry 2 "${SITE}release.json?preflight=${GITHUB_SHA}" -o "$RUNNER_TEMP/current.json"
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          def check(ok, message):
+              if not ok:
+                  raise ValueError(message)
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+          env = os.environ
+          raw = (Path(env['RUNNER_TEMP'])/'current.json').read_bytes()
+          check(sha(raw) == env['PREVIOUS_RELEASE'], 'Prior release changed')
+          prev = json.loads(raw)
+          check(prev['sourceSHA'] == prev['source_sha'] == env['PREVIOUS'], 'Prior source changed')
+          check(prev['workflowSHA'] == '5a715c26ebf0375a50f6df15f7d2755aed0ca26e', 'Unexpected publisher')
+          check(prev['storageKey'] == 'kyotsu-step-gate3-math-20261023', 'Storage changed')
+          root = Path('dist')
+          check(not any(p.is_symlink() for p in root.rglob('*')), 'Unexpected symlink')
+          files = {str(p.relative_to(root)):sha(p.read_bytes()) for p in root.rglob('*') if p.is_file()}
+          digest = sha(json.dumps(files, sort_keys=True, ensure_ascii=False, separators=(',',':')).encode())
+          check(len(files) == 258 and digest == 'bcb89dc95fcb705589239d9fc0d8e569fd37b322ef6078d42491fb660fc665fe', 'Build differs from reviewed package: '+digest)
+          check('countingPracticeRevision' not in prev and 'release.json' not in files, 'Unexpected duplicate')
+          prev.update(sourceSHA=env['SOURCE'], source_sha=env['SOURCE'], workflowSHA=env['GITHUB_SHA'])
+          prev['countingPracticeRevision'] = dict(
+              work='W-MATH-A-COUNTING-PRACTICE-R001', proposal='R-010', revision=3,
+              proposalSha256='14ce9c823204ed6aa836056faee6c5d440df60aae1033d76154c9df357d86972',
+              originalProblems=[12,81], questionCount=77, subproblems=166, decisions=475,
+              optionalOriginal=[20,21,78,79,80,81], chapterReview=7, optionalReview=[6],
+              previousSourceSHA=env['PREVIOUS'], sourceSHA=env['SOURCE'],
+              sourceTree='06af57f0f90a10b868ae04b5a921e637258bded6',
+              runId=50467378961, assetCount=len(files), assetManifestSHA256=digest,
+              indexSHA256=files['index.html'],
+              route='/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation')
+          (root/'release.json').write_text(json.dumps(prev,ensure_ascii=False,indent=2)+chr(10),encoding='utf-8')
+          print(prev['countingPracticeRevision'])
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm current release immediately before publication
+        run: |
+          set -eu
+          curl -fsS --retry 2 "${SITE}release.json?check=${GITHUB_RUN_ID}" -o "$RUNNER_TEMP/current.json"
+          curl -fsS --retry 2 "${SITE}?check=${GITHUB_RUN_ID}" -o "$RUNNER_TEMP/current.html"
+          echo "$PREVIOUS_RELEASE  $RUNNER_TEMP/current.json" | sha256sum -c -
+          echo "$PREVIOUS_INDEX  $RUNNER_TEMP/current.html" | sha256sum -c -
+      - uses: actions/deploy-pages@v4
+        id: deployment

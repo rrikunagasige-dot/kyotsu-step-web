@@ -5,6 +5,7 @@ import legacy from './legacy.json'
 import beforeP057 from './beforeP057.json'
 import beforeP058 from './beforeP058.json'
 import beforeP060 from './beforeP060.json'
+import beforeP061 from './beforeP061.json'
 
 export const topics = [
   { id: 'organize', title: 'データを整理する', flow: '度数分布・代表値・箱ひげ図・分散' },
@@ -135,17 +136,25 @@ const prior: Exercise[] = legacy
 const previous = new Map(prior.map(ex => [questionKey(ex), ex]))
 const saved: Exercise[] = [...beforeP057, ...beforeP058, ...beforeP060]
 const beforeChanges = new Map(saved.map(ex => [questionKey(ex), ex]))
+const intermediate = new Map<string, Exercise>()
+for (const ex of beforeP061 as Exercise[]) {
+  const id = questionKey(ex)
+  if (beforeChanges.has(id)) intermediate.set(id, ex)
+  else beforeChanges.set(id, ex)
+}
+export const intermediatePaper = { ...paperContent, questions: exercises.map(ex => intermediate.get(questionKey(ex)) ?? ex) }
 export const priorPracticePaper = { ...paperContent, edition: 'P-033-local', questions: exercises.map(ex => beforeChanges.get(questionKey(ex)) ?? ex) }
 export const previousPaper = { ...paperContent, edition: 'P-004', questions: priorPracticePaper.questions.map(ex => previous.get(questionKey(ex)) ?? ex) }
 export const pending = new Set<string>()
 export const ready = (ex: Exercise) => !pending.has(ex.id)
 // These edits affect guided practice only. Keep the existing written-work keys.
 export const writtenRevision = (id: string) => previous.has(id) ? 2 : 1
-export const currentRevision = (id: string) => writtenRevision(id) + (beforeChanges.has(id) ? 1 : 0)
+export const currentRevision = (id: string) => writtenRevision(id) + (beforeChanges.has(id) ? 1 : 0) + (intermediate.has(id) ? 1 : 0)
 
 export function exerciseFor(id: string, revision: number) {
   if (revision === 1 && previous.has(id)) return previous.get(id)
   if (revision === writtenRevision(id) && beforeChanges.has(id)) return beforeChanges.get(id)
+  if (revision === writtenRevision(id) + 1 && intermediate.has(id)) return intermediate.get(id)
   return revision === currentRevision(id) ? byQuestion.get(id) : undefined
 }
 

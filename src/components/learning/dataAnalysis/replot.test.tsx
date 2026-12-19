@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, Link } from 'react-router-dom'
+import { ExerciseLink } from './ChapterEntry'
 import { byCode, pending, ready, exercises, type Exercise } from '../../../data/mathPractice/dataAnalysis/catalog'
 import { useAppStore } from '../../../stores/useAppStore'
 import Replot from './Replot'
@@ -166,4 +167,32 @@ it('positions the next replot step above a fixed bottom menu',()=>{
       expect(315-dy[1]).toBeLessThanOrEqual(246)
     } finally { spy.mockRestore() }
   } finally { bar.remove() }
+})
+
+it.each(each)('separates blank drafts in both directions at the same route for $id', async ex=>{
+  const base='/learning/data-analysis/'+ex.id+'?paper=1'
+  const normal=blankKey(ex), plot='juku.da.replot.words.v1.'+ex.id
+  const view=render(<MemoryRouter initialEntries={[base]}>
+    <Link data-normal to={base}>通常</Link>
+    <Link data-plot to={base+'&replot=1'}>再作図</Link>
+    <Routes><Route path="/learning/data-analysis/:code" element={<ExerciseLink/>}/></Routes>
+  </MemoryRouter>)
+  const field=()=>view.container.querySelector<HTMLTextAreaElement>('#da-words')!
+  await view.findByRole('textbox')
+  fireEvent.change(field(),{target:{value:'通常だけ'}})
+  const old=field()
+  click('[data-plot]')
+  expect(field()).not.toBe(old)
+  expect(field().value).toBe('')
+  expect(view.container.querySelectorAll('.da-source .listItem')).toHaveLength(0)
+  fireEvent.change(field(),{target:{value:'再作図だけ'}})
+  const saved=sessionStorage.getItem(plot)
+  expect(saved).toContain('再作図だけ')
+  click('[data-normal]')
+  expect(field().value).toBe('通常だけ')
+  fireEvent.change(field(),{target:{value:'通常だけ追記'}})
+  expect(sessionStorage.getItem(plot)).toBe(saved)
+  click('[data-plot]')
+  expect(field().value).toBe('再作図だけ')
+  expect(sessionStorage.getItem(normal)).toContain('通常だけ追記')
 })

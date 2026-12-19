@@ -93,7 +93,7 @@ export function ExerciseLink() {
   }
   if (ex && replot && language === 'ja') {
     return <Suspense fallback={<p>再作図を開いています…</p>}>
-      {blank ? <BlankPage key={ex.id} ex={ex} bookOrder={false} replot /> : <Replot key={ex.id} ex={ex}/>}
+      {blank ? <BlankPage key={'replot:'+ex.id} ex={ex} bookOrder={false} replot /> : <Replot key={ex.id} ex={ex}/>}
     </Suspense>
   }
   if (blank && ex && ready(ex) && language === 'ja') {

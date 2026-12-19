@@ -16,8 +16,8 @@ describe('protected earlier work', () => {
     const legacy = exercises.map(ex => exerciseFor(questionKey(ex), 1)!)
     expect(legacy.flatMap(ex => ex.nodes)).toHaveLength(576)
     expect(legacy.flatMap(ex => ex.nodes.flatMap(n => n.options))).toHaveLength(2281)
-    expect(updates.map(x => x.id)).toEqual(['317.3','318.2','320','321','323.2','324.2','325.1','325.2','332','334.1','334.2','335.2','336.2','341.2','342','344','346','348','350.2','352','A35.3','B39','B40'])
-    expect(updates.filter(x => currentRevision(questionKey(x)) === 3).map(x => x.id)).toEqual(['321','324.2'])
+    expect(updates.map(x => x.id)).toEqual(['317.3','318.2','320','321','323.2','324.2','325.1','325.2','332','334.1','334.2','335.2','336.2','341.2','342','344','346','348','350.2','352','A35.1','A35.3','B39','B40'])
+    expect(updates.filter(x => currentRevision(questionKey(x)) === 3).map(x => x.id)).toEqual(['318.2','321','324.2','342','352'])
     expect(exercises.filter(ready)).toHaveLength(78)
     for (const ex of exercises) {
       const k = questionKey(ex)
@@ -120,5 +120,25 @@ it.each([
     expect(hint).toContain(revision===1?before:after)
     expect(hint).not.toContain(revision===1?after:before)
     if(revision===2)expect(hint).not.toContain(n.correct)
+  }
+})
+
+it.each([
+  ['318.2',2,'167',2,'いちばん右の値まで足しましたか。','後半の5個を、19から順に指で追ってみよう。足した数は5個ありますか。'],
+  ['342',0,'（英単語，漢字）',2,'下の軸の右側に書いてある教科を確認しよう。','横軸の目盛の下、中央にある教科名を読もう。縦軸の横には何と書いてありますか。'],
+  ['352',4,'16',2,'その右に並ぶ回数も、表が出やすいという主張に関係しますか。','表が48回出た場合だけでよいですか。48回を超えた場合も、表が出やすいという主張に照らして考えよう。'],
+  ['A35.1',2,'154',1,'右端の得点も足したか確かめよう。','大きい方の5人の式を見よう。44点の人までで、何人分を足しましたか。'],
+] as const)('keeps positional feedback for each saved edition of %s', (code,i,bad,old,before,after)=>{
+  const key=questionKey(exercises.find(x=>x.id===code)!)
+  expect(currentRevision(key)).toBe(old+1)
+  for(const rev of [old,old+1]){
+    const n=exerciseFor(key,rev)!.nodes[i]
+    const index=n.options.findIndex(o=>o.value===bad)
+    expect(index).toBeGreaterThanOrEqual(0)
+    for(const width of [320,330,350,390,430,1440]){
+      const el=document.createElement('div')
+      el.innerHTML=renderPaper(code,i,width,true,index,[],false,rev).drawer
+      expect(el.querySelector('.retry')?.textContent?.trim()).toBe(rev===old?before:after)
+    }
   }
 })

@@ -35,21 +35,41 @@ async function capture(page: Page, target: Locator, title: string, file: string)
 
 for (const width of [320,390,430,1440]) {
   const size = {width,height:width===1440 ? 1050 : 940}
-  for (const [i,code] of ['345','342','A35.3'].entries()) {
-    test('write first '+code+' '+width, async ({page}) => {
-      await page.setViewportSize({...size,height:width===1440?1100:code==='A35.3'?1350:1010})
-      await page.goto(route(code)+'?paper=1'+(code==='A35.3'?'&replot=1':''))
-      await expect(page.locator('.da-blank')).toHaveAttribute('data-stage','0')
-      const box = page.locator('.da-source')
-      await expect(box.locator('.listItem,[data-fig="342"],.da-model')).toHaveCount(0)
-      const target = code==='345'?box.locator('[data-fig="345"]'):code==='342'?box.locator('table').first():box.locator('.da-ten').first()
-      if(code==='A35.3')await expect(box.locator('.da-ten circle')).toHaveCount(10)
-      if(code==='342')await expect(box.locator('img')).toHaveCount(0)
-      if(code==='345')await expect(target.locator('img')).toHaveAttribute('src',/345\.png$/)
-      await capture(page,target,'確認'+'①②③'[i], 'fig-'+code+'-'+width)
-    })
-  }
-  if (revised) for(const [i,[code,at,bad]]of ([['342',5,'5だけ'],['344',2,'例外なく短くなる'],['B39',5,'少なくとも一つある']] as const).entries()){
+  test('restore each A35 draft '+width,async({page})=>{
+    await page.setViewportSize({...size,height:1300})
+    await page.goto(route('A35.3')+'?paper=1')
+    const field=page.locator('#da-words')
+    const switchTo=async(plot:boolean)=>{
+      await page.locator('.da-pick').click()
+      await page.locator('.da-index input').fill('A35.3')
+      await page.locator(plot?'.da-replot-entry':'[data-question="A35.3"]').click()
+      await expect(page.locator(plot?'.da-ten':'.da-source [data-fig="A35"]')).toBeVisible()
+      await expect(page.locator('.da-source .listItem')).toHaveCount(0)
+    }
+    const first='原図のメモ　訂正前の点を確かめる。'
+    const second='再作図のメモ　点の動きに注目する。'
+    await field.fill(first)
+    await switchTo(true)
+    await expect(field).toHaveValue('')
+    await expect(page.locator('.da-ten circle')).toHaveCount(10)
+    await capture(page,page.locator('.da-source .da-ten').first(),'確認①　再作図の初回','switch-empty-'+width)
+    await field.fill(second)
+    await switchTo(false)
+    await expect(field).toHaveValue(first)
+    await capture(page,field,'確認②　原図の下書き','switch-main-'+width)
+    await switchTo(true)
+    await expect(field).toHaveValue(second)
+    await field.focus()
+    await field.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(el.value.length,el.value.length))
+    await field.press('1')
+    await page.reload()
+    await expect(field).toHaveValue(second+'1')
+    await expect(page.locator('.da-source .listItem')).toHaveCount(0)
+    await capture(page,field,'確認③　再作図を再読込','switch-plot-'+width)
+    await switchTo(false)
+    await expect(field).toHaveValue(first)
+  })
+  if (revised) for(const [i,[code,at,bad]]of ([['318.2',3,'167'],['342',1,'（英単語，漢字）'],['352',5,'16'],['A35.1',3,'154']] as const).entries()){
     test('specific retry '+code+' '+width,async({page})=>{
       await page.setViewportSize(size)
       await page.goto(route(code))
@@ -64,7 +84,7 @@ for (const width of [320,390,430,1440]) {
         if(j===at-1){
           const retry=page.locator('.retry')
           await expect(retry).toContainText(n.options[k].ifWrong)
-          await capture(page,retry,'確認'+'①②③'[i],'hint-'+code+'-'+width)
+          await capture(page,retry,'確認'+'①②③④'[i],'hint-'+code+'-'+width)
         }
       }
     })

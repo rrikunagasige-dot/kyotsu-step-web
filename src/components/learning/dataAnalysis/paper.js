@@ -1,7 +1,7 @@
-import { paperContent, previousPaper, priorPracticePaper, byCode, questionKey, currentRevision, exerciseFor, writtenRevision } from '../../../data/mathPractice/dataAnalysis/catalog'
+import { paperContent, intermediatePaper, previousPaper, priorPracticePaper, byCode, questionKey, currentRevision, exerciseFor, writtenRevision } from '../../../data/mathPractice/dataAnalysis/catalog'
 // P-005の表示関数にP-009を適用。旧版との検査では元の1文字のみ戻す。
 export function createPaper(data){
-const modern=data===paperContent||data===priorPracticePaper;
+const modern=data===paperContent||data===priorPracticePaper||data===intermediatePaper;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const qs=data.questions, draft=data.book;
 const byID=Object.fromEntries(qs.map(q=>[q.id,q]));
@@ -570,6 +570,7 @@ return {renderPaper,math,esc,multiFeedback};
 
 const present = createPaper(paperContent)
 const prior = createPaper(previousPaper)
+const intermediate = createPaper(intermediatePaper)
 const beforeChanges = createPaper(priorPracticePaper)
 export const formatMath = present.math
 export const setFeedback = present.multiFeedback
@@ -579,6 +580,7 @@ export function renderPaper(id, index, width, open, wrong, marks, checked, revis
   const current = currentRevision(key)
   if (revision !== undefined && !exerciseFor(key, revision)) throw new Error('未対応の教材版です。')
   const paper = revision === undefined || revision === current ? present
-    : revision === writtenRevision(key) ? beforeChanges : prior
+    : revision === writtenRevision(key) ? beforeChanges
+    : revision === writtenRevision(key) + 1 ? intermediate : prior
   return paper.renderPaper(id, index, width, open, wrong, marks, checked)
 }

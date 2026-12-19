@@ -1813,9 +1813,21 @@ button.math-theme-link {
 .counting-page .math-practice-reading-flow { margin-top: .4rem; }
 .counting-page .math-practice-reading-block:has(.reading-inline-blank) { scroll-margin-top: 4rem; }
 
-.counting-progress { display: flex; align-items: center; gap: .65rem; }
-.counting-progress .progress-block { flex: 1; }
-.counting-progress button { min-height: 32px; font-size: .83rem; }
+.counting-progress { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .65rem; }
+.counting-progress .progress-block { flex: 1 1 12rem; }
+.counting-progress button { min-height: 42px; font-size: .83rem; }
+.counting-reset {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  margin-left: auto; padding: .4rem .65rem; border: 1px solid var(--color-primary);
+  border-radius: .6rem; background: var(--color-paper); color: var(--color-primary);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.counting-reset:hover, .counting-reset:focus-visible { background: var(--color-section); }
+.counting-page .confirm-dialog { max-height: calc(100dvh - 2rem); overflow: auto; }
+.counting-page .confirm-dialog .button-row { display: flex; flex-wrap: wrap; justify-content: space-between; }
+@media (max-width: 490px) {
+  .counting-progress .progress-block { flex-basis: 100%; }
+}
 
 .counting-map { line-height: 1.65; margin-block: .4rem; }
 .counting-map table { border-collapse: collapse; width: 100%; margin-block: .5rem; }

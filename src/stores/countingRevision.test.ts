@@ -7,7 +7,7 @@ import { countingExpression, countingUnit } from '../data/mathPractice/countingS
 import { countingRulesFirst } from '../data/mathPractice/countingRulesFirst'
 import { countingRulesLast } from '../data/mathPractice/countingRulesLast'
 import { activeBlankIds, answerLearningBlank, createLearningSession } from '../domain/learning'
-import { getQuestionCatalog, migrateCountingSession } from './useAppStore'
+import { getQuestionCatalog, migrateCountingSession, useAppStore } from './useAppStore'
 
 const catalog = (lang: 'ja' | 'zh') => getQuestionCatalog([], lang).filter(q => isBuiltInCountingQuestionId(q.questionId))
 const rules = { ...countingRulesFirst, ...countingRulesLast }
@@ -118,5 +118,47 @@ it('replays original review choices and retains the original method on unfinishe
       const done = { ...session, completedAt: 3 }
       expect(migrateCountingSession(done)).toBe(done)
     }
+  }
+})
+
+it('restarts only the selected counting session and keeps completed attempts intact', () => {
+  const initial = useAppStore.getState()
+  try {
+    for (const q of catalog('ja')) {
+      const base = createLearningSession(q, 'standard', 1, 'current')
+      const sibling = createLearningSession(q, 'standard', 2, 'other')
+      const ids = activeBlankIds(q, base.variant)
+      const blank = q.learning.blanks[ids[0]]
+      const wrong = blank.options.find(x => !blank.correctOptionIds.includes(x.id))!
+      const draft = answerLearningBlank(base, q, blank.id, [wrong.id], 3)
+      useAppStore.setState({
+        learningSessions: { other: sibling, current: draft }, learningAttempts: [], countingDraftArchive: undefined,
+      })
+      const store = useAppStore.getState
+      expect(store().restartCounting('current')).toBe('current')
+      const fresh = store().learningSessions.current
+      expect(fresh).toEqual(createLearningSession(q, base.variant, fresh.startedAt, 'current'))
+      expect(fresh.startedAt).toBeGreaterThan(3)
+      expect(store().countingDraftArchive).toEqual([draft])
+      expect(store().learningSessions.other).toBe(sibling)
+      expect(store().learningAttempts).toEqual([])
+      expect(store().startLearning(q.questionId, base.variant)).toBe('current')
+      for (const id of ids) {
+        if (countingPracticeProgress(store().learningSessions.current)?.canAdvance) store().advanceCountingSubproblem('current')
+        store().answerLearning('current', id, q.learning.blanks[id].correctOptionIds)
+      }
+      const done = store().learningSessions.current
+      expect(done.completedAt).toBeTruthy()
+      expect(done.answers[blank.id].isFirstCorrect).toBe(true)
+      const next = store().restartCounting('current')!
+      expect(store().learningSessions[next].answers).toEqual({})
+      expect(store().learningSessions.current).toBe(done)
+      expect(store().learningSessions.other).toBe(sibling)
+      expect(store().learningAttempts).toEqual([done])
+      expect(store().countingDraftArchive).toEqual([draft])
+      expect(store().restartCounting('missing')).toBeUndefined()
+    }
+  } finally {
+    useAppStore.setState(initial, true)
   }
 })

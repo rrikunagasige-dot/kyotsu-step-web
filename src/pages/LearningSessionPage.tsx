@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { RotateCcw } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ContentRenderer } from '../components/question/ContentRenderer'
 import { LearningFlowRenderer } from '../components/learning/LearningFlowRenderer'
@@ -8,7 +9,7 @@ import { countingPracticeProgress, countingPracticeProblemNumber } from '../data
 import { countingQuestionAtRevision } from '../data/mathPractice/adapter'
 import { countingReviewNumber } from '../data/mathPractice/countingReviewIdentity'
 import { isQuadraticPracticeQuestion } from '../data/mathPractice/presentation'
-import { BottomSheet, ErrorState, ProgressBar, RaisedButton, StatusBadge } from '../components/ui/Primitives'
+import { BottomSheet, ConfirmDialog, ErrorState, ProgressBar, RaisedButton, StatusBadge } from '../components/ui/Primitives'
 import { activeBlankIds, isLearningAnswerResolved } from '../domain/learning'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
 import { useI18n } from '../i18n/runtime'
@@ -55,6 +56,8 @@ export function LearningSessionPage() {
     : -1
   const nextMathTopicQuestion = mathTopicIndex >= 0 ? mathTopicQuestions[mathTopicIndex + 1] : undefined
   const [reading, setReading] = useState<{ id: string; index: number } | null>(null)
+  const [resetTarget, setResetTarget] = useState<string | null>(null)
+  const [restartCount, setRestartCount] = useState(0)
   const [numbersOpen, setNumbersOpen] = useState(false)
   const [choiceOpen, setChoiceOpen] = useState(false)
   const [explanationBlankId, setExplanationBlankId] = useState<string | null>(null)
@@ -180,6 +183,21 @@ export function LearningSessionPage() {
   const countingReview = countingReviewNumber(question.questionId) !== null
   const stem = counting && !countingReview ? [question.stem[0], question.stem[counting.index + 1]] : question.stem
 
+  const resetCounting = () => {
+    if (!counting || resetTarget !== sessionId) return
+    setResetTarget(null)
+    const nextId = useAppStore.getState().restartCounting(sessionId)
+    if (!nextId) return
+    setReading(null)
+    setNumbersOpen(false)
+    setRestartCount(count => count + 1)
+    if (nextId !== sessionId) navigate(`/learning/session/${nextId}`, { replace: true })
+    window.requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>('.counting-page h1')?.focus({ preventScroll: true })
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    })
+  }
+
   const openMathTopicQuestion = (questionId: string) => {
     if (questionId === question.questionId) return
     setNumbersOpen(false)
@@ -192,7 +210,7 @@ export function LearningSessionPage() {
       <header className="session-header">
         <div>
           {!counting && <p className="eyebrow">LEARNING / {session.variant}</p>}
-          <h1>{question.title}</h1>
+          <h1 tabIndex={counting ? -1 : undefined}>{question.title}</h1>
         </div>
         <div className="tag-row">
           {typeLabel && <StatusBadge tone="muted">{text(typeLabel[0], typeLabel[1])}</StatusBadge>}
@@ -292,14 +310,29 @@ export function LearningSessionPage() {
           <ProgressBar
             label={completedBeforeRevision ? text('改訂前の完了記録', '修订前的完成记录') : text('空欄の進み具合', '填空进度')}
             value={savedCompletion ?? completedCount}
-            max={savedCompletion ?? (counting && session.questionRevision === 1 ? Object.keys(session.answers).length : enabledBlankIds.length)}
+            max={savedCompletion ?? (counting && session.completedAt && session.questionRevision === 1 ? Object.keys(session.answers).length : enabledBlankIds.length)}
           />
           {counting && !session.completedAt && <button type="button" className="math-practice-dependency-link" onClick={() => {
             const target = document.querySelector<HTMLElement>('.counting-page .reading-inline-blank, .counting-page .reading-choice-option, .counting-page [data-testid="counting-next-subproblem"]')
             target?.focus({ preventScroll: true })
             target?.scrollIntoView({ block: 'center' })
           }}>{text('解答欄へ ↓', '到答题处 ↓')}</button>}
+          {counting && <button type="button" className="counting-reset" data-testid="counting-reset"
+            aria-haspopup="dialog" onClick={() => setResetTarget(sessionId)}>
+            <RotateCcw size={16} aria-hidden="true" />
+            {text('この問題をリセット', '重置本题')}
+          </button>}
           </div>
+          {counting && <ConfirmDialog
+            open={resetTarget === sessionId}
+            title={countingReview
+              ? text(`章内確認${counting.problemNo}を最初から解き直しますか？`, `要从头重做章节检查第${counting.problemNo}题吗？`)
+              : text(`${counting.problemNo}番を最初から解き直しますか？`, `要从头重做第${counting.problemNo}题吗？`)}
+            body={text('この問題の全小問を未回答に戻します。完了記録と他の問題の進み具合は残ります。', '本题所有小题都会回到未作答状态。完成记录和其他题目的进度会保留。')}
+            confirmLabel={text('リセットする', '确认重置')}
+            onCancel={() => setResetTarget(null)}
+            onConfirm={resetCounting}
+          />}
           <section data-testid="standard-problem">
             {mathPracticeTopic && mathTopicQuestions.length > 0 && (
               <nav className="math-topic-question-nav" aria-label={text('テーマ内の問題', '主题内题目')} data-testid="math-topic-question-nav">
@@ -356,7 +389,7 @@ export function LearningSessionPage() {
               ? (
                 <>
                   <MathPracticeReadingFlow
-                    key={session.sessionId}
+                    key={counting ? `${session.sessionId}:${restartCount}` : session.sessionId}
                     question={question}
                     session={displayed}
                     onSelect={(blankId, optionId) => answerLearning(sessionId, blankId, [optionId])}

@@ -29,6 +29,8 @@ export type UserSettings = {
 type AppState = {
   learningSessions: Record<string, LearningSession>
   learningAttempts: LearningAttempt[]
+  countingDraftArchive?: LearningSession[]
+  restartCounting: (sessionId: string) => string | undefined
   simulationSessions: Record<string, SimulationSession>
   simulationAttempts: SimulationAttempt[]
   textbookProgress: Record<string, TextbookUnitProgress>
@@ -91,6 +93,23 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
     const session = createLearningSession(question, variant, Date.now(), sessionId)
     set((state) => ({ learningSessions: { ...state.learningSessions, [sessionId]: session } }))
     return sessionId
+  },
+  restartCounting: (sessionId) => {
+    const state = get()
+    const current = state.learningSessions[sessionId]
+    if (!current || !isBuiltInCountingQuestionId(current.questionId)) return
+    const question = findQuestion(state, current.questionId, current.questionRevision)
+    if (!question || question.revision !== current.questionRevision) return
+
+    // Keep unfinished attempts out of the resume list and completed results at their original URLs.
+    const nextId = current.completedAt ? makeId('learn') : sessionId
+    const fresh = createLearningSession(question, current.variant, Date.now(), nextId)
+    const keepDraft = !current.completedAt && Object.keys(current.answers).length > 0
+    set({
+      learningSessions: { ...state.learningSessions, [nextId]: fresh },
+      countingDraftArchive: keepDraft ? [...(state.countingDraftArchive ?? []), current] : state.countingDraftArchive,
+    })
+    return nextId
   },
   answerLearning: (sessionId, blankId, selectedOptionIds) => set((state) => {
     const session = state.learningSessions[sessionId]
@@ -231,7 +250,7 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
         if (isGeometryCursor || key.startsWith(nestedStoragePrefix()) || isLegacyNestedStorageKey(key)) localStorage.removeItem(key)
       }
     }
-    set({ learningSessions: {}, learningAttempts: [], simulationSessions: {}, simulationAttempts: [], textbookProgress: {} })
+    set({ learningSessions: {}, learningAttempts: [], countingDraftArchive: undefined, simulationSessions: {}, simulationAttempts: [], textbookProgress: {} })
   },
 }), {
   // Review deployments use an isolated key; ordinary builds retain the existing history.
@@ -240,6 +259,7 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   partialize: (state) => ({
     learningSessions: state.learningSessions,
     learningAttempts: state.learningAttempts,
+    countingDraftArchive: state.countingDraftArchive,
     simulationSessions: state.simulationSessions,
     simulationAttempts: state.simulationAttempts,
     textbookProgress: state.textbookProgress,

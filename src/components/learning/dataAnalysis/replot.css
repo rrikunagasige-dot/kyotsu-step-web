@@ -1,0 +1,12 @@
+.da-paper figure.da-ten {margin:12px auto;max-width:390px;width:100%;text-align:left}
+.da-paper .da-ten svg {display:block;width:100%;height:auto;background:white}
+.da-paper .da-ten text {font:16px sans-serif;fill:#18364d}
+.da-paper .da-ten details {margin-block:8px;text-align:left}
+.da-paper .da-ten summary {padding-block:10px;color:var(--blue);cursor:pointer}
+.da-paper .da-ten .keep {display:inline-block}
+.da-index .da-replot-entry {display:block;margin:8px auto;padding:12px;color:#07594f;border:1px solid #9dc6be;border-radius:8px;background:#f2faf8;max-width:96%;line-height:1.6}
+.da-replot .da-jump a,.da-replot .rail a,.da-replot .controls a {display:inline-flex;align-items:center;min-height:44px;padding:6px;color:var(--teal);font-weight:650}
+.da-replot .da-jump [aria-current] {background:#e0f3ee;border-radius:8px;text-decoration:none}
+.da-paper.da-replot .rail {flex-wrap:wrap;gap:4px}
+.da-paper.da-replot .rail button {padding-inline:6px;font-size:15px}
+.da-replot .da-work h2 {scroll-margin-top:84px}

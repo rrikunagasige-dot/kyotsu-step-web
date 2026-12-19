@@ -6,6 +6,7 @@ import { CatalogPreviewPage } from '../pages/CatalogPreviewPage'
 import { ProblemsPage } from '../pages/ProblemsPage'
 import { LearningSetupPage } from '../pages/LearningSetupPage'
 import { LearningSessionPage } from '../pages/LearningSessionPage'
+import { ExerciseLink } from '../components/learning/dataAnalysis/ChapterEntry'
 import { LearningResultPage } from '../pages/LearningResultPage'
 import { TextbookUnitPage } from '../pages/TextbookUnitPage'
 import { ReviewTextbookPage } from '../review/ReviewTextbookPage'
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/" element={<Navigate to="/problems" replace />} />
         <Route path="/problems" element={<ProblemsPage />} />
         <Route path="/learning/setup" element={<LearningSetupPage />} />
+        <Route path="/learning/data-analysis/:code" element={<ExerciseLink />} />
         <Route path="/learning/session/:sessionId" element={<LearningSessionPage />} />
         <Route path="/learning/result/:sessionId" element={<LearningResultPage />} />
         <Route path="/learning/textbook/:unitId" element={<TextbookUnitPage />} />

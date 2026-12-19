@@ -1,0 +1,56 @@
+.da-blank .da-work h2 {scroll-margin-block-start:82px}
+.da-blank .da-work label {display:block;margin:15px 0 7px;font:650 16px/1.6 var(--sans);color:var(--navy)}
+.da-blank .da-work textarea,.da-blank .da-work select {
+  width:100%;min-width:0;display:block;color:var(--text);background:#fff;border:1px solid #7593a8;
+  padding:10px 12px;font:400 16px/1.75 var(--sans);border-radius:5px;
+}
+.da-blank .da-work textarea {resize:vertical;min-height:108px;margin-bottom:12px}
+.da-blank .da-work label.da-mark {display:flex;align-items:center;min-height:44px;gap:10px;margin:0;cursor:pointer}
+.da-blank .da-mark input {width:22px;height:22px;accent-color:var(--teal)}
+.da-blank .da-work details {margin:12px 0}
+.da-blank .da-work details summary {padding-block:10px;color:var(--blue)}
+.da-blank .da-saving:not(.ok),.da-blank [role=alert] {color:var(--red);font-weight:650}
+.da-blank .da-written {padding-block:10px}
+.da-blank .da-written p,.da-blank .da-memo {white-space:pre-wrap;overflow-wrap:anywhere}
+.da-blank .da-example,.da-blank .da-probe {background:#ecf6f5;padding:14px 16px;border-left:3px solid var(--teal);line-height:1.8}
+.da-blank .da-example p {margin-bottom:0}
+.da-blank .da-example h3,.da-blank .da-adapted {color:var(--teal);font-weight:700}
+.da-blank .controls {justify-content:space-between;flex-wrap:wrap}
+.da-blank .rail .da-return {font-size:15px;padding:6px 9px}
+.da-blank :is(textarea,select,button):focus-visible {outline:3px solid #28689b;outline-offset:2px}
+@media(max-width:389px) {
+ .da-blank .rail {gap:4px;padding-inline:8px}
+ .da-blank .position {gap:6px;font-size:14px}
+ .da-blank .rail .da-return {font-size:14px;padding-inline:6px}
+}
+/* The blank route keeps the app navigation, unlike a learning session. */
+.app-frame:has(.da-paper.da-blank) > .app-content { padding-bottom:calc(100px + var(--safe-bottom,0px)); }
+@media(min-width:901px) {
+  .da-paper.da-blank .da-source { max-height:calc(100dvh - 162px - var(--safe-bottom,0px)); }
+}
+
+.da-paper.da-blank .rail .da-read {
+  flex:none;min-height:44px;white-space:nowrap;padding:5px 8px;
+  font-size:14px;color:var(--teal);border-color:#7aa9a6;background:#f2faf8;
+}
+.da-paper.da-blank .da-readback {overflow:auto;overscroll-behavior:contain}
+.da-paper.da-blank .da-readback .dtop {line-height:1.4}
+@media(max-width:540px) {
+ .da-paper.da-blank .rail .position {flex-direction:column;align-items:end;gap:0;white-space:nowrap}
+ .da-paper.da-blank .rail .da-return {white-space:nowrap}
+}
+@media(max-width:360px) {
+ .da-paper.da-blank .rail {padding-inline:5px;gap:3px}
+ .da-paper.da-blank .rail :is(.da-return,.da-read) {padding-inline:4px}
+}
+
+.da-paper.da-blank .da-work .da-chain {
+  border-block:1px solid var(--rule);margin-block:16px
+}
+.da-paper.da-blank .da-chain > summary {font-weight:700;color:var(--teal)}
+.da-paper.da-blank .da-chain > details {border-top:1px dashed var(--rule);margin:0}
+.da-paper.da-blank .da-chain > details[open] {padding-bottom:10px}
+.da-paper.da-blank .da-chain .da-detail {padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.da-paper.da-blank .da-chain .da-solution {padding-top:10px}
+.da-paper.da-blank .da-chain summary {scroll-margin-block-start:78px}
+.da-paper.da-blank .da-chain .da-probe {padding:12px;margin:0 0 12px}

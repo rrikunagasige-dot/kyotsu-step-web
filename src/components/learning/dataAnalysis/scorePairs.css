@@ -1,0 +1,54 @@
+.da-index .sp-entry {display:block;margin:8px auto;padding:12px;color:#07594f;border:1px solid #9dc6be;border-radius:8px;background:#f2faf8;max-width:96%;line-height:1.6}
+.da-paper.sp-page {max-width:1192px;margin:0 auto;padding-bottom:100px}
+.sp-page .sp-top,.sp-page .sp-nav {display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 14px;color:var(--navy);font-size:15px}
+.sp-page .sp-top a {color:var(--blue);display:flex;align-items:center;min-height:44px}
+.sp-page .sp-top span {font-weight:650;color:var(--teal)}
+.sp-page .sp-head {background:white;border:1px solid var(--rule);border-radius:10px 10px 0 0;padding:15px 22px 6px}
+.sp-page h1 {margin:0 0 4px}
+.sp-page .sp-nav {position:sticky;top:var(--sp-top,70px);z-index:4;background:#f2faf8;border:1px solid var(--rule);border-top:0}
+.sp-page .sp-nav span {margin-right:auto;font-weight:650}
+.sp-page .sp-layout {display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%);align-items:start;background:white;border:1px solid var(--rule);border-top:0}
+.sp-page .sp-work {padding:16px 14px;border-left:1px solid var(--rule)}
+.sp-page .sp-source {padding:15px 12px;position:sticky;top:var(--sp-cover,140px);max-height:calc(100dvh - var(--sp-cover,140px) - 84px);overflow:auto}
+.sp-page :is(h2,h3,button,input,summary,textarea,[role=alert],svg) {scroll-margin-top:var(--sp-cover,140px);scroll-margin-bottom:92px}
+.sp-page .sp-tables {display:grid;gap:10px}
+.sp-page .sp-tables table {width:100%;max-width:420px;margin:auto;table-layout:fixed;border-collapse:collapse;font:16px/1.6 var(--sans)}
+.sp-page .sp-tables th,.sp-page .sp-tables td {padding:4px 0;border:1px solid var(--rule);text-align:center}
+.sp-page .sp-tables th {width:4.3em;color:var(--navy);background:#f2f7fb;font-weight:650}
+.sp-page .sp-column {background:#def5ec;font-weight:700;color:#094b44}
+.sp-page .sp-grid {width:100%;max-width:360px;margin:6px auto 12px}
+.sp-page .sp-grid svg {display:block;width:100%;height:auto;background:white}
+.sp-page .sp-grid svg[tabindex] {cursor:crosshair;touch-action:manipulation}
+.sp-page .sp-grid text {fill:var(--navy);font:15px var(--sans)}
+.sp-page .sp-coord {display:inline-block;white-space:nowrap;font-size:15px;margin-right:5px}
+.sp-page .sp-current,.sp-page .sp-record {background:#eff7f6;color:var(--navy);padding:8px 12px;border-left:3px solid var(--teal)}
+.sp-page .sp-words {white-space:pre-wrap;overflow-wrap:anywhere}
+.sp-page .sp-fields,.sp-page .sp-figures {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+.sp-page .sp-fields {grid-template-columns:1fr 1fr;max-width:360px;margin:0 auto 16px}
+.sp-page .sp-figures section {min-width:0;border-top:1px solid var(--rule);padding:6px 0}
+.sp-page .sp-figures h3 {margin:2px 0}
+.sp-page .sp-figures button {width:100%}
+.sp-page button[aria-pressed=true] {background:var(--teal);border-color:var(--teal);color:white}
+.sp-page label {display:block;font-weight:600;color:var(--navy)}
+.sp-page input:not([type=checkbox]),.sp-page textarea {display:block;border:1px solid #7593a8;border-radius:6px;width:100%;font:16px/1.6 var(--sans);color:var(--text);background:white;min-height:44px;padding:8px}
+.sp-page .sp-reason {margin:16px 0 8px}
+.sp-page .sp-check {display:flex;gap:8px;min-height:44px;align-items:center}
+.sp-page .sp-check input {width:22px;height:22px;accent-color:var(--teal)}
+.sp-page summary {padding:10px 0;color:var(--blue)}
+.sp-page .sp-actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+.sp-page [role=alert] {width:100%;background:#fff5ee;color:#822d1e;border-left:3px solid var(--red);padding:10px}
+.sp-page button.solid {color:#fff;background:var(--navy);border:1px solid var(--navy)}
+.sp-page button.solid:hover {background:var(--blue);color:white}
+@media(max-width:900px){
+  .sp-page .sp-layout {display:block}
+  .sp-page .sp-source {position:static;max-height:none;overflow:visible}
+  .sp-page .sp-work {border:0;border-top:1px solid var(--rule)}
+  .sp-page .sp-layout article {padding:16px 12px}
+  .sp-page .sp-tables {grid-template-columns:repeat(auto-fit,minmax(min(100%,246px),1fr))}
+  .sp-page .sp-head {padding:13px 12px 6px}
+  .sp-page .sp-top,.sp-page .sp-nav {padding:5px 7px;font-size:14px;gap:4px}
+  .sp-page .sp-top button,.sp-page .sp-nav button {padding:7px}
+}
+@media (max-height:490px){
+  .sp-page .sp-source {position:static;max-height:none;overflow:visible}
+}

@@ -1,0 +1,22 @@
+.da-paper [data-coins] {margin-block:14px; min-height:44px; color:var(--teal)}
+.da-paper dialog.da-coins {font:16px/1.7 var(--sans); text-align:left; overflow-wrap:anywhere; scroll-padding-top:70px}
+.da-paper .da-coins h3 {font:700 20px/1.5 var(--sans); color:var(--navy); margin:8px 0}
+.da-paper .da-coins h4 {font:700 16px/1.55 var(--sans); color:var(--teal); margin:15px 0 5px}
+.da-paper .da-coins p {margin:8px 0}
+.da-paper .da-coins summary {padding:10px 0; cursor:pointer; color:var(--blue); min-height:44px}
+.da-paper .da-coins .cd-words {white-space:pre-wrap; overflow-wrap:anywhere}
+.da-paper .da-coins label {display:block; font:600 16px/1.5 var(--sans); margin:12px 0 4px}
+.da-paper .da-coins label.cd-paper {display:flex; gap:10px; align-items:center; min-height:44px; cursor:pointer}
+.da-paper .da-coins :is(input:not([type=checkbox]),textarea) {display:block; width:100%; min-width:0; min-height:44px; padding:8px; border:1px solid #7593a8; background:white; color:var(--text); font:16px/1.6 var(--sans); border-radius:5px}
+.da-paper .da-coins input[type=checkbox] {height:22px; width:22px; accent-color:var(--teal)}
+.da-paper .da-coins button {min-height:44px; max-width:100%}
+.da-paper .da-coins .cd-fields {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:12px; margin:12px 0}
+.da-paper .da-coins fieldset {min-width:0; margin:0; border:1px solid #b7ced8; padding:0 10px 12px}
+.da-paper .da-coins legend {color:var(--navy); font-weight:bold}
+.da-paper .da-coins .cd-actions {display:flex; flex-wrap:wrap; gap:10px; margin:14px 0}
+.da-paper .da-coins .cd-hint:not(:empty) {background:#ecf5f8; padding:8px 10px; margin-top:6px; font-size:15px}
+.da-paper .da-coins .cd-example {border-top:1px solid #b7ced8; margin-top:16px; padding-top:6px}
+.da-paper .da-coins :is([role=alert],[data-saved]:not([data-saved=ok])) {color:var(--red); font-weight:650}
+.da-paper .da-coins :is(summary,textarea,input,button):focus-visible {outline:3px solid #28689b; outline-offset:2px}
+.da-paper .da-coins .sourceTable td {padding-inline:1px}
+.da-paper .da-coins .sourceTable .num {font-size:16px; white-space:nowrap; font-variant-numeric:tabular-nums}

@@ -1,0 +1,209 @@
+/* Scoped typography, tables and plots for the approved P-004 pages. */
+.da-paper *{box-sizing:border-box}
+.da-paper{--navy:#172f48;--text:#182d3f;--sub:#465f72;--bg:#f2f5f6;--blue:#145894;--teal:#00665c;--cool:#ecf4fc;--rule:#cddbe2;--pale:#f2faf8;--red:#a5301f;--serif:"Yu Mincho","Hiragino Mincho ProN","BIZ UDPMincho",serif;--sans:"Yu Gothic UI","Hiragino Sans","Meiryo",system-ui,sans-serif}
+.da-paper p,.da-paper .prompt,.da-paper .active,.da-paper .ops button span,.da-paper .retry,.da-paper .small{text-wrap:pretty}
+.da-paper{margin:0;font:16px/1.84 var(--sans);line-break:strict;background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
+.da-paper .da-pages,.da-paper .rail,.da-paper .controls{width:min(1192px,100%);margin:auto}
+.da-paper button,.da-paper select,.da-paper summary{min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation;font:inherit;font-weight:600;line-height:1.5}
+.da-paper button,.da-paper select{border:1px solid #b5c8d2;background:white;border-radius:6px;padding:7px 13px;color:var(--navy)}
+.da-paper button:not(:disabled):hover,.da-paper select:hover,.da-paper summary:hover{background:#eef7ff;color:#004979}
+.da-paper :focus-visible{outline:3px solid #ba5e03;outline-offset:3px}
+.da-paper button:disabled{opacity:.55;cursor:default}
+.da-paper button svg{display:block;margin:auto}
+.da-paper button.solid,.da-paper button.slot,.da-paper .modes button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+.da-paper button.solid:not(:disabled):hover,.da-paper button.slot:hover,.da-paper .modes button[aria-pressed=true]:hover{background:#073f73;color:white}
+.da-paper .rail,.da-paper .modes,.da-paper .position,.da-paper .controls,.da-paper .dtop,.da-paper .row{display:flex;align-items:center;gap:8px}
+.da-paper .minor,.da-paper .small,.da-paper .meta,.da-paper figcaption,.da-paper .sub,.da-paper .progress{font-size:14px;line-height:1.65;color:var(--sub);font-family:var(--sans);font-weight:500}
+.da-paper .rail{position:sticky;top:0;z-index:3;background:white;padding:8px 3% 10px;justify-content:space-between;border:1px solid var(--rule);border-bottom:none;border-radius:9px 9px 0 0}
+.da-paper .modes{gap:2px}
+.da-paper .modes button{border-color:transparent;font-size:15px;font-weight:650}
+.da-paper .position{font-variant-numeric:tabular-nums;gap:16px}
+.da-paper .position b{color:var(--navy)}
+.da-paper .da-count{color:var(--teal);font-size:14px;font-weight:650}
+.da-paper .meter{position:absolute;bottom:0;left:0;right:0;height:3px;background:#e1ecf1}
+.da-paper .da-bar{height:100%;display:block;background:#148478}
+.da-paper .da-pages{background:white;border:1px solid var(--rule);border-top:0;display:grid;grid-template-columns:minmax(0,46%) minmax(0,54%);align-items:start;border-radius:0 0 9px 9px}
+.da-paper article{min-width:0;padding:27px clamp(17px,2.7vw,36px) 34px}
+.da-paper .da-source{position:sticky;top:66px;max-height:calc(100dvh - 75px);overflow-y:auto}
+.da-paper .da-work{border-left:1px solid var(--rule);min-height:385px;align-self:stretch}
+.da-paper h1,.da-paper h2,.da-paper h3,.da-paper p,.da-paper figure{margin:0}
+.da-paper p{margin:.5em 0 .75em}
+.da-paper h1{font-size:clamp(19px,2.1vw,24px);color:var(--navy);line-height:1.55;margin:7px 0 18px;text-wrap:pretty}
+.da-paper h2{border-left:4px solid var(--blue);color:var(--navy);padding:1px 0 1px 12px;line-height:1.54;font-size:18px;font-weight:700;margin-bottom:15px}
+.da-paper h3{font-size:16px;color:var(--teal);font-weight:700;line-height:1.55;margin:1.2em 0 .43em}
+.da-paper h2+h3{margin-top:0}
+.da-paper .task{font-weight:700;font-family:var(--sans);color:var(--navy);margin:15px 0 0;line-height:1.8}
+.da-paper .meta{color:var(--teal);font-weight:650}
+.da-paper .context{margin:12px 0;border-left:2px solid #c6dadc;padding-left:12px}
+.da-paper .context p{margin:0 0 9px;font-size:15px}
+.da-paper .context button,.da-paper .ref{font-size:14px;padding:6px 10px;color:var(--blue);background:#fff;border-color:#c0d2e3}
+.da-paper .da-solution,.da-paper .typeset{font-family:var(--serif);font-size:17px}
+.da-paper .da-solution p,.da-paper .typeset p{line-height:1.95}
+.da-paper .da-solution h3,.da-paper .typeset h3{font-family:var(--sans)}
+.da-paper .da-solution h3:first-child,.da-paper .typeset h3:first-child{margin-top:0}
+.da-paper .da-solution .result,.da-paper .typeset .result,.da-paper .result{color:#102f51;font-weight:700;border-top:1px solid var(--rule);padding-top:12px;margin-top:16px}
+.da-paper .result:focus{outline:none}
+.da-paper .current{margin:16px 0 0;padding-top:11px;border-top:1px solid var(--rule)}
+.da-paper .current:first-child{border:0;margin-top:0;padding-top:0}
+.da-paper .current h3{margin:0 0 8px;font-size:15px;letter-spacing:.015em}
+.da-paper .active{font-size:17px;line-height:2.1;margin:7px 0 12px}
+.da-paper .line{background:#eef5f5;color:var(--navy);padding:3px 8px;border-radius:4px}
+.da-paper .past{margin:2px 0 7px;font-family:var(--serif);line-height:1.95}
+.da-paper button.slot{vertical-align:middle;border-radius:6px;min-width:66px;padding:6px 11px;font:700 16px/1.35 var(--sans);margin:2px 4px;white-space:nowrap}
+.da-paper button.slot.failed{background:var(--red);border-color:var(--red)}
+.da-paper .pending{width:17px;height:17px;display:inline-block;margin:0 4px;vertical-align:middle;border:1px solid #8298a9;border-radius:2px}
+.da-paper .drawer{border-top:2px solid #4383b9;background:#f2f7fb;padding:12px 12px 14px;margin:9px 0}
+.da-paper .prompt{font-size:15px;font-weight:600;line-height:1.65;margin:0 0 8px}
+.da-paper .retry{background:#fff8f1;border-left:3px solid var(--red);padding:9px 10px;color:#822d1e;font-size:15px;line-height:1.63;margin:0 0 12px}
+.da-paper .ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.da-paper .ops.long{grid-template-columns:1fr}
+.da-paper .ops button{display:flex;text-align:left;font-weight:500;align-items:center;min-height:48px;gap:10px;padding:9px;font-size:16px;min-width:0;line-height:1.7}
+.da-paper .ops button small{font-size:13px;flex:none;color:#42617c;font-weight:650;align-self:center;min-width:1.2em}
+.da-paper .ops button.wrong{color:#8c2215;border-color:#b34935;background:#fff9f7}
+.da-paper .ops button[aria-pressed=true]{background:#dfefef;border-color:var(--teal);color:#014c44}
+.da-paper .ops button[aria-pressed=true] small{color:var(--teal)}
+.da-paper .ops.bars{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.da-paper .ops.bars button{display:block;text-align:center;padding:3px}
+.da-paper .ops.bars svg{width:100%;max-width:70px}
+.da-paper .row{flex-wrap:wrap;margin-top:10px;justify-content:space-between}
+.da-paper .ref{margin-top:10px}
+.da-paper .controls{padding:16px 3%;flex-wrap:wrap;gap:9px}
+.da-paper .controls .solid{margin-left:auto;background:var(--teal);border-color:var(--teal)}
+.da-paper details{margin:6px 0}
+.da-paper summary{display:list-item;color:var(--blue);font-weight:600;padding:9px 6px;font-size:14px}
+.da-paper details p{font-size:15px;font-family:var(--sans)}
+.da-paper dialog{padding:0 20px 20px;width:min(850px,96vw);max-width:96vw;max-height:90dvh;color:var(--text);border:1px solid var(--rule);border-radius:9px}
+.da-paper dialog::backdrop{background:#10243788}
+.da-paper .dtop{background:white;position:sticky;top:0;z-index:2;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--rule);margin-bottom:10px}
+.da-paper .da-detail{overflow-wrap:anywhere}
+@media(max-width:900px){
+ .da-paper .rail,.da-paper .da-pages,.da-paper .controls{max-width:730px}
+ .da-paper .da-pages{display:block}
+ .da-paper .da-source{position:static;overflow:visible;max-height:none}
+ .da-paper article{padding:20px 24px 18px}
+ .da-paper .da-work{border-left:0;border-top:1px solid var(--rule);min-height:0}
+}
+@media(max-width:645px){
+ .da-paper{background:#fff}
+ .da-paper .rail{padding:4px 14px 7px;border:none;border-radius:0}
+ .da-paper .modes button{padding:5px 10px;font-size:14px}
+ .da-paper .position{font-size:14px;line-height:1.4;gap:6px}
+ .da-paper .da-count{font-size:13px}
+ .da-paper .da-pages{border:none;border-radius:0}
+ .da-paper article{padding:17px 16px}
+ .da-paper h1{margin:5px 0 12px}
+ .da-paper .da-work{padding-bottom:21px}
+ .da-paper .drawer{margin:7px -5px 0;padding:10px 8px}
+ .da-paper .controls{padding:13px 12px;border-top:1px solid var(--rule);gap:6px}
+ .da-paper .controls button{font-size:14px;padding:5px 9px}
+ .da-paper dialog{padding:0 11px 14px}
+}
+@media(max-width:390px){
+ .da-paper .position{flex-direction:column;gap:0;align-items:end}
+ .da-paper .modes button{padding-inline:7px}
+ .da-paper h2{font-size:17px}
+ .da-paper .ops{gap:6px}
+ .da-paper .ops button{padding:8px 6px;gap:4px}
+ .da-paper .controls button{font-size:13px;padding-inline:6px}
+}
+@media print{.da-paper .rail,.da-paper .controls,.da-paper dialog,.da-paper .ref,.da-paper .zoom span{display:none}.da-paper{background:white}.da-paper .da-pages{display:block;border:none}.da-paper .da-source{position:static;max-height:none}.da-paper .da-work{border:none}.da-paper article{padding:8px}.da-paper .formula,.da-paper figure,.da-paper table{break-inside:avoid}}
+/* Symbols in the prompt, choices, the calculation and hints share the same rules. */
+.da-paper .num,.da-paper .var,.da-paper .root,.da-paper .power,.da-paper .frac,.da-paper .operator,.da-paper .unit,.da-paper .keep,.da-paper .piece{white-space:nowrap;display:inline-block}
+.da-paper .num,.da-paper .var,.da-paper .operator,.da-paper .power,.da-paper .root,.da-paper .frac,.da-paper .comb{font:400 18px/1.42 KaTeX_Main,"Cambria Math","Times New Roman",serif;color:inherit;letter-spacing:0;font-variant-numeric:lining-nums}
+.da-paper .var,.da-paper .comb i{font-family:KaTeX_Math,KaTeX_Main,serif;font-style:italic}
+.da-paper .operator{padding-inline:.12em}
+.da-paper .unit{font:inherit;padding-left:1px}
+.da-paper .num sub,.da-paper .comb sub,.da-paper .power sup{font-size:70%;line-height:0}
+.da-paper .comb{display:inline-block;white-space:nowrap}
+.da-paper .frac{display:inline-grid;vertical-align:middle;min-width:1em;text-align:center;margin:3px 2px;line-height:1.15}
+.da-paper .frac .num,.da-paper .frac .var,.da-paper .frac .power{line-height:1.15}
+.da-paper .frac>span:first-child{border-bottom:1.4px solid currentColor;padding:0 3px 1px}
+.da-paper .frac>span:last-child{padding:1px 3px 0}
+.da-paper .root{margin-inline:.05em}
+.da-paper .root b{font-weight:400;border-top:1px solid currentColor;padding-right:.07em}
+.da-paper .root em{display:inline-block;font-style:normal;transform:scaleY(1.08);transform-origin:center}
+.da-paper .formula{display:grid;grid-template-columns:fit-content(35%) 1.4em minmax(0,1fr) auto;align-items:baseline;row-gap:6px;margin:9px 0 13px;line-height:1.62;font-size:17px;font-family:var(--serif)}
+.da-paper .formula .lhs{text-align:right;grid-column:1;overflow-wrap:anywhere}
+.da-paper .eqsign{grid-column:2;justify-self:center}
+.da-paper .rhs{grid-column:3;min-width:0}
+.da-paper .eqno{grid-column:4;align-self:end;margin-left:5px;font:400 16px/1.65 KaTeX_Main,serif;color:var(--sub)}
+.da-paper .bracket{display:inline-flex;flex-wrap:nowrap;align-items:center;vertical-align:middle;white-space:nowrap;gap:0;line-height:1.3;padding:2px 0}
+.da-paper .bracket .brace{font:400 19px/1 KaTeX_Main,serif;transform:scaleY(1.93)}
+.da-paper .bracket sup{font:400 13px/1.08 KaTeX_Main,serif;align-self:flex-start;margin:0 0 0 1px}
+.da-paper .bracket>.frac{margin-inline:1px}
+.da-paper .bracket .operator{padding:0}
+.da-paper .comb{margin-right:.08em}
+.da-paper .formula .eqno{align-self:center}
+.da-paper .formula .keyline{display:inline;white-space:normal}
+.da-paper .formula .term{display:inline-block;max-width:100%;white-space:normal}
+.da-paper .formula .term+.term{padding-left:.09em}
+.da-paper .values{display:flex;justify-content:center;align-items:baseline;gap:3px 15px;flex-wrap:wrap;margin:12px 0;line-height:1.7;padding:8px 6px;background:#f5f8fa;border-block:1px solid var(--rule)}
+.da-paper .values>span{white-space:nowrap}
+.da-paper table{border-collapse:collapse;width:100%;text-align:center;line-height:1.45;font-size:15px;font-family:var(--sans);margin:9px auto 12px}
+.da-paper table+table{margin-top:-5px}
+@media screen{
+ .da-paper .da-work :is(.workTable tr:first-child,thead tr) th{position:sticky;z-index:2;top:63px;box-shadow:0 1px 0 #b9cbd6,0 -1px 0 #b9cbd6}
+ @media(max-width:645px){.da-paper .da-work :is(.workTable tr:first-child,thead tr) th{top:55px}}
+}
+.da-paper .workTable .operator{padding-inline:.02em}
+.da-paper .workTable .ht{box-shadow:inset 0 -2px 0 var(--teal)}
+.da-paper .workTable .ht .num{font-size:17px}
+.da-paper th,.da-paper td{font-weight:400;border:1px solid #b9cbd6;padding:5px 3px;vertical-align:middle;overflow-wrap:normal}
+.da-paper table .num,.da-paper table .var{font-size:17px}
+.da-paper th{color:#213f57;background:#edf3f6;font-weight:650;font-size:14px;line-height:1.5}
+.da-paper caption{color:var(--sub);padding:3px 0 6px;font-size:14px;font-weight:600;text-align:left}
+.da-paper .sourceTable{table-layout:fixed}
+.da-paper .sourceTable th{width:22%;overflow-wrap:anywhere}
+.da-paper .sourceTable th .var{font-size:18px}
+.da-paper .sourceTable th .num{font-size:16px}
+.da-paper table .active td,.da-paper table .ht{background:#e2f2ed;color:var(--teal)}
+.da-paper td.in{background:#e6f1ff;color:#0e5597;font-weight:bold}
+.da-paper td.in .slot{font-size:15px;padding:6px;min-width:50px;margin:0}
+.da-paper .subtle{font-size:14px;line-height:1.6;color:var(--sub)}
+.da-paper .temps{display:grid;grid-template-columns:repeat(6,1fr);background:#f3f7f9;gap:4px 10px;text-align:right;padding:10px 19px 10px 8px;margin:5px 0 11px}
+.da-paper .temps>span{font-size:18px;font-family:KaTeX_Main}
+.da-paper figure{margin:12px auto;text-align:center;max-width:465px;break-inside:avoid}
+.da-paper figure img,.da-paper figure svg{display:block;width:100%;height:auto;margin-inline:auto}
+.da-paper figure svg{font-family:var(--sans);font-size:15px}
+.da-paper figure img{object-fit:contain}
+.da-paper figcaption{margin-top:7px}
+.da-paper .fig-note span{display:inline-block;margin-inline:5px}
+.da-paper .zoom{padding:2px;border-radius:0;width:100%;border:1px solid transparent}
+.da-paper button.zoom:not(:disabled):hover{border:1px solid #9aafbc;background:white}
+.da-paper .zoom span{font-size:13px;color:var(--blue);font-weight:600}
+.da-paper .oversize{overflow:auto;max-height:71dvh;max-width:100%;border:1px solid var(--rule)}
+.da-paper .oversize img{max-width:none;display:block}
+.da-paper .snapshots{display:flex;flex-wrap:wrap;gap:5px 13px;margin:4px 0 8px;align-items:baseline}
+.da-paper .figureSelect{text-align:center;margin-top:2px}
+.da-paper .figureSelect .sub{margin:2px 0}
+.da-paper figure.scatter{max-width:405px}
+.da-paper figure.box{max-width:510px}
+.da-paper .listItem{margin:.35em 0;display:flex;gap:6px;align-items:baseline}
+.da-paper .listItem>b{flex:none;font-weight:600;color:#254c70}
+.da-paper .mark{font-size:17px;font-weight:650;color:var(--teal)}
+.da-paper .dataLine{border-left:3px solid #7f9bb2;padding-left:10px;margin:7px 0}
+.da-paper .accent{color:var(--teal)}
+.da-paper .moreInfo{padding-top:8px}
+.da-paper .jumpCurrent{display:inline-block;line-height:1.5;font-size:14px;padding:6px 10px}
+@media(max-width:520px),(min-width:901px) and (max-width:1030px){
+ .da-paper .formula{grid-template-columns:0 1.2em minmax(0,1fr) auto;row-gap:3px}
+ .da-paper .formula .lhs{justify-self:start;text-align:left;grid-column:1/-1}
+ .da-paper .recordColumn{display:none}
+ .da-paper .temps{grid-template-columns:repeat(5,1fr)}
+}
+@media(max-width:410px){
+ .da-paper .sourceTable th{width:24%;font-size:13px}
+ .da-paper th,.da-paper td{padding:5px 2px}
+ .da-paper .sourceTable .num{font-size:16px}
+ .da-paper .temps{gap:4px;padding-right:13px}
+ .da-paper table{font-size:14px}
+ .da-paper .formula{font-size:16px}
+ .da-paper .formula .operator{padding-inline:.07em}
+ .da-paper .formula .eqno{font-size:15px;margin-left:4px}
+}
+
+.da-paper .da-work .da-recall{margin:10px 0 15px;padding:9px 12px;border-left:3px solid var(--blue);background:#f1f7fb}
+.da-paper .da-recall strong,.da-paper .da-observed strong{color:#12517d;font:700 14px/1.6 var(--sans)}
+.da-paper .da-work .da-recall p,.da-paper .da-work p.da-observed{margin:4px 0;font-size:16px;line-height:1.65}
+.da-paper .da-work .da-earlier summary:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+@media print{.da-paper .da-earlier summary{display:none}.da-paper .da-earlier:not([open])>*:not(summary){display:block}}

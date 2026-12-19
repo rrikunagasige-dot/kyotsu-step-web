@@ -11,6 +11,7 @@ import { chapter1LearningChunks, chapter1Localized } from '../data/textbook/ch01
 import { mathTextbookTopicHasAllUnits, mathTextbookTopics } from '../data/textbook/math'
 import { getQuestionCatalog, useAppStore } from '../stores/useAppStore'
 import { useI18n } from '../i18n/runtime'
+import { ChapterEntry } from '../components/learning/dataAnalysis/ChapterEntry'
 import { subjectLabel } from '../i18n/labels'
 import {
   buildPhysicsTopicSummary,
@@ -66,7 +67,9 @@ export function LearningSetupPage() {
   const [mode, setMode] = useState<LearningMode>(requestedMode === 'practice' ? 'practice' : 'textbook')
   const [subject, setSubject] = useState<Question['subject']>(requestedSubject === 'math-1a' ? 'math-1a' : 'physics')
   const [activeTopic, setActiveTopic] = useState<PhysicsTopicId | null>(requestedTopic)
-  const [mathExerciseType, setMathExerciseType] = useState<MathExerciseType | null>(null)
+  const [mathExerciseType, setMathExerciseType] = useState<MathExerciseType | null>(
+    requestedMode === 'practice' && requestedSubject === 'math-1a' && searchParams.get('exercise') === 'basic' ? 'basic' : null,
+  )
   const [activeMathCommonTestArea, setActiveMathCommonTestArea] = useState<MathCommonTestAreaId | null>(null)
   const [variant, setVariant] = useState<LearningVariant>('detailed')
   const [questionId, setQuestionId] = useState('')
@@ -502,7 +505,7 @@ export function LearningSetupPage() {
               >
                 <ListChecks aria-hidden="true" />
                 <strong>{text('基礎演習', '基础练习')}</strong>
-                <small>{text('4STEP｜章とテーマから問題を積み上げる', '4STEP｜按章节与主题逐步练习')}</small>
+                <small>{text('4STEP｜普通練習・章とテーマから選ぶ', '4STEP｜按章节与主题逐步练习')}</small>
               </button>
               <button
                 type="button"
@@ -525,6 +528,7 @@ export function LearningSetupPage() {
               description={text('章の中から学習テーマを選びます。', '从章节中选择学习主题。')}
             >
               <div className="textbook-chapter-list math-practice-chapter-list" data-testid="math-basic-chapters">
+                {language === 'ja' && <ChapterEntry focus={searchParams.get('chapter') === 'data-analysis'} />}
                 {mathPracticeTaxonomy.map((domain) => (
                   <article className="textbook-chapter-card" data-testid={`math-domain-${domain.id}`} key={domain.id}>
                     <header>

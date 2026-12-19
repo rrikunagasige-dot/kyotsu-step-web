@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { dataQuestion, type DataSession } from '../data/mathPractice/dataAnalysis/catalog'
 import { persist } from 'zustand/middleware'
 import { builtInQuestions, getBuiltInQuestion } from '../data/questions'
 import { builtInQuestionsZh } from '../data/questions.zh'
@@ -29,6 +30,8 @@ type AppState = {
   settings: UserSettings
   startLearning: (questionId: string, variant: LearningVariant) => string
   answerLearning: (sessionId: string, blankId: string, selectedOptionIds: string[]) => void
+  setDataDraft: (sessionId: string, blankId: string, selected: string[]) => void
+  restartDataSession: (sessionId: string) => void
   activateLearning: (sessionId: string, blankId: string) => void
   openLearningExplanation: (sessionId: string, blankId: string) => void
   closeLearningExplanation: (sessionId: string, blankId: string, readMs: number) => void
@@ -62,18 +65,37 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   customQuestions: [],
   settings: { displayName: '学習者', defaultSubject: 'math-1a', reduceMotion: false, showTimer: true, language: 'ja' },
   startLearning: (questionId, variant) => {
-    const question = findQuestion(get(), questionId) ?? builtInQuestions[0]
+    const question = findQuestion(get(), questionId) ?? dataQuestion(questionId) ?? builtInQuestions[0]
     const sessionId = makeId('learn')
     const session = createLearningSession(question, variant, Date.now(), sessionId)
     set((state) => ({ learningSessions: { ...state.learningSessions, [sessionId]: session } }))
     return sessionId
   },
+  setDataDraft: (sessionId, blankId, selected) => set((state) => {
+    const session = state.learningSessions[sessionId]
+    if (!session || session.completedAt || session.activeBlankId !== blankId) return state
+    const blank = dataQuestion(session.questionId, session.questionRevision)?.learning.blanks[blankId]
+    if (blank?.answerType !== 'multi-choice' || new Set(selected).size !== selected.length ||
+      selected.some(id => !blank.options.some(o => o.id === id))) return state
+    const next: DataSession = { ...session, dataDraft: { blankId, selected: [...selected] } }
+    return { learningSessions: { ...state.learningSessions, [sessionId]: next } }
+  }),
+  restartDataSession: (sessionId) => set((state) => {
+    const old = state.learningSessions[sessionId]
+    const question = old && dataQuestion(old.questionId, old.questionRevision)
+    if (!question || old.completedAt) return state
+    const next = createLearningSession(question, old.variant, Date.now(), sessionId)
+    return { learningSessions: { ...state.learningSessions, [sessionId]: next } }
+  }),
   answerLearning: (sessionId, blankId, selectedOptionIds) => set((state) => {
     const session = state.learningSessions[sessionId]
-    const question = session ? findQuestion(state, session.questionId) : undefined
+    const question = session ? findQuestion(state, session.questionId) ?? dataQuestion(session.questionId, session.questionRevision) : undefined
     if (!session || !question) return state
-    const updated = answerLearningBlank(session, question, blankId, selectedOptionIds, Date.now())
+    const inChapter = dataQuestion(question.questionId, session.questionRevision) === question
+    if (inChapter && (session.activeBlankId !== blankId || session.questionRevision !== question.revision)) return state
+    const updated: DataSession = answerLearningBlank(session, question, blankId, selectedOptionIds, Date.now())
     if (updated === session) return state
+    if (inChapter) delete updated.dataDraft
     const attempt = toLearningAttempt(updated)
     const alreadySaved = state.learningAttempts.some((candidate) => candidate.sessionId === sessionId)
     return {
@@ -83,8 +105,9 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   }),
   activateLearning: (sessionId, blankId) => set((state) => {
     const session = state.learningSessions[sessionId]
-    const question = session ? findQuestion(state, session.questionId) : undefined
+    const question = session ? findQuestion(state, session.questionId) ?? dataQuestion(session.questionId, session.questionRevision) : undefined
     if (!session || !question) return state
+    if (dataQuestion(question.questionId, session.questionRevision) === question) return state
     return { learningSessions: { ...state.learningSessions, [sessionId]: activateLearningBlank(session, question, blankId) } }
   }),
   openLearningExplanation: (sessionId, blankId) => set((state) => {

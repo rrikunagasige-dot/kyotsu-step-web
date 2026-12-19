@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { byQuestion, exerciseFor, ready } from '../data/mathPractice/dataAnalysis/catalog'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ContentRenderer } from '../components/question/ContentRenderer'
 import { LearningFlowRenderer } from '../components/learning/LearningFlowRenderer'
@@ -23,7 +24,23 @@ const flowTypeLabel = {
   'relation-analysis': ['関係式分析型', '关系式分析型'],
 } as const
 
+const DataLesson = lazy(() => import('../components/learning/dataAnalysis/DataLesson'))
+
 export function LearningSessionPage() {
+  const { sessionId = '' } = useParams()
+  const session = useAppStore(s => s.learningSessions[sessionId])
+  const exercise = session && exerciseFor(session.questionId, session.questionRevision)
+  if (session && byQuestion.has(session.questionId) && !exercise) return <p>この記録の教材版を確認できません。記録は保持しています。</p>
+  if (exercise && !ready(exercise)) return <p>原図の確認待ちです。記録は保持しています。</p>
+  if (exercise && session) {
+    return <Suspense fallback={<p>問題と資料を準備しています…</p>}>
+      <DataLesson key={sessionId} ex={exercise} run={session} />
+    </Suspense>
+  }
+  return <StandardSession />
+}
+
+function StandardSession() {
   const { sessionId = '' } = useParams()
   const navigate = useNavigate()
   const session = useAppStore((state) => state.learningSessions[sessionId])

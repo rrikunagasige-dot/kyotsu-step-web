@@ -1,0 +1,51 @@
+name: Math I chapter 5 practice review
+on:
+  push:
+    branches: ['work/math-practice-data-analysis-p060-review-20261219']
+    paths:
+      - 'src/**'
+      - 'public/data-analysis/**'
+      - 'e2e/data-analysis-review.spec.ts'
+      - '.github/workflows/data-analysis-review.yml'
+permissions:
+  contents: read
+jobs:
+  chapter:
+    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_USE_PREVIEW: '1'
+      DA_SCREEN_REVIEW: '1'
+      VITE_PREVIEW_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: pnpm install --frozen-lockfile
+      - run: node tools/repo-governance-check.mjs
+      - run: pnpm run build
+      - run: pnpm exec vitest run src/components/learning/dataAnalysis src/data/mathPractice/dataAnalysis
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Capture marked phone and desktop practice screens in fresh browser contexts
+        run: |
+          mkdir -p da-review
+          pnpm exec playwright test e2e/data-analysis-review.spec.ts --project=desktop-chromium --workers=1 --retries=0
+          cd da-review
+          printf '%s\n' "$GITHUB_SHA" > commit.txt
+          sha256sum *.png commit.txt | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: da-review-${{ github.sha }}
+          path: da-review/
+          if-no-files-found: error
+          retention-days: 30

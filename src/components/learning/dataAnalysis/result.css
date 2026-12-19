@@ -1,0 +1,61 @@
+.da-paper.da-result {
+  max-width:760px; margin:0 auto; padding:16px clamp(13px,4vw,34px) 112px;
+  font-size:16px; line-height:1.75; background:white;
+}
+.da-result>header,.da-result>footer { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; justify-content:space-between; }
+.da-result>header small { font-size:14px; color:var(--sub); }
+.da-result a { color:var(--teal); text-underline-offset:3px; font-weight:650; min-height:44px; display:inline-flex; align-items:center; }
+.da-result h1 { margin:16px 0 2px; font-size:25px; line-height:1.4; }
+.da-result .da-result-title { font-size:18px; margin:0 0 16px; line-height:1.6; }
+.da-result .da-marks { background:#f0f6fa; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding-block:12px; }
+.da-result .da-marks>div { text-align:center; display:grid; gap:1px; }
+.da-result .da-marks>div+div { border-left:1px solid #bccedc; }
+.da-result .da-marks b { font-size:clamp(18px,4.8vw,23px); font-variant-numeric:tabular-nums; }
+.da-result .da-marks small { font-size:14px; color:var(--sub); }
+.da-result h2 { font-size:18px; color:var(--navy); margin:0 0 4px; }
+.da-result .da-result-summary { margin:22px 0 26px; border-left:4px solid var(--teal); padding-left:14px; }
+.da-result .da-result-summary h2 { border:0; padding:0; }
+.da-result .da-result-summary p { margin:6px 0; font:18px/1.8 var(--serif); }
+.da-result .da-result-summary a,.da-result>footer a:first-child { color:white; background:var(--teal); text-decoration:none; padding:6px 14px; border-radius:5px; }
+.da-result ol { margin:8px 0 17px; padding:0; list-style:none; }
+.da-result li { padding:14px 0; border-top:1px solid var(--rule); }
+.da-result li header { display:flex; align-items:baseline; gap:7px; }
+.da-result li svg { align-self:flex-start; flex-shrink:0; color:#116552; margin-top:4px; }
+.da-result li.da-retried svg { color:#a54220; }
+.da-result li h3 { margin:0; font-size:16px; line-height:1.65; }
+.da-result dl { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:8px 0 0 26px; }
+.da-result dt { color:var(--sub); font-size:15px; }
+.da-result dd { font-family:var(--serif); margin:0; min-width:0; }
+.da-result .da-think { margin:10px 0 0 26px; background:#fff6eb; padding:10px 13px; border-left:2px solid #b45322; }
+.da-result .da-think b { display:block; color:#85351e; font-size:14px; }
+.da-result .da-think .root b { display:inline; font-size:inherit; color:inherit; }
+@media(max-width:399px) {
+  .da-result dl,.da-result .da-think { margin-left:0; }
+  .da-result>footer { display:grid; justify-content:start; }
+}
+
+.da-result [data-rethink] { margin:15px 0 0; }
+.da-result .da-tries { margin:6px 0 0 26px; font:14px/1.6 var(--sans); color:#77442b; }
+.da-result.da-rethink { padding-top:0; }
+.da-rethink .da-rethink-bar,.da-rethink .da-rethink-nav {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+}
+.da-rethink .da-rethink-bar {
+  position:sticky; top:0; z-index:6; padding:7px 0; border-bottom:1px solid var(--rule); background:white;
+}
+.da-rethink .da-rethink-bar button { padding-inline:10px; }
+.da-rethink h1,.da-rethink .da-compare { scroll-margin-top:78px; }
+.da-rethink .da-rethink-progress { margin:2px 0 10px; font-size:15px; color:var(--teal); }
+.da-rethink .da-gap { color:#005e55; font-weight:700; background:#d9f5ed; padding:1px 4px; border-radius:3px; }
+.da-rethink .da-recall-sheet { border-block:1px solid var(--rule); margin:15px 0; padding:16px 0; }
+.da-rethink .da-rethink-nav { margin:20px 0 0; }
+@media (max-width:399px) { .da-result .da-tries { margin-left:0; } }
+
+.da-result .da-replot { margin:12px 0 20px; }
+.da-result .da-replot .sk-fields { max-width:500px; margin:8px auto; }
+.da-result .da-replot label { min-width:0; font-size:15px; font-weight:600; }
+.da-result .da-replot p { margin:6px 0; }
+.da-result .da-replot table { max-width:500px; margin-inline:auto; }
+.da-result .da-replot td.current { padding:3px; border:1px solid #527670; }
+.da-result .da-replot input { border:1px solid #7593a8; min-height:44px; }
+.da-result .da-replot [role=status] { scroll-margin-bottom:92px; }

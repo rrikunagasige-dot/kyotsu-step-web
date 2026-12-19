@@ -1,0 +1,21 @@
+.da-sketch {margin-block:12px; color:var(--navy); overflow-wrap:anywhere}
+.da-sketch svg {display:block; width:100%; max-width:500px; margin:6px auto; font:17px var(--sans)}
+.da-sketch svg[tabindex],.da-sketch .myBars svg {cursor:crosshair}
+.da-sketch fieldset {border:1px solid #b7ced8; padding:6px; margin:10px 0; min-width:0}
+.da-sketch legend {font-weight:700}
+.da-sketch .sk-fields,.da-sketch .sk-days {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr)); gap:6px; margin-block:8px}
+.da-blank .da-sketch label {margin:0; display:flex; flex-direction:column; justify-content:space-between; font-size:15px}
+.da-sketch label span,.da-sketch input {display:block; width:100%; min-width:0; padding:8px; background:white; font:16px var(--sans); border-radius:4px; margin-block:4px; color:var(--text)}
+.da-sketch input {border:1px solid #7593a8; min-height:44px}
+.da-sketch input[aria-invalid=true] {border:2px solid var(--red)}
+.da-sketch table {width:100%; border-collapse:collapse; text-align:center; margin:8px 0; font:16px var(--sans)}
+.da-sketch :is(td,th) {border:1px solid #b7ced8; padding:3px}
+.da-sketch .current,.da-sketch th {background:#e3f4f2; font-weight:bold}
+.da-sketch button {padding:7px; min-height:44px; margin:4px 0; font:600 15px var(--sans); max-width:100%}
+.da-sketch td button {width:100%; margin:0}
+.da-sketch button[aria-pressed=true] {background:var(--blue); color:white}
+.da-sketch .sk-days small {display:block; font-size:13px}
+.da-sketch summary {cursor:pointer}
+.da-sketch [role=status]:not(:empty) {padding:10px; background:#eef5fb; line-height:1.65}
+.da-sketch :is(input,svg):focus-visible {outline:3px solid #28689b; outline-offset:1px}
+.da-sketch button[data-sketch] {display:block; margin-bottom:12px}

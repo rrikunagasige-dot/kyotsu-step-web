@@ -1,0 +1,55 @@
+/* At a 320px Windows viewport the scrollbar consumes part of the available width. */
+html:has(.da-paper, .da-entry), body:has(.da-paper, .da-entry) { min-width:0; }
+.da-entry { scroll-margin-block: 78px 105px; min-width:0; }
+.da-entry .da-topics { display:grid; gap: .5rem; }
+.da-entry .da-topic {
+  display:flex; align-items:center; gap:1rem; width:100%; min-height:82px;
+  padding:.8rem .9rem; border:1px solid var(--color-line); border-left:4px solid #266e68;
+  background:#fff; color:var(--color-text); cursor:pointer; text-align:left;
+}
+.da-entry .da-topic:is(:hover,:focus-visible) { border-color:#266e68; background:#f0f9f7; }
+.da-topic-index { font:700 1rem/1.4 ui-monospace,monospace; color:#277166; }
+.da-topic-name { display:grid; flex:1; gap:.1rem; }
+.da-topic-name strong { font-size:1.04rem; }
+.da-topic-name small,.da-entry footer small { font-size:.84rem; color:var(--color-muted); }
+.da-topic-name span { font-size:.82rem; font-weight:700; color:#19665e; }
+.da-entry footer { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; justify-content:space-between; }
+.da-browse { display:inline-flex; gap:.45rem; align-items:center; cursor:pointer; color:var(--color-primary); min-height:44px; padding:.45rem .8rem; background:#fff; border:1px solid var(--color-primary); font-weight:700; }
+dialog.da-index { width:min(680px,calc(100% - 12px)); max-width:calc(100% - 12px); max-height:90dvh; margin:auto; background:#fff; color:#172f48; padding:0 16px 18px; border:1px solid #bccfd8; border-radius:10px; overscroll-behavior:contain; font:16px/1.6 "Yu Gothic UI","Meiryo",sans-serif }
+dialog.da-index::backdrop { background:#132b42a3; }
+.da-index>header { position:sticky; z-index:2; top:0; background:white; display:grid; gap:8px; padding:9px 0 10px; border-bottom:1px solid #bdd0dc; }
+.da-index>header>div { display:flex; align-items:center; gap:9px; justify-content:space-between; min-width:0; }
+.da-index>header strong { font-size:18px }
+.da-index>header small { font-size:14px; color:#416078 }
+.da-index>header small span { color:#14625c }
+.da-index>header :is(button,input,select) { min-height:44px; background:white; border:1px solid #a8beca; border-radius:5px; color:#173650; padding:6px 8px; min-width:0; font:inherit; font-size:16px; }
+.da-index>header button { display:grid; place-items:center; min-width:44px; cursor:pointer; }
+.da-index>header input,.da-index>header select { width:50%; flex:1; }
+.da-index>header select { cursor:pointer; text-overflow:ellipsis; }
+.da-index section h3 { margin:14px 0 2px; font-size:14px; color:#135f56; font-weight:700; }
+.da-index h3 small { margin-left:10px; font-weight:500; color:#576f7d; }
+.da-index button.da-index-item { display:grid; grid-template-columns:minmax(85px,auto) 1fr 18px; align-items:center; gap:5px; min-height:48px; width:100%; border:none; border-bottom:1px solid #deeaee; border-radius:0; color:#15344f; padding:9px; font-size:16px; font-weight:500; cursor:pointer; background:white; text-align:left; scroll-margin-top:154px }
+.da-index button.da-index-item:is(:hover,:focus-visible,[aria-current]) { background:#edf5fb; color:#124975; }
+.da-index .da-index-item b { font-size:15px; font-weight:650; }
+.da-index .da-index-item svg { color:#086d57 }
+.da-index .da-index-item i { font-size:11px; color:#1f5687; font-style:normal; text-align:center; }
+@media (max-width:460px) {
+  .da-entry .da-topic { padding:.55rem .6rem; gap:.55rem; }
+  .da-topic-index { font-size:.85rem; }
+  .da-topic-name strong { font-size:.985rem; }
+  .da-entry footer { gap:.25rem; }
+  .da-index button.da-index-item { grid-template-columns:minmax(73px,auto) 1fr 14px; padding:9px 4px; font-size:15px; }
+  .da-index .da-index-item b { font-size:13px; }
+  dialog.da-index { padding-inline:10px; }
+  .da-index>header>div:has(select) { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+  .da-index>header :is(input,select) { width:100%; }
+  .da-index button.da-index-item { scroll-margin-top:205px; }
+}
+
+.da-entry .da-start { display:grid;grid-template-columns:1fr 1fr;margin-block:.45rem .7rem;gap:3px; }
+.da-start button { min-height:44px;cursor:pointer;font:inherit;font-weight:650;font-size:.94rem;line-height:1.4;padding:6px 3px;border:1px solid #19665e;background:white;color:#155952; }
+.da-start button[aria-pressed=true] { color:white;background:#125f59; }
+.da-paper .da-write { display:inline-flex;min-height:44px;align-items:center;color:var(--teal);font:650 16px/1.45 var(--sans);text-underline-offset:.24em; }
+
+.da-paper table:has(th.recordColumn) tr > :first-child,
+.da-paper table:has(th.recordColumn) tr > th:last-child { white-space:nowrap; }

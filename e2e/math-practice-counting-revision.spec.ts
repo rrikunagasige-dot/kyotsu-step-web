@@ -51,6 +51,9 @@ for (const lang of ['ja','zh']) test('counting revision layout ' + lang, async (
   expect(overflow).toEqual([])
 })
 
+// These checks precede, and must not change, the original graded sequence.
+const leadKeys: Record<string, string> = {"34-derive-1-amount-one": "1302","46-lex-before": "13021","69-at-least-one-total": "13","71-derive-1-odd-sum-total": "30","79-vote-total": "203","28-derive-2-count-one": "2","36-derive-1-permutation-five-three": "2"}
+
 // Expected answer positions, indexed by the printed problem number.
 const keys: Record<number,string> = {
   '12': 'bcadab',
@@ -149,7 +152,32 @@ for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.s
         }
         await advance.click()
       }
+      const lead = page.getByTestId('counting-lead')
       const current = page.locator('.reading-inline-blank')
+      if (await lead.count()) {
+        const expected = leadKeys[await lead.getAttribute('data-for') ?? '']
+        expect(expected).toBeTruthy()
+        for (const [i, correct] of [...expected].entries()) {
+          await expect(current).toHaveCount(0)
+          await expect(lead).toHaveAttribute('data-step', String(i))
+          const toggle = page.getByTestId('lead-toggle')
+          await expect(toggle).toHaveAttribute('aria-expanded','false')
+          await toggle.click()
+          const wrong = page.getByTestId('lead-choice-' + ((Number(correct) + 1) % 4))
+          await wrong.click()
+          const hint = lead.getByRole('status')
+          const initial = (await hint.innerText()).trim()
+          expect(initial.length).toBeGreaterThan(0)
+          await toggle.click()
+          await expect(wrong).toBeHidden()
+          await toggle.click()
+          expect((await hint.innerText()).trim()).toBe(initial)
+          await wrong.click()
+          expect((await hint.innerText()).trim().length).toBeGreaterThan(initial.length)
+          await page.getByTestId('lead-choice-' + correct).press('Enter')
+        }
+        await expect(lead).toHaveCount(0)
+      }
       await expect(current).toHaveCount(1)
       if (no === 28 && key === 'b' && await page.locator('[data-testid$="-exponent-zero"]').count() === 1 && await page.locator('[data-testid^="answer-"]').count() === 0) {
         await expect(page.getByTestId('counting-rule')).toHaveCount(0)

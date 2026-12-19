@@ -4,7 +4,8 @@ import { ContentRenderer } from '../components/question/ContentRenderer'
 import { LearningFlowRenderer } from '../components/learning/LearningFlowRenderer'
 import { MathPracticeReadingFlow } from '../components/learning/MathPracticeReadingFlow'
 import { MathPracticeContentRenderer } from '../components/learning/MathPracticeRichText'
-import { countingPracticeProgress } from '../data/mathPractice/countingPracticePresentation'
+import { countingPracticeProgress, countingPracticeProblemNumber } from '../data/mathPractice/countingPracticePresentation'
+import { countingQuestionAtRevision } from '../data/mathPractice/adapter'
 import { countingReviewNumber } from '../data/mathPractice/countingReviewIdentity'
 import { isQuadraticPracticeQuestion } from '../data/mathPractice/presentation'
 import { BottomSheet, ErrorState, ProgressBar, RaisedButton, StatusBadge } from '../components/ui/Primitives'
@@ -40,7 +41,10 @@ export function LearningSessionPage() {
   const revisitLearning = useAppStore((state) => state.revisitLearning)
   const { language, text } = useI18n()
   const catalog = useMemo(() => getQuestionCatalog(customQuestions, language), [customQuestions, language])
-  const question = useMemo(() => catalog.find((item) => item.questionId === session?.questionId), [catalog, session?.questionId])
+  const question = useMemo(() => {
+    const current = catalog.find((item) => item.questionId === session?.questionId)
+    return current && session ? countingQuestionAtRevision(current, session.questionRevision, language) : current
+  }, [catalog, language, session])
   const mathPracticeTopic = question ? mathPracticeTopicForQuestion(question) : null
   const mathTopicQuestions = useMemo(
     () => mathPracticeTopic ? mathPracticeQuestionsForTopic(catalog, mathPracticeTopic) : [],
@@ -50,6 +54,8 @@ export function LearningSessionPage() {
     ? mathTopicQuestions.findIndex((candidate) => candidate.questionId === question.questionId)
     : -1
   const nextMathTopicQuestion = mathTopicIndex >= 0 ? mathTopicQuestions[mathTopicIndex + 1] : undefined
+  const [reading, setReading] = useState<{ id: string; index: number } | null>(null)
+  const [numbersOpen, setNumbersOpen] = useState(false)
   const [choiceOpen, setChoiceOpen] = useState(false)
   const [explanationBlankId, setExplanationBlankId] = useState<string | null>(null)
   const [explanationStartedAt, setExplanationStartedAt] = useState(0)
@@ -168,26 +174,29 @@ export function LearningSessionPage() {
 
   const typeLabel = question.learning.flowType ? flowTypeLabel[question.learning.flowType] : undefined
   const persistentVisualBlocks = question.stem.filter((block) => block.type === 'image')
-  const counting = countingPracticeProgress(session)
+  const displayed = session.completedAt && reading?.id === sessionId
+    ? { ...session, countingSubproblemIndex: reading.index } : session
+  const counting = countingPracticeProgress(displayed)
   const countingReview = countingReviewNumber(question.questionId) !== null
   const stem = counting && !countingReview ? [question.stem[0], question.stem[counting.index + 1]] : question.stem
 
   const openMathTopicQuestion = (questionId: string) => {
     if (questionId === question.questionId) return
+    setNumbersOpen(false)
     const nextSessionId = startLearning(questionId, session.variant)
     navigate(`/learning/session/${nextSessionId}`)
   }
 
   return (
-    <div className="page-stack learning-page">
+    <div className={counting ? "page-stack learning-page counting-page" : "page-stack learning-page"}>
       <header className="session-header">
         <div>
-          {!countingReview && <p className="eyebrow">LEARNING / {session.variant}</p>}
+          {!counting && <p className="eyebrow">LEARNING / {session.variant}</p>}
           <h1>{question.title}</h1>
         </div>
         <div className="tag-row">
           {typeLabel && <StatusBadge tone="muted">{text(typeLabel[0], typeLabel[1])}</StatusBadge>}
-          {!countingReview && <StatusBadge>{text(`第 ${question.revision} 版`, `第 ${question.revision} 版`)}</StatusBadge>}
+          {!countingReview && <StatusBadge>{text(`第 ${session.questionRevision} 版`, `第 ${session.questionRevision} 版`)}</StatusBadge>}
         </div>
       </header>
 
@@ -208,7 +217,11 @@ export function LearningSessionPage() {
           {screen === 'original' && (
             <section className="common-test-screen" data-testid="common-test-original">
               <div className="screen-kicker">{text('STEP 1｜元の問題', 'STEP 1｜原题')}</div>
-              <article className="question-paper">
+              {counting && session.completedAt && counting.index > 0 &&
+              <button type="button" className="math-practice-dependency-link" onClick={() => setReading({ id: sessionId, index: counting.index - 1 })}>
+                {text('前の小問を読み返す', '回看上一小题')}
+              </button>}
+            <article className="question-paper">
               {usesTextbookLikeMathDesign
                 ? <MathPracticeContentRenderer blocks={question.stem} assets={question.assets} />
                 : <ContentRenderer blocks={question.stem} assets={question.assets} />}
@@ -275,19 +288,32 @@ export function LearningSessionPage() {
         </>
       ) : (
         <>
+          <div className={counting ? 'counting-progress' : undefined} style={counting ? undefined : { display: 'contents' }}>
           <ProgressBar
             label={completedBeforeRevision ? text('改訂前の完了記録', '修订前的完成记录') : text('空欄の進み具合', '填空进度')}
             value={savedCompletion ?? completedCount}
-            max={savedCompletion ?? enabledBlankIds.length}
+            max={savedCompletion ?? (counting && session.questionRevision === 1 ? Object.keys(session.answers).length : enabledBlankIds.length)}
           />
+          {counting && !session.completedAt && <button type="button" className="math-practice-dependency-link" onClick={() => {
+            const target = document.querySelector<HTMLElement>('.counting-page .reading-inline-blank, .counting-page .reading-choice-option, .counting-page [data-testid="counting-next-subproblem"]')
+            target?.focus({ preventScroll: true })
+            target?.scrollIntoView({ block: 'center' })
+          }}>{text('解答欄へ ↓', '到答题处 ↓')}</button>}
+          </div>
           <section data-testid="standard-problem">
             {mathPracticeTopic && mathTopicQuestions.length > 0 && (
               <nav className="math-topic-question-nav" aria-label={text('テーマ内の問題', '主题内题目')} data-testid="math-topic-question-nav">
-                <div className="math-topic-question-nav__status">
+                {counting ? <div className="counting-nav">
+                  <button type="button" disabled={!mathTopicIndex} onClick={() => openMathTopicQuestion(mathTopicQuestions[mathTopicIndex - 1].questionId)}>{text('前へ','上一题')}</button>
+                  <button type="button" aria-expanded={numbersOpen} onClick={() => setNumbersOpen(!numbersOpen)}>
+                    {counting.problemNo} {text('番','题')}{'\u3000'}{numbersOpen ? text('閉じる','收起') : text('一覧','目录')} {numbersOpen ? '▴' : '▾'}
+                  </button>
+                  <button type="button" disabled={!nextMathTopicQuestion} onClick={() => nextMathTopicQuestion && openMathTopicQuestion(nextMathTopicQuestion.questionId)}>{text('次へ','下一题')}</button>
+                </div> : <div className="math-topic-question-nav__status">
                   <span>{countingReview ? text('進み具合', '当前进度') : text('問題', '题目')}</span>
                   <strong>{mathTopicIndex + 1} / {mathTopicQuestions.length}</strong>
-                </div>
-                <div className="math-topic-question-nav__cards">
+                </div>}
+                {(!counting || numbersOpen) && <div className="math-topic-question-nav__cards">
                   {mathTopicQuestions.map((candidate, index) => {
                     const current = candidate.questionId === question.questionId
                     const advanced = candidate.questionId === 'math-a-counting-063'
@@ -302,7 +328,7 @@ export function LearningSessionPage() {
                         onClick={() => openMathTopicQuestion(candidate.questionId)}
                       >
                         <span>
-                          {countingReviewNumber(candidate.questionId) ?? index + 1}
+                          {countingReviewNumber(candidate.questionId) ?? countingPracticeProblemNumber(candidate.questionId) ?? index + 1}
                           {advanced && (
                             <small className="math-topic-question-card__level">{text('発展', '拓展')}</small>
                           )}
@@ -310,10 +336,14 @@ export function LearningSessionPage() {
                       </button>
                     )
                   })}
-                </div>
+                </div>}
               </nav>
             )}
-            <h2 className="solution-heading">{text('問題', '题目')}</h2>
+            {!counting && <h2 className="solution-heading">{text('問題', '题目')}</h2>}
+            {counting && session.completedAt && counting.index > 0 &&
+              <button type="button" className="math-practice-dependency-link" onClick={() => setReading({ id: sessionId, index: counting.index - 1 })}>
+                {text('前の小問を読み返す', '回看上一小题')}
+              </button>}
             <article className="question-paper">
               {usesTextbookLikeMathDesign
                 ? <MathPracticeContentRenderer blocks={stem} assets={question.assets} />
@@ -321,16 +351,18 @@ export function LearningSessionPage() {
             </article>
           </section>
           <section data-testid="standard-guide">
-            <h2 className="solution-heading">{text('考えながら解く', '边思考边解答')}</h2>
+            {!counting && <h2 className="solution-heading">{text('考えながら解く', '边思考边解答')}</h2>}
             {usesTextbookLikeMathDesign
               ? (
                 <>
                   <MathPracticeReadingFlow
                     key={session.sessionId}
                     question={question}
-                    session={session}
+                    session={displayed}
                     onSelect={(blankId, optionId) => answerLearning(sessionId, blankId, [optionId])}
-                    onAdvanceSubproblem={() => advanceCountingSubproblem(sessionId)}
+                    onAdvanceSubproblem={() => session.completedAt && counting
+                      ? setReading({ id: sessionId, index: counting.index + 1 })
+                      : advanceCountingSubproblem(sessionId)}
                     onOpenHint={(blankId) => openExplanation(sessionId, blankId)}
                   />
                   {session.completedAt && (

@@ -17,6 +17,7 @@ type CountingPracticeFigureProps = {
   leftLabel: string
   rightLabel: string
   variant: CountingPracticeFigureVariant
+  percentages?: boolean
   regionLabel?: string
 }
 
@@ -166,6 +167,7 @@ export function CountingPracticeFigure({
   leftLabel,
   rightLabel,
   variant,
+  percentages,
   regionLabel,
 }: CountingPracticeFigureProps) {
   const id = `counting-venn-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
@@ -177,8 +179,9 @@ export function CountingPracticeFigure({
       {isExtremal ? <ExtremalDiagram id={id} variant={variant} /> : <VennDiagram id={id} variant={variant} />}
 
       <figcaption style={{ padding: '0 .65rem .55rem', fontSize: '.875rem', lineHeight: 1.5 }}>
-        <span style={{ display: 'inline-block', marginInlineEnd: '1rem' }}>A＝{leftLabel}</span>
-        <span style={{ display: 'inline-block' }}>B＝{rightLabel}</span>
+        <span style={{ display: 'inline-block', marginInlineEnd: '1rem' }}>A＝{leftLabel}{percentages && ' 50%'}</span>
+        <span style={{ display: 'inline-block' }}>B＝{rightLabel}{percentages && ' 60%'}</span>
+        {percentages && <span>A ∩ B＝30%</span>}
         {region && <div><strong>{region}</strong></div>}
       </figcaption>
     </figure>

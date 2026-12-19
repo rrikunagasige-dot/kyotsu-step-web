@@ -1,12 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { LearningAttempt, LearningSession } from '../src/domain/attempts'
-import { appRoute, gotoReady, reloadReady } from './helpers'
+import { completedCountingReview } from '../src/data/mathPractice/adapter'
+import { answerLearningBlank, createLearningSession } from '../src/domain/learning'
+import { appRoute, clearStoredState, gotoReady, reloadReady } from './helpers'
 
 const setup = '/learning/setup?mode=practice&subject=math-1a&exercise=basic'
 const review = setup + '&topic=counting-review'
 const optional = setup + '&topic=counting-review-optional'
 const sequence = [1, 2, 3, 4, 5, 7]
-const keys = ['answer', 'reason', 'check'] as const
+const keys = ['reason', 'derive-1-answer', 'answer', 'check'] as const
 const correctChoices = ['cad', 'bca', 'dba', 'ccb', 'dac', 'bda', 'cbd']
 
 async function storedState(page: Page, key: string): Promise<{
@@ -48,8 +50,10 @@ for (const width of [320, 390, 430, 1440]) {
     const reasonFigure = page.getByTestId('counting-cross-topic-review-reason')
     const checkFigure = page.getByTestId('counting-cross-topic-review-check')
     const guide = page.getByTestId('standard-guide')
-    await expect(nav.locator('button')).toHaveCount(6)
+    await nav.locator('[aria-expanded]').click()
+    await expect(nav.locator('.math-topic-question-card')).toHaveCount(6)
     await expect(nav.locator('button').last()).toHaveText('7')
+    await nav.locator('[aria-expanded]').click()
 
     async function completeQuestion(number: number) {
       const id = questionId(number)
@@ -64,9 +68,19 @@ for (const width of [320, 390, 430, 1440]) {
         const panel = page.getByTestId('inline-choice-panel-' + blank)
         const toggle = page.getByTestId('counting-review-hint-toggle-' + blank)
         const hint = page.getByTestId('math-practice-hint-' + blank)
-        const chosen = correctChoices[number - 1][index]
+        const chosen = key === 'derive-1-answer' ? 'cbad'[(number - 1) % 4] : correctChoices[number - 1][index === 0 ? 1 : index === 2 ? 0 : 2]
         const errors = ['a', 'b', 'c', 'd'].filter(choice => choice !== chosen)
+        const control = page.getByTestId('blank-' + blank)
+        await expect(control).toBeVisible()
+        await expect(panel).toHaveCount(0)
+        await control.press('Enter')
         await expect(panel.getByRole('group').getByRole('button')).toHaveCount(4)
+        if (key === 'reason') {
+          await expect(panel).not.toContainText(/[×＋−＝!！仕切隔板]/)
+          await expect(page.getByTestId('counting-rule')).toHaveCount(0)
+        } else {
+          await expect(page.getByTestId('counting-rule')).toHaveCount(0)
+        }
         for (const later of keys.slice(index + 1)) {
           await expect(page.getByTestId('inline-choice-panel-' + id + '-' + later)).toHaveCount(0)
         }
@@ -83,13 +97,17 @@ for (const width of [320, 390, 430, 1440]) {
         await expect(hint).toHaveCount(0)
         if (number === 1 && key === 'answer') {
           await reloadReady(page)
+          await control.press('Enter')
           await expect(toggle).toHaveAttribute('aria-expanded', 'false')
           await expect(hint).toHaveCount(0)
         }
         if (zh && number === 2 && key !== 'answer') {
+          await nav.locator('[aria-expanded]').click()
           await page.getByTestId('math-topic-question-1').click()
+          await nav.locator('[aria-expanded]').click()
           await page.getByTestId('math-topic-question-2').click()
           expect(page.url()).toBe(currentUrl)
+          if (!(await panel.isVisible())) await control.press('Enter')
           await expect(panel).toBeVisible()
           await expect(toggle).toHaveAttribute('aria-expanded', 'false')
           await expect(hint).toHaveCount(0)
@@ -97,16 +115,17 @@ for (const width of [320, 390, 430, 1440]) {
         await toggle.click()
         await expect(hint.locator('p')).toContainText(/\S/)
         if (number === 3 && key === 'check') {
-          await expect(hint).toContainText(zh ? '剩下两个角色' : '残る二役')
+          await expect(hint).toContainText(zh ? '固定一人' : '一人を固定')
         }
         if (number === 6 && key === 'answer') {
-          await expect(hint).toContainText(zh ? '逐张区分' : '一枚ずつ区別')
+          await expect(hint).toContainText(zh ? '最低张数' : '最低枚数')
           await expect(hint).not.toContainText('5')
         }
         const firstHint = await hint.locator('p').innerText()
         expect(await guide.ariaSnapshot()).not.toBe(before)
         if (number === 1 && key === 'answer') {
           await reloadReady(page)
+          await control.press('Enter')
           await expect(hint).toHaveCount(0)
           await expect(toggle).toHaveAttribute('aria-expanded', 'false')
           await option(errors[1]).click()
@@ -144,14 +163,16 @@ for (const width of [320, 390, 430, 1440]) {
     await expect(page.getByTestId('math-topic-counting-combinations')).toContainText('14')
 
     await gotoReady(page, appRoute(optional))
-    await expect(nav.locator('button')).toHaveCount(1)
-    await expect(nav.locator('button')).toHaveText('6')
+    await nav.locator('[aria-expanded]').click()
+    await expect(nav.locator('.math-topic-question-card')).toHaveCount(1)
+    await expect(nav.locator('.math-topic-question-card')).toHaveText('6')
+    await nav.locator('[aria-expanded]').click()
     await completeQuestion(6)
     await page.getByTestId('math-practice-back-to-themes').click()
     await gotoReady(page, appRoute('/history'))
     await page.locator('.history-list').getByRole('link', { name: new RegExp(title(7)) }).click()
     await expect(page.getByRole('heading', { name: zh ? '学习结果' : '学習結果' })).toBeVisible()
-    await expect(page.getByText(zh ? '使用了提示' : 'ヒントを利用', { exact: true })).toHaveCount(3)
+    await expect(page.getByText(zh ? '使用了提示' : 'ヒントを利用', { exact: true })).toHaveCount(4)
     await page.getByTestId('counting-review-revisit').click()
     await expect(page).toHaveURL(completedUrl)
     await expect(page.getByRole('heading', { name: title(7), exact: true })).toBeVisible()
@@ -173,3 +194,31 @@ for (const width of [320, 390, 430, 1440]) {
     }
   })
 }
+
+test('a saved review keeps the original wording for both completed and unfinished sessions', async ({ page }) => {
+  await clearStoredState(page)
+  const q = completedCountingReview(1, 'ja')!
+  const sessionId = 'counting-original-review'
+  const now = Date.now()
+  let saved = createLearningSession(q, 'standard', now, sessionId)
+  const storage = process.env.VITE_STORAGE_NAMESPACE || 'kyotsu-step-store'
+  const save = async (attempt: LearningSession) => {
+    await page.evaluate(({ key, attempt }) => {
+      localStorage.setItem(key, JSON.stringify({ version: 1, state: { learningSessions: { [attempt.sessionId]: attempt } } }))
+    }, { key: storage, attempt })
+  }
+  for (const suffix of ['answer', 'reason', 'check']) {
+    const blank = q.learning.blanks[q.questionId + '-' + suffix]
+    saved = answerLearningBlank(saved, q, blank.id, blank.correctOptionIds, now + 1)
+    if (suffix === 'reason') {
+      await save(saved)
+      await gotoReady(page, appRoute('/learning/session/' + sessionId))
+      await expect(page.getByTestId('answer-' + q.questionId + '-reason')).toContainText('一方だけの人を重複なく合わせる式')
+      await expect(page.getByTestId('answer-' + q.questionId + '-answer')).toBeVisible()
+    }
+  }
+  await save(saved)
+  await reloadReady(page)
+  await expect(page.getByTestId('answer-' + q.questionId + '-reason')).toContainText('一方だけの人を重複なく合わせる式')
+  await expect(page.getByTestId('counting-rule')).toHaveCount(0)
+})

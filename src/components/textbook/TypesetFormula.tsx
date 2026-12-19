@@ -15,7 +15,7 @@ const markerPattern = /(§(?:\d+|a\d+|z\d+)§)/
 
 function alignGroup(root: HTMLElement) {
   const group = root.dataset.typesetGroup
-  const scope = root.closest('.first-theme-recorded-results, .math-textbook-stage-reference-content, .math-textbook-stage-detail, .reading-derivation-chain, .math-textbook-stage') ?? root.parentElement
+  const scope = root.closest('.first-theme-recorded-results, .math-textbook-stage-reference-content, .math-textbook-stage-detail, .reading-derivation-chain, .counting-reading, .math-textbook-stage') ?? root.parentElement
   const own = dimensions.get(root)
   if (!own) return
   const peers = group && scope ? [...scope.querySelectorAll<HTMLElement>('[data-typeset-group]')].filter(node => node.dataset.typesetGroup === group && Math.abs(node.clientWidth - own.width) < 2) : [root]
@@ -25,6 +25,11 @@ function alignGroup(root: HTMLElement) {
     const d = dimensions.get(node)
     if (!d) continue
     const common = left + right + d.relation + 8 <= d.width
+    // Keep one relation column even when a long counting label has to move above its equation.
+    if (scope?.classList.contains('counting-paper')) {
+      const reserved = Number(node.closest<HTMLElement>('[data-chain-width]')?.dataset.chainWidth ?? 0)
+      node.toggleAttribute('data-stack-left', !common || d.width < reserved)
+    }
     const l = common ? left : d.left, r = common ? right : d.right
     const widest = common ? Math.max(d.widest, ...sizes.map(size => size.widest)) : d.widest
     node.style.setProperty('--typeset-left', l + 'px')
@@ -95,7 +100,7 @@ export function TypesetFormula({ source, sourceId, unitId, parts = noParts, item
     let resizeFrame: number | undefined
     const requestResizeUpdate = () => {
       if (!alive) return
-      if (!node.closest('article.textbook-reading-flow[data-n0106-display]')) { update(); return }
+      if (!node.closest('article.textbook-reading-flow[data-n0106-display], article.counting-reading')) { update(); return }
       if (resizeFrame !== undefined) return
       resizeFrame = requestAnimationFrame(() => { resizeFrame = undefined; update() })
     }

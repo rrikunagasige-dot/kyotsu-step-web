@@ -21,21 +21,25 @@ describe('counting cross-topic review progress', () => {
     expect(useAppStore.getState().learningSessions[sessionId].questionTitle).toBe(builtIn.title)
   })
 
-  it('accepts answer, reason and check in order and records hint use and completion once', () => {
+  it('accepts reason, substitution, answer and check in order and records hint use and completion once', () => {
     const store = useAppStore.getState()
     const sessionId = store.startLearning(id, 'standard')
     const session = () => useAppStore.getState().learningSessions[sessionId]
     const select = (blankId: string, choice: string) => store.answerLearning(sessionId, blankId, [blankId + '-' + choice])
 
-    select(reason, 'a')
+    select(answer, 'c')
     select(check, 'd')
     expect(session().answers).toEqual({})
+    select(reason, 'a')
+    select(answer, 'c')
+    expect(session().answers[answer]).toBeUndefined()
+    const step = id + '-derive-1-answer'
+    store.answerLearning(sessionId, step, getBuiltInQuestion(id)!.learning.blanks[step].correctOptionIds)
     select(answer, 'a')
     expect(session().answers[answer]).toMatchObject({ isFirstCorrect: false, explanationOpened: false })
     store.openLearningExplanation(sessionId, answer)
     select(answer, 'c')
     expect(session().answers[answer]).toMatchObject({ isFirstCorrect: false, explanationOpened: true, resolved: true })
-    select(check, 'd')
     expect(session().answers[check]).toBeUndefined()
     expect(store.startLearning(id, 'standard')).toBe(sessionId)
 

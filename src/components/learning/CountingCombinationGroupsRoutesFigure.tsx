@@ -4,6 +4,7 @@ type Resolve = (localBlankId: string) => boolean
 type Translate = (ja: string, zh: string) => string
 type FigureProps = { index: number; resolved: Resolve; text: Translate }
 type Props = {
+  current?: boolean
   problemNo: number
   subproblemIndex: number
   resolved: Resolve
@@ -132,7 +133,7 @@ function RoadGrid({ blocked, sections, text }: { blocked: boolean; sections: Roa
   )
 }
 
-function Roads({ index, resolved, text }: FigureProps) {
+function Roads({ index, resolved, text, current }: FigureProps & { current?: boolean }) {
   const stage = roadStages[index]
   if (!stage) return null
   const split = resolved(stage.gate)
@@ -149,7 +150,12 @@ function Roads({ index, resolved, text }: FigureProps) {
     <>
       <RoadGrid blocked={blocked} sections={split ? stage.sections : []} text={text} />
       <p style={line}>
-        {text('横7区画・縦5区画。Pは左下、Qは右上。Rは右3・上2、Sは右4・上4。×は(4,3)と(5,3)を結ぶ横の道路。',
+        {current && (!blocked || !split) ? <>
+          {text('左下のPから右端へ、次に右上のQへ。交差点の間を1歩と数える。', '从左下角P走到右端，再走向右上角Q。相邻路口之间算一步。')}
+          <span className="counting-grid-description">{text(
+            '下辺はP・交点・交点・交点・交点・交点・交点・右端。右辺は下端・交点・交点・交点・交点・Q。RはPから右3上2、Sは右4上4。×はSの一つ下の交差点から右に延びる辺の途中。',
+            '下边依次为P、路口、路口、路口、路口、路口、路口、右端。右边依次为下端、路口、路口、路口、路口、Q。R在P向右3向上2处，S在向右4向上4处。×在S正下方相邻路口向右延伸的边上。')}</span>
+        </> : text('横7区画・縦5区画。Pは左下、Qは右上。Rは右3・上2、Sは右4・上4。×は(4,3)と(5,3)を結ぶ横の道路。',
           '横向7格，纵向5格。P在左下角，Q在右上角。R向右3格、向上2格，S向右4格、向上4格。×标在连接(4,3)与(5,3)的横向路段上。')}
       </p>
       <p style={line} data-testid={testPrefix + 'marked-edge-rule'}>
@@ -389,7 +395,7 @@ function Groups({ index, resolved, text }: FigureProps) {
   )
 }
 
-export function CountingCombinationGroupsRoutesFigure({ problemNo, subproblemIndex: index, resolved, language }: Props) {
+export function CountingCombinationGroupsRoutesFigure({ problemNo, subproblemIndex: index, resolved, language, current }: Props) {
   const labelId = useId()
   const text: Translate = (ja, zh) => language === 'ja' ? ja : zh
   const props = { index, resolved, text }
@@ -397,7 +403,7 @@ export function CountingCombinationGroupsRoutesFigure({ problemNo, subproblemInd
     70: [text('八角形の頂点と辺', '八边形的顶点与边'), <OctagonTriangles {...props} />],
     71: [text('選んだ数の奇偶', '所选数字的奇偶性'), <OddEven {...props} />],
     72: [text('組の人数と名前', '每组的人数与名称'), <Groups {...props} />],
-    73: [text('格子の道路', '方格道路'), <Roads {...props} />],
+    73: [text('格子の道路', '方格道路'), <Roads {...props} current={current} />],
   }
   const figure = figures[problemNo]
   if (!figure) return null

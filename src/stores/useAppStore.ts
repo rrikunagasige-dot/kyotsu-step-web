@@ -1,3 +1,4 @@
+import { countingQuestionAtRevision } from '../data/mathPractice/adapter'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { builtInQuestions, getBuiltInQuestion } from '../data/questions'
@@ -59,8 +60,11 @@ function makeId(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-function findQuestion(state: Pick<AppState, 'customQuestions'>, questionId: string) {
-  if (isBuiltInCountingQuestionId(questionId)) return getBuiltInQuestion(questionId)
+function findQuestion(state: Pick<AppState, 'customQuestions'>, questionId: string, revision?: number) {
+  if (isBuiltInCountingQuestionId(questionId)) {
+    const item = getBuiltInQuestion(questionId)
+    return item && revision ? countingQuestionAtRevision(item, revision, 'ja') : item
+  }
   return state.customQuestions.find((question) => question.questionId === questionId) ?? getBuiltInQuestion(questionId)
 }
 
@@ -90,7 +94,7 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   },
   answerLearning: (sessionId, blankId, selectedOptionIds) => set((state) => {
     const session = state.learningSessions[sessionId]
-    const question = session ? findQuestion(state, session.questionId) : undefined
+    const question = session ? findQuestion(state, session.questionId, session.questionRevision) : undefined
     if (!session || !question) return state
     const counting = countingPracticeProgress(session)
     if (counting && !counting.blankIds.includes(blankId)) return state
@@ -116,7 +120,7 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   }),
   activateLearning: (sessionId, blankId) => set((state) => {
     const session = state.learningSessions[sessionId]
-    const question = session ? findQuestion(state, session.questionId) : undefined
+    const question = session ? findQuestion(state, session.questionId, session.questionRevision) : undefined
     if (!session || !question) return state
     return { learningSessions: { ...state.learningSessions, [sessionId]: activateLearningBlank(session, question, blankId) } }
   }),
@@ -247,10 +251,17 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
     return {
       ...currentState,
       ...persisted,
+      learningSessions: Object.fromEntries(Object.entries(persisted.learningSessions ?? currentState.learningSessions)
+        .map(([id, session]) => [id, migrateCountingSession(session)])),
       settings: { ...currentState.settings, ...persisted.settings },
     }
   },
 }))
+
+export function migrateCountingSession(session: LearningSession): LearningSession {
+  // Resume in the original catalog. A matching option id alone does not imply equal meaning.
+  return session
+}
 
 export function getQuestionCatalog(customQuestions: Question[] = [], language: AppLanguage = 'ja') {
   return [

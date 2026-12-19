@@ -2,9 +2,10 @@ import { useId, type CSSProperties, type ReactNode } from 'react'
 
 type Resolve = (localBlankId: string) => boolean
 type Translate = (ja: string, zh: string) => string
-type FigureProps = { index: number; resolved: Resolve; text: Translate }
+type FigureProps = { revised?: boolean; index: number; resolved: Resolve; text: Translate }
 type Props = {
   problemNo: number
+  revised?: boolean
   subproblemIndex: number
   resolved: Resolve
   language: 'ja' | 'zh'
@@ -43,11 +44,28 @@ const formulae = [
   { left: 'n', right: '3', id: 'permutation-variable', counts: ['n', 'n−1', 'n−2'], result: 'n(n−1)(n−2)' },
 ]
 
-function Formula({ index, resolved, text }: FigureProps) {
-  const formula = formulae[index]
+function Formula({ index, resolved, text, revised }: FigureProps) {
+  const formula = revised && index === 0 && !resolved('permutation-meaning')
+    ? { ...formulae[0], left: 'n', right: 'r' } : formulae[index]
   if (!formula) return null
   const asked = resolved(formula.id)
+  const counts = revised && index === 0 && !resolved('derive-1-permutation-five-three')
+    ? [5, 4, '？'] : formula.counts
   const showSlots = index === 0 ? resolved('permutation-meaning') : asked
+  if (revised && index === 0 && showSlots) {
+    return <div className="counting-position-figure">
+      <div className="counting-position-source" aria-label={text('初めの候補', '初始候选')}>
+        {['A', 'B', 'C', 'D', 'E'].map(letter => <span key={letter}>{letter}</span>)}
+      </div>
+      <ol data-testid="counting-permutation-ordered-slots">
+        {counts.map((count, i) => <li key={i}>
+          {text((i + 1) + '番目', '第' + (i + 1) + '位')}
+          <span className="counting-position-count">{showSlots && count !== '？'
+            ? text('候補' + count + '個', count + '种选择') : '？'}</span>
+        </li>)}
+      </ol>
+    </div>
+  }
   const expression = formula.right === null
     ? text('5の階乗', '5的阶乘')
     : text('左の添字' + formula.left + '、P、右の添字' + formula.right,
@@ -63,7 +81,7 @@ function Formula({ index, resolved, text }: FigureProps) {
         </span>
       </p>
       {index === 0 && showSlots && <p style={row}>{text('候補は5個。順に埋める枠は3つ。', '有5个候选项，依次填入3个位置。')}</p>}
-      {showSlots && formula.counts.length > 0 && <OrderedSlots counts={formula.counts} text={text} />}
+      {showSlots && formula.counts.length > 0 && <OrderedSlots counts={counts} text={text} />}
       {asked && <p style={row} data-testid="counting-permutation-formula-result">{formula.result}</p>}
     </>
   )
@@ -242,12 +260,16 @@ function Digits({ sixDigits, index, resolved, text }: FigureProps & { sixDigits:
   return <><DigitSlots count={count} text={text} />{conditions}</>
 }
 
-export function CountingPermutationsFigure({ problemNo, subproblemIndex: index, resolved, language }: Props) {
+export function CountingPermutationsFigure({ problemNo, subproblemIndex: index, resolved, language, revised }: Props) {
   const captionId = useId()
   const text: Translate = (ja, zh) => language === 'ja' ? ja : zh
   const props = { index, resolved, text }
   const figures: Record<number, [string, ReactNode]> = {
-    36: [text('順列と階乗の式', '排列与阶乘的式子'), <Formula {...props} />],
+    36: [revised && index === 0
+      ? resolved('permutation-meaning')
+        ? text('順に選ぶときの各位置の候補', '依次选择时各位置的候选项')
+        : text('順列を表す記号と左右の添字', '排列符号与左右下标')
+      : text('順列と階乗の式', '排列与阶乘的式子'), <Formula {...props} revised={revised} />],
     37: [text('数字と文字', '数字与字母'), <NumberAndWord {...props} />],
     38: [text('役職と番号付きの席', '职务与编号座位'), <RolesAndSeats {...props} />],
     39: [text('運転者と座席', '驾驶员与座位'), <CarSeats {...props} />],

@@ -1,3 +1,4 @@
+import { stepIds } from './countingSteps'
 import type { LearningSession } from '../../domain/attempts'
 import { isLearningAnswerResolved } from '../../domain/learning'
 import { countingResearchFigureState } from './countingResearchPresentation'
@@ -471,21 +472,26 @@ export function countingPracticeProgress(session: LearningSession) {
   const subproblem = subproblems[index]
   const fullId = (id: string) => `${session.questionId}-${id}`
   const resolved = (id: string) => isLearningAnswerResolved(session.answers[fullId(id)])
-  const nextBlank = subproblem.blanks.findIndex((id) => !resolved(id))
+  const legacy = session.questionRevision === 1
+  const original = reviewNo && !legacy ? ['reason', 'answer', 'check'] : subproblem.blanks
+  const ids = legacy ? original : original.flatMap(id => stepIds(problemNo, id))
+  const nextBlank = ids.findIndex((id) => !resolved(id))
   const complete = nextBlank === -1
-  const stageIndex = complete ? subproblem.blanks.length : nextBlank
+  const stageIndex = original.filter(id => ids.indexOf(id) < (complete ? ids.length : nextBlank)).length
   const labels = setLabels[problemNo]
   const stage = subproblem.figureStages?.filter(({ blankId }) => resolved(blankId)).at(-1)
   return {
     problemNo,
     index,
-    blankIds: subproblem.blanks.slice(0, complete ? undefined : nextBlank + 1).map(fullId),
+    resultId: fullId(reviewNo ? 'answer' : original[original.length - 1]),
+    blankIds: ids.slice(0, complete ? undefined : nextBlank + 1).map(fullId),
     canAdvance: complete && index < subproblems.length - 1,
     results: (subproblem.results ?? [])
       .filter((result) => resolved(result.blankId) && stageIndex >= (result.from ?? 0)
         && (result.through === undefined || stageIndex <= result.through))
       .map((result) => ({ ...result, id: fullId(result.referenceId ?? result.blankId), blankId: fullId(result.blankId) })),
-    researchFigure: countingResearchFigureState(problemNo, index, resolved),
+    researchFigure: countingResearchFigureState(problemNo, index, id =>
+      resolved(session.questionRevision === 3 && id === 'triple-correction' ? 'derive-1-union-total' : id)),
     figure: subproblem.region && labels && {
       labels,
       variant: complete ? subproblem.region

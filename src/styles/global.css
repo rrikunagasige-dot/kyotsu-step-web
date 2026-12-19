@@ -1787,3 +1787,139 @@ button.math-theme-link {
 .textbook-reading-flow[data-typeset-theme] .first-theme-recorded-results .reading-block-with-choice { margin-block: 0; }
 .textbook-reading-flow[data-typeset-theme] .math-textbook-stage-detail { display: flex; flex-direction: column; gap: 12px; }
 .reading-formula-line--typeset .reading-formula-choice { font-size: 16px; }
+
+/* Counting practice: keep the calculation and the answer on the same baseline. */
+.counting-page { gap: .65rem; }
+.counting-page .session-header h1 { font-size: clamp(1rem, 4.8vw, 1.4rem); }
+.counting-page .math-topic-question-nav { margin: 0; padding-bottom: .4rem; }
+.counting-nav { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: .4rem; }
+.counting-nav button {
+  border: 1px solid var(--color-line); border-radius: .6rem; background: transparent;
+  color: var(--color-primary); font: inherit; font-size: .9rem; min-height: 40px;
+}
+.counting-nav button:disabled { opacity: .45; }
+.counting-page .question-paper { padding: .65rem; }
+.counting-rule { display: grid; min-width: 0; gap: .55rem; overflow-wrap: anywhere; }
+.counting-question { flex-basis: 100%; }
+.counting-page .math-practice-reading-block { min-width: 0; }
+
+.counting-page .session-header { flex-direction: row; gap: .35rem; align-items: center; padding-bottom: .35rem; }
+.counting-page .session-header .tag-row { flex-shrink: 0; }
+.counting-page .progress-block { display: flex; align-items: center; gap: .65rem; }
+.counting-page .progress-label { gap: .5rem; }
+.counting-page .progress-track { flex: 1; }
+.counting-page .question-paper p { margin: .25rem 0; line-height: 1.5; }
+
+.counting-page .math-practice-reading-flow { margin-top: .4rem; }
+.counting-page .math-practice-reading-block:has(.reading-inline-blank) { scroll-margin-top: 4rem; }
+
+.counting-progress { display: flex; align-items: center; gap: .65rem; }
+.counting-progress .progress-block { flex: 1; }
+.counting-progress button { min-height: 32px; font-size: .83rem; }
+
+.counting-map { line-height: 1.65; margin-block: .4rem; }
+.counting-map table { border-collapse: collapse; width: 100%; margin-block: .5rem; }
+.counting-map td, .counting-map th { border: 1px solid var(--color-line); text-align: center; padding: .25rem; }
+
+/* Match the counting textbook's paper, question heading, paragraph and caption rhythm.
+   Keep separate equation rows for the general rule and each substitution. */
+.counting-reading {
+  --math-size: 1.04rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  container-type: inline-size;
+}
+.counting-reading > *, .counting-reading .math-practice-reading-block > * { min-width: 0; }
+.counting-reading .math-practice-reading-block { grid-template-columns: minmax(0, 1fr); }
+.counting-reading .math-practice-reading-line { gap: .2rem; }
+.counting-reading .math-practice-reading-block > .content-renderer > p,
+.counting-reading .counting-map p { margin: 0; line-height: 2.05; }
+.counting-reading .counting-inline .katex { font-size: 1.03em; white-space: normal; }
+.counting-reading .counting-equation { font-weight: 400; margin: 0; line-height: 1.95; }
+.counting-reading .counting-calculation { width: 100%; min-width: 0; }
+.counting-reading .reading-figure .counting-position-figure { width: 100%; }
+.counting-reading .reading-figure .counting-position-figure ol { margin: 0; }
+.counting-page .math-practice-inline-math--explicit { overflow: visible; }
+.counting-page .question-paper .katex { font-size: 1.03em; }
+.counting-reading .math-practice-figure {
+  display: flex; flex-direction: column; gap: .4rem; min-width: 0;
+  margin: .4rem auto; padding: .65rem; border: 1px solid var(--color-border);
+  max-width: 760px; background: white; overflow: visible; overflow-wrap: anywhere;
+}
+.counting-reading .math-practice-figure > * { min-width: 0; max-width: 100%; }
+.counting-reading .math-practice-figure figcaption {
+  order: 1; border: 0; text-align: center; padding: .15rem 0;
+  font-weight: 400; color: var(--color-muted); font-size: .74rem;
+}
+.counting-position-figure { padding: .75rem; background: #f7faf9; border-radius: .45rem; }
+.counting-position-source, .counting-position-figure ol {
+  display: flex; justify-content: center; gap: .45rem;
+  padding: 0; margin: 0; text-align: center; list-style: none;
+}
+.counting-position-source span, .counting-position-count {
+  display: block; border: 1px solid #637b84; background: white;
+  padding: .25rem; border-radius: .22rem; min-width: 1.9rem;
+}
+.counting-position-figure ol { margin-top: .75rem; }
+.counting-position-figure li { flex: 1; font-size: .88rem; }
+.counting-position-count { margin-top: .25rem; }
+.counting-reading .reading-choice-option { grid-template-columns: 27px minmax(0, 1fr) auto; }
+.counting-reading .math-practice-choice-content { font-weight: 700; font-size: .88rem; overflow-wrap: anywhere; }
+.counting-reading .reading-inline-blank {
+  min-height: 44px; min-width: 44px; align-items: center; justify-content: center;
+  padding: .15rem .25rem; vertical-align: middle; margin: 0;
+}
+.counting-reading .reading-inline-blank strong { line-height: 1.2; }
+.counting-reading .reading-inline-answer { padding: 0; }
+.counting-reading .counting-sentence { overflow-wrap: anywhere; }
+.counting-review-slot {
+  display: inline-block; width: 34px; height: 25px; vertical-align: middle;
+  border: 2px solid var(--color-primary); background: white;
+}
+.counting-paper .counting-power { position: relative; top: -.45em; }
+.counting-paper .counting-index { position: relative; bottom: -.4em; }
+@media (max-width: 640px) {
+  .counting-reading .math-practice-reading-line,
+  .counting-reading .counting-equation,
+  .counting-reading .math-practice-reading-block > .content-renderer > p,
+  .counting-reading .counting-map p { font-size: .95rem; line-height: 1.95; }
+  .counting-reading .math-practice-figure { padding: .45rem; }
+}
+.counting-paper .reading-formula-line--typeset {
+  display: block; width: 100%; max-width: 100%; min-width: 0; padding: 0;
+  margin: 0; border: 0; white-space: normal; background: transparent; overflow: visible;
+}
+.counting-paper .reading-formula-line--typeset > .typeset-formula-body { margin-inline: 0; }
+.counting-paper .reading-formula-math, .counting-paper .typeset-line { font-size: var(--math-size); }
+.counting-paper .reading-formula-line--typeset .katex { font-size: 1em; }
+.counting-paper .typeset-line { line-height: 1.6; }
+.counting-paper .typeset-line + .typeset-line { margin-top: 6px; }
+.counting-page .counting-paper .math-practice-inline-answer {
+  min-height: 0; margin: 0; font-weight: inherit; color: inherit; background: transparent;
+}
+.counting-paper .math-practice-inline-answer .content-renderer > p { line-height: inherit; }
+
+.counting-paper .typeset-line--equation { grid-template-columns: var(--typeset-left, max-content) max-content minmax(0,1fr); }
+.counting-paper [data-stack-left] .typeset-line--equation { grid-template-columns: 0 max-content minmax(0,1fr); }
+.counting-paper [data-stack-left] .typeset-left:has(.typeset-cell-content:not(:empty)) {
+  grid-column: 1 / -1; text-align: left;
+}
+.counting-paper [data-stack-left] .typeset-relation { grid-column: 2; }
+
+/* A desktop scrollbar can take space inside the 320px viewport. */
+html:has(.counting-page), body:has(.counting-page) { min-width: 0; }
+
+.counting-reading .counting-model {
+  margin-block: 1.2rem .6rem;
+  padding-block: .75rem;
+  border-block-start: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+  line-height: 1.85;
+}
+.counting-reading .counting-model h4 { margin: .25rem 0 .55rem; }
+.counting-reading .counting-model summary { cursor: pointer; padding-block: .5rem; }
+.counting-reading .counting-model .counting-inline { max-width: 100%; overflow-x: auto; vertical-align: middle; }
+.counting-reading .math-practice-reading-block > figure { margin-block: .45rem .6rem; }
+
+.counting-reading .counting-recall summary { cursor: pointer; padding-block: .4rem; }
+.counting-grid-description { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

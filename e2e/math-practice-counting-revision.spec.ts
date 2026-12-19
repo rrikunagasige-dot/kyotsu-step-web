@@ -1,0 +1,291 @@
+import { test, expect } from '@playwright/test'
+import { appRoute } from './helpers'
+
+const topics: [string, number, number][] = [
+  ['foundation',12,19], ['research',20,21], ['sum-product',22,35],
+  ['permutations',36,46], ['circular-repeated',47,63], ['combinations',64,77],
+  ['repeated-combinations',78,81], ['review',1,7], ['review-optional',6,6],
+]
+
+for (const lang of ['ja','zh']) test('counting revision layout ' + lang, async ({page}) => {
+  test.setTimeout(210000)
+  const storage = process.env.VITE_STORAGE_NAMESPACE || 'kyotsu-step-store'
+  await page.addInitScript(({key, language}) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({state:{settings:{language}},version:1}))
+  }, {key: storage, language: lang})
+  const below:number[] = []
+  const overflow:string[] = []
+  let checked = 0
+  for (const [topic,start,end] of topics) {
+    await page.goto(appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-' + topic))
+    const nav = page.getByTestId('math-topic-question-nav')
+    for (let no=start; no<=end; no++) {
+      if (topic==='review' && no===6) continue
+      await expect(nav.locator('[aria-expanded]')).toHaveText(new RegExp('^' + no + ' '),{timeout:25000})
+      const first = page.locator('.reading-inline-blank').first()
+      await expect(first).toBeVisible()
+      await expect(page.locator('.counting-progress')).toContainText(lang === 'ja' ? '空欄の進み具合' : '填空进度')
+      if (no<10) {
+        await expect(page.getByTestId('counting-rule')).toHaveCount(0)
+        await expect(page.locator('[data-testid$="-reason-a"]')).toHaveCount(0)
+        await first.press('Enter')
+        await expect(page.locator('[data-testid$="-reason-a"]')).toHaveCount(1)
+        await first.press('Enter')
+      }
+      await expect(page.locator('article.textbook-reading-flow.counting-reading > .reading-subheading')).toHaveCount(1)
+      for (const width of [320,390,430,1440]) {
+        await page.setViewportSize({width,height:844})
+        await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+        await expect(page.locator('#root > main h1'), no + '/' + width).toHaveCount(0)
+        const box = await first.boundingBox({ timeout: 5000 })
+        if (width===390 && box && box.y >= 844) below.push(no)
+        const extra = await page.evaluate(() => document.documentElement.scrollWidth-document.documentElement.clientWidth)
+        if (extra>1) overflow.push(no + '/' + width + ':' + extra)
+        checked++
+      }
+      if (no!==end) await nav.locator('button').nth(2).click({timeout:10000})
+    }
+  }
+  console.log(lang, checked, 'below', JSON.stringify(below), 'overflow', JSON.stringify(overflow))
+  expect(checked).toBe(308)
+  expect(overflow).toEqual([])
+})
+
+// Expected answer positions, indexed by the printed problem number.
+const keys: Record<number,string> = {
+  '12': 'bcadab',
+  '13': 'dbbcadbcaadcb',
+  '14': 'cdbaac',
+  '15': 'bbacda',
+  '16': 'ddbcaadb',
+  '17': 'cabd',
+  '18': 'ccbabaa',
+  '19': 'dabcda',
+  '20': 'bdacaddbbc',
+  '21': 'cadbcdaab',
+  '22': 'cabdacbd',
+  '23': 'bdac',
+  '24': 'dbca',
+  '25': 'dcbdaadc',
+  '26': 'cbbd',
+  '27': 'bacdb',
+  '28': 'bdcdcacabddcabcab',
+  '29': 'dca',
+  '30': 'ccaabccdaab',
+  '31': 'cabcd',
+  '32': 'cd',
+  '33': 'abd',
+  '34': 'bbcddabbc',
+  '35': 'dadb',
+  '36': 'bddabcabdd',
+  '37': 'acbd',
+  '38': 'bbcadd',
+  '39': 'bacdb',
+  '40': 'ddacbb',
+  '41': 'accbdda',
+  '42': 'bbdadc',
+  '43': 'babdccbbdac',
+  '44': 'bd',
+  '45': 'accdab',
+  '46': 'acbdabc',
+  '47': 'cadd',
+  '48': 'bda',
+  '49': 'cb',
+  '50': 'dba',
+  '51': 'bcdacb',
+  '52': 'accb',
+  '53': 'cdba',
+  '54': 'bbdadc',
+  '55': 'aadbcc',
+  '56': 'acb',
+  '57': 'cabd',
+  '58': 'bca',
+  '59': 'dbdc',
+  '60': 'bddabcbdca',
+  '61': 'dccbd',
+  '62': 'cacbdca',
+  '63': 'bcaddbc',
+  '64': 'bddacbdabc',
+  '65': 'dbda',
+  '66': 'ccbbdda',
+  '67': 'cb',
+  '68': 'ddacc',
+  '69': 'dbcdaacbdac',
+  '70': 'bdacb',
+  '71': 'bcaddbba',
+  '72': 'acdacdbaaccdbab',
+  '73': 'bccaadbcacad',
+  '74': 'bbdadc',
+  '75': 'dabacc',
+  '76': 'bddabcabdabc',
+  '77': 'accbdacbbd',
+  '78': 'dbadcb',
+  '79': 'cda',
+  '80': 'adccdb',
+  '81': 'dcabcd'
+}
+
+for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.slice(0,7)) test('solve all steps ' + topic + ' at ' + width, async ({page}) => {
+  test.setTimeout(240000)
+  await page.setViewportSize({width,height:844})
+  await page.goto(appRoute('/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-' + topic))
+  for (let no=start; no<=end; no++) {
+    await expect(page.getByRole('heading',{level:1})).toHaveText(new RegExp('^'+no+'｜'),{timeout:25000})
+    for (const key of keys[no]) {
+      const advance = page.getByTestId('counting-next-subproblem')
+      if (await advance.isVisible()) {
+        await expect(page.getByTestId('counting-rule')).toBeVisible()
+        if (no === 46) {
+          const visibleRule = await page.getByTestId('counting-rule').evaluate(element => {
+            const view = element.cloneNode(true) as HTMLElement
+            view.querySelectorAll('.katex-mathml').forEach(node => node.remove())
+            return view.textContent
+          })
+          expect(visibleRule).toContain('今の組での順位をkとする')
+          expect(visibleRule).toContain('固定した後に残る文字数をm')
+          expect(visibleRule?.replaceAll('−','-')).toContain('k-1=q×m!+r')
+          await expect(page.getByTestId('counting-model')).toContainText('現在の順位')
+          await expect(page.getByTestId('counting-model')).toBeVisible()
+        }
+        await advance.click()
+      }
+      const current = page.locator('.reading-inline-blank')
+      await expect(current).toHaveCount(1)
+      if (no === 28 && key === 'b' && await page.locator('[data-testid$="-exponent-zero"]').count() === 1 && await page.locator('[data-testid^="answer-"]').count() === 0) {
+        await expect(page.getByTestId('counting-rule')).toHaveCount(0)
+      }
+      const id = (await current.getAttribute('data-testid'))!.slice(6)
+      if (id.endsWith('046-lex-row')) await expect(page.getByTestId('counting-rule')).toHaveCount(0)
+      if (id.endsWith('071-derive-1-odd-sum-total')) {
+        await expect(page.getByTestId('counting-combination-groups-routes-odd-sum-types')).toHaveCount(0)
+        await expect(page.getByTestId('standard-guide')).not.toContainText('1個含む組と3個')
+      }
+      if (id.endsWith('070-one-edge-third')) {
+        await expect(current).toHaveAccessibleName(/除く/)
+        await expect(page.getByTestId('counting-calculation')).toHaveAttribute('data-equation','8×(8−□)')
+      }
+      if (id.endsWith('036-permutation-variable')) await expect(current).toHaveAccessibleName(/固定/)
+
+      if (id.endsWith('derive-1-count-three')) {
+        const block = page.locator('.math-practice-reading-block').filter({has:current})
+        await expect(block.locator('.counting-equation')).toHaveAttribute('data-equation','正の約数の個数＝(a＋1)(b＋1)(c＋1)')
+        await expect(block.locator('.counting-calculation')).toHaveAttribute('data-equation','＝(3＋1)(□＋1)(2＋1)')
+        await expect(block.locator('.counting-equation + .math-practice-reading-line')).toBeVisible()
+      }
+      if (id.endsWith('derive-1-sum-one')) {
+        await expect(page.locator('.counting-map tr')).toHaveText(['×11248','×？5102040'])
+        await expect(page.locator('.counting-map .katex-html').last()).toHaveText('T=1+2+4+8')
+      }
+      if (id.endsWith('permutation-meaning')) {
+        await expect(page.getByTestId('counting-permutation-expression')).toHaveText('nPr')
+        await expect(page.locator('.counting-position-source')).toHaveCount(0)
+        await expect(page.getByTestId('counting-permutation-ordered-slots')).toHaveCount(0)
+      }
+      if (id.endsWith('derive-1-permutation-five-three')) {
+        await expect(page.locator('.counting-position-source > span')).toHaveCount(5)
+        await expect(page.getByTestId('counting-permutation-ordered-slots').locator('li').last()).toHaveText('3番目？')
+        await expect(page.getByTestId('standard-guide')).not.toContainText('5・4・3')
+      }
+      if (id.endsWith('derive-1-subset-total')) {
+        await expect(page.getByTestId('counting-calculation').last()).toHaveAttribute('data-equation','2^□')
+      }
+      if (/choose-(all-seven|one-seven|zero-five)$/.test(id)) {
+        await expect(page.getByTestId('counting-rule')).toHaveCount(0)
+        await expect(current).not.toHaveAccessibleName(/\\|\$/)
+      }
+      if (id.endsWith('derive-1-adult-block')) {
+        await expect(page.locator('.counting-sentence').filter({has:current})).toContainText('外の単位数')
+        await expect(page.getByTestId('standard-guide')).not.toContainText('5!')
+      }
+      if (id.endsWith('exponent-zero') || id.endsWith('permutation-meaning') || id.endsWith('stop-length')) {
+        const line = page.locator('p.counting-sentence').filter({has:current})
+        await expect(line).toHaveCount(1)
+        await expect(current).toHaveText('選択')
+      }
+      // A new formula can introduce a KaTeX font. Compare the same rendered
+      // glyphs on either side of a wrong answer, after the reader has aligned them.
+      await current.evaluate(async slot => {
+        if (!slot.closest('[data-chain]')) return
+        slot.getBoundingClientRect()
+        await document.fonts.ready
+        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+      })
+      const hit = (await current.boundingBox())!
+      expect(hit.width,id).toBeGreaterThanOrEqual(44)
+      expect(hit.height,id).toBeGreaterThanOrEqual(44)
+      const axes = () => current.locator('xpath=ancestor::*[@data-chain][1]').locator('.typeset-relation').evaluateAll(items => items.map(x=>x.getBoundingClientRect().left))
+      const initialAxes = await axes()
+      await current.click()
+      const wrong = key==='a'?'b':'a'
+      await page.getByTestId('option-'+id+'-'+wrong).click()
+      await expect(page.getByTestId('math-practice-hint-'+id)).toBeVisible()
+      await expect(page.getByTestId('answer-'+id)).toHaveCount(0)
+      expect(Math.abs((await current.boundingBox())!.x - hit.x), id).toBeLessThan(1.5)
+      expect(await axes(),id).toEqual(initialAxes)
+      if (id.endsWith('derive-1-factor-three')) {
+        await expect(page.getByTestId('counting-rule').locator('.counting-equation').first()).toContainText('正の約数の個数')
+        await expect(page.getByTestId('counting-rule').locator('.counting-equation .typeset-right .katex-html').first()).toHaveText('(a+1)(b+1)(c+1)')
+        await expect(page.getByTestId('standard-guide')).not.toContainText('3420')
+        await page.reload()
+        await current.click()
+      }
+      await page.getByTestId('option-'+id+'-'+key).click()
+      await expect(page.getByTestId('answer-'+id)).toBeVisible()
+      if (id.endsWith('derive-1-sum-one')) {
+        await expect(page.locator('.counting-map .katex-html').last()).toHaveText('T+5T=T(1+5)')
+      }
+      if (id.endsWith('derive-1-permutation-five-three')) {
+        await expect(page.getByTestId('counting-permutation-ordered-slots').locator('li').last()).toHaveText('3番目候補3個')
+      }
+      if (initialAxes.length && id.includes('-028-') && !id.endsWith('exponent-zero')) {
+        const filledAxes = await page.getByTestId('answer-'+id).locator('.typeset-relation').evaluateAll(items=>items.map(x=>x.getBoundingClientRect().left))
+        expect.soft(filledAxes,id+' axis after answer').toEqual(initialAxes)
+      }
+      if (/-(051-fixed-length-total|052-room-groups-total|061-fixed-subsets|062-rooms-allowed-empty|063-three-rooms-total)$/.test(id)) {
+        const explanation = page.getByTestId('answer-'+id).locator('..').locator('p.reading-paragraph').last()
+        await expect(explanation.locator('.katex-mathml msup').first()).toBeAttached()
+        await expect(explanation.locator('.katex-html')).not.toHaveCount(0)
+        if (id.endsWith('062-rooms-allowed-empty')) {
+          await expect(explanation.locator('msup').first().locator(':scope > :last-child')).toHaveText('10')
+        }
+      }
+      if (id.endsWith('-046-lex-rank')) {
+        const rank = page.getByTestId('answer-'+id)
+        await expect(rank).toContainText('は何番目か。')
+        const value = rank.locator('.reading-inline-answer')
+        await expect(value).toHaveCount(1)
+        await expect(value).toHaveText('633番目')
+        expect((await rank.innerText()).match(/633番目/g)).toHaveLength(1)
+        expect(await rank.innerText()).not.toContain('番目番目')
+      }
+      if (id.endsWith('-028-count-three')) {
+        await expect(page.getByTestId('answer-'+id).locator('.typeset-right .katex-html')).toHaveText(['4×2×3','24個'])
+      }
+      if (id.endsWith('-028-sum-three')) {
+        await expect(page.getByTestId('answer-'+id).locator('.typeset-right .katex-html')).toHaveText(['15×4×57','3420'])
+      }
+      await expect(page.locator('.katex-error')).toHaveCount(0)
+      const layout = await page.locator('article.counting-paper').evaluate(root => {
+        const axes = new Map<string,number>()
+        const issues: string[] = []
+        for (const item of Array.from(root.querySelectorAll<HTMLElement>('[data-chain]'))) {
+          const key = item.dataset.chain!
+          for (const eq of Array.from(item.querySelectorAll('.typeset-relation'))) {
+            const x = eq.getBoundingClientRect().left
+            if (Math.abs((axes.get(key) ?? x) - x) > 1) issues.push(key+' axis '+axes.get(key)+'/'+x)
+            axes.set(key,x)
+          }
+          for (const part of Array.from(item.querySelectorAll('.typeset-cell-content'))) {
+            if (part.getBoundingClientRect().right > root.getBoundingClientRect().right + 1) issues.push(key+' overflow')
+          }
+        }
+        return issues
+      })
+      expect.soft(layout, id).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth+1), id).toBe(true)
+    }
+    await expect(page.getByTestId('counting-rule')).toBeVisible()
+    await expect(page.getByTestId('math-practice-complete')).toBeVisible()
+    if (no<end) await page.getByTestId('math-practice-next-question').click()
+  }
+})

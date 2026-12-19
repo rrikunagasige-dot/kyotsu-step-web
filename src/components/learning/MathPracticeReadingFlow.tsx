@@ -591,6 +591,14 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                   : <MathPracticeContentRenderer blocks={content} assets={question.assets} />}
               </div>
           )
+          // Keep the condition for these follow-up examples when the question becomes a filled sentence.
+          const keepPrompt = current && sentence && [
+            'math-a-counting-025-derive-1-product-at-least',
+            'math-a-counting-034-amount-unit',
+            'math-a-counting-036-permutation-variable',
+            'math-a-counting-074-even-positions',
+            'math-a-counting-079-ballot-unit',
+          ].includes(block.blankId)
           const line = (
             <div className="math-practice-reading-line" data-testid={`answer-${block.blankId}`} key={block.id}>
               {sentence ? inSentence(filled) : expression ? <CountingEquation id={block.blankId} expression={expression} unit={unit}
@@ -603,6 +611,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
               {revised && isCountingReview && localId(block.blankId) === 'check' && countingFiguresForStep}
               {notes}
               {divisorRule && <CountingEquation id={block.blankId} expression={divisorRule} rule />}
+              {keepPrompt && <div className="counting-intent">{prompt}</div>}
               {line}
               {current && copyFor(block.blankId) ? <p className="reading-paragraph">
                 <CountingText value={copyFor(block.blankId)![2][blank.options.findIndex(o => blank.correctOptionIds.includes(o.id))][1]} />
@@ -743,7 +752,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           </div>
         )
       })}
-      {counting?.problemNo === 22 && resolvedLocalBlankIds.has('prefix-cb') && <p>
+      {revised && counting.problemNo === 22 && resolvedLocalBlankIds.has('prefix-cb') && <p>
         3＋3＋2＋3＋2＋2＋2＋2＝19<br />
         aaa・aab・aac・aba・abb・abc・aca・acb・baa・bab・bac・bba・bbc・bca・bcb・caa・cab・cba・cbb
       </p>}

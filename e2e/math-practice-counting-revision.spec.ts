@@ -155,6 +155,16 @@ for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.s
         await expect(page.getByTestId('counting-rule')).toHaveCount(0)
       }
       const id = (await current.getAttribute('data-testid'))!.slice(6)
+      const keepPrompt = [
+        'math-a-counting-025-derive-1-product-at-least',
+        'math-a-counting-034-amount-unit',
+        'math-a-counting-036-permutation-variable',
+        'math-a-counting-074-even-positions',
+        'math-a-counting-079-ballot-unit',
+      ].includes(id)
+      const context = page.locator('.math-practice-reading-block').filter({has:current}).locator('.counting-intent')
+      const beforePrompt = keepPrompt ? await context.innerText() : ''
+
       if (id.endsWith('046-lex-row')) await expect(page.getByTestId('counting-rule')).toHaveCount(0)
       if (id.endsWith('071-derive-1-odd-sum-total')) {
         await expect(page.getByTestId('counting-combination-groups-routes-odd-sum-types')).toHaveCount(0)
@@ -231,6 +241,13 @@ for (const width of [320,390,430,1440]) for (const [topic,start,end] of topics.s
       }
       await page.getByTestId('option-'+id+'-'+key).click()
       await expect(page.getByTestId('answer-'+id)).toBeVisible()
+      if (keepPrompt) {
+        const resolved = page.locator('.math-practice-reading-block').filter({has:page.getByTestId('answer-'+id)})
+        const retained = resolved.locator('.counting-intent')
+        await expect(retained).toBeVisible()
+        expect(beforePrompt.trim().length).toBeGreaterThan(0)
+        expect(await retained.innerText()).toBe(beforePrompt)
+      }
       if (id.endsWith('derive-1-sum-one')) {
         await expect(page.locator('.counting-map .katex-html').last()).toHaveText('T+5T=T(1+5)')
       }

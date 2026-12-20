@@ -1,3 +1,4 @@
+import { currentCountingSource as historicalCountingV3 } from './countingStepsV3'
 import type { ContentBlock, LearningBlank, Question } from '../../domain/questionSchema'
 import { validateQuestionCatalog } from '../../domain/questionSchema'
 import { mathPracticePilotSource } from './pilot'
@@ -182,13 +183,14 @@ function createSimulationItem(questionId: string, item: MathPracticeSimulationIt
   }
 }
 
-function createQuestion(source: MathPracticeSourceQuestion, locale: Locale, revision = 3): Question {
+function createQuestion(source: MathPracticeSourceQuestion, locale: Locale, revision = 4): Question {
   const isCountingReview = source.section === 'counting-review'
   const isCounting = source.section === 'counting-foundation' || isCountingReview
   if (isCountingReview && revision === 1) source = originalCountingReview(source, locale)
   else if (isCounting) {
     source = withCountingSteps(source, locale)
-    if (revision === 3 && currentCountingNumber(source.problemNo)) source = currentCountingSource(source, locale)
+    if (revision === 4 && currentCountingNumber(source.problemNo)) source = currentCountingSource(source, locale)
+    else if (revision === 3 && currentCountingNumber(source.problemNo)) source = historicalCountingV3(source, locale)
     else revision = 2
   }
   const questionId = isCountingReview ? countingReviewQuestionId(source.problemNo)
@@ -413,12 +415,17 @@ type EarlierCopy = {order: string[]; changed: Record<string, LearningBlank>; ful
 const historicalQuestions = new Map<string, Question>()
 export function countingQuestionAtRevision(current: Question, revision: number, language: Locale): Question {
   const id = current.questionId
-  if (current.revision === revision || (revision !== 1 && revision !== 2)) return current
+  if (current.revision === revision || (revision !== 1 && revision !== 2 && revision !== 3)) return current
   const source = countingSources.get(language + id)
   if (!source) return current
   const key = language + revision + id
   const cached = historicalQuestions.get(key)
   if (cached) return cached
+  if (revision === 3) {
+    const [item] = validateQuestionCatalog([createQuestion(source, language, 3)])
+    historicalQuestions.set(key, item)
+    return item
+  }
   const base = createQuestion(source, language, 2)
   if (revision === 2) {
     historicalQuestions.set(key, base)

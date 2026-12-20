@@ -1,3 +1,6 @@
+import { MathPracticeInlineText } from '../components/learning/MathPracticeRichText'
+import { isBuiltInCountingQuestionId } from '../data/mathPractice/countingPracticePresentation'
+import { countingQuestionAtRevision } from '../data/mathPractice/adapter'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -21,9 +24,24 @@ export function LearningResultPage() {
   const startLearning = useAppStore((state) => state.startLearning)
   const { language, text } = useI18n()
   const catalog = useMemo(() => getQuestionCatalog(customQuestions, language), [customQuestions, language])
-  const question = catalog.find((item) => item.questionId === session?.questionId)
+  const entry = catalog.find((item) => item.questionId === session?.questionId)
+  const question = entry && session
+    ? countingQuestionAtRevision(entry, session.questionRevision, language)
+    : entry
   if (!session || !session.completedAt || !question) return <ErrorState title={text('学習結果が見つかりません', '找不到学习结果')} body={text('完了した学習セッションから開いてください。', '请从已完成的学习记录中打开。')} action={<Link className="raised-link" to="/problems">{text('問題へ', '返回题目')}</Link>} />
 
+  const counting = isBuiltInCountingQuestionId(question.questionId)
+  const display = (value: string) => counting && value.includes('$') ? <MathPracticeInlineText value={value} /> : value
+  // Keep the number and its unit together, without altering stored text.
+  const explanationText = (value: string) => value.split(/(\$[^$\n]+\$|[0-9]+(?:通り|個|人|种|个))/g)
+    .map((piece, index) => {
+      if (index % 2 === 0) return piece
+      if (piece.startsWith('$')) {
+        const chain = piece.match(/^\$([^$=\n]+)(=[^$\n]+=[^$\n]+)\$$/)
+        return <span key={index}>{display(chain ? '$' + chain[1] + '$' + '$' + chain[2] + '$' : piece)}</span>
+      }
+      return <span key={index} className="counting-result-value">{piece}</span>
+    })
   const blankIds = activeBlankIds(question, session.variant)
   const countingReview = countingReviewNumber(question.questionId) !== null
   const answers = blankIds.map((id) => session.answers[id]).filter(Boolean)
@@ -36,7 +54,7 @@ export function LearningResultPage() {
   const startRelated = () => related && navigate(`/learning/session/${startLearning(related.questionId, 'selfCheck')}`)
 
   return (
-    <div className="page-stack">
+    <div className={counting ? "page-stack counting-result" : "page-stack"}>
       <header className="page-hero"><p className="eyebrow">LEARNING COMPLETE</p><h1>{text('学習結果', '学习结果')}</h1><p>{question.title}</p></header>
       <div className="score-board"><span data-testid="correct-count"><strong>{correctCount}</strong><small>{text('初回正解', '首次答对')}</small></span><span><strong>{answers.length}</strong><small>{text('回答空欄', '已答填空')}</small></span><span><strong>{Math.round((correctCount / Math.max(1, answers.length)) * 100)}%</strong><small>{text('初回正解率', '首次正确率')}</small></span></div>
       <NumberedSection number="01" title={text('空欄ごとの記録', '每个填空的记录')}>
@@ -48,9 +66,9 @@ export function LearningResultPage() {
           return <article key={answer.blankId} className={`result-row ${answer.isFirstCorrect ? 'result-row--correct' : 'result-row--wrong'}`}>
             {answer.isFirstCorrect ? <CheckCircle2 aria-hidden="true" /> : <XCircle aria-hidden="true" />}
             <div>
-              <h3>{blank.prompt}</h3>
-              <p>{text('最初', '首次回答')}：{selected}</p>
-              {!answer.isFirstCorrect && <p><strong>{text('正解', '正确答案')}：{correct}</strong></p>}
+              <h3>{display(blank.prompt)}</h3>
+              <p>{text('最初', '首次回答')}：{display(selected)}</p>
+              {!answer.isFirstCorrect && <p><strong>{text('正解', '正确答案')}：{display(correct)}</strong></p>}
               {countingReview && answer.explanationOpened && <p>{text('ヒントを利用', '使用了提示')}</p>}
             </div>
           </article>
@@ -59,7 +77,15 @@ export function LearningResultPage() {
       <NumberedSection number="02" title={text('今回の弱点', '本次薄弱点')}>
         {wrongAnswers.length ? <><h3>{text('知識', '知识')}</h3><div className="tag-row">{weakKnowledge.map((tag) => <StatusBadge tone="error" key={tag}>{taxonomyLabel(tag, language)}</StatusBadge>)}</div><h3>{text('解き方', '解题方法')}</h3><div className="tag-row">{weakSkills.map((tag) => <StatusBadge tone="error" key={tag}>{taxonomyLabel(tag, language)}</StatusBadge>)}</div></> : <EmptyState title={text('初回誤答はありません', '没有首次答错的步骤')} body={text('次は空欄を減らすか、模擬テストで独力を確認しましょう。', '下一步可以减少引导，或通过模拟测试检验独立作答。')} />}
       </NumberedSection>
-      <NumberedSection number="03" title={text('全体の解説', '完整解析')}><ContentRenderer blocks={question.fullExplanation} assets={question.assets} /></NumberedSection>
+      <NumberedSection number="03" title={text('全体の解説', '完整解析')}>{
+        counting && question.fullExplanation.some(block => block.type === 'text' && block.text.includes('$'))
+          ? <div className="content-renderer counting-result-explanation">{question.fullExplanation.map(block =>
+            block.type === 'text' && !block.speaker
+              ? <p key={block.id}>{explanationText(block.text)}</p>
+              : <ContentRenderer key={block.id} blocks={[block]} assets={question.assets} />
+          )}</div>
+          : <ContentRenderer blocks={question.fullExplanation} assets={question.assets} />
+      }</NumberedSection>
       <div className="result-actions">
         {countingReview ? (
           <Link className="raised-link" data-testid="counting-review-revisit" to={`/learning/session/${sessionId}`}>

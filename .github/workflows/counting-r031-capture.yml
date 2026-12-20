@@ -1,0 +1,438 @@
+name: Counting R-031 screenshot evidence
+on:
+  push:
+    branches: ['qa/counting-r031-20261220']
+    paths: ['.github/workflows/counting-r031-capture.yml']
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/qa/counting-r031-20261220'
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390, 320, 430, 1440]
+    env:
+      VITE_COUNTING_PRACTICE: 'true'
+      VITE_COUNTING_STEP_B: 'true'
+      VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check exact application tree
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/r031-index"
+          git read-tree HEAD
+          git update-index --force-remove -- .github/workflows/counting-r031-capture.yml
+          test "$(git write-tree)" = 'a5c7793a18c9182bec7751fa9873b0c985532f62'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Capture real application with empty browser profiles
+        shell: bash
+        run: |
+          set -eu
+          cat > "$RUNNER_TEMP/shots.cjs" <<'JS'
+          const fs = require('node:fs')
+          const { chromium } = require(process.cwd()+'/node_modules/@playwright/test')
+          const raw = fs.readFileSync('e2e/math-practice-counting-revision.spec.ts','utf8')
+          const keys = Object.fromEntries([...raw.matchAll(/'(\d+)': '([abcd]+)'/g)].map(m=>[+m[1],m[2]]))
+          if(Object.keys(keys).length!==70)throw Error('expected 70 sequences')
+          const guideKeys=JSON.parse(raw.match(/const leadKeys: Record<string, string> = (.*)/)[1])
+          const origin='http://127.0.0.1:4173'
+          const revised = new Set(["16-derive-1-multiples-eleven", "20-triple-correction", "21-triple-equation", "21-derive-1-triple-people", "24-derive-1-three-total", "25-derive-1-sum-five-six", "25-derive-1-sum-at-most", "27-derive-1-book-pairs", "28-derive-1-count-one", "29-derive-1-even-product", "30-derive-1-odd-sum-total", "31-derive-1-position-total", "34-amount-unit", "35-derive-1-payment-combinations", "42-threshold-prefix", "43-derive-1-adult-block", "46-first-letter-block", "46-second-letter-block", "46-lex-row", "47-anchor-color", "57-necklace-reversal", "59-prism-flip-coupling", "60-derive-1-up-to-three", "63-exactly-two-empty", "64-order-equivalence", "68-letters-identical", "71-odd-sum-types", "73-derive-1-via-both-total", "75-strict-order", "77-center-gap", "79-vote-model", "81-strict-order-unique", "R2-derive-1-answer", "R4-derive-1-answer"])
+          const groups=[["foundation",12,[12,13,14,15,16,17,18,19]],["research",20,[20,21]],["sum-product",22,[22,23,24,25,26,27,28,29,30,31,32,33,34,35]],["permutations",36,[36,37,38,39,40,41,42,43,44,45,46]],["circular-repeated",47,[47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63]],["combinations",64,[64,65,66,67,68,69,70,71,72,73,74,75,76,77]],["repeated-combinations",78,[78,79,80,81]],["review",1,[1,2,3,4,5]]]
+          async function run(browser,lang,width){
+           const ctx=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'})
+           try{
+           const page=await ctx.newPage()
+           page.setDefaultTimeout(23000)
+           await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort())
+           await page.addInitScript(({lang,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({state:{settings:{language:lang}},version:1}))},{lang,key:process.env.VITE_STORAGE_NAMESPACE})
+           const t=id=>page.getByTestId(id),nav=t('math-topic-question-nav')
+           const out='screens/'+lang+'-'+width
+           fs.mkdirSync(out,{recursive:true})
+           const shot=async (no,name,fullPage=false)=>{
+            await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+            if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1||!!document.querySelector('.katex-error')))throw Error('overflow or typesetting '+no)
+            await page.screenshot({path:out+'/'+no+'-'+name+'.png',fullPage,animations:'disabled'})
+           }
+           for(const [topic,start,targets] of groups){
+            await page.goto(origin+'/kyotsu-step-web/#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-'+topic)
+            for(let no=start;no<=targets.at(-1);no++){
+             await nav.locator('[aria-expanded]').filter({hasText:new RegExp('^'+no+' ')}).waitFor()
+             const current=page.locator('.reading-inline-blank').first()
+             await page.locator('.reading-inline-blank, [data-testid="lead-toggle"]').first().waitFor()
+             if(targets.includes(no)){
+              console.log(lang,width,no)
+              await shot(no,'start')
+              const seq=no<10?{"1": "accd", "2": "cbba", "3": "bada", "4": "cdcb", "5": "acdc", "6": "dbba", "7": "bacd"}[no]:keys[no]
+              let index=0
+              for(const key of seq){
+               if(await t('counting-next-subproblem').isVisible())await t('counting-next-subproblem').click()
+               const lead=t('counting-lead')
+               if(await lead.count()){
+                const guide=guideKeys[await lead.getAttribute('data-for')]
+                if(!guide)throw Error('missing lead mapping')
+                for(const [j,right] of [...guide].entries()){
+                 if(await current.count())throw Error('premature blank')
+                 if(width===390)await shot(no,'step-'+index+'-'+j,true)
+                 await t('lead-toggle').click()
+                 if(!j){
+                  const w=t('lead-choice-'+((Number(right)+1)%await lead.getByRole("group").getByRole("button").count()))
+                  await w.click(); await t('lead-first-hint').waitFor(); await w.click()
+                  if(width===390||no===46)await shot(no,'lead-'+index,true)
+                 }
+                 await t('lead-choice-'+right).click()
+                }
+               }
+               await current.waitFor()
+               const id=(await current.getAttribute('data-testid')).slice(6)
+               const keep=['025-derive-1-product-at-least','034-amount-unit','036-permutation-variable','074-even-positions','079-ballot-unit'].includes(id.slice('math-a-counting-'.length))
+               const getPrompt=z=>z.evaluate(e=>e.closest('.math-practice-reading-block')?.querySelector('.counting-intent')?.textContent)
+               const prompt=keep?await getPrompt(current):null
+               if(keep)await shot(no,"condition",true)
+               const pick=x=>t('option-'+id+'-'+x).click()
+               if(width===390&&index&&[28,46,70,71].includes(no))await shot(no,'before-'+index,true)
+               const changed = lang==='ja' && revised.has(id.replace(/^math-a-counting-review-0/,'R').replace(/^math-a-counting-0/,''))
+               if(changed)await shot(no,'question-'+index,true)
+               await current.click()
+               if((no===36&&index===1)||(no===46&&index===4)||(no===79&&index===2)||(no===69&&index===6)||(no===71&&index===7)||(no===28&&index===1)||(no===34&&index===1)){
+                 const w=key==='a'?'b':'a'
+                 await pick(w);await shot(no,'hint',true)
+                 await pick(w);await t('counting-next-hint').waitFor();await shot(no,'hint-again',true)
+               }
+               if(no===5&&index===1)await shot(no,'split',true)
+               if((no===3&&index===1)||(no===70&&index===1)||(no===29&&index===1)){
+                await pick(no===29?'b':'c')
+                if(no===3)await t('counting-review-hint-toggle-'+id).click()
+                await t('math-practice-hint-'+id).waitFor()
+                await shot(no,'first-extra',true)
+                await pick(no===29?'b':'c')
+                if(no===3)await t('counting-review-hint-toggle-'+id).click()
+                await t('counting-next-hint').waitFor()
+                await shot(no,'again-extra',true)
+               }
+               if(!index){
+                if([1,28,71].includes(no))await shot(no,'select',true)
+                await pick(key==='a'?'b':'a');if(no<10)await t('counting-review-hint-toggle-'+id).click();await t('math-practice-hint-'+id).waitFor()
+                if([1,28,46,71].includes(no))await shot(no,'wrong',true)
+                if(no===28){await page.reload();await t('blank-'+id).waitFor();if(!await t('option-'+id+'-'+key).isVisible())await t('blank-'+id).click();await shot(no,'resume',true)}
+               }
+               await pick(key);const after=t('answer-'+id);await after.waitFor()
+               if(changed)await shot(no,'answer-'+index,true)
+               if(keep){
+                const restored=await getPrompt(after)
+                if(!prompt?.trim()||prompt!==restored)throw Error('lost prompt '+id)
+                await shot(no,"retained",true)
+               }
+               if(!index&&[1,36,70].includes(no))await shot(no,'correct',true)
+               if(await t('counting-next-subproblem').isVisible()&&[28,46,61,71].includes(no))await shot(no,'part-'+index,true)
+               index++
+              }
+              await shot(no,'done',true)
+              if([12,20,1].includes(no)){
+               const button=t('counting-reset'),dialog=page.getByRole('alertdialog')
+               await button.click()
+               await dialog.waitFor()
+               await shot(no,'reset-confirm')
+               await page.keyboard.press('Escape')
+               await dialog.waitFor({state:'hidden'})
+               await t('math-practice-complete').waitFor()
+               await button.click()
+               await dialog.locator('button').last().click()
+               await t('math-practice-complete').waitFor({state:'hidden'})
+               await page.locator('.reading-inline-blank, [data-testid="lead-toggle"]').first().waitFor()
+               await shot(no,'reset-fresh')
+              }
+             }
+             if(no<targets.at(-1))await nav.locator('button').nth(2).click()
+            }
+           }
+           const bins=Array(width===390?9:3).fill(0)
+           for(let j=0;j<bins.length;j++)fs.mkdirSync(out+'-'+j,{recursive:true})
+           const files=fs.readdirSync(out).map(f=>[f,fs.statSync(out+'/'+f).size]).sort((a,b)=>b[1]-a[1])
+           for(const [f,n] of files){
+            const i=bins.indexOf(Math.min(...bins))
+            bins[i]+=n
+            fs.renameSync(out+'/'+f,out+'-'+i+'/'+f)
+           }
+           console.log('capture sizes',bins)
+           if(Math.max(...bins)>29500000)throw Error('artifact exceeds import limit')
+           }finally{await ctx.close()}
+          }
+          ;(async()=>{
+           const browser=await chromium.launch({executablePath:process.env.LOCAL_BROWSER||undefined,args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+           try{for(const w of process.argv.slice(2).map(Number))await Promise.all(['ja','zh'].map(l=>run(browser,l,w)))}finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
+          pnpm exec vite preview --host 127.0.0.1 --strictPort --port 4173 &
+          web=$!
+          trap 'kill "$web" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/kyotsu-step-web/ -o /dev/null
+          node "$RUNNER_TEMP/shots.cjs" ${{ matrix.width }}
+          git diff --exit-code -- src e2e
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-ja-390-0-${{ github.sha }}
+          path: screens/ja-390-0/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-ja-390-1-${{ github.sha }}
+          path: screens/ja-390-1/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-ja-390-2-${{ github.sha }}
+          path: screens/ja-390-2/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-ja-390-3-${{ github.sha }}
+          path: screens/ja-390-3/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-ja-390-4-${{ github.sha }}
+          path: screens/ja-390-4/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-ja-390-5-${{ github.sha }}
+          path: screens/ja-390-5/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-ja-390-6-${{ github.sha }}
+          path: screens/ja-390-6/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-ja-390-7-${{ github.sha }}
+          path: screens/ja-390-7/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-ja-390-8-${{ github.sha }}
+          path: screens/ja-390-8/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-zh-390-0-${{ github.sha }}
+          path: screens/zh-390-0/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-zh-390-1-${{ github.sha }}
+          path: screens/zh-390-1/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-zh-390-2-${{ github.sha }}
+          path: screens/zh-390-2/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-zh-390-3-${{ github.sha }}
+          path: screens/zh-390-3/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-zh-390-4-${{ github.sha }}
+          path: screens/zh-390-4/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-zh-390-5-${{ github.sha }}
+          path: screens/zh-390-5/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-zh-390-6-${{ github.sha }}
+          path: screens/zh-390-6/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-zh-390-7-${{ github.sha }}
+          path: screens/zh-390-7/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 390
+        with:
+          name: r031-zh-390-8-${{ github.sha }}
+          path: screens/zh-390-8/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 320
+        with:
+          name: r031-ja-320-0-${{ github.sha }}
+          path: screens/ja-320-0/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 320
+        with:
+          name: r031-ja-320-1-${{ github.sha }}
+          path: screens/ja-320-1/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 320
+        with:
+          name: r031-ja-320-2-${{ github.sha }}
+          path: screens/ja-320-2/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 320
+        with:
+          name: r031-zh-320-0-${{ github.sha }}
+          path: screens/zh-320-0/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 320
+        with:
+          name: r031-zh-320-1-${{ github.sha }}
+          path: screens/zh-320-1/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 320
+        with:
+          name: r031-zh-320-2-${{ github.sha }}
+          path: screens/zh-320-2/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 430
+        with:
+          name: r031-ja-430-0-${{ github.sha }}
+          path: screens/ja-430-0/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 430
+        with:
+          name: r031-ja-430-1-${{ github.sha }}
+          path: screens/ja-430-1/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 430
+        with:
+          name: r031-ja-430-2-${{ github.sha }}
+          path: screens/ja-430-2/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 430
+        with:
+          name: r031-zh-430-0-${{ github.sha }}
+          path: screens/zh-430-0/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 430
+        with:
+          name: r031-zh-430-1-${{ github.sha }}
+          path: screens/zh-430-1/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 430
+        with:
+          name: r031-zh-430-2-${{ github.sha }}
+          path: screens/zh-430-2/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 1440
+        with:
+          name: r031-ja-1440-0-${{ github.sha }}
+          path: screens/ja-1440-0/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 1440
+        with:
+          name: r031-ja-1440-1-${{ github.sha }}
+          path: screens/ja-1440-1/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 1440
+        with:
+          name: r031-ja-1440-2-${{ github.sha }}
+          path: screens/ja-1440-2/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 1440
+        with:
+          name: r031-zh-1440-0-${{ github.sha }}
+          path: screens/zh-1440-0/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 1440
+        with:
+          name: r031-zh-1440-1-${{ github.sha }}
+          path: screens/zh-1440-1/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.width == 1440
+        with:
+          name: r031-zh-1440-2-${{ github.sha }}
+          path: screens/zh-1440-2/*.png
+          if-no-files-found: error
+          retention-days: 7

@@ -491,7 +491,7 @@ export function countingPracticeProgress(session: LearningSession) {
         && (result.through === undefined || stageIndex <= result.through))
       .map((result) => ({ ...result, id: fullId(result.referenceId ?? result.blankId), blankId: fullId(result.blankId) })),
     researchFigure: countingResearchFigureState(problemNo, index, id =>
-      resolved(session.questionRevision === 3 && id === 'triple-correction' ? 'derive-1-union-total' : id)),
+      resolved((session.questionRevision === 3 || session.questionRevision === 4) && id === 'triple-correction' ? 'derive-1-union-total' : id)),
     figure: subproblem.region && labels && {
       labels,
       variant: complete ? subproblem.region

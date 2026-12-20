@@ -75,9 +75,11 @@ for (const width of [320, 390, 430, 1440]) {
         const chosen = key === 'derive-1-answer' ? 'cbad'[(number - 1) % 4] : correctChoices[number - 1][index === 0 ? 1 : index === 2 ? 0 : 2]
         const errors = ['a', 'b', 'c', 'd'].filter(choice => choice !== chosen)
         const control = page.getByTestId('blank-' + blank)
-        if (key === 'derive-1-answer' && (number === 4 || number === 5)) {
+        const leads: Record<string,number[]> = {"R1-derive-1-answer": [0], "R1-answer": [1], "R2-derive-1-answer": [0], "R2-answer": [0], "R3-derive-1-answer": [1], "R3-answer": [0, 0], "R4-derive-1-answer": [1], "R4-answer": [2, 1], "R5-derive-1-answer": [1], "R5-answer": [0, 0], "R6-derive-1-answer": [1], "R6-answer": [2, 2], "R7-derive-1-answer": [1], "R7-answer": [1, 0]}
+        const steps = leads['R' + number + '-' + key]
+        if (steps) {
           await expect(control).toHaveCount(0)
-          for (const choice of number === 4 ? [1] : [1]) {
+          for (const choice of steps) {
             await page.getByTestId('lead-toggle').click()
             await page.getByTestId('lead-choice-' + choice).click()
           }

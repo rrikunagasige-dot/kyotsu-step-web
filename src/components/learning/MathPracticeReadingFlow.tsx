@@ -1,7 +1,9 @@
 import { countingHeading, countingSentence } from '../../data/mathPractice/countingReading'
 import { useLayoutEffect, useRef, useMemo, useState, type ReactNode } from 'react'
 import { CountingEquation, CountingText, DivisorNotes } from './CountingEquation'
-import { countingKey, countingExpression, countingUnit, countingCopy, countingSolution, countingReading, countingLead, countingFeedback, type CountingLead } from '../../data/mathPractice/countingSteps'
+import * as historic from '../../data/mathPractice/countingStepsV3'
+import * as latest from '../../data/mathPractice/countingSteps'
+import type { CountingLead } from '../../data/mathPractice/countingSteps'
 import { CountingRule } from './CountingRule'
 import { X } from 'lucide-react'
 import { InlineMath } from 'react-katex'
@@ -57,6 +59,44 @@ function digitGroupsLabel(content: readonly ContentBlock[], group: (digits: stri
   return content.flatMap((block) => block.type === 'text' ? block.text.split('・') : [])
     .map((digits) => group([...digits].join('、')))
     .join('。')
+}
+
+// Each Japanese revision-4 prompt and its blank form one sentence.
+const revisedSentences: Record<string, string> = {
+  '16-derive-1-multiples-eleven': '500以上で最も小さい11の倍数は、11の□倍です。',
+  '20-triple-correction': '42は2、3、7のどの倍数にも入ります。三つの個数を足してから、二つずつの重なりを引くと、42を数えた回数は合計で□です。',
+  '21-triple-equation': '三都市すべてを訪れた人数を t 人とすると、少なくとも一都市を訪れた人数を表す式は□です。',
+  '21-derive-1-triple-people': '左辺に t だけを残します。右辺の続きを選びましょう。　t＝68−120□',
+  '24-derive-1-three-total': '大の目が2のとき、三つの目の和が7になる中と小の目の組は□通りです。',
+  '25-derive-1-sum-five-six': '大と小の目の和が6になる出方は□通りです。',
+  '25-derive-1-sum-at-most': '大と小の目の和が5になる出方は□通りです。',
+  '27-derive-1-book-pairs': '数学の参考書を1冊選ぶごとに、英語の参考書は□冊から選べます。',
+  '28-derive-1-count-one': '素因数 p の指数を0から a まで選べるとき、指数の選び方は□通りです。',
+  '29-derive-1-even-product': '十の位と一の位の積が奇数になる2桁の自然数は、式で表すと□個です。',
+  '30-derive-1-odd-sum-total': '大中小のさいころで奇数の目が一つだけ出る場合は、式で表すと□通りです。',
+  '31-derive-1-position-total': '二つの経路が同じ場所に着くような終点は□か所です。',
+  '34-amount-unit': 'ここでは手持ちの硬貨の枚数は気にせずに考えます。100円硬貨1枚で払う場合と50円硬貨2枚で払う場合は、支払った金額で数えると□です。',
+  '35-derive-1-payment-combinations': '250円を払うのに100円硬貨を1枚使うと、50円硬貨は最大で□枚使えます。',
+  '42-threshold-prefix': '4300より大きい数を作ります。千の位が4なら、百の位に置ける数字をすべて挙げると□です。',
+  '43-derive-1-adult-block': '大人5人の列を1枚の札で表します。この札と子どもを合わせた数は、式で表すと□です。',
+  '46-first-letter-block': '辞書順で140番目の列を探します。Aで始まる列の個数と、それを除いた後の順位を順に答えると、□です。',
+  '46-second-letter-block': 'Bで始まる列のうち、20番目の列の最初の2文字は□です。',
+  '46-lex-row': '辞書順で140番目の列は□です。',
+  '47-anchor-color': '回転で重なる塗り方を何度も数えないように、まず□ことにします。',
+  '57-necklace-reversal': '基準の色を同じ位置にそろえて首飾りを裏返すと、残り6色の時計回りの順序は□。',
+  '59-prism-flip-coupling': '三角形の底面の対称軸に平行な軸を、立体の中心に通します。この軸のまわりに半回転させ、同じ位置から見下ろすと、□。',
+  '60-derive-1-up-to-three': '0、1、2、3を繰り返し使って作れる2桁の自然数は、式で表すと□個です。',
+  '63-exactly-two-empty': 'どの組にも人が入る分け方を求めるため、いったん空の組がある場合を調べます。空の組がちょうど二つある分け方は□通りです。',
+  '64-order-equivalence': 'A、B、Cの順に選ぶ場合と、C、B、Aの順に選ぶ場合を、組合せでは□。',
+  '68-letters-identical': 'bのカードどうしだけを入れ替えた場合は、□。',
+  '71-odd-sum-types': '選んだ3個の和が奇数になるのは□です。',
+  '73-derive-1-via-both-total': 'RからSまでの最短経路は□通りです。',
+  '75-strict-order': '異なる4個の数字を選ぶと、a＞b＞c＞d を満たす並びは□通りです。',
+  '77-center-gap': '裏返しても同じ並びになるようにするとき、白玉の真向かいにある隙間4に赤玉を□。',
+  '79-vote-model': '8票を丸で表し、仕切りで候補者3人の得票に分けます。必要な数は□です。',
+  '81-strict-order-unique': '異なる3種類の目を決めると、出た順に a＜b＜c となる出方は□通りです。',
+  'R2-derive-1-answer': '全体から除く番号の個数は、式で表すと□個です。',
+  'R4-derive-1-answer': '隣り合うAさんとBさんを一組にまとめると、組の中の並びは□通りです。',
 }
 
 const countingFigures = [
@@ -119,7 +159,7 @@ const ruleAfterChoice: Record<string, string> = {
 // Keep a complete formula together where it fits. In longer chains the next
 // equality can begin on the following line, including on narrow screens.
 function CountingPassage({ value }: { value: string }) {
-  const source = value.replaceAll('n(n＋1)/2', '$\\frac{n(n+1)}{2}$')
+  const source = value.replace(/[«»]/g, '$').replaceAll('n(n＋1)/2', '$\\frac{n(n+1)}{2}$')
   return <span style={{ overflowWrap: 'anywhere' }}>
     {source.split(/(\$[^$]+\$|[a-zA-Z0-9⁰¹²³⁴⁵⁶⁷⁸⁹＋−＝×÷≦≧≤≥⌊⌋(),!/.]{15,})/g).map((part, i) =>
       i % 2 === 0 || part.startsWith('$')
@@ -173,7 +213,7 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, children }: {
   const control = <button type="button" className="reading-choice-option" data-testid="lead-toggle"
     aria-expanded={expanded} aria-controls={'lead-options-' + id}
     aria-describedby={slot < 0 ? 'lead-question-' + id : undefined}
-    aria-label={slot < 0 ? undefined : step.question.replace('□', text('【選択】', '【选择】'))}
+    aria-label={slot < 0 ? undefined : step.question.replace(/[«»]/g, '').replace('□', text('【選択】', '【选择】'))}
     style={slot < 0 ? undefined : {
       display: 'inline-flex', minWidth: 44, minHeight: 44, padding: '.2rem .6rem',
       marginInline: '.2rem', verticalAlign: 'middle', justifyContent: 'center',
@@ -209,7 +249,7 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, children }: {
               {wrong.attempts > 1 && followUp && followUp !== reply && <p><CountingPassage value={followUp} /></p>}
             </div>}
           </div>
-          <div role="group" aria-label={step.question.replace('□', text('空欄', '空格'))} className="reading-choice-options reading-choice-options--math-wide">
+          <div role="group" aria-label={step.question.replace(/[«»]/g, '').replace('□', text('空欄', '空格'))} className="reading-choice-options reading-choice-options--math-wide">
             {step.options.map((label, i) => <button key={i} type="button" data-testid={'lead-choice-'+i}
               className={'reading-choice-option' + (wrong.choice === i ? ' reading-choice-option--wrong' : '')}
               onClick={event => {
@@ -329,7 +369,11 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     : flowEntries.filter(({ index }) => index <= visibleThrough)
 
   const revised = counting && session.questionRevision >= 2
-  const current = !!counting && session.questionRevision === 3
+  const current = !!counting && (session.questionRevision === 3 || session.questionRevision === 4)
+  const { countingKey, countingExpression, countingUnit, countingCopy, countingSolution, countingReading, countingLead, countingFeedback } =
+    session.questionRevision === 4 ? latest : historic
+  const updated = current && session.questionRevision === 4
+  const keepContext = updated && counting.problemNo !== 12
   const finished = current && counting.blankIds.every(id => isLearningAnswerResolved(session.answers[id]))
   const solution = finished && countingSolution(counting.problemNo, counting.index, language)
   const reading = finished ? countingReading(counting.problemNo, counting.index, language) : undefined
@@ -353,9 +397,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   const ruleChoice = current && !isCountingReview
     ? ruleAfterChoice[counting.problemNo + '.' + (counting.index + 1)] : undefined
   const postponeRule = atQuestion && !(
-    (ruleChoice && resolvedLocalBlankIds.has(ruleChoice)) ||
+    (ruleChoice && resolvedLocalBlankIds.has(ruleChoice) && (!updated || ![29, 40].includes(counting.problemNo))) ||
     (counting.problemNo === 28 && resolvedLocalBlankIds.has(
-      ['derive-2-count-one', 'derive-1-count-two', 'derive-1-count-three'][counting.index])) ||
+      (updated ? ['count-one', 'count-two', 'count-three'] : ['derive-2-count-one', 'derive-1-count-two', 'derive-1-count-three'])[counting.index])) ||
     (counting.problemNo === 56 && resolvedLocalBlankIds.has('circle-duplicate-count')) ||
     (counting.problemNo === 58 && resolvedLocalBlankIds.has('cube-side-orbit')) ||
     (counting.problemNo === 12 && counting.index === 1) ||
@@ -369,10 +413,111 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     .replace(/[\\${}_]/g, '').replace(/\^/g, text('の累乗 ', '的幂 '))
 
   const localId = (id: string) => id.slice(question.questionId.length + 1)
+  // During practice leave the next decision open. Completed attempts keep
+  // their original rows, option labels, explanations and grades.
+  const retainedRows: Record<string, string> = updated ? {
+    '25-derive-1-product-at-least': text('下限の組は□。', '下限依次为□。'),
+    '34-amount-unit': countingSentence('amount-unit', language)!,
+    '36-permutation-variable': text('固定後は□通り。', '固定后有□种。'),
+    '74-even-positions': text('Aの置き方は□通り。', 'A的放法有□种。'),
+    '79-ballot-unit': text('結果を変えるのは□。', '使统计结果改变的是□。'),
+  } : {}
+  const shortRows: Record<string, string> = keepContext ? {
+    ...retainedRows,
+    '14-derive-1-union-count': text('二度数えた人は□人。', '重复计算的有□人。'),
+    '14-derive-1-neither-count': text('少なくとも一問に正解したのは□人。', '至少答对一题的有□人。'),
+    '15-derive-1-neither-count': text('取り除く和集合の要素は□個。', '要去掉的并集有□个元素。'),
+    '15-derive-1-a-only-count': text('取り除く二つの部分は合わせて□個。', '去掉的两部分共有□个元素。'),
+    '15-derive-1-a-count': text('共通部分は□個。', '交集有□个元素。'),
+    '16-derive-1-multiples-eleven': text('区間内で最初の11の倍数は、11の□倍。', '区间内第一个11的倍数为11的□倍。'),
+    '16-derive-1-multiples-both': text('区間内で最初の公倍数は、33の□倍。', '区间内第一个公倍数为33的□倍。'),
+    '17-derive-1-math-only': text('両方に合格したのは□人。', '两科都及格的有□人。'),
+
+
+    '19-derive-1-both-min': text('少なくとも一方を持つ人数は最大□人。', '至少带一种药的最多有□人。'),
+
+    '20-derive-1-remaining-total': text('三つの条件を満たすものは□個。', '满足所有三个条件的有□个。'),
+    '24-derive-1-three-total': text('大の目が2のときは□通り。', '大骰子掷出2时有□种情况。'),
+    '25-derive-1-sum-five-six': text('和が6になるのは□通り。', '点数之和为6的有□种。'),
+    '25-derive-1-sum-at-most': text('和が5になるのは□通り。', '点数之和为5的有□种。'),
+    '26-derive-1-route-repeat': text('帰りは□路線から選びます。', '返程可从□条线路中选。'),
+    '26-derive-1-route-distinct': text('候補から外すのは□路線。', '要排除□条线路。'),
+    '27-derive-1-book-pairs': text('英語の本は□冊から選びます。', '英语书可以从□本中选。'),
+
+
+
+    '29-derive-1-even-product': text('積が奇数になる個数は□個。', '乘积为奇数的有□个。'),
+    '30-derive-1-distinct-rolls': text('小の目の候補は□通り。', '小骰子的点数有□种选择。'),
+    '30-derive-1-repeated-rolls': text('全体と（1）の個数を結ぶ記号は□。', '总数与第（1）问结果之间的运算符号是□。'),
+    '30-derive-1-odd-sum-total': text('奇数が一つだけの出方は□通り。', '恰有一个奇数的有□种。'),
+    '34-derive-1-amount-one': text('0円を含めると□種類。', '包括0日元共有□种金额。'),
+    '40-derive-1-six-digit-total': text('先頭以外の並べ方は□通り。', '首位以外共有□种排法。'),
+    '60-derive-1-up-to-three': text('二桁の自然数は□個。', '两位自然数有□个。'),
+    'R2-derive-1-answer': text('除く番号の個数は□個。', '要去掉的号码有□个。'),
+    'R4-derive-1-answer': text('組の中の並びは□通り。', '组内有□种排列。'),
+    'R7-derive-1-answer': text('Aのために選ぶのは□か所。', '需要为A选□个位置。'),
+    '13-derive-1-non-eight-count': text('全体から除くのは□個。', '应从总数中去掉□个。'),
+    '28-derive-2-count-one': text('5の指数の上限は□。', '5的指数上限是□。'),
+    '28-derive-1-count-two': text('2の指数の上限は□。', '2的指数上限是□。'),
+    '28-derive-1-count-three': text('3の指数の上限は□。', '3的指数上限是□。'),
+    '30-derive-1-product-three': text('各さいころで許される目は□種類。', '每颗骰子可取的点数有□种。'),
+    '31-derive-1-position-total': text('二つの経路が合流する位置は□か所。', '两条路径到达同一位置的情形共有□处。'),
+    '35-derive-1-payment-combinations': text('100円を1枚使うとき、50円は最大□枚。', '用1枚100日元硬币时，最多用□枚50日元硬币。'),
+    '43-derive-1-children-at-ends': text('両端の決め方を表す式は□。', '决定两端人选的算式是□。'),
+    '45-derive-1-consonant-ends-total': text('両端の決め方を表す式は□。', '决定两端元音的算式是□。'),
+    '75-derive-1-weak-total': text('異なる数字は□種類。', '需要□个不同数字。'),
+    'R3-derive-1-answer': text('司会を決めた直後の候補は□人。', '选定主持人后，尚有□人可选。'),
+  } : retainedRows
   const expressionFor = (id: string) => {
     if (!revised) return undefined
     if (current && counting.problemNo === 12 && localId(id) === 'common-step') return 'lcm(2,9)＝9×2＝□'
+    if (keepContext) {
+      const key = countingKey(counting.problemNo) + '-' + localId(id)
+      if (shortRows[key]) return undefined
+      const afterReason: Record<string,string> = {
+        '14-union-count': '27＋13−4＝□',
+        '14-neither-count': '50−36＝□',
+        '15-neither-count': '50−42＝□',
+        '15-a-only-count': '42−(3＋15)＝□',
+        '15-a-count': '24＋3＝□',
+        '16-multiples-eleven': '90−46＋1＝□',
+        '16-multiples-both': '30−16＋1＝□',
+        '17-math-only': '50−28＝□',
+        '19-both-min': '75＋80−100＝□',
+        '20-union-total': '50＋33＋14−(16＋4＋7)＋2＝□',
+        '20-remaining-total': '50−16−7＋2＝□',
+        '24-three-total': '5＋4＋3＋2＋1＝□',
+        '25-sum-five-six': '4＋5＝□',
+        '25-sum-at-most': '1＋2＋3＋4＝□',
+        '26-route-repeat': '5×5＝□',
+        '26-route-distinct': '5×(5−1)＝□',
+        '27-book-pairs': '5×3＝□',
+        '30-distinct-rolls': '6×5×4＝□',
+        '30-repeated-rolls': '6³−120＝□',
+        '30-odd-sum-total': '3×3³＋3³＝□',
+        '34-amount-one': '8×5−1＝□',
+        '40-six-digit-total': '5×5!＝□',
+        '60-up-to-three': '3＋3×4＋48＝□',
+        'R2-answer': '4×5²−4³＝□',
+        'R4-answer': '4!−2×3!＝□',
+        'R7-answer': '3×C(4,2)＝□',
+        '18-derive-2-neither-percent': '50%＋60%−30%＝□',
+        '29-even-product': '9×10−5×5＝90−25＝□',
+      }
+      if (afterReason[key]) return afterReason[key]
+      if (key === '45-consonant-ends-total') return '9!−P(5,2)×7!＝□'
+      if (key === '30-product-three') return '6³−4³＝□'
+      if (key === '31-position-total') return '12−3＝□'
+      if (key === '35-payment-combinations') return '6＋4＋2＝□'
+      if (key === '13-non-eight-count') return '100−12＝□'
+      if (key === 'R3-answer') return '6×6×5＝□'
+    }
     const row = copyFor(id)?.[1]
+    if (keepContext && counting.problemNo === 28 && /^(sum|count)-(one|two|three)$/.test(localId(id))) {
+      const value = row || countingExpression(counting.problemNo, localId(id))
+      const label = localId(id).startsWith('sum-') ? text('正の約数の総和', '正因数之和') : text('正の約数の個数', '正因数的个数')
+      if (value?.startsWith('＝')) return label + value
+    }
     if (!row) return countingExpression(counting.problemNo, localId(id))
     return row === '□' || /[ぁ-ヿ一-龥]/.test(row) ? undefined : row
   }
@@ -456,10 +601,10 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     overlap: text('AとBの共通部分', 'A和B的交集'),
     'except-overlap': text('AとBの共通部分の外', 'A和B交集以外的部分'),
     left: text('集合A全体', '整个集合A'),
-    nested: text('共通部分が最大。Aの全員がBにも入る。', '交集最大。A中的所有人也属于B。'),
-    covered: text('共通部分が最小。AとBを合わせると全体になる。', '交集最小。A和B的并集覆盖全集。'),
-    'nested-outside': text('共通部分が最大のとき、どちらも持たない人が最も多い。', '交集最大时，两种药都不带的人最多。'),
-    'covered-zero': text('全員が少なくとも一方を持つため、どちらも持たない人は0人。', '人人至少带一种药，两种都不带的人数为0。'),
+    nested: updated && counting.problemNo === 19 ? text('カゼ薬を持つ75人全員が胃薬も持つと、両方を持つ人は最多の75人です。', '带感冒药的75人也都带了胃药。此时两种药都带的人最多，有75人。') : text('共通部分が最大。Aの全員がBにも入る。', '交集最大。A中的所有人也属于B。'),
+    covered: updated && counting.problemNo === 19 ? text('カゼ薬を持たない25人が全員、胃薬を持つ場合です。胃薬を持つ80人のうち、残りの55人は両方を持ちます。', '不带感冒药的25人全都带了胃药。带胃药的80人中，剩下的55人两种药都带。') : text('共通部分が最小。AとBを合わせると全体になる。', '交集最小。A和B的并集覆盖全集。'),
+    'nested-outside': updated && counting.problemNo === 19 ? text('75人が両方を持つと、胃薬だけを持つのは5人です。残りの20人はどちらも持ちません。', '75人两种药都带，另有5人只带胃药。剩下的20人两种药都不带。') : text('共通部分が最大のとき、どちらも持たない人が最も多い。', '交集最大时，两种药都不带的人最多。'),
+    'covered-zero': updated && counting.problemNo === 19 ? text('両方を持つ人が最少の55人のとき、カゼ薬だけが20人、胃薬だけが25人です。これで100人になり、どちらも持たない人は0人です。', '两种药都带的人最少时有55人。只带感冒药的有20人，只带胃药的有25人，合计100人。两种药都不带的有0人。') : text('全員が少なくとも一方を持つため、どちらも持たない人は0人。', '人人至少带一种药，两种都不带的人数为0。'),
   }
 
   const renderCountingFigures = (beforeLead = false) => counting && <>
@@ -648,7 +793,10 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
       {!revised && countingFiguresForStep}
       <article className={`math-practice-reading-flow${revised ? ' textbook-reading-flow counting-paper counting-reading' : usesDerivationLayout ? ' math-practice-derivation' : ''}`} data-testid="math-practice-reading-flow">
       {revised && <h3 className="reading-subheading">{atQuestion
-        ? text('条件を確かめよう', '确认题目条件') : countingHeading(counting.problemNo, language)}</h3>}
+        ? text('条件を確かめよう', '确认题目条件') : updated && counting.problemNo === 19
+          ? counting.index === 0 ? text('両方の薬を持つ人は何人？', '两种药都带的人有多少？')
+            : text('どちらの薬も持たない人は何人？', '两种药都不带的人有多少？')
+          : countingHeading(counting.problemNo, language)}</h3>}
       {revised && !isCountingReview && !atQuestion && (reading && [22, 23, 70, 77].includes(counting.problemNo)
         ? <details className="counting-recall"><summary>{text('図と一覧で確かめる', '查看图示和列表')}</summary>{countingFiguresForStep}</details>
         : countingFiguresForStep)}
@@ -679,13 +827,28 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           )
         }
 
-        const blank = question.learning.blanks[block.blankId]
+        const guideKey = current ? countingKey(counting.problemNo) + '-' + localId(block.blankId) : ''
+        const combined = updated && language === 'ja' ? revisedSentences[guideKey] : undefined
+        const moneyContext = combined && guideKey === '34-amount-unit' ? combined.split('。')[0] + '。' : undefined
+        const sourceBlank = question.learning.blanks[block.blankId]
+        const promptText = !updated || session.completedAt ? undefined : ({
+
+          'R3-derive-1-answer': text('司会を決めた直後、まだ記録にも案内にもなれるのは何人ですか。', '刚选定主持人后，还有几人既能担任记录员，也能负责引导？'),
+          '20-pair-divisors': text('2と3、3と7、7と2の各組について、公倍数を漏れなく数えるには、順に何の倍数を調べればよいですか。', '要数出2和3、3和7、7和2每一组的全部公倍数，应依次考察哪几个数的倍数？'),
+          '64-choose-complement': text('50個から47個を選ぶ代わりに、残すものを選ぶと、どの式になりますか。', '从50个中选47个，改为选出留下的对象，算式是什么？'),
+          '13-neither-count': text('全体から、今選んだ式で求めた個数を除くと、何個残りますか。', '从总数中去掉刚才所选算式求出的个数，还剩几个？'),
+        } as Record<string, string>)[guideKey]
+        const blank = promptText ? { ...sourceBlank, prompt: promptText } : sourceBlank
         const expression = expressionFor(block.blankId)
+        const calculationId = updated && (expression === '7²＝□' || expression === '3³＝□')
+          ? 'factor-power-' + guideKey : block.blankId
         const unit = revised
           ? countingUnit(counting.problemNo, localId(block.blankId), block.blankId === counting.resultId, language)
           : ''
         const notes = revised && counting.problemNo === 28 &&
-          <DivisorNotes id={localId(block.blankId)} ja={language === 'ja'} answered={isLearningAnswerResolved(session.answers[block.blankId])} />
+          <DivisorNotes id={localId(block.blankId)} ja={language === 'ja'} answered={isLearningAnswerResolved(session.answers[block.blankId]) &&
+            (!updated || localId(block.blankId) !== 'derive-1-sum-one' || resolvedLocalBlankIds.has('sum-one')) &&
+            (!updated || localId(block.blankId) !== 'derive-1-count-three' || resolvedLocalBlankIds.has('count-three'))} />
         const stepRule = ruleEntry && ruleEntry.block === block && counting &&
           (current && counting.problemNo === 46 && counting.index === 0
             ? <section className="counting-rule" data-testid="counting-rule">
@@ -700,15 +863,20 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                 )} /></p>
               </section>
             : <CountingRule no={counting.problemNo} index={counting.index} language={language} resolved={resolvedLocalBlankIds} />)
-        const divisorRule = revised && counting.problemNo === 28 && /^derive-\d+-(sum|count)-/.test(localId(block.blankId))
-          && localId(block.blankId) !== 'derive-1-count-one'
-          ? localId(block.blankId).includes('-sum-')
+        const divisorId = localId(block.blankId)
+        // In an active exercise, show the general rule after the learner
+        // builds the expression and before they evaluate its factors.
+        const divisorRule = revised && counting.problemNo === 28 && (keepContext
+          ? /^(sum|count)-(one|two|three)$/.test(divisorId)
+          : /^derive-\d+-(sum|count)-/.test(divisorId) && divisorId !== 'derive-1-count-one')
+          ? divisorId.includes('sum-')
             ? text('正の約数の総和', '正因数之和') + '＝(1＋p＋…＋pᵃ)(1＋q＋…＋qᵇ)' + (counting.index === 2 ? '(1＋r＋…＋rᶜ)' : '')
             : text('正の約数の個数', '正因数的个数') + '＝(a＋1)(b＋1)' + (counting.index === 2 ? '(c＋1)' : '')
           : null
+        const context = moneyContext ?? (combined && expression ? combined.split('　')[0] : blank.prompt)
         const prompt = <span className={expression ? 'counting-question' : undefined}>{revised
-          ? <CountingText value={blank.prompt} /> : <MathPracticeInlineText value={blank.prompt} />}</span>
-        const authored = copyFor(block.blankId)?.[1]
+          ? <CountingText value={context} /> : <MathPracticeInlineText value={blank.prompt} />}</span>
+        const authored = combined?.slice(moneyContext?.length ?? 0) ?? shortRows[guideKey] ?? copyFor(block.blankId)?.[1]
         const sentence = authored ? (!expression && authored !== '□' ? authored : undefined) :
           revised ? countingSentence(localId(block.blankId), language) : undefined
         const [before, after] = sentence?.split('□') ?? []
@@ -716,12 +884,15 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           <CountingText value={before} />{slot}<CountingText value={after} />
         </p>
         const answer = session.answers[block.blankId]
-        const guideKey = current ? countingKey(counting.problemNo) + '-' + localId(block.blankId) : ''
         const bookSplit = guideKey === 'R5-derive-1-answer' && !session.completedAt
         const lead = guideKey ? countingLead[language][guideKey] : undefined
         // The original examples show a chosen row, a fixed top face or
         // filled digits. Keep only the givens until the lead has been answered.
-        const deferExample = lead && ['22-prefix-aa', '30-derive-1-odd-sum-total', '31-derive-1-position-total',
+        const deferExample = lead && [
+          ...(updated ? [
+          '30-derive-1-product-three', '35-coin-equation', '35-hundred-choices',
+          '40-derive-1-six-digit-total', '43-ends-total', '60-threshold-tens',
+          '71-derive-1-odd-sum-total', '75-weak-total'] : []), '22-prefix-aa', '30-derive-1-odd-sum-total', '31-derive-1-position-total',
           '56-choose-ordered-line', '58-cube-opposite-choice',
           '70-two-shared-edges', '75-derive-1-strict-total', '75-derive-1-weak-total', '76-derive-1-three-e-orders'].includes(guideKey)
         const beforeLead = guideKey === '22-prefix-aa'
@@ -741,6 +912,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
               <p>{text('配り方の例　Aに2個、Bに0個、Cに3個', '分法示例　A分到2个，B分到0个，C分到3个')}</p>
               <p>{text('りんご5個', '5个苹果')}　<span aria-hidden="true">○○○○○</span></p>
             </div>
+          : updated && guideKey === '35-coin-equation' ? <p className="reading-paragraph">{text(
+            '10円、50円、100円の硬貨の枚数を、それぞれx、y、zとします。', '设10、50、100日元硬币的枚数分别为x、y、z。'
+          )}</p>
           : deferExample ? renderCountingFigures(true) : undefined
         const isInteractive = interactive.has(block.blankId)
         const readsDigitGroups = block.blankId === 'math-a-counting-041-multiple-three-groups'
@@ -795,13 +969,17 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           ].includes(block.blankId)
           // In these cases the old explanation answers a later question.
           // Keep the filled sentence or calculation, without the preview.
-          const preview = ['12-common-step', '30-odd-sum-patterns', '31-position-unit',
+          const preview = (updated && atQuestion && (Boolean(shortRows[guideKey]) || [
+            '13-common-step', '16-common-step', '28-derive-1-sum-one', '30-product-complement',
+            '34-derive-1-amount-three', '35-hundred-choices', '43-children-at-ends',
+            '60-threshold-three', '60-threshold-tens', 'R3-derive-1-answer',
+          ].includes(guideKey))) || ['12-common-step', '30-odd-sum-patterns', '31-position-unit',
             '41-parity-last', '70-shared-edge-types', '75-strict-order', '75-equality-case'].includes(guideKey)
           const copy = copyFor(block.blankId)
           const reason = copy?.[2][blank.options.findIndex(o => blank.correctOptionIds.includes(o.id))]?.[1]
           const line = (
             <div className="math-practice-reading-line" data-testid={`answer-${block.blankId}`} key={block.id}>
-              {sentence ? inSentence(filled) : expression ? <CountingEquation id={block.blankId} expression={expression} unit={unit}
+              {sentence ? inSentence(filled) : expression ? <CountingEquation id={calculationId} expression={expression} unit={unit}
                 answer={content.length === 1 && content[0].type === 'text' ? content[0].text : undefined}>{filled}</CountingEquation> : <>{prompt}{filled}</>}
             </div>
           )
@@ -811,14 +989,16 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
               {revised && isCountingReview && localId(block.blankId) === 'check' && countingFiguresForStep}
               {notes}
               {divisorRule && <CountingEquation id={block.blankId} expression={divisorRule} rule />}
-              {!session.completedAt && lead?.map((it, i) => <p key={i} data-testid="counting-confirmed-reason" className="reading-paragraph"><CountingPassage value={it.why} /></p>)}
+              {(!session.completedAt || keepContext) && lead?.map((it, i) => <p key={i} data-testid="counting-confirmed-reason" className="reading-paragraph"><CountingPassage value={it.why} /></p>)}
               {keepPrompt && <div className="counting-intent">{prompt}</div>}
               {line}
               {bookSplit && <p className="reading-paragraph" data-testid="book-product-why">{text(
                 '数学の本の選び方を一つ決めるごとに、物理の本のどの選び方も組み合わせられます。同じ内訳では掛け、数学の冊数が違う組は重ならないので足します。',
                 '每选定一组数学书，都能搭配任意一组符合册数的物理书。同一分法内用乘法，数学书册数不同的两类互不重叠，所以相加。'
               )}</p>}
-              {!preview && (!reading || (reason && /[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(reason))) && (
+              {updated && ['28-derive-2-count-one','28-derive-1-count-two','28-derive-1-count-three'].includes(guideKey)
+                ? <p className="reading-paragraph"><CountingPassage value={reason || ''} /></p>
+                : !preview && (!reading || (reason && /[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(reason))) && (
                 reason ? <p className="reading-paragraph"><CountingText value={reason} /></p>
                   : !block.blankId.includes('-derive-') && <MathPracticeContentRenderer blocks={blank.explanation} assets={question.assets} />
               )}
@@ -849,7 +1029,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
             data-testid={`blank-${block.blankId}`}
             className={`reading-inline-blank${isWrong ? ' reading-inline-blank--wrong' : ''}`}
             aria-expanded={isOpen}
-            aria-label={revised ? accessible(blank.prompt) : undefined}
+            aria-label={revised ? accessible(combined?.replace('□', '【選択】') ?? blank.prompt) : undefined}
             aria-invalid={revised ? isWrong : undefined}
             aria-describedby={usesDerivationLayout && blank.derivation?.expression ? `prompt-${blank.id}` : undefined}
             onClick={() => setOpenBlankId(isOpen ? null : block.blankId)}
@@ -882,7 +1062,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
             </>}
             {lead && stepRule}
             {notes}
-            {current && sentence && (copyFor(block.blankId) || ['amount-unit','forbidden-edge-unit'].includes(localId(block.blankId))) && <div className="counting-intent">{prompt}</div>}
+            {current && sentence && (!combined || moneyContext) && (shortRows[guideKey] || copyFor(block.blankId) || ['amount-unit','forbidden-edge-unit'].includes(localId(block.blankId))) && <div className="counting-intent">{prompt}</div>}
             {divisorRule && <div className="counting-intent">{prompt}</div>}
             {divisorRule && <CountingEquation id={block.blankId} expression={divisorRule} rule />}
             {bookSplit ? <div data-testid="book-split">
@@ -899,12 +1079,12 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                 : <QuadraticDerivationRow blank={blank} control={control} />}
             </div> : <div className="math-practice-reading-line">
               {!divisorRule && (current || !expression?.startsWith('＝')) && prompt}
-              {expression ? <CountingEquation id={block.blankId} expression={expression} unit={unit}>{slot}</CountingEquation> : slot}
+              {expression ? <CountingEquation id={calculationId} expression={expression} unit={unit}>{slot}</CountingEquation> : slot}
             </div>}
 
             {isOpen && (
               <div className="reading-inline-choice-panel" id={`choice-panel-${block.blankId}`} data-testid={`inline-choice-panel-${block.blankId}`}>
-                {revised && !isCountingReview && <div className="reading-inline-choice-panel__head">
+                {revised && !isCountingReview && !combined && <div className="reading-inline-choice-panel__head">
                   <span><CountingText value={sentence?.replace('□', '【　】') ?? blank.prompt} /></span>
                 </div>}
                 {!counting && <div className="reading-inline-choice-panel__head">
@@ -932,7 +1112,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                 {isWrong && (!isCountingReview || reviewHintOpen) && (
                   <div className="reading-choice-hint" role="status" aria-atomic="true" data-testid={`math-practice-hint-${block.blankId}`}>
                     <strong>{text('ヒント', '提示')}</strong>
-                    <MathPracticeContentRenderer blocks={hintBlocks} assets={question.assets} />
+                    {updated && guideKey === '20-pair-divisors' && selectedWrongOption === blank.options[0]
+                      ? <p>{text('2と3の和は5です。5は2と3の両方で割り切れますか。', '2与3的和是5。5能同时被2和3整除吗？')}</p>
+                      : <MathPracticeContentRenderer blocks={hintBlocks} assets={question.assets} />}
                     {nextHint && <p data-testid="counting-next-hint"><CountingText value={nextHint} /></p>}
                   </div>
                 )}

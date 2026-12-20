@@ -1935,3 +1935,7 @@ html:has(.counting-page), body:has(.counting-page) { min-width: 0; }
 
 .counting-reading .counting-recall summary { cursor: pointer; padding-block: .4rem; }
 .counting-grid-description { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.counting-result-explanation { grid-template-columns: minmax(0, 1fr); }
+.counting-result .math-practice-inline-math--explicit { padding-inline: .18em; }
+.counting-result-value { white-space: nowrap; }

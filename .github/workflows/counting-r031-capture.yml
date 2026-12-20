@@ -51,9 +51,12 @@ jobs:
           const keys = Object.fromEntries([...raw.matchAll(/'(\d+)': '([abcd]+)'/g)].map(m=>[+m[1],m[2]]))
           if(Object.keys(keys).length!==70)throw Error('expected 70 sequences')
           const guideKeys=JSON.parse(raw.match(/const leadKeys: Record<string, string> = (.*)/)[1])
+          const reviewSource=fs.readFileSync('e2e/math-practice-counting-cross-topic-review.spec.ts','utf8')
+          Object.assign(guideKeys, JSON.parse(reviewSource.match(/const leads: Record<string,number\[\]> = (.*)/)[1]))
+          if(Object.keys(guideKeys).length!==362||Object.values(guideKeys).reduce((a,b)=>a+b.length,0)!==545)throw Error('lead coverage')
           const origin='http://127.0.0.1:4173'
           const revised = new Set(["16-derive-1-multiples-eleven", "20-triple-correction", "21-triple-equation", "21-derive-1-triple-people", "24-derive-1-three-total", "25-derive-1-sum-five-six", "25-derive-1-sum-at-most", "27-derive-1-book-pairs", "28-derive-1-count-one", "29-derive-1-even-product", "30-derive-1-odd-sum-total", "31-derive-1-position-total", "34-amount-unit", "35-derive-1-payment-combinations", "42-threshold-prefix", "43-derive-1-adult-block", "46-first-letter-block", "46-second-letter-block", "46-lex-row", "47-anchor-color", "57-necklace-reversal", "59-prism-flip-coupling", "60-derive-1-up-to-three", "63-exactly-two-empty", "64-order-equivalence", "68-letters-identical", "71-odd-sum-types", "73-derive-1-via-both-total", "75-strict-order", "77-center-gap", "79-vote-model", "81-strict-order-unique", "R2-derive-1-answer", "R4-derive-1-answer"])
-          const groups=[["foundation",12,[12,13,14,15,16,17,18,19]],["research",20,[20,21]],["sum-product",22,[22,23,24,25,26,27,28,29,30,31,32,33,34,35]],["permutations",36,[36,37,38,39,40,41,42,43,44,45,46]],["circular-repeated",47,[47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63]],["combinations",64,[64,65,66,67,68,69,70,71,72,73,74,75,76,77]],["repeated-combinations",78,[78,79,80,81]],["review",1,[1,2,3,4,5]]]
+          const groups=[["foundation",12,[12,13,14,15,16,17,18,19]],["research",20,[20,21]],["sum-product",22,[22,23,24,25,26,27,28,29,30,31,32,33,34,35]],["permutations",36,[36,37,38,39,40,41,42,43,44,45,46]],["circular-repeated",47,[47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63]],["combinations",64,[64,65,66,67,68,69,70,71,72,73,74,75,76,77]],["repeated-combinations",78,[78,79,80,81]],["review",1,[1,2,3,4,5,7]],["review-optional",6,[6]]]
           async function run(browser,lang,width){
            const ctx=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'})
            try{
@@ -71,7 +74,7 @@ jobs:
            }
            for(const [topic,start,targets] of groups){
             await page.goto(origin+'/kyotsu-step-web/#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-'+topic)
-            for(let no=start;no<=targets.at(-1);no++){
+            for(const no of targets){
              await nav.locator('[aria-expanded]').filter({hasText:new RegExp('^'+no+' ')}).waitFor()
              const current=page.locator('.reading-inline-blank').first()
              await page.locator('.reading-inline-blank, [data-testid="lead-toggle"]').first().waitFor()
@@ -158,7 +161,10 @@ jobs:
                await shot(no,'reset-fresh')
               }
              }
-             if(no<targets.at(-1))await nav.locator('button').nth(2).click()
+             if(no<targets.at(-1)){
+              if(topic==='review' && no!==1)await t('math-practice-next-question').click()
+              else await nav.locator('button').nth(2).click()
+             }
             }
            }
            const bins=Array(width===390?9:3).fill(0)

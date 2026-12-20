@@ -1939,3 +1939,27 @@ html:has(.counting-page), body:has(.counting-page) { min-width: 0; }
 .counting-result-explanation { grid-template-columns: minmax(0, 1fr); }
 .counting-result .math-practice-inline-math--explicit { padding-inline: .18em; }
 .counting-result-value { white-space: nowrap; }
+
+/* Counting revision 5. Preserve the writer's breaks in linked equations. */
+.counting-workbook :is(.reading-paragraph, .workbook-filled, .math-practice-choice-content, .counting-model details, .reading-choice-hint) {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.counting-workbook .counting-power {
+  display: inline-block;
+  margin: .75rem 0 .4rem .65rem;
+  vertical-align: super;
+}
+.counting-workbook .workbook-filled {
+  border-inline-start: 3px solid var(--color-primary);
+  padding: .45rem .65rem;
+  line-height: 1.95;
+}
+.counting-workbook .reading-inline-choice-panel { min-width: 0; grid-template-columns: minmax(0,1fr); }
+.counting-workbook .counting-inline { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; }
+.counting-workbook .counting-inline .katex { white-space: normal; }
+.counting-workbook .reading-choice-option { overflow-wrap: anywhere; min-width: 0; }
+.counting-workbook .counting-model .reading-paragraph { margin-block: .55rem; }
+.workbook-divisors { width: 100%; table-layout: fixed; border-collapse: collapse; margin: .8rem auto; text-align: center; font-size: .9rem; }
+.workbook-divisors :is(th,td) { border: 1px solid currentColor; padding: .3rem .15rem; overflow-wrap: anywhere; }

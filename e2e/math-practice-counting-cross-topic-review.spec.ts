@@ -41,7 +41,7 @@ for (const width of [320, 390, 430, 1440]) {
     await gotoReady(page, appRoute(setup + '&topic=counting-foundation'))
     await expect(page.getByRole('heading', { name: /^12｜/ })).toBeVisible()
     const ordinaryUrl = page.url()
-    for (const choice of [0,2]) {
+    for (const choice of (zh ? [0,2] : [0, 0, 2, 2])) {
       await page.getByTestId('lead-toggle').click()
       await page.getByTestId('lead-choice-' + choice).click()
     }
@@ -76,7 +76,8 @@ for (const width of [320, 390, 430, 1440]) {
         const errors = ['a', 'b', 'c', 'd'].filter(choice => choice !== chosen)
         const control = page.getByTestId('blank-' + blank)
         const leads: Record<string,number[]> = {"R1-derive-1-answer": [0], "R1-answer": [1], "R2-derive-1-answer": [0], "R2-answer": [0], "R3-derive-1-answer": [1], "R3-answer": [0, 0], "R4-derive-1-answer": [1], "R4-answer": [2, 1], "R5-derive-1-answer": [1], "R5-answer": [0, 0], "R6-derive-1-answer": [1], "R6-answer": [2, 2], "R7-derive-1-answer": [1], "R7-answer": [1, 0]}
-        const steps = leads['R' + number + '-' + key]
+        const revised: Record<string,number[]> = {"R1-derive-1-answer": [0], "R1-answer": [2, 1], "R2-derive-1-answer": [1, 0], "R2-answer": [2], "R3-derive-1-answer": [1], "R3-answer": [0, 1, 0], "R4-derive-1-answer": [2, 1], "R4-answer": [2, 1], "R5-derive-1-answer": [1, 0], "R5-answer": [2, 2], "R6-derive-1-answer": [1], "R6-answer": [0, 2, 2, 1], "R7-derive-1-answer": [1], "R7-answer": [1, 1, 1]}
+        const steps = (zh ? leads : revised)['R' + number + '-' + key]
         if (steps) {
           await expect(control).toHaveCount(0)
           for (const choice of steps) {
@@ -98,7 +99,7 @@ for (const width of [320, 390, 430, 1440]) {
           await expect(page.getByTestId('inline-choice-panel-' + id + '-' + later)).toHaveCount(0)
         }
         await expect(page.getByTestId('math-practice-complete')).toHaveCount(0)
-        if (key !== 'check') await expect(figure).toHaveCount(0)
+        if (key !== 'check' || !zh) await expect(figure).toHaveCount(0)
         else {
           await expect(reasonFigure).toBeVisible()
           await expect(checkFigure).toHaveCount(0)
@@ -153,7 +154,8 @@ for (const width of [320, 390, 430, 1440]) {
         await expect(page.getByTestId('answer-' + blank)).toBeVisible()
         await expect(hint).toHaveCount(0)
         if (key === 'check') {
-          await expect(checkFigure).toBeVisible()
+          if (!zh && number === 5) await expect(figure).toHaveCount(0)
+          else await expect(checkFigure).toBeVisible()
           await expect(page.getByTestId('math-practice-complete')).toBeVisible()
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)

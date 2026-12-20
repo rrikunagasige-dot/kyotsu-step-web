@@ -29,7 +29,7 @@ import { mathPracticeCountingCombinationStringsNecklacesSource, mathPracticeCoun
 import { mathPracticeCountingRepeatedCombinationsSource, mathPracticeCountingRepeatedCombinationsSourceZh } from './countingRepeatedCombinations'
 import { mathPracticeCountingCrossTopicReviewSource, mathPracticeCountingCrossTopicReviewSourceZh, originalCountingReview } from './countingCrossTopicReview'
 import { countingReviewQuestionId } from './countingReviewIdentity'
-import { withCountingSteps, currentCountingSource, currentCountingNumber } from './countingSteps'
+import { withCountingSteps, workbookSource, currentCountingSource, currentCountingNumber } from './countingSteps'
 import { countingPracticeQuestionId } from './countingPracticePresentation'
 import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
 import { quadraticExtremaSource, quadraticExtremaSourceZh } from './quadraticExtrema'
@@ -183,13 +183,16 @@ function createSimulationItem(questionId: string, item: MathPracticeSimulationIt
   }
 }
 
-function createQuestion(source: MathPracticeSourceQuestion, locale: Locale, revision = 4): Question {
+function createQuestion(source: MathPracticeSourceQuestion, locale: Locale, revision = 5): Question {
   const isCountingReview = source.section === 'counting-review'
   const isCounting = source.section === 'counting-foundation' || isCountingReview
   if (isCountingReview && revision === 1) source = originalCountingReview(source, locale)
   else if (isCounting) {
     source = withCountingSteps(source, locale)
-    if (revision === 4 && currentCountingNumber(source.problemNo)) source = currentCountingSource(source, locale)
+    if ((revision === 4 || revision === 5) && currentCountingNumber(source.problemNo)) {
+      source = currentCountingSource(source, locale)
+      if (revision === 5) source = workbookSource(source, locale)
+    }
     else if (revision === 3 && currentCountingNumber(source.problemNo)) source = historicalCountingV3(source, locale)
     else revision = 2
   }
@@ -415,14 +418,14 @@ type EarlierCopy = {order: string[]; changed: Record<string, LearningBlank>; ful
 const historicalQuestions = new Map<string, Question>()
 export function countingQuestionAtRevision(current: Question, revision: number, language: Locale): Question {
   const id = current.questionId
-  if (current.revision === revision || (revision !== 1 && revision !== 2 && revision !== 3)) return current
+  if (current.revision === revision || (revision !== 1 && revision !== 2 && revision !== 3 && revision !== 4)) return current
   const source = countingSources.get(language + id)
   if (!source) return current
   const key = language + revision + id
   const cached = historicalQuestions.get(key)
   if (cached) return cached
-  if (revision === 3) {
-    const [item] = validateQuestionCatalog([createQuestion(source, language, 3)])
+  if (revision === 3 || revision === 4) {
+    const [item] = validateQuestionCatalog([createQuestion(source, language, revision)])
     historicalQuestions.set(key, item)
     return item
   }

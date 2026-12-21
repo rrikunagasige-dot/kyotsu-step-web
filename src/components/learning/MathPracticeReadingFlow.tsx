@@ -242,11 +242,12 @@ function WorkbookSentence({ value, label, children }: {
 
 // These brief choices don't create graded answers. Only the following blank
 // persists. A saved attempt at that blank can resume without repeating them.
-function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, children }: {
+function CountingLeadIn({ id, steps, separateRetries, attempted, beforeLead, context, readLabel, children }: {
   id: string
   steps: (Omit<CountingLead,'first'|'again'> & { first?: string; again?: string; more?: string[] })[] | undefined
   readLabel?: (s: string) => string
   context?: (done: number) => ReactNode
+  separateRetries?: boolean
   attempted: boolean
   beforeLead?: ReactNode
   children: ReactNode
@@ -255,7 +256,7 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
   const divisorLead = language === 'ja' && context && id.startsWith('28-')
   const [expanded, setExpanded] = useState(false)
   const [index, setIndex] = useState(0)
-  const [wrong, setWrong] = useState({ choice: -1, attempts: 0 })
+  const [wrong, setWrong] = useState({ choice: -1, attempts: 0, tried: [] as number[] })
   const root = useRef<HTMLDivElement>(null)
   const pendingFocus = useRef(false)
   useLayoutEffect(() => {
@@ -274,7 +275,7 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
   useLayoutEffect(() => {
     if (!wrong.attempts) return
     root.current?.querySelector('[role="status"]')?.scrollIntoView({ block: 'nearest' })
-  }, [wrong.attempts])
+  }, [wrong.attempts, wrong.choice])
   if (!steps?.length) return context ? <>{context(0)}{children}</> : children
   const done = attempted ? steps.length : index
   const step = steps[done]
@@ -331,12 +332,16 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
               onClick={event => {
                 if (event.detail > 1) return
                 if (i !== step.correct) {
-                  setWrong(old => ({ choice: i, attempts: old.attempts + 1 }))
+                  setWrong(old => ({
+                    choice: i,
+                    attempts: separateRetries ? (old.tried.includes(i) ? 2 : 1) : old.attempts + 1,
+                    tried: separateRetries && !old.tried.includes(i) ? [...old.tried, i] : old.tried,
+                  }))
                   return
                 }
                 setExpanded(false)
                 pendingFocus.current = true
-                setWrong({ choice: -1, attempts: 0 })
+                setWrong({ choice: -1, attempts: 0, tried: [] })
                 setIndex(index + 1)
               }}>
               {wrong.choice === i && <small style={{ gridColumn: '1 / -1' }}>
@@ -359,6 +364,10 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
   onOpenHint: (blankId: string) => void
 }) {
   const { language, text } = useI18n()
+  // A new option needs its own first hint. Do not change persisted scoring attempts.
+  const [hintChoices, setHintChoices] = useState<{ key: string; seen: string[]; repeated: boolean }>({
+    key: '', seen: [], repeated: false,
+  })
   const [openBlankId, setOpenBlankId] = useState<string | null>(null)
   const [expandedDependencyId, setExpandedDependencyId] = useState<string | null>(null)
   const [openReviewHintId, setOpenReviewHintId] = useState<string | null>(null)
@@ -1108,7 +1117,12 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         const selectedIds = answer?.lastSelectedOptionIds ?? answer?.firstSelectedOptionIds ?? []
         const selectedWrongOption = blank.options.find((option) => selectedIds.includes(option.id))
         const feedback = guideKey && selectedWrongOption ? countingFeedback[guideKey]?.[selectedWrongOption.id.slice(block.blankId.length + 1)] : undefined
-        const nextHint = decision && selectedWrongOption && (answer?.attemptCount ?? 1) > 1
+        const separateRetries = !!decision && (language === 'ja' && counting?.problemNo === 28)
+        const hintKey = session.sessionId + ':' + language + ':' + block.blankId
+        const repeated = separateRetries
+          ? hintChoices.key === hintKey && hintChoices.repeated && (answer?.attemptCount ?? 1) > 1
+          : (answer?.attemptCount ?? 1) > 1
+        const nextHint = decision && selectedWrongOption && repeated
           ? decision.more[blank.options.indexOf(selectedWrongOption)]
           : !decision && feedback && (answer?.attemptCount ?? 1) > 1 ? feedback[language === 'ja' ? 1 : 3] : undefined
         const hintBlocks = selectedWrongOption?.wrongReason?.length
@@ -1199,6 +1213,11 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                           && blank.correctOptionIds.includes(option.id)
                         if (mayReview) setReview({ sessionId: session.sessionId, target: currentTarget })
                         if (isCountingReview) setOpenReviewHintId(null)
+                        if (separateRetries) {
+                          const seen = !answer ? [] : hintChoices.key === hintKey ? hintChoices.seen : selectedIds
+                          const repeated = seen.includes(option.id)
+                          setHintChoices({ key: hintKey, seen: repeated ? seen : [...seen, option.id], repeated })
+                        }
                         onSelect(block.blankId, option.id)
                         if (!counting || blank.correctOptionIds.includes(option.id)) setOpenBlankId(null)
                       }}
@@ -1238,7 +1257,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           const blankLabel = accessible(decision.question.replaceAll('□', text('【選択】','【选择】')))
           return <div className="math-practice-reading-block" key={block.id} data-workbook={guideKey}>
             <CountingLeadIn key={session.sessionId + ':' + language + ':' + block.blankId}
-              id={guideKey} steps={decision.leads} attempted={Boolean(answer)} context={context} readLabel={accessible}>
+              id={guideKey} steps={decision.leads} separateRetries={separateRetries} attempted={Boolean(answer)} context={context} readLabel={accessible}>
               <p className="reading-paragraph counting-sentence" data-testid="counting-question">
                 <WorkbookSentence value={decision.question} label={blankLabel}>{control}</WorkbookSentence>
               </p>

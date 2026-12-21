@@ -30,6 +30,7 @@ import { mathPracticeCountingRepeatedCombinationsSource, mathPracticeCountingRep
 import { mathPracticeCountingCrossTopicReviewSource, mathPracticeCountingCrossTopicReviewSourceZh, originalCountingReview } from './countingCrossTopicReview'
 import { countingReviewQuestionId } from './countingReviewIdentity'
 import { withCountingSteps, workbookSource, currentCountingSource, currentCountingNumber } from './countingSteps'
+import { workbookSource as japaneseWorkbookV6 } from './countingStepsV6'
 import { countingPracticeQuestionId } from './countingPracticePresentation'
 import { quadraticGraphSource, quadraticGraphSourceZh } from './quadraticGraphs'
 import { quadraticExtremaSource, quadraticExtremaSourceZh } from './quadraticExtrema'
@@ -189,9 +190,10 @@ function createQuestion(source: MathPracticeSourceQuestion, locale: Locale, revi
   if (isCountingReview && revision === 1) source = originalCountingReview(source, locale)
   else if (isCounting) {
     source = withCountingSteps(source, locale)
-    if ((revision === 4 || revision === 5) && currentCountingNumber(source.problemNo)) {
+    if ((revision === 4 || revision === 5 || revision === 6) && currentCountingNumber(source.problemNo)) {
       source = currentCountingSource(source, locale)
       if (revision === 5) source = workbookSource(source, locale)
+      if (revision === 6) source = japaneseWorkbookV6(source, 'ja')
     }
     else if (revision === 3 && currentCountingNumber(source.problemNo)) source = historicalCountingV3(source, locale)
     else revision = 2
@@ -418,13 +420,15 @@ type EarlierCopy = {order: string[]; changed: Record<string, LearningBlank>; ful
 const historicalQuestions = new Map<string, Question>()
 export function countingQuestionAtRevision(current: Question, revision: number, language: Locale): Question {
   const id = current.questionId
-  if (current.revision === revision || (revision !== 1 && revision !== 2 && revision !== 3 && revision !== 4)) return current
+  if (current.revision === revision || ![1, 2, 3, 4, 5, 6].includes(revision)) return current
+  // A v6 session always uses the Japanese material, including after a locale switch.
+  if (revision === 6) language = 'ja'
   const source = countingSources.get(language + id)
   if (!source) return current
   const key = language + revision + id
   const cached = historicalQuestions.get(key)
   if (cached) return cached
-  if (revision === 3 || revision === 4) {
+  if (revision >= 3) {
     const [item] = validateQuestionCatalog([createQuestion(source, language, revision)])
     historicalQuestions.set(key, item)
     return item

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { builtInQuestions } from './questions'
+import { japanesePracticeQuestions } from './questions'
+import { builtInQuestionsZh } from './questions.zh'
 import { buildPhysicsTopicSummary, physicsTaxonomy, physicsTopicForQuestion } from './physicsTaxonomy'
 
 describe('physics taxonomy', () => {
@@ -16,15 +17,30 @@ describe('physics taxonomy', () => {
     expect(new Set(aliases.map(([alias]) => alias)).size).toBe(aliases.length)
   })
 
-  it('classifies the current published physics catalog without leftovers', () => {
-    const physics = builtInQuestions.filter((question) => question.subject === 'physics')
-    expect(physics).toHaveLength(17)
-    expect(physics.filter((question) => physicsTopicForQuestion(question) === 'motion')).toHaveLength(15)
+  // Continuous lessons do not add the old 1A–1G worked examples to the bank.
+  for (const [language, catalog] of [['ja', japanesePracticeQuestions], ['zh', builtInQuestionsZh]] as const) {
+    it(`classifies each published standalone physics question in ${language}`, () => {
+      const physics = catalog.filter(question => question.subject === 'physics')
+      expect(physics).toHaveLength(3)
+      expect(physics.every(question => question.status === 'published')).toBe(true)
+      expect(Object.fromEntries(physics.map(q => [q.questionId, physicsTopicForQuestion(q)]))).toEqual({
+        'physics-motion-01': 'motion',
+        'physics-circuit-01': 'current',
+        'physics-magnetic-01': 'magnetic-field',
+      })
 
-    const summary = buildPhysicsTopicSummary(builtInQuestions)
-    expect(summary.counts.motion).toBe(15)
-    expect(summary.counts.current).toBe(1)
-    expect(summary.counts['magnetic-field']).toBe(1)
-    expect(summary.unclassified).toBe(0)
+      const summary = buildPhysicsTopicSummary(catalog)
+      expect(summary.counts.motion).toBe(1)
+      expect(summary.counts.current).toBe(1)
+      expect(summary.counts['magnetic-field']).toBe(1)
+      expect(Object.values(summary.counts).reduce((sum, count) => sum + count, 0)).toBe(3)
+      expect(summary.unclassified).toBe(0)
+    })
+  }
+
+  it('recognizes the motion topic used by the earlier worked examples', () => {
+    const sample = japanesePracticeQuestions.find(q => q.questionId === 'physics-motion-01')!
+    const taxonomy = { ...sample.taxonomy, minorUnit: 'motion' }
+    expect(physicsTopicForQuestion({ subject: 'physics', taxonomy })).toBe('motion')
   })
 })

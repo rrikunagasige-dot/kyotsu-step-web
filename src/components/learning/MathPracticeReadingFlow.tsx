@@ -1,9 +1,10 @@
 import { countingHeading, countingSentence } from '../../data/mathPractice/countingReading'
-import { cloneElement, useLayoutEffect, useRef, useMemo, useState, type ReactNode } from 'react'
+import { cloneElement, createContext, useContext, Fragment, type ReactElement, useLayoutEffect, useRef, useMemo, useState, type ReactNode } from 'react'
 import { CountingEquation, CountingText, DivisorNotes } from './CountingEquation'
 import * as historic from '../../data/mathPractice/countingStepsV3'
 import * as latest from '../../data/mathPractice/countingSteps'
-import type { CountingLead } from '../../data/mathPractice/countingSteps'
+import * as sixth from '../../data/mathPractice/countingStepsV6'
+import { workbookPage, type CountingLead, type WorkedExample } from '../../data/mathPractice/countingStepsV6'
 import { CountingRule } from './CountingRule'
 import { X } from 'lucide-react'
 import { InlineMath } from 'react-katex'
@@ -158,26 +159,148 @@ const ruleAfterChoice: Record<string, string> = {
 
 // Keep a complete formula together where it fits. In longer chains the next
 // equality can begin on the following line, including on narrow screens.
+function DivisorTable() {
+  return <table className="workbook-divisors"><caption>40の正の約数</caption>
+    <thead><tr><th>因子</th>{[0,1,2,3].map(i => <th scope="col" key={i}>2<sup>{i}</sup></th>)}</tr></thead>
+    <tbody>{[0,1].map(j => <tr key={j}>
+      <th scope="row">5<sup>{j}</sup></th>
+      {[1,2,4,8].map(x => <td key={x}>{x * 5 ** j}</td>)}
+    </tr>)}</tbody>
+  </table>
+}
+
+// Use the same worked lines in the finished subproblem and in the result.
+export function DivisorSolution({ index }: { index: number }) {
+  const page = sixth.workbookPage(28, index, 'ja')
+  if (!page) return null
+  const lines = page.body.split('\n')
+  const groups: string[][] = []
+  for (const line of lines.slice(1,-1)) {
+    const expression = line.slice(1,-1)
+    if (!groups.length || expression.indexOf('=') > 0) groups.push([])
+    groups[groups.length - 1].push(expression)
+  }
+  // P, Q and R appear again when their numerical values are substituted.
+  const leftSides = groups.map(group => group[0].split('=')[0])
+  const introductions = leftSides.map((lhs, i) => leftSides.indexOf(lhs) === i ? page.at?.[lhs] : undefined)
+  return <div className="divisor-solution">
+    <p className="reading-paragraph"><CountingPassage value={lines[0]} /></p>
+
+    {groups.map((group, i) => <Fragment key={i}>
+      {page.tableText && group[0].startsWith('S(N)=') && <>
+        <p className="reading-paragraph"><CountingPassage value={page.tableText} /></p>
+        <DivisorTable />
+      </>}
+      {introductions[i] &&
+        <p className="reading-paragraph"><CountingPassage value={introductions[i]} /></p>}
+      <div className="counting-numbered">
+        <span className="counting-formula-no">{String.fromCodePoint(0x2460 + i)}</span>
+        <div className="divisor-chain">
+          {group.map((expression, j) => {
+            const eq = expression.indexOf('=')
+            const lhs = eq > 0 ? expression.slice(0, eq) : ''
+            const rhs = expression.slice(eq+1).replace(/^\\quad\{\}/, '')
+            // Keep each pair of parentheses intact on narrow screens.
+            const factors = rhs.split(/(?<=\))(?=\()/)
+            return <div className="divisor-line" key={j}>
+              <span>{lhs && <CountingText value={'$'+lhs+'$'} />}</span>
+              <span>{eq >= 0 && '='}</span>
+              <span>{factors.map((part, k) => <CountingText key={k}
+                value={'$'+(k ? '\\times ' : '')+part+'$'} />)}</span>
+            </div>
+          })}
+        </div>
+      </div>
+    </Fragment>)}
+    <p className="reading-paragraph"><CountingPassage value={lines[lines.length-1]} /></p>
+  </div>
+}
+
+// Quantities in prose share the Japanese baseline. Leave the common renderer
+// and its interpretation of operators, subscripts and algebra unchanged.
+function WorkbookText({ value }: { value: string }) {
+  if (/^\$\d+(?:\.\d+)?\$$/.test(value)) return <>{value.slice(1,-1)}</>
+  if (value.startsWith('$')) return <CountingText value={value} />
+  return <>{value.split(/((?<=^|[\s、。・「（：\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])\d+(?:\.\d+)?(?=$|[\s、。・」）：\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]))/u)
+    .map((piece, i) => i % 2 || !piece ? piece : <CountingText key={i} value={piece} />)}</>
+}
+
 function CountingPassage({ value }: { value: string }) {
-  const source = value.replace(/[«»]/g, '$').replaceAll('n(n＋1)/2', '$\\frac{n(n+1)}{2}$')
+  const sixth = useContext(SixthWorkbook)
+  const Text = sixth ? WorkbookText : CountingText
+  const normalized = sixth ? value.replace(/^[₀-₉]C[₀-₉](?:−[₀-₉]C[₀-₉])*$/g, z =>
+    '$'+z.replace(/([₀-₉])C([₀-₉])/g, (_,a:string,b:string) =>
+      '{}_{'+a.normalize('NFKC')+'}\\mathrm C_{'+b.normalize('NFKC')+'}').replaceAll('−','-')+'$') : value
+  const source = normalized.replace(/[«»]/g, '$').replaceAll('n(n＋1)/2', '$\\frac{n(n+1)}{2}$')
   return <span style={{ overflowWrap: 'anywhere' }}>
     {source.split(/(\$[^$]+\$|[a-zA-Z0-9⁰¹²³⁴⁵⁶⁷⁸⁹＋−＝×÷≦≧≤≥⌊⌋(),!/.]{15,})/g).map((part, i) =>
       i % 2 === 0 || part.startsWith('$')
-        ? <CountingText key={i} value={part} />
+        ? <Text key={i} value={part} />
         : <span key={i}>{part.split(/(?=＝|≦|≧|≤|≥)/).map((term, j) => <span key={j}>
             {j > 0 && <wbr />}
-            <CountingText value={term} />
+            <Text value={term} />
           </span>)}</span>,
     )}
   </span>
 }
 
+// Put each calculation on a separate line under its premise.
+function workingLines(value: string) {
+  // Put the substitution on its own line, retaining the unit and the control beside it.
+  return value.split('\n').flatMap(line => {
+    const match = /^(.+?(?:は|と|なら|ので|から|に|、|。))\s*(\$[^$]*=[^$]*\$\s*□.*)$/.exec(line)
+    return match && !match[1].includes('□') ? [match[1], match[2]] : [line]
+  })
+}
+
+function isWorkingLine(line: string) {
+  const expression = /[=＝<>≤≥≦≧]|\\(?:le|ge|lt|gt|approx)\b/.test(line)
+  if (!expression && !/\$\s*□\s*\$/.test(line)) return false
+  const prose = line.replace(/\$[^$]+\$/g, '').replace(/[\s□]/g, '')
+  if (/^(?:通り|個|本|人|か所|枚|組|回|倍|円|点|冊|世帯|台|つ)?(?:です)?。?$/.test(prose)) return true
+  return /^小問\d+[^$]*\$[^$]+\$\s*$/.test(line)
+    || /^[^$。]{1,18}\s*\$=/.test(line)
+}
+
+function workingCount(value: string) {
+  return workingLines(value).filter(isWorkingLine).length
+}
+
+function WorkingLines({ value, render }: {
+  value: string; render: (line: string, linked: boolean) => ReactNode
+}) {
+  const lines = workingLines(value)
+  return <>{lines.map((line, i) => <Fragment key={i}>
+    <span className={isWorkingLine(line) ? 'workbook-equation' : 'workbook-line'}>
+    {render(line, lines.slice(0, i).some(part => part.includes('□')))}
+    </span>
+  </Fragment>)}</>
+}
+
+function WorkingReason({ value }: { value: string }) {
+  return useContext(SixthWorkbook)
+    ? <WorkingLines value={value} render={line => <CountingPassage value={line} />} />
+    : <CountingPassage value={value} />
+}
+
 // Both sides of an inequality share the same edit and the same option group.
-function WorkbookSentence({ value, label, children }: {
+function WorkbookSentence({ value, label, children, singleLine }: {
+  singleLine?: boolean
   value: string
   label: string
   children: React.ReactElement<React.ButtonHTMLAttributes<HTMLButtonElement> & { 'data-testid'?: string }>
 }) {
+  const sixth = useContext(SixthWorkbook)
+  if (sixth && !singleLine && (value.includes('\n') || workingCount(value))) {
+    return <WorkingLines value={value} render={(line, linked) => line.includes('□')
+      ? <WorkbookSentence singleLine value={line} label={linked ? label + ' (2)' : label}>
+          {linked ? cloneElement(children, { 'data-testid': 'linked-blank' }) : children}
+        </WorkbookSentence>
+      : <CountingPassage value={line} />} />
+  }
+  if (sixth && /\$[^$\n]*\{□\}[^$\n]*\$$/.test(value)) {
+    return <PositionedBlank value={value} control={cloneElement(children, { 'aria-label': label })} />
+  }
   const power = /^(.*)\n([23])\^□$/.exec(value)
   if (power) return <>
     <CountingPassage value={power[1]} /><br />
@@ -197,21 +320,154 @@ function WorkbookSentence({ value, label, children }: {
   </span>)}</>
 }
 
-// These brief choices don't create graded answers. Only the following blank
-// persists. A saved attempt at that blank can resume without repeating them.
-function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, children }: {
+// Run when the choices open, leaving the student's scroll position alone on later renders.
+function revealWorkbookChoices(group: HTMLDivElement | null) {
+  if (!group) return
+  const prompt = group.closest('[data-workbook]')?.querySelector('.counting-sentence')
+  const first = group.querySelector('button')
+  if (!prompt || !first) return
+  const promptRect = prompt.getBoundingClientRect()
+  if (!promptRect.height) return
+  const top = promptRect.top
+  const header = document.querySelector('.top-header')?.getBoundingClientRect().bottom ?? 0
+  const padding = 12
+  const start = Math.max(0, header) + padding
+  const bottom = window.innerHeight - padding
+  const end = group.getBoundingClientRect().bottom
+  const target = end - top <= bottom - start ? end : first.getBoundingClientRect().bottom
+  // In a short viewport keep the question and at least the first option together.
+  const delta = top < start ? top - start : Math.min(top - start, Math.max(0, target - bottom))
+  if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' })
+}
+
+// Only a tab-local cursor is persisted. The scoring session remains authoritative.
+const SixthWorkbook = createContext(false)
+const resumeKey = (import.meta.env.VITE_STORAGE_NAMESPACE || 'kyotsu-step-store') + ':counting:ja:6:cursor'
+
+type Cursor = {
+  step: number
+  last: number
+  counts: number[]
+  open: boolean
+  hint: boolean
+}
+type CursorControl = { cursor: Cursor; save: (cursor: Cursor) => void }
+
+function emptyCursor(step = 0): Cursor {
+  return { step, last: -1, counts: [], open: false, hint: false }
+}
+
+function retry(cursor: Cursor, choice: number): Cursor {
+  const counts = cursor.counts.slice()
+  while (counts.length <= choice) counts.push(0)
+  counts[choice] = Math.min(2, counts[choice] + 1)
+  return { ...cursor, last: choice, counts, open: true, hint: false }
+}
+
+// A content/version change must invalidate the cursor without storing any text.
+function fingerprint(value: unknown) {
+  const input = JSON.stringify(value)
+  let a = 2166136261, b = 5381
+  for (let i = 0; i < input.length; i++) {
+    a = Math.imul(a ^ input.charCodeAt(i), 16777619)
+    b = Math.imul(b, 33) ^ input.charCodeAt(i)
+  }
+  return (a >>> 0).toString(36) + '.' + (b >>> 0).toString(36)
+}
+
+function resumeScope(question: Question, session: LearningSession) {
+  const id = session.activeBlankId
+  if (!id || session.completedAt != null || question.questionId !== session.questionId ||
+      question.revision !== 6 || session.questionRevision !== 6) return
+  const progress = countingPracticeProgress(session)
+  const blank = question.learning.blanks[id]
+  if (!progress || !blank || progress.blankIds.at(-1) !== id || isLearningAnswerResolved(session.answers[id])) return
+  const row = sixth.workbookBlank(sixth.countingKey(progress.problemNo) + '-' + id.slice(question.questionId.length + 1), 'ja')
+  if (!row) return
+  const key = fingerprint([session.sessionId, session.startedAt, session.variant, session.questionRevision,
+    'ja', session.questionId, progress.index, id, question.stem, blank.prompt, blank.options, row])
+  return { key, id, row, options: blank.options }
+}
+
+type ResumeScope = ReturnType<typeof resumeScope>
+
+function restoreCursor(scope: ResumeScope, session: LearningSession): Cursor {
+  if (!scope) return emptyCursor()
+  const { key, row, id } = scope
+  const answer = session.answers[id]
+  // A recorded attempt proves all the ungraded lead-ins were completed.
+  const fallback = emptyCursor(answer ? row.leads.length : 0)
+  if (answer) {
+    // On storage failure the score record proves only the first and last
+    // selections. Never open a follow-up based on total attempts alone.
+    for (const selected of [answer.firstSelectedOptionIds[0], answer.lastSelectedOptionIds?.[0]]) {
+      const index = scope.options.findIndex(option => option.id === selected)
+      if (index < 0 || index === row.correct) continue
+      while (fallback.counts.length <= index) fallback.counts.push(0)
+      fallback.last = index
+      fallback.counts[index] = 1
+    }
+  }
+  try {
+    const raw = sessionStorage.getItem(resumeKey)
+    if (!raw) return fallback
+    const { cursor, check } = JSON.parse(raw) as { cursor: Cursor; check: string }
+    if (check !== fingerprint([key, cursor])) return fallback
+    const { step, counts, last, open, hint } = cursor
+    const grade = step === row.leads.length
+    const prompt = grade ? row : row.leads[step]
+    if (!Number.isInteger(step) || !prompt || (answer && !grade) ||
+        typeof open !== 'boolean' || typeof hint !== 'boolean' ||
+        !Array.isArray(counts) || counts.length > prompt.options.length ||
+        counts.some(n => !Number.isInteger(n) || n < 0 || n > 2) || counts[prompt.correct] ||
+        !Number.isInteger(last) || (last === -1 ? counts.length !== 0 : !counts[last]) ||
+        (hint && (!answer || countingReviewNumber(session.questionId) === null))) return fallback
+    if (grade) {
+      if (!answer && last !== -1) return fallback
+      if (answer) {
+        const selected = answer.lastSelectedOptionIds ?? answer.firstSelectedOptionIds
+        if (selected[0] !== scope.options[last]?.id ||
+            fallback.counts.some((n, i) => n && !counts[i]) ||
+            counts.reduce((sum, n) => sum + n, 0) > (answer.attemptCount ?? 1)) return fallback
+      }
+    }
+    return cursor
+  } catch {
+    return fallback
+  }
+}
+
+function storeCursor(scope: ResumeScope, cursor?: Cursor) {
+  if (!scope) return
+  try {
+    if (cursor && (cursor.open || cursor.step || cursor.last !== -1)) {
+      sessionStorage.setItem(resumeKey, JSON.stringify({ cursor, check: fingerprint([scope.key, cursor]) }))
+    } else {
+      sessionStorage.removeItem(resumeKey)
+    }
+  } catch {
+    // Never block a selection or retain a stale checkpoint after a failed write.
+    try { sessionStorage.removeItem(resumeKey) } catch { /* Storage denied. */ }
+  }
+}
+
+function CountingLeadIn({ id, steps, resume, attempted, beforeLead, context, readLabel, children }: {
   id: string
   steps: (Omit<CountingLead,'first'|'again'> & { first?: string; again?: string; more?: string[] })[] | undefined
   readLabel?: (s: string) => string
   context?: (done: number) => ReactNode
+  resume?: CursorControl
   attempted: boolean
   beforeLead?: ReactNode
   children: ReactNode
 }) {
-  const { text } = useI18n()
-  const [expanded, setExpanded] = useState(false)
-  const [index, setIndex] = useState(0)
-  const [wrong, setWrong] = useState({ choice: -1, attempts: 0 })
+  const separateRetries = useContext(SixthWorkbook)
+  const { text } = useI18n(separateRetries ? 'ja' : undefined)
+  const divisorLead = separateRetries && context && id.startsWith('28-')
+  const [local, setLocal] = useState(() => emptyCursor())
+  const { cursor, save } = resume ?? { cursor: local, save: setLocal }
+  const { step: index, open: expanded, last: choice } = cursor
+  const wrong = { choice, attempts: cursor.counts[separateRetries ? choice : 0] ?? 0 }
   const root = useRef<HTMLDivElement>(null)
   const pendingFocus = useRef(false)
   useLayoutEffect(() => {
@@ -230,7 +486,7 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
   useLayoutEffect(() => {
     if (!wrong.attempts) return
     root.current?.querySelector('[role="status"]')?.scrollIntoView({ block: 'nearest' })
-  }, [wrong.attempts])
+  }, [wrong.attempts, wrong.choice])
   if (!steps?.length) return context ? <>{context(0)}{children}</> : children
   const done = attempted ? steps.length : index
   const step = steps[done]
@@ -246,7 +502,7 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
       marginInline: '.2rem', verticalAlign: 'middle', justifyContent: 'center',
       color: 'var(--color-primary)', borderColor: 'currentColor',
     }}
-    onClick={() => setExpanded(value => !value)}>
+    onClick={() => save({ ...cursor, open: !expanded })}>
     {slot < 0 && <span aria-hidden="true">{expanded ? '−' : '＋'}</span>}
     <strong>{slot >= 0 ? text('選択', '选择')
       : expanded ? text('選択肢を閉じる', '收起选项') : text('選択肢を開く', '展开选项')}</strong>
@@ -254,16 +510,17 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
   return <div ref={root} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '0.65rem', minWidth: 0 }}>
     {step && beforeLead}
     <div aria-live="polite" aria-relevant="additions">
-      {steps.slice(0, done).map((it, i) => <p key={i} className="reading-paragraph" data-testid="counting-reason">
-        <CountingPassage value={it.why} />
+      {steps.slice(separateRetries ? Math.max(0, done - 1) : 0, done).map((it, i) => <p key={i} className="reading-paragraph" data-testid="counting-reason">
+        <WorkingReason value={it.why} />
       </p>)}
     </div>
     {context?.(done)}
     {step ? <div className="reading-inline-choice-panel" data-testid="counting-lead" data-for={id} data-step={done} key={done}
       style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}>
-      <small>{text('考えてみよう · 採点外', '想一想 · 不计分')}　{done + 1} / {steps.length}</small>
+      {!separateRetries && <small>{text('考えてみよう · 採点外', '想一想 · 不计分')}{'\u3000'}{done + 1} / {steps.length}</small>}
       <p id={'lead-question-' + id} className="reading-paragraph counting-sentence" tabIndex={-1} data-lead-question="true">
-        {context ? <WorkbookSentence value={step.question}
+        {context ? <WorkbookSentence value={divisorLead
+          ? step.question.replace(/。(\$D\(\d+\)=\$)/, '。\n$1') : step.question}
           label={readLabel?.(step.question.replaceAll('□', text('【選択】','【选择】'))) ?? step.question}>{control}</WorkbookSentence>
           : slot < 0 ? <CountingPassage value={step.question} /> : <>
           <CountingPassage value={step.question.slice(0, slot)} />{control}<CountingPassage value={step.question.slice(slot + 1)} />
@@ -279,19 +536,21 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
               {wrong.attempts > 1 && followUp && followUp !== reply && <p><CountingPassage value={followUp} /></p>}
             </div>}
           </div>
-          <div role="group" aria-label={readLabel?.(step.question.replaceAll('□', text('空欄', '空格'))) ?? step.question.replace(/[«»]/g, '').replace('□', text('空欄', '空格'))} className="reading-choice-options reading-choice-options--math-wide">
+          <div ref={separateRetries ? revealWorkbookChoices : undefined} role="group" aria-label={readLabel?.(step.question.replaceAll('□', text('空欄', '空格'))) ?? step.question.replace(/[«»]/g, '').replace('□', text('空欄', '空格'))} className="reading-choice-options reading-choice-options--math-wide">
             {step.options.map((label, i) => <button key={i} type="button" data-testid={'lead-choice-'+i}
+              aria-label={separateRetries
+                ? (wrong.choice === i ? '直前の選択、不正解。' : '') + '選択肢' + (i + 1) + '。' + workbookLabel(label)
+                : divisorLead ? readLabel?.(label) : undefined}
               className={'reading-choice-option' + (wrong.choice === i ? ' reading-choice-option--wrong' : '')}
               onClick={event => {
                 if (event.detail > 1) return
                 if (i !== step.correct) {
-                  setWrong(old => ({ choice: i, attempts: old.attempts + 1 }))
+                  save(separateRetries ? retry(cursor, i)
+                    : { ...cursor, last: i, counts: [wrong.attempts + 1] })
                   return
                 }
-                setExpanded(false)
                 pendingFocus.current = true
-                setWrong({ choice: -1, attempts: 0 })
-                setIndex(index + 1)
+                save(emptyCursor(index + 1))
               }}>
               {wrong.choice === i && <small style={{ gridColumn: '1 / -1' }}>
                 {text('直前の選択 ×', '上次选择 ×')}
@@ -305,14 +564,28 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
     </div> : children}
   </div>
 }
-export function MathPracticeReadingFlow({ question, session, onSelect, onAdvanceSubproblem, onOpenHint }: {
+type FlowProps = {
   question: Question
   session: LearningSession
   onSelect: (blankId: string, optionId: string) => void
   onAdvanceSubproblem: () => void
   onOpenHint: (blankId: string) => void
-}) {
-  const { language, text } = useI18n()
+}
+
+export function MathPracticeReadingFlow(props: FlowProps) {
+  const { question, session } = props
+  const v6 = session.questionRevision === 6 && question.revision === 6 && !!countingPracticeProgress(session)
+  const scope = useMemo(() => v6 ? resumeScope(question, session) : undefined, [v6, question, session])
+  return <SixthWorkbook.Provider value={v6}>
+    <ReadingFlow key={scope?.key} {...props} scope={scope} />
+  </SixthWorkbook.Provider>
+}
+
+function ReadingFlow({ question, session, onSelect, onAdvanceSubproblem, onOpenHint, scope }: FlowProps & { scope: ResumeScope }) {
+  const v6 = useContext(SixthWorkbook)
+  const { language, text } = useI18n(v6 ? 'ja' : undefined)
+  const [cursor, save] = useState(() => restoreCursor(scope, session))
+  useLayoutEffect(() => { storeCursor(scope, cursor) }, [scope, cursor])
   const [openBlankId, setOpenBlankId] = useState<string | null>(null)
   const [expandedDependencyId, setExpandedDependencyId] = useState<string | null>(null)
   const [openReviewHintId, setOpenReviewHintId] = useState<string | null>(null)
@@ -399,13 +672,18 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     : flowEntries.filter(({ index }) => index <= visibleThrough)
 
   const revised = counting && session.questionRevision >= 2
-  const workbook = counting && session.questionRevision === 5
-    ? latest.workbookPage(counting.problemNo, counting.index, language) : undefined
-  const current = !!counting && [3,4,5].includes(session.questionRevision)
+  const book = v6 ? sixth : latest
+  const workbook: ReturnType<typeof workbookPage> = counting && (v6 || session.questionRevision === 5)
+    ? book.workbookPage(counting.problemNo, counting.index, language) : undefined
+  const current = !!counting && (v6 || [3,4,5].includes(session.questionRevision))
   const { countingKey, countingExpression, countingUnit, countingCopy, countingSolution, countingReading, countingLead, countingFeedback } =
-    session.questionRevision >= 4 ? latest : historic
+    session.questionRevision >= 4 ? book : historic
   const updated = current && session.questionRevision >= 4
   const keepContext = updated && counting.problemNo !== 12
+  // Use completed explanations, since the number of displayed equations can change after answering.
+  const localId = (id: string) => id.slice(question.questionId.length + 1)
+  const currentStem = v6 && counting && question.stem.length > 2 ? question.stem[counting.index + 1] : undefined
+  const currentLabel = currentStem?.type === 'text' ? currentStem.text.replace(/^[（(]\d+[）)]\s*/, '') : ''
   const finished = current && counting.blankIds.every(id => isLearningAnswerResolved(session.answers[id]))
   const solution = !workbook && finished && countingSolution(counting.problemNo, counting.index, language)
   const reading = !workbook && finished ? countingReading(counting.problemNo, counting.index, language) : undefined
@@ -437,7 +715,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     (counting.problemNo === 12 && counting.index === 1) ||
     (counting.problemNo === 13 && counting.index < 2)
   )
-  const accessible = (s: string) => !current ? s : (workbook
+  // The divisor exercises use a dedicated layout, but the same spoken math as the rest of v6.
+  const useWorkbookLabel = workbook?.worked || (v6 && workbook && counting?.problemNo === 28)
+  const accessible = (s: string) => !current ? s : useWorkbookLabel ? workbookLabel(s) : (workbook
     ? s.replace(/\\(cap|cup|subseteq|ge|le|overline)\b/g, (_, x: string) =>
         ({cap:text('共通部分','交集'),cup:text('和集合','并集'),subseteq:text('は次の集合の部分集合','是其子集'),
           ge:text('以上','大于等于'),le:text('以下','小于等于'),overline:text('補集合','补集')} as Record<string,string>)[x])
@@ -448,7 +728,6 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, language === 'ja' ? '$2分の$1' : '$2分之$1')
     .replace(/[\\${}_]/g, '').replace(/\^/g, text('の累乗 ', '的幂 '))
 
-  const localId = (id: string) => id.slice(question.questionId.length + 1)
   // During practice leave the next decision open. Completed attempts keep
   // their original rows, option labels, explanations and grades.
   const retainedRows: Record<string, string> = updated ? {
@@ -827,8 +1106,12 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         <QuadraticPracticeFigure questionId={question.questionId} targetId={currentTarget.id} resolved={resolvedLocalBlankIds} />
       )}
       {!revised && countingFiguresForStep}
-      <article className={`math-practice-reading-flow${workbook ? ' counting-workbook' : ''}${revised ? ' textbook-reading-flow counting-paper counting-reading' : usesDerivationLayout ? ' math-practice-derivation' : ''}`} data-testid="math-practice-reading-flow">
-      {workbook && <h3 className="reading-subheading">{finished ? text("解答を確かめよう","核对解答") : text("条件から考えよう","从条件出发")}</h3>}
+      {v6 && workbook && counting && !isCountingReview && currentLabel && <aside className="math-practice-target-anchor">
+        <span>小問 {counting.index + 1}</span>
+        <strong><MathPracticeInlineText value={currentLabel} /></strong>
+      </aside>}
+      <article className={`math-practice-reading-flow${workbook?.worked ? ' counting-workbook counting-revised-ja' : workbook ? ' counting-workbook' : ''}${v6 && workbook && counting?.problemNo === 28 ? ' divisor-workbook' : ''}${v6 && workbook ? ' math-practice-derivation counting-paper' : revised ? ' textbook-reading-flow counting-paper counting-reading' : usesDerivationLayout ? ' math-practice-derivation' : ''}`} data-testid="math-practice-reading-flow" data-counting-edition={v6 && workbook ? 6 : undefined}>
+      {workbook && !v6 && <h3 className="reading-subheading">{finished ? text("解答を確かめよう","核对解答") : text("条件から考えよう","从条件出发")}</h3>}
       {!workbook && revised && <h3 className="reading-subheading">{atQuestion
         ? text('条件を確かめよう', '确认题目条件') : updated && counting.problemNo === 19
           ? counting.index === 0 ? text('両方の薬を持つ人は何人？', '两种药都带的人有多少？')
@@ -855,7 +1138,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
       {!workbook && atQuestion && counting.problemNo === 18 && <p className="reading-paragraph">
         {text('長方形全体を100％とします。', '整个长方形表示100%。')}
       </p>}
-      {renderedEntries.map(({ block }) => {
+      {!(v6 && workbook && finished) && renderedEntries.map(({ block }, position) => {
         if (block.type === 'content') {
           return (
             <div className="math-practice-reading-content" key={block.id}>
@@ -865,7 +1148,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         }
 
         const guideKey = current ? countingKey(counting.problemNo) + '-' + localId(block.blankId) : ''
-        const decision = workbook ? latest.workbookBlank(guideKey, language) : undefined
+        const decision = workbook ? book.workbookBlank(guideKey, language) : undefined
         const combined = !decision && updated && language === 'ja' ? revisedSentences[guideKey] : undefined
         const moneyContext = combined && guideKey === '34-amount-unit' ? combined.split('。')[0] + '。' : undefined
         const sourceBlank = question.learning.blanks[block.blankId]
@@ -934,9 +1217,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           '56-choose-ordered-line', '58-cube-opposite-choice',
           '70-two-shared-edges', '75-derive-1-strict-total', '75-derive-1-weak-total', '76-derive-1-three-e-orders'].includes(guideKey)
         const beforeLead = guideKey === '22-prefix-aa'
-          ? <p className="reading-paragraph">{text('初めのカード', '初始字卡')}　a × 3 ／ b × 2 ／ c × 1</p>
+          ? <p className="reading-paragraph">{text('初めのカード', '初始字卡')}{'\u3000'}a × 3 ／ b × 2 ／ c × 1</p>
           : guideKey === '56-choose-ordered-line'
-          ? <p className="reading-paragraph">{text('8人の名簿', '8人名单')}　A、B、C、D、E、F、G、H</p>
+          ? <p className="reading-paragraph">{text('8人の名簿', '8人名单')}{'\u3000'}A、B、C、D、E、F、G、H</p>
           : guideKey === '58-cube-opposite-choice'
           ? <figure className="math-practice-figure">
               <svg viewBox="10 4 160 148" style={{ display: 'block', margin: 'auto', width: '10rem', maxWidth: '100%' }} aria-hidden="true">
@@ -948,7 +1231,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           : guideKey === '78-apple-separators'
           ? <div className="counting-map">
               <p>{text('配り方の例　Aに2個、Bに0個、Cに3個', '分法示例　A分到2个，B分到0个，C分到3个')}</p>
-              <p>{text('りんご5個', '5个苹果')}　<span aria-hidden="true">○○○○○</span></p>
+              <p>{text('りんご5個', '5个苹果')}{'\u3000'}<span aria-hidden="true">○○○○○</span></p>
             </div>
           : updated && guideKey === '35-coin-equation' ? <p className="reading-paragraph">{text(
             '10円、50円、100円の硬貨の枚数を、それぞれx、y、zとします。', '设10、50、100日元硬币的枚数分别为x、y、z。'
@@ -978,12 +1261,22 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         }
 
         if (decision && isLearningAnswerResolved(answer)) {
+          if (v6) {
+            // Keep the result feeding this calculation, without replaying the earlier prompts.
+            const following = renderedEntries[position + 1]?.block
+            if (following?.type !== 'blank' || isLearningAnswerResolved(session.answers[following.blankId])) return null
+            return <div className="math-practice-derivation-step" key={block.id} data-workbook={guideKey}>
+              <p className="reading-paragraph" data-testid={'answer-' + block.blankId}>
+                <WorkingReason value={decision.why} />
+              </p>
+            </div>
+          }
           return <div className="math-practice-reading-block" data-workbook={guideKey} key={block.id}>
             {decision.leads.map((row, i) => <p key={i} className="reading-paragraph" data-testid="counting-confirmed-reason">
-              <CountingPassage value={row.why} />
+              <WorkingReason value={row.why} />
             </p>)}
             <div className="workbook-filled" data-testid={'answer-' + block.blankId}>
-              <CountingPassage value={decision.why} />
+              <WorkingReason value={decision.why} />
             </div>
           </div>
         }
@@ -1055,19 +1348,25 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         }
 
         const isWrong = Boolean(answer)
-        const isOpen = (isCountingReview && !current) || openBlankId === block.blankId
-        const reviewHintOpen = openReviewHintId === block.blankId
+        const resume = scope?.id === block.blankId ? { cursor, save } : undefined
+        const isOpen = resume ? cursor.open : (isCountingReview && !current) || openBlankId === block.blankId
+        const reviewHintOpen = resume ? cursor.hint : openReviewHintId === block.blankId
         const selectedIds = answer?.lastSelectedOptionIds ?? answer?.firstSelectedOptionIds ?? []
         const selectedWrongOption = blank.options.find((option) => selectedIds.includes(option.id))
         const feedback = guideKey && selectedWrongOption ? countingFeedback[guideKey]?.[selectedWrongOption.id.slice(block.blankId.length + 1)] : undefined
-        const nextHint = decision && selectedWrongOption && (answer?.attemptCount ?? 1) > 1
+        const repeated = (answer?.attemptCount ?? 1) > 1 && (!v6 ||
+          (!!resume && cursor.counts[cursor.last] === 2 && blank.options[cursor.last]?.id === selectedWrongOption?.id))
+        const nextHint = decision && selectedWrongOption && repeated
           ? decision.more[blank.options.indexOf(selectedWrongOption)]
           : !decision && feedback && (answer?.attemptCount ?? 1) > 1 ? feedback[language === 'ja' ? 1 : 3] : undefined
         const hintBlocks = selectedWrongOption?.wrongReason?.length
           ? selectedWrongOption.wrongReason
           : counting ? [] : blank.explanation
         let choiceGroupLabel = sentence?.replace('□', '【　】') ?? blank.prompt
-        if (decision) choiceGroupLabel = decision.question.replaceAll('□', text('空欄', '空格'))
+        if (decision) {
+          choiceGroupLabel = decision.question.replaceAll('□', text('空欄', '空格'))
+          if (v6) choiceGroupLabel = accessible(choiceGroupLabel)
+        }
         else if (block.blankId === 'math-a-counting-036-permutation-meaning') {
           choiceGroupLabel = text('左の添字5、P、右の添字3', '左下标5，P，右下标3')
         } else if (block.blankId === 'math-a-counting-064-choose-symbolic') {
@@ -1083,7 +1382,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
             aria-label={revised ? accessible(combined?.replace('□', '【選択】') ?? blank.prompt) : undefined}
             aria-invalid={revised ? isWrong : undefined}
             aria-describedby={usesDerivationLayout && blank.derivation?.expression ? `prompt-${blank.id}` : undefined}
-            onClick={() => setOpenBlankId(isOpen ? null : block.blankId)}
+            onClick={() => resume ? save({ ...cursor, open: !isOpen }) : setOpenBlankId(isOpen ? null : block.blankId)}
           >
             {isWrong && !revised && <X size={14} aria-hidden="true" />}
             {revised && <strong>{isWrong ? '×' : text('選択', '选择')}</strong>}
@@ -1109,7 +1408,8 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                       aria-expanded={reviewHintOpen}
                       onClick={() => {
                         if (!reviewHintOpen) onOpenHint(block.blankId)
-                        setOpenReviewHintId(reviewHintOpen ? null : block.blankId)
+                        if (resume) save({ ...cursor, hint: !reviewHintOpen })
+                        else setOpenReviewHintId(reviewHintOpen ? null : block.blankId)
                       }}
                     >
                       {reviewHintOpen ? text('ヒントを閉じる', '收起提示') : text('ヒントを見る', '查看提示')}
@@ -1125,11 +1425,12 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                       : decision && selectedWrongOption
                         ? <p><CountingPassage value={decision.replies[blank.options.indexOf(selectedWrongOption)]} /></p>
                         : <MathPracticeContentRenderer blocks={hintBlocks} assets={question.assets} />}
-                    {nextHint && <p data-testid="counting-next-hint"><CountingText value={nextHint} /></p>}
+                    {nextHint && <p data-testid="counting-next-hint"><CountingPassage value={nextHint} /></p>}
                   </div>
                 )}
 
                 <div
+                  ref={workbook?.worked ? revealWorkbookChoices : undefined}
                   className="reading-choice-options"
                   role="group"
                   aria-label={accessible(choiceGroupLabel)}
@@ -1151,6 +1452,10 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                           && blank.correctOptionIds.includes(option.id)
                         if (mayReview) setReview({ sessionId: session.sessionId, target: currentTarget })
                         if (isCountingReview) setOpenReviewHintId(null)
+                        if (resume) {
+                          if (blank.correctOptionIds.includes(option.id)) storeCursor(scope)
+                          else save(retry(cursor, index))
+                        }
                         onSelect(block.blankId, option.id)
                         if (!counting || blank.correctOptionIds.includes(option.id)) setOpenBlankId(null)
                       }}
@@ -1160,7 +1465,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
                       </small>}
                       <span>{counting && (!revised || isCountingReview) ? 'ABCD'[index] : index + 1}</span>
                       <div className="math-practice-choice-content">{revised && option.content.length === 1 && option.content[0].type === 'text'
-                        ? <CountingText value={option.content[0].text} />
+                        ? workbook?.worked ? <CountingPassage value={option.content[0].text} /> : <CountingText value={option.content[0].text} />
                         : <MathPracticeContentRenderer blocks={option.content} assets={question.assets} />}</div>
                       {!decision && unit && !isCountingReview && <small>{unit}</small>}
                     </button>
@@ -1171,6 +1476,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         if (decision && workbook && counting) {
           const context = (done: number) => {
             const position = decision.offset + done
+            if (workbook.worked) return <StageFigure work={workbook.worked} position={position} />
             const showFigure = workbook.figure >= 0 && position >= workbook.figure
             return <>
               {showFigure && counting.problemNo === 19 && <details className="counting-recall">
@@ -1178,7 +1484,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
               </details>}
               {showFigure && counting.problemNo !== 19 && (counting.problemNo === 28
                 ? position >= 9
-                  ? <table className="workbook-divisors"><caption>40の正の約数</caption><tbody>
+                  ? v6 ? <DivisorTable /> : <table className="workbook-divisors"><caption>40の正の約数</caption><tbody>
                       <tr><th>上の段</th>{[1,2,4,8].map(x => <td key={x}>{x}</td>)}</tr>
                       <tr><th>下の段</th>{[5,10,20,40].map(x => <td key={x}>{x}</td>)}</tr>
                     </tbody></table>
@@ -1190,7 +1496,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
           const blankLabel = accessible(decision.question.replaceAll('□', text('【選択】','【选择】')))
           return <div className="math-practice-reading-block" key={block.id} data-workbook={guideKey}>
             <CountingLeadIn key={session.sessionId + ':' + language + ':' + block.blankId}
-              id={guideKey} steps={decision.leads} attempted={Boolean(answer)} context={context} readLabel={accessible}>
+              id={guideKey} steps={decision.leads} resume={resume} attempted={Boolean(answer)} context={context} readLabel={accessible}>
               <p className="reading-paragraph counting-sentence" data-testid="counting-question">
                 <WorkbookSentence value={decision.question} label={blankLabel}>{control}</WorkbookSentence>
               </p>
@@ -1251,11 +1557,12 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         aaa・aab・aac・aba・abb・abc・aca・acb・baa・bab・bac・bba・bbc・bca・bcb・caa・cab・cba・cbb
       </p>}
       {workbook && finished && counting && <section className="counting-model" data-testid="counting-model">
-        <h4>{text('解答を読み返す', '回顾解答')}</h4>
-        {workbook.body.split('\n').map((line, i) => <p key={i} className="reading-paragraph">
+        {!v6 && <h4>{text('解答を読み返す', '回顾解答')}</h4>}
+        {workbook.worked ? <CountingWorkedAnswer work={workbook.worked} size={workbook.size} />
+          : v6 && counting.problemNo === 28 ? <DivisorSolution index={counting.index} /> : workbook.body.split('\n').map((line, i) => <p key={i} className="reading-paragraph">
           <CountingPassage value={line} />
         </p>)}
-        {counting.problemNo === 19 && counting.index === 1 && <table className="workbook-divisors">
+        {!workbook.worked && counting.problemNo === 19 && counting.index === 1 && <table className="workbook-divisors">
           <caption>{text('旅行者100人の内訳（人）','100名旅客的情况（人）')}</caption>
           <thead><tr>{[text('両方','两种都有'),text('カゼ薬だけ','只有感冒药'),text('胃薬だけ','只有胃药'),text('どちらもなし','都没有'),text('計','总计')].map(x => <th key={x}>{x}</th>)}</tr></thead>
           <tbody>{[[75,0,5,20,100],[55,20,25,0,100]].map(row => <tr key={row[0]}>{row.map((x,i) => <td key={i}>{x}</td>)}</tr>)}</tbody>
@@ -1291,4 +1598,156 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
       )}
     </>
   )
+}
+
+// Read the answer separately from its list position, including numbers typeset by KaTeX.
+const workbookOperators: Record<string, string> = {
+  times: 'かける', div: '割る', cdots: '…', ldots: '…', cap: '共通部分', cup: '和集合',
+  subseteq: 'は次の集合の部分集合', supseteq: 'は次の集合を含む', setminus: '差集合',
+  le: '以下', ge: '以上', overline: '補集合', square: '空欄', circ: '度',
+  lfloor: '切り捨て、', rfloor: '、ここまで', left: '', right: '',
+}
+
+function workbookLabel(value: string) {
+  return value
+    .replace(/\\([a-z]+)/g, (raw, name: string) => workbookOperators[name] ?? raw)
+    .replace(/\{\}_(?:\{([^}]+)\}|(\w))\\mathrm(?:\{([CP])\}| ([CP]))_(?:\{([^}]+)\}|(\w))/g,
+      (_, a, b, c, d, e, f) => (a || b) + '個から' + (e || f) + '個' + ((c || d) === 'C' ? '選ぶ組合せ' : 'を順に並べる順列'))
+    .replace(/\\operatorname\{lcm\}/g, '最小公倍数')
+    .replace(/\^度/g, '度')
+    .replace(/\\d?frac\{([^}]+)\}\{([^}]+)\}/g, '$2分の（$1）')
+    .replace(/\\%/g, '%')
+    .replace(/\\[ ,]/g, ' ')
+    .replace(/\^(?:\{([^}]+)\}|(\w))/g, (_, a, b) => 'の' + (a || b) + '乗')
+    .replace(/\\\{/g, '中括弧開き').replace(/\\\}/g, '中括弧閉じ')
+    .replace(/_(?:\{([^}]+)\}|(\w))/g, (_, a, b) => '下付き' + (a || b))
+    .replace(/[$«»{}]/g, '')
+    .replace(/!/g, 'の階乗')
+    .trim()
+}
+
+export function WorkedText({ value }: { value: string }) {
+  return <>{value.split(/(\$[^$\n]+\$)/g).map((s, i) => i % 2
+    ? <InlineMath key={i} math={s.slice(1,-1)} />
+    : <Fragment key={i}>{s}</Fragment>)}</>
+}
+
+export function StageFigure({ work, position }: { work: WorkedExample; position: number }) {
+  if (!work.frames) return null
+  for (let i = position; i >= 0; i--) {
+    const frame = work.frames[i]
+    if (frame === undefined) continue
+    if (!frame) break
+    return <figure className="counting-stage-figure" data-stage={i}>
+      <img alt={frame.alt} src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(frame.svg)} />
+      <figcaption>{frame.caption}</figcaption>
+    </figure>
+  }
+  return null
+}
+
+// Keep the real answer button focusable in a subscript, exponent or denominator.
+export function PositionedBlank({ value, control }: { value: string; control: ReactElement }) {
+  const split = value.lastIndexOf('\n')
+  const formula = value.slice(split+1).slice(1,-1)
+  const power = /^([23])\^\{□\}$/.exec(formula)
+  const fraction = /^(.*?)\\dfrac\{([^{}]+)\}\{□\}$/.exec(formula)
+  const left = /^(.*?)\{\}_\{□\}(\\mathrm [CP]_.*)$/.exec(formula)
+  const right = /^(.*?)_\{□\}$/.exec(formula)
+  return <span className="counting-positioned">
+    {split >= 0 && <><WorkedText value={value.slice(0,split)} /><br /></>}
+    {power ? <><InlineMath math={power[1]} /><sup>{control}</sup></>
+      : fraction ? <><InlineMath math={fraction[1]} /><span className="counting-fraction">
+          <InlineMath math={fraction[2]} /><span>{control}</span>
+        </span></>
+      : left ? <>{left[1].trim() && <InlineMath math={left[1]} />}<sub>{control}</sub><InlineMath math={left[2]} /></>
+      : right ? <><InlineMath math={right[1]} /><sub>{control}</sub></>
+      : control}
+  </span>
+}
+
+// An equals sign at the start continues the current equation, even after a line break.
+function equationGroups(lines: string[]) {
+  const groups: string[][] = []
+  for (const line of lines) {
+    if (!groups.length || line.indexOf('=') > 0) groups.push([])
+    groups[groups.length-1].push(line)
+  }
+  return groups
+}
+
+function Chain({ lines, start }: { lines: string[]; start: number }) {
+  return <>{equationGroups(lines).map((group,i) => <div key={i} className="counting-numbered">
+    <span className="counting-formula-no">{String.fromCodePoint(0x245f + start + i)}</span>
+    <div className="counting-equalities">
+      {group.map((line,j) => {
+        const at = line.indexOf('=')
+        if (at < 0) return <span key={j} className="counting-continuation"><InlineMath math={line} /></span>
+        return <Fragment key={j}>
+          <span className="counting-equality-left">{at > 0 && <InlineMath math={line.slice(0,at)} />}</span>
+          <span>=</span>
+          <span><InlineMath math={line.slice(at+1)} /></span>
+        </Fragment>
+      })}
+    </div>
+  </div>)}</>
+}
+
+export function CountingWorkedAnswer({ work, size }: { work: WorkedExample; size: number }) {
+  const chart = work.chart
+  const root = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const element = root.current
+    if (!element || typeof window.matchMedia !== 'function') return
+    const mobile = window.matchMedia('(max-width: 480px)')
+    const groups = Array.from(element.querySelectorAll<HTMLElement>('.counting-equalities'))
+      .filter(group => group.querySelector('.counting-equality-left .katex'))
+    if (!groups.length) return
+
+    // Test all rows in the same grid. A long substitution must not shift just
+    // one equals sign away from the rest of its derivation.
+    const measure = () => {
+      const inline = mobile.matches && element.clientWidth > 0
+      for (const group of groups) group.classList.toggle('counting-inline-left', inline)
+      if (!inline) return
+      const stacked = groups.filter(group =>
+        group.scrollWidth > group.clientWidth + 1 ||
+        Array.from(group.children).some(cell => cell.textContent !== '=' && (
+          cell.scrollWidth > cell.clientWidth + 1 ||
+          (cell.querySelector('.katex-html')?.getClientRects().length ?? 0) > 1
+        )),
+      )
+      for (const group of stacked) group.classList.remove('counting-inline-left')
+    }
+    let width = element.clientWidth
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => {
+      if (width === element.clientWidth) return
+      width = element.clientWidth
+      measure()
+    })
+    observer?.observe(element)
+    mobile.addEventListener('change', measure)
+    window.addEventListener('resize', measure)
+    document.fonts?.addEventListener('loadingdone', measure)
+    return () => {
+      observer?.disconnect()
+      mobile.removeEventListener('change', measure)
+      window.removeEventListener('resize', measure)
+      document.fonts?.removeEventListener('loadingdone', measure)
+    }
+  }, [work])
+  return <div ref={root} className="counting-worked">
+    <StageFigure work={work} position={size} />
+    {work.parts.map((part,i) => <Fragment key={i}>
+      <p className="reading-paragraph"><WorkedText value={part.before} /></p>
+      <Chain lines={part.eq} start={1 + work.parts.slice(0, i).reduce((n, p) => n + equationGroups(p.eq).length, 0)} />
+      {part.after && <p className="reading-paragraph"><WorkedText value={part.after} /></p>}
+    </Fragment>)}
+    {chart && <table><caption>{chart.caption}</caption>
+      <thead><tr>{chart.rows[0].map((v,j) => <th scope="col" key={j}><WorkedText value={v} /></th>)}</tr></thead>
+      <tbody>{chart.rows.slice(1).map((row,i) => <tr key={i}>{row.map((v,j) =>
+        <td key={j}><WorkedText value={v} /></td>)}</tr>)}</tbody>
+    </table>}
+  </div>
 }

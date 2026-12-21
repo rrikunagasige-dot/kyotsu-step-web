@@ -1,5 +1,7 @@
+import { completedPages } from '../data/mathPractice/countingStepsV6'
+import { CountingWorkedAnswer, DivisorSolution } from '../components/learning/MathPracticeReadingFlow'
 import { MathPracticeInlineText } from '../components/learning/MathPracticeRichText'
-import { isBuiltInCountingQuestionId } from '../data/mathPractice/countingPracticePresentation'
+import { isBuiltInCountingQuestionId, isJapaneseCountingV6 } from '../data/mathPractice/countingPracticePresentation'
 import { countingQuestionAtRevision } from '../data/mathPractice/adapter'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import { useMemo } from 'react'
@@ -22,7 +24,7 @@ export function LearningResultPage() {
   const session = useAppStore((state) => state.learningSessions[sessionId])
   const customQuestions = useAppStore((state) => state.customQuestions)
   const startLearning = useAppStore((state) => state.startLearning)
-  const { language, text } = useI18n()
+  const { language, text } = useI18n(isJapaneseCountingV6(session) ? 'ja' : undefined)
   const catalog = useMemo(() => getQuestionCatalog(customQuestions, language), [customQuestions, language])
   const entry = catalog.find((item) => item.questionId === session?.questionId)
   const question = entry && session
@@ -43,6 +45,11 @@ export function LearningResultPage() {
       return <span key={index} className="counting-result-value">{piece}</span>
     })
   const blankIds = activeBlankIds(question, session.variant)
+  const workedPages = isJapaneseCountingV6(session)
+    ? completedPages(question.questionId) : []
+  const promptLabel = (value: string) => workedPages.length
+    ? value.replace(/\$[^$\n]+\$/g, formula => formula.replaceAll('□', '\\square '))
+    : value
   const countingReview = countingReviewNumber(question.questionId) !== null
   const answers = blankIds.map((id) => session.answers[id]).filter(Boolean)
   const wrongAnswers = answers.filter((answer) => !answer.isFirstCorrect)
@@ -66,7 +73,7 @@ export function LearningResultPage() {
           return <article key={answer.blankId} className={`result-row ${answer.isFirstCorrect ? 'result-row--correct' : 'result-row--wrong'}`}>
             {answer.isFirstCorrect ? <CheckCircle2 aria-hidden="true" /> : <XCircle aria-hidden="true" />}
             <div>
-              <h3>{display(blank.prompt)}</h3>
+              <h3>{display(promptLabel(blank.prompt))}</h3>
               <p>{text('最初', '首次回答')}：{display(selected)}</p>
               {!answer.isFirstCorrect && <p><strong>{text('正解', '正确答案')}：{display(correct)}</strong></p>}
               {countingReview && answer.explanationOpened && <p>{text('ヒントを利用', '使用了提示')}</p>}
@@ -78,7 +85,21 @@ export function LearningResultPage() {
         {wrongAnswers.length ? <><h3>{text('知識', '知识')}</h3><div className="tag-row">{weakKnowledge.map((tag) => <StatusBadge tone="error" key={tag}>{taxonomyLabel(tag, language)}</StatusBadge>)}</div><h3>{text('解き方', '解题方法')}</h3><div className="tag-row">{weakSkills.map((tag) => <StatusBadge tone="error" key={tag}>{taxonomyLabel(tag, language)}</StatusBadge>)}</div></> : <EmptyState title={text('初回誤答はありません', '没有首次答错的步骤')} body={text('次は空欄を減らすか、模擬テストで独力を確認しましょう。', '下一步可以减少引导，或通过模拟测试检验独立作答。')} />}
       </NumberedSection>
       <NumberedSection number="03" title={text('全体の解説', '完整解析')}>{
-        counting && question.fullExplanation.some(block => block.type === 'text' && block.text.includes('$'))
+        workedPages.length > 0
+          ? <div className="content-renderer counting-result-explanation">
+            {workedPages.map(({worked,size},i) => <section key={i}>
+              {workedPages.length > 1 && <h3>小問 {i + 1}</h3>}
+              <CountingWorkedAnswer work={worked} size={size} />
+            </section>)}
+          </div>
+          : question.questionId === 'math-a-counting-028' && session.questionRevision === 6 && language === 'ja'
+          ? <div className="content-renderer counting-result-explanation">
+            {[0, 1, 2].map(i => <section key={i}>
+              <h3>小問 {i + 1}</h3>
+              <DivisorSolution index={i} />
+            </section>)}
+          </div>
+          : counting && question.fullExplanation.some(block => block.type === 'text' && block.text.includes('$'))
           ? <div className="content-renderer counting-result-explanation">{question.fullExplanation.map(block =>
             block.type === 'text' && !block.speaker
               ? <p key={block.id}>{explanationText(block.text)}</p>

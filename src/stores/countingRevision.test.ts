@@ -61,26 +61,52 @@ it('checks both locales, every gate, retry, and the order of all counting subpro
   }
 })
 
-it('keeps each historical answer and resumes in its original catalog', () => {
+it('restores all five published counting editions and keeps the first attempt after a retry', () => {
+  let graded = 0
   for (const language of ['ja', 'zh'] as const) {
-    for (const current of catalog(language)) {
-      expect(current.revision).toBe(3)
-      for (const revision of [1, 2]) {
+    const questions = catalog(language)
+    expect(questions).toHaveLength(77)
+    for (const current of questions) {
+      expect(current.revision).toBe(language === 'ja' ? 6 : 5)
+      for (const revision of [1, 2, 3, 4, 5]) {
         const prior = countingQuestionAtRevision(current, revision, language)
+        expect(prior.questionId).toBe(current.questionId)
         expect(prior.revision).toBe(revision)
-        let session = createLearningSession(prior,'standard',1,'prior')
-        for (const id of activeBlankIds(prior,'standard')) {
+        let session = createLearningSession(prior, 'standard', 1, 'prior')
+        for (const id of activeBlankIds(prior, 'standard')) {
           const blank = prior.learning.blanks[id]
           const wrong = blank.options.find(option => !blank.correctOptionIds.includes(option.id))!
-          session = answerLearningBlank(session,prior,id,[wrong.id],2)
+          session = answerLearningBlank(session, prior, id, [wrong.id], 2)
           expect(migrateCountingSession(session)).toBe(session)
-          session = answerLearningBlank(session,prior,id,blank.correctOptionIds,3)
-          expect(session.answers[id].firstSelectedOptionIds).toEqual([wrong.id])
+          const restored = migrateCountingSession(JSON.parse(JSON.stringify(session)))
+          expect(restored.questionRevision).toBe(revision)
+          expect(restored.activeBlankId).toBe(id)
+          const saved = countingQuestionAtRevision(current, restored.questionRevision, language)
+          session = answerLearningBlank(restored, saved, id, blank.correctOptionIds, 3)
+          expect(session.answers[id]).toMatchObject({
+            firstSelectedOptionIds: [wrong.id],
+            lastSelectedOptionIds: blank.correctOptionIds,
+            attemptCount: 2,
+            isFirstCorrect: false,
+            resolved: true,
+          })
+          graded++
         }
         expect(session.completedAt).toBe(3)
+        expect(session.questionRevision).toBe(revision)
         expect(migrateCountingSession(session)).toBe(session)
       }
     }
+  }
+  expect(graded).toBe(4480)
+})
+
+it('preserves the Japanese sixth edition when a learner switches to Chinese', () => {
+  const japanese = new Map(catalog('ja').map(q => [q.questionId, q]))
+  for (const chinese of catalog('zh')) {
+    const saved = countingQuestionAtRevision(chinese, 6, 'zh')
+    expect(saved).toEqual(japanese.get(chinese.questionId))
+    expect(countingQuestionAtRevision(saved, 5, 'zh')).toEqual(chinese)
   }
 })
 

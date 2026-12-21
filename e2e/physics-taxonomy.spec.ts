@@ -20,9 +20,9 @@ test('physics taxonomy appears only after learning setup → practice → physic
   }
 
   await expect(page.getByTestId('physics-topic-motion')).toContainText('運動')
-  await expect(page.getByTestId('physics-topic-motion')).toContainText('15')
-  await expect(page.getByTestId('physics-topic-current')).toContainText('1')
-  await expect(page.getByTestId('physics-topic-magnetic-field')).toContainText('1')
+  await expect(page.getByTestId('physics-topic-motion')).toHaveAccessibleName('運動 1問')
+  await expect(page.getByTestId('physics-topic-current')).toHaveAccessibleName('電流 1問')
+  await expect(page.getByTestId('physics-topic-magnetic-field')).toHaveAccessibleName('磁場 1問')
 
   await expect(page.getByTestId('physics-topic-force')).toBeDisabled()
   await expect(page.getByTestId('physics-topic-force')).toContainText('0')
@@ -30,19 +30,23 @@ test('physics taxonomy appears only after learning setup → practice → physic
   await expect(page.getByTestId('start-learning')).toBeDisabled()
 })
 
-test('motion topic contains the original sample plus fourteen Chapter 1 worked examples', async ({ page }) => {
-  await openPhysicsPractice(page)
-  await page.getByTestId('physics-topic-motion').click()
-
-  await expect(page.getByTestId('physics-topic-filter')).toContainText('運動')
-  await expect(page.getByTestId('physics-topic-filter')).toContainText('15 問')
-  await expect(page.getByLabel('学習する問題').locator('option')).toHaveCount(15)
-  await expect(page.getByLabel('学習する問題')).toHaveValue('physics-motion-01')
-
-  await page.getByLabel('学習する問題').selectOption('physics-ch01-1g-example-q1')
-  await expect(page.getByLabel('学習する問題')).toContainText('1G 重力加速度・空気抵抗・終端速度｜例題1')
-  await page.getByTestId('start-learning').click()
-
-  await expect(page).toHaveURL(/\/learning\/session\/learn-/)
-  await expect(page.getByRole('heading', { name: '1G 重力加速度・空気抵抗・終端速度｜例題1' })).toBeVisible()
-})
+for (const [topic, label, id, title] of [
+  ['motion', '運動', 'physics-motion-01', '計算導出型｜速度–時間グラフ'],
+  ['current', '電流', 'physics-circuit-01', '現象分析型｜直列・並列回路の候補比較'],
+  ['magnetic-field', '磁場', 'physics-magnetic-01', '関係式分析型｜負電荷と磁場'],
+] as const) {
+  test(`opens the published ${topic} question from physics practice`, async ({ page }) => {
+    await openPhysicsPractice(page)
+    await page.getByTestId(`physics-topic-${topic}`).click()
+    const filter = page.getByTestId('physics-topic-filter')
+    await expect(filter).toContainText(label)
+    await expect(filter).toContainText('1 問')
+    const select = page.getByLabel('学習する問題')
+    await expect(select.locator('option')).toHaveCount(1)
+    await expect(select).toHaveValue(id)
+    await expect(select).toContainText(title)
+    await page.getByTestId('start-learning').click()
+    await expect(page).toHaveURL(/\/learning\/session\/learn-/)
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+  })
+}

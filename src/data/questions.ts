@@ -1,6 +1,7 @@
 import { validateQuestionCatalog } from '../domain/questionSchema'
 import { chapter1PracticeQuestions } from './textbookPracticeQuestions'
-import { mathPracticeCountingCrossTopicReviewQuestions, mathPracticeCountingQuestions, mathPracticePilotQuestions, mathPracticeQuadraticAbsoluteValueQuestions, mathPracticeQuadraticDeterminationQuestions, mathPracticeQuadraticEquationQuestions, mathPracticeQuadraticExtremaQuestions, mathPracticeQuadraticGraphQuestions, mathPracticeQuadraticInequalityQuestions, mathPracticeQuadraticIntersectionQuestions, mathPracticeQuadraticQuestions, mathPracticeQuadraticReviewQuestions, mathPracticeQuadraticRootPositionQuestions } from './mathPractice/adapter'
+import { isBuiltInCountingQuestionId } from './mathPractice/countingPracticePresentation'
+import { countingQuestionAtRevision, mathPracticeCountingCrossTopicReviewQuestions, mathPracticeCountingQuestions, mathPracticePilotQuestions, mathPracticeQuadraticAbsoluteValueQuestions, mathPracticeQuadraticDeterminationQuestions, mathPracticeQuadraticEquationQuestions, mathPracticeQuadraticExtremaQuestions, mathPracticeQuadraticGraphQuestions, mathPracticeQuadraticInequalityQuestions, mathPracticeQuadraticIntersectionQuestions, mathPracticeQuadraticQuestions, mathPracticeQuadraticReviewQuestions, mathPracticeQuadraticRootPositionQuestions } from './mathPractice/adapter'
 
 const text = (id: string, value: string) => ({ id, type: 'text' as const, text: value })
 const dialogue = (id: string, speaker: string, value: string) => ({ id, type: 'text' as const, text: value, speaker })
@@ -362,6 +363,12 @@ export const builtInQuestions = validateQuestionCatalog([
   ...mathPracticeCountingCrossTopicReviewQuestions,
 ])
 
+// Keep the bilingual source catalog in sync. The Japanese practice edition
+// is resolved separately, with historical editions selected by the session.
+export const japanesePracticeQuestions = builtInQuestions.map((question) =>
+  isBuiltInCountingQuestionId(question.questionId) ? countingQuestionAtRevision(question, 6, 'ja') : question,
+)
+
 export function getBuiltInQuestion(questionId: string) {
-  return builtInQuestions.find((question) => question.questionId === questionId)
+  return japanesePracticeQuestions.find((question) => question.questionId === questionId)
 }

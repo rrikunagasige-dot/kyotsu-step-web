@@ -461,6 +461,10 @@ export function isBuiltInCountingQuestionId(questionId: string): boolean {
   return countingPracticeProblemNumber(questionId) !== null || countingReviewNumber(questionId) !== null
 }
 
+export function isJapaneseCountingV6(session?: Pick<LearningSession, 'questionId' | 'questionRevision'>): boolean {
+  return session?.questionRevision === 6 && isBuiltInCountingQuestionId(session.questionId)
+}
+
 export function countingPracticeProgress(session: LearningSession) {
   const reviewNo = countingReviewNumber(session.questionId)
   const problemNo = countingPracticeProblemNumber(session.questionId) ?? reviewNo
@@ -491,7 +495,7 @@ export function countingPracticeProgress(session: LearningSession) {
         && (result.through === undefined || stageIndex <= result.through))
       .map((result) => ({ ...result, id: fullId(result.referenceId ?? result.blankId), blankId: fullId(result.blankId) })),
     researchFigure: countingResearchFigureState(problemNo, index, id =>
-      resolved((session.questionRevision === 3 || session.questionRevision === 4 || session.questionRevision === 5) && id === 'triple-correction' ? 'derive-1-union-total' : id)),
+      resolved([3, 4, 5, 6].includes(session.questionRevision) && id === 'triple-correction' ? 'derive-1-union-total' : id)),
     figure: subproblem.region && labels && {
       labels,
       variant: complete ? subproblem.region

@@ -1,7 +1,7 @@
 import { countingQuestionAtRevision } from '../data/mathPractice/adapter'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { builtInQuestions, getBuiltInQuestion } from '../data/questions'
+import { builtInQuestions, getBuiltInQuestion, japanesePracticeQuestions } from '../data/questions'
 import { builtInQuestionsZh } from '../data/questions.zh'
 import { acuteTrigA1UnitId } from '../data/textbook/math/geometry/acuteTrigA1Lesson'
 import { acuteTrigA4A5UnitId } from '../data/textbook/math/geometry/acuteTrigA4A5Lesson'
@@ -62,10 +62,15 @@ function makeId(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-function findQuestion(state: Pick<AppState, 'customQuestions'>, questionId: string, revision?: number) {
+function findQuestion(state: Pick<AppState, 'customQuestions' | 'settings'>, questionId: string, revision?: number) {
   if (isBuiltInCountingQuestionId(questionId)) {
-    const item = getBuiltInQuestion(questionId)
-    return item && revision ? countingQuestionAtRevision(item, revision, 'ja') : item
+    const language = revision === 6 ? 'ja' : state.settings.language
+    const item = language === 'zh'
+      ? builtInQuestionsZh.find((candidate) => candidate.questionId === questionId)
+      : getBuiltInQuestion(questionId)
+    if (!item || revision === undefined) return item
+    const saved = countingQuestionAtRevision(item, revision, language)
+    return saved.revision === revision ? saved : undefined
   }
   return state.customQuestions.find((question) => question.questionId === questionId) ?? getBuiltInQuestion(questionId)
 }
@@ -103,7 +108,10 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
 
     // Keep unfinished attempts out of the resume list and completed results at their original URLs.
     const nextId = current.completedAt ? makeId('learn') : sessionId
-    const fresh = createLearningSession(question, current.variant, Date.now(), nextId)
+    // Distinguish a reset from a reload even when both starts fall in one millisecond.
+    const now = Date.now()
+    const startedAt = current.questionRevision === 6 && now === current.startedAt ? now + 1 : now
+    const fresh = createLearningSession(question, current.variant, startedAt, nextId)
     const keepDraft = !current.completedAt && Object.keys(current.answers).length > 0
     set({
       learningSessions: { ...state.learningSessions, [nextId]: fresh },
@@ -285,7 +293,7 @@ export function migrateCountingSession(session: LearningSession): LearningSessio
 
 export function getQuestionCatalog(customQuestions: Question[] = [], language: AppLanguage = 'ja') {
   return [
-    ...(language === 'zh' ? builtInQuestionsZh : builtInQuestions),
+    ...(language === 'zh' ? builtInQuestionsZh : japanesePracticeQuestions),
     ...customQuestions.filter((question) => !isBuiltInCountingQuestionId(question.questionId)),
   ]
 }

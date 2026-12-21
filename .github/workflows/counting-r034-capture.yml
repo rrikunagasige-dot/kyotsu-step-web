@@ -1,0 +1,116 @@
+name: Counting 28 R-034 visual review only
+on:
+  push:
+    branches: [qa/counting-r034-ja-028]
+    paths: ['.github/workflows/counting-r034-capture.yml']
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web' && github.ref == 'refs/heads/qa/counting-r034-ja-028'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_COUNTING_PRACTICE: 'true'
+      VITE_COUNTING_STEP_B: 'true'
+      VITE_STORAGE_NAMESPACE: r034-isolated-28
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify only the proposed four files and capture workflow changed
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'd90535b08740c156734625fa1025cde1149db2f9'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/r034-index"
+          git read-tree HEAD
+          git update-index --force-remove -- .github/workflows/counting-r034-capture.yml
+          test "$(git write-tree)" = 'd46044f640d9bccd5e0df6dedde763e4968b4135'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Capture all three parts on the actual app
+        shell: bash
+        run: |
+          set -eu
+          pnpm exec vite preview --host 127.0.0.1 --strictPort --port 4173 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:4173/kyotsu-step-web/
+          node <<'JS'
+          const { chromium } = require('@playwright/test')
+          const fs = require('node:fs')
+          const plan = [[["28-exponent-zero",true,2],["28-exponent-zero",false,1],["28-derive-1-count-one",true,2],["28-derive-1-count-one",false,3],["28-derive-2-count-one",true,2],["28-derive-2-count-one",false,2],["28-count-one",true,0],["28-count-one",true,0],["28-count-one",false,3],["28-derive-1-sum-one",true,1],["28-derive-1-sum-one",false,2],["28-sum-one",true,2],["28-sum-one",true,2],["28-sum-one",true,0],["28-sum-one",false,0]],[["28-factor-two",true,0],["28-factor-two",false,2],["28-derive-1-count-two",true,0],["28-derive-1-count-two",false,0],["28-count-two",true,0],["28-count-two",true,1],["28-count-two",false,1],["28-derive-1-sum-two",true,1],["28-derive-1-sum-two",false,3],["28-sum-two",true,0],["28-sum-two",true,1],["28-sum-two",true,1],["28-sum-two",false,3]],[["28-derive-1-factor-three",true,0],["28-derive-1-factor-three",false,2],["28-factor-three",true,1],["28-factor-three",false,0],["28-derive-1-count-three",true,0],["28-derive-1-count-three",true,0],["28-derive-1-count-three",false,1],["28-count-three",true,1],["28-count-three",true,1],["28-count-three",true,2],["28-count-three",true,1],["28-count-three",true,1],["28-count-three",false,2],["28-derive-1-sum-three",false,0],["28-sum-three",true,0],["28-sum-three",true,2],["28-sum-three",true,0],["28-sum-three",false,1]]]
+          async function capture(browser,width) {
+            const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block'})
+            try {
+              const page=await context.newPage()
+              const origin='http://127.0.0.1:4173'
+              await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort())
+              const t=id=>page.getByTestId(id)
+              const nav=t('math-topic-question-nav')
+              const save=async (locator,name)=>{
+                await locator.waitFor()
+                await page.evaluate(()=>document.fonts.ready)
+                if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1||!!document.querySelector('.katex-error')))throw Error(name)
+                await locator.screenshot({path:'screens/'+width+'-'+name+'.png',animations:'disabled'})
+              }
+              await page.goto(origin+'/kyotsu-step-web/#/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-sum-product')
+              await nav.locator('[aria-expanded]').filter({hasText:/^22 /}).click()
+              await nav.getByRole('button',{name:'28',exact:true}).click()
+              await nav.locator('[aria-expanded]').filter({hasText:/^28 /}).waitFor()
+              for(const [p,rows] of plan.entries()){
+                if(p)await t('counting-next-subproblem').click()
+                for(const [i,[id,lead,correct]] of rows.entries()){
+                  if(lead){
+                    const panel=t('counting-lead')
+                    await panel.waitFor()
+                    if(await panel.getAttribute('data-for')!==id)throw Error('unexpected lead '+id)
+                    await t('lead-toggle').click()
+                    if(p===0&&i===6||p===1&&i===4||p===2&&i===10)await save(panel,'substitution-'+(p+1))
+                    if(p===2&&i===16){
+                      await t('lead-choice-1').click()
+                      await t('lead-first-hint').filter({hasText:/合っています/}).waitFor()
+                      await t('lead-choice-1').click()
+                      await panel.getByText(/くくりましょう/).first().waitFor()
+                      await save(panel,'hint')
+                    }
+                    await t('lead-choice-'+correct).click()
+                  }else{
+                    const key='math-a-counting-0'+id
+                    await t('blank-'+key).click()
+                    await t('option-'+key+'-'+'abcd'[correct]).click()
+                    await t('answer-'+key).waitFor()
+                  }
+                }
+                const model=t('counting-model')
+                await model.waitFor()
+                if(p===0)await model.getByRole('table',{name:'40の正の約数'}).waitFor()
+                await save(model,'answer-'+(p+1))
+              }
+              await page.reload()
+              await page.getByText('17/17',{exact:true}).waitFor()
+            } finally { await context.close() }
+          }
+          ;(async()=>{
+            fs.mkdirSync('screens',{recursive:true})
+            const browser=await chromium.launch()
+            try{for(const width of [320,390,768,1280])await capture(browser,width)}
+            finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r034-ja-028-${{ github.sha }}
+          path: screens/*.png
+          retention-days: 7
+          if-no-files-found: error

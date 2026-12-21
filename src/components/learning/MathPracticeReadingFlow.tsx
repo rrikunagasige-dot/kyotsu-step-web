@@ -158,6 +158,49 @@ const ruleAfterChoice: Record<string, string> = {
 
 // Keep a complete formula together where it fits. In longer chains the next
 // equality can begin on the following line, including on narrow screens.
+function DivisorTable() {
+  return <table className="workbook-divisors"><caption>40の正の約数</caption>
+    <thead><tr><th>因子</th>{[0,1,2,3].map(i => <th scope="col" key={i}>2<sup>{i}</sup></th>)}</tr></thead>
+    <tbody>{[0,1].map(j => <tr key={j}>
+      <th scope="row">5<sup>{j}</sup></th>
+      {[1,2,4,8].map(x => <td key={x}>{x * 5 ** j}</td>)}
+    </tr>)}</tbody>
+  </table>
+}
+
+// Use the same worked lines in the finished subproblem and in the result.
+export function DivisorSolution({ index }: { index: number }) {
+  const page = latest.workbookPage(28, index, 'ja')
+  if (!page) return null
+  const lines = page.body.split('\n')
+  const groups: string[][] = []
+  for (const line of lines.slice(1,-1)) {
+    const expression = line.slice(1,-1)
+    if (!groups.length || expression.indexOf('=') > 0) groups.push([])
+    groups[groups.length - 1].push(expression)
+  }
+  return <div className="divisor-solution">
+    <p className="reading-paragraph"><CountingPassage value={lines[0]} /></p>
+    {index === 0 && <DivisorTable />}
+    {groups.map((group, i) => <div className="divisor-chain" key={i}>
+      {group.map((expression, j) => {
+        const eq = expression.indexOf('=')
+        const lhs = eq > 0 ? expression.slice(0, eq) : ''
+        const rhs = expression.slice(eq+1).replace(/^\\quad\{\}/, '')
+        // Keep each pair of parentheses intact on narrow screens.
+        const factors = rhs.split(/(?<=\))(?=\()/)
+        return <div className="divisor-line" key={j}>
+          <span>{lhs && <CountingText value={'$'+lhs+'$'} />}</span>
+          <span>{eq >= 0 && '='}</span>
+          <span>{factors.map((part, k) => <CountingText key={k}
+            value={'$'+(k ? '\\times ' : '')+part+'$'} />)}</span>
+        </div>
+      })}
+    </div>)}
+    <p className="reading-paragraph"><CountingPassage value={lines[lines.length-1]} /></p>
+  </div>
+}
+
 function CountingPassage({ value }: { value: string }) {
   const source = value.replace(/[«»]/g, '$').replaceAll('n(n＋1)/2', '$\\frac{n(n+1)}{2}$')
   return <span style={{ overflowWrap: 'anywhere' }}>
@@ -208,7 +251,8 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
   beforeLead?: ReactNode
   children: ReactNode
 }) {
-  const { text } = useI18n()
+  const { language, text } = useI18n()
+  const divisorLead = language === 'ja' && context && id.startsWith('28-')
   const [expanded, setExpanded] = useState(false)
   const [index, setIndex] = useState(0)
   const [wrong, setWrong] = useState({ choice: -1, attempts: 0 })
@@ -263,7 +307,8 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
       style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}>
       <small>{text('考えてみよう · 採点外', '想一想 · 不计分')}　{done + 1} / {steps.length}</small>
       <p id={'lead-question-' + id} className="reading-paragraph counting-sentence" tabIndex={-1} data-lead-question="true">
-        {context ? <WorkbookSentence value={step.question}
+        {context ? <WorkbookSentence value={divisorLead
+          ? step.question.replace(/。(\$D\(\d+\)=\$)/, '。\n$1') : step.question}
           label={readLabel?.(step.question.replaceAll('□', text('【選択】','【选择】'))) ?? step.question}>{control}</WorkbookSentence>
           : slot < 0 ? <CountingPassage value={step.question} /> : <>
           <CountingPassage value={step.question.slice(0, slot)} />{control}<CountingPassage value={step.question.slice(slot + 1)} />
@@ -281,6 +326,7 @@ function CountingLeadIn({ id, steps, attempted, beforeLead, context, readLabel, 
           </div>
           <div role="group" aria-label={readLabel?.(step.question.replaceAll('□', text('空欄', '空格'))) ?? step.question.replace(/[«»]/g, '').replace('□', text('空欄', '空格'))} className="reading-choice-options reading-choice-options--math-wide">
             {step.options.map((label, i) => <button key={i} type="button" data-testid={'lead-choice-'+i}
+              aria-label={divisorLead ? readLabel?.(label) : undefined}
               className={'reading-choice-option' + (wrong.choice === i ? ' reading-choice-option--wrong' : '')}
               onClick={event => {
                 if (event.detail > 1) return
@@ -437,7 +483,9 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
     (counting.problemNo === 12 && counting.index === 1) ||
     (counting.problemNo === 13 && counting.index < 2)
   )
-  const accessible = (s: string) => !current ? s : (workbook
+  const accessible = (s: string) => !current ? s : (workbook && language === 'ja' && counting?.problemNo === 28
+    ? s.replace(/\\times\b/g, '×').replace(/\\cdots\b/g, '…')
+    : workbook
     ? s.replace(/\\(cap|cup|subseteq|ge|le|overline)\b/g, (_, x: string) =>
         ({cap:text('共通部分','交集'),cup:text('和集合','并集'),subseteq:text('は次の集合の部分集合','是其子集'),
           ge:text('以上','大于等于'),le:text('以下','小于等于'),overline:text('補集合','补集')} as Record<string,string>)[x])
@@ -827,7 +875,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
         <QuadraticPracticeFigure questionId={question.questionId} targetId={currentTarget.id} resolved={resolvedLocalBlankIds} />
       )}
       {!revised && countingFiguresForStep}
-      <article className={`math-practice-reading-flow${workbook ? ' counting-workbook' : ''}${revised ? ' textbook-reading-flow counting-paper counting-reading' : usesDerivationLayout ? ' math-practice-derivation' : ''}`} data-testid="math-practice-reading-flow">
+      <article className={`math-practice-reading-flow${workbook ? ' counting-workbook' : ''}${workbook && counting?.problemNo === 28 && language === 'ja' ? ' divisor-workbook' : ''}${revised ? ' textbook-reading-flow counting-paper counting-reading' : usesDerivationLayout ? ' math-practice-derivation' : ''}`} data-testid="math-practice-reading-flow">
       {workbook && <h3 className="reading-subheading">{finished ? text("解答を確かめよう","核对解答") : text("条件から考えよう","从条件出发")}</h3>}
       {!workbook && revised && <h3 className="reading-subheading">{atQuestion
         ? text('条件を確かめよう', '确认题目条件') : updated && counting.problemNo === 19
@@ -1178,7 +1226,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
               </details>}
               {showFigure && counting.problemNo !== 19 && (counting.problemNo === 28
                 ? position >= 9
-                  ? <table className="workbook-divisors"><caption>40の正の約数</caption><tbody>
+                  ? language === 'ja' ? <DivisorTable /> : <table className="workbook-divisors"><caption>40の正の約数</caption><tbody>
                       <tr><th>上の段</th>{[1,2,4,8].map(x => <td key={x}>{x}</td>)}</tr>
                       <tr><th>下の段</th>{[5,10,20,40].map(x => <td key={x}>{x}</td>)}</tr>
                     </tbody></table>
@@ -1252,7 +1300,7 @@ export function MathPracticeReadingFlow({ question, session, onSelect, onAdvance
       </p>}
       {workbook && finished && counting && <section className="counting-model" data-testid="counting-model">
         <h4>{text('解答を読み返す', '回顾解答')}</h4>
-        {workbook.body.split('\n').map((line, i) => <p key={i} className="reading-paragraph">
+        {counting.problemNo === 28 && language === 'ja' ? <DivisorSolution index={counting.index} /> : workbook.body.split('\n').map((line, i) => <p key={i} className="reading-paragraph">
           <CountingPassage value={line} />
         </p>)}
         {counting.problemNo === 19 && counting.index === 1 && <table className="workbook-divisors">

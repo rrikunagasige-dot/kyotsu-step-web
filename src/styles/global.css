@@ -1963,3 +1963,41 @@ html:has(.counting-page), body:has(.counting-page) { min-width: 0; }
 .counting-workbook .counting-model .reading-paragraph { margin-block: .55rem; }
 .workbook-divisors { width: 100%; table-layout: fixed; border-collapse: collapse; margin: .8rem auto; text-align: center; font-size: .9rem; }
 .workbook-divisors :is(th,td) { border: 1px solid currentColor; padding: .3rem .15rem; overflow-wrap: anywhere; }
+
+/* Japanese exercise 28 only. Keep the equals column aligned through a calculation. */
+.divisor-solution {
+  container-type: inline-size;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.divisor-chain {
+  display: grid;
+  grid-template-columns: max-content 1em minmax(0, 1fr);
+  align-items: baseline;
+  gap: .35rem .15rem;
+  margin: .75rem 0;
+}
+.divisor-line { display: contents; }
+.divisor-line > :first-child { text-align: right; }
+.divisor-line > :nth-child(2) { text-align: center; }
+.divisor-line > :last-child { display: flex; flex-wrap: wrap; align-items: baseline; }
+.divisor-workbook.counting-workbook .counting-inline,
+.divisor-solution .counting-inline,
+.divisor-workbook.counting-reading .counting-model .counting-inline {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+  padding: 2px 3px;
+  overflow: visible;
+}
+.divisor-workbook .counting-inline .katex,
+.divisor-solution .counting-inline .katex { font-size: 1.03em; }
+.divisor-solution .reading-paragraph { line-height: 1.95; }
+.divisor-workbook .workbook-divisors th,
+.divisor-solution .workbook-divisors th { text-align: center; }
+@container (max-width: 19rem) {
+  .divisor-chain { font-size: .93rem; }
+  .divisor-line > :first-child:not(:empty) { grid-column: 1 / -1; text-align: left; }
+  .divisor-line > :nth-child(2) { grid-column: 2; }
+}

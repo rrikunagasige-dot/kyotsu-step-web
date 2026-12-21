@@ -1,3 +1,4 @@
+import { DivisorSolution } from '../components/learning/MathPracticeReadingFlow'
 import { MathPracticeInlineText } from '../components/learning/MathPracticeRichText'
 import { isBuiltInCountingQuestionId } from '../data/mathPractice/countingPracticePresentation'
 import { countingQuestionAtRevision } from '../data/mathPractice/adapter'
@@ -78,7 +79,14 @@ export function LearningResultPage() {
         {wrongAnswers.length ? <><h3>{text('知識', '知识')}</h3><div className="tag-row">{weakKnowledge.map((tag) => <StatusBadge tone="error" key={tag}>{taxonomyLabel(tag, language)}</StatusBadge>)}</div><h3>{text('解き方', '解题方法')}</h3><div className="tag-row">{weakSkills.map((tag) => <StatusBadge tone="error" key={tag}>{taxonomyLabel(tag, language)}</StatusBadge>)}</div></> : <EmptyState title={text('初回誤答はありません', '没有首次答错的步骤')} body={text('次は空欄を減らすか、模擬テストで独力を確認しましょう。', '下一步可以减少引导，或通过模拟测试检验独立作答。')} />}
       </NumberedSection>
       <NumberedSection number="03" title={text('全体の解説', '完整解析')}>{
-        counting && question.fullExplanation.some(block => block.type === 'text' && block.text.includes('$'))
+        question.questionId === 'math-a-counting-028' && session.questionRevision === 5 && language === 'ja'
+          ? <div className="content-renderer counting-result-explanation">
+            {[0, 1, 2].map(i => <section key={i}>
+              <h3>（{i+1}）</h3>
+              <DivisorSolution index={i} />
+            </section>)}
+          </div>
+          : counting && question.fullExplanation.some(block => block.type === 'text' && block.text.includes('$'))
           ? <div className="content-renderer counting-result-explanation">{question.fullExplanation.map(block =>
             block.type === 'text' && !block.speaker
               ? <p key={block.id}>{explanationText(block.text)}</p>

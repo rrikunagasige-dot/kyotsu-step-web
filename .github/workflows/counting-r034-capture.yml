@@ -1,4 +1,4 @@
-name: Counting 28 R-034 E visual review only
+name: Counting 28 R-034 H visual review only
 on:
   push:
     branches: [qa/counting-r034-ja-028]
@@ -19,12 +19,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 4
-      - name: Verify only the proposed four files and capture workflow changed
+      - name: Verify only the proposed workbook and capture workflow changed
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = '82c44883825aa5d66335b82feba9259f63eaf689'
-          git diff --exit-code ecc5cff63c75578718526d54d5ba21f10b7205a8 HEAD -- . ':!src/data/mathPractice/countingSteps.ts' ':!src/components/learning/MathPracticeReadingFlow.tsx' ':!.github/workflows/counting-r034-capture.yml' ':!work/reviews/'
+          test "$(git rev-parse HEAD^)" = '7d5855f957abdf11156ce8a5bdd9988d4890c3c0'
+          git diff --exit-code 7d5855f957abdf11156ce8a5bdd9988d4890c3c0 HEAD -- . ':!src/data/mathPractice/countingSteps.ts' ':!.github/workflows/counting-r034-capture.yml'
       - uses: pnpm/action-setup@v4
         with:
           version: 11.9.0
@@ -92,6 +92,18 @@ jobs:
                       await t('lead-first-hint').filter({hasText:/合っています/}).waitFor()
                       await t('lead-choice-1').click()
                       await panel.getByText(/くくりましょう/).first().waitFor()
+                      if(await panel.getByText(/くくりましょう/).count()===0)throw Error('missing 1176 hint')
+                    }
+                    if(p===1&&i===2){
+                      if(id!=='28-derive-1-count-two')throw Error('unexpected 108 step')
+                      await t('lead-choice-2').click()
+                      await t('lead-first-hint').filter({hasText:/指数の値を足すこと/}).waitFor()
+                      if(await panel.getByText(/素因数3に注目/).count())throw Error('early hint')
+                      await t('lead-choice-1').click()
+                      await t('lead-first-hint').filter({hasText:/最大の指数/}).waitFor()
+                      if(await panel.getByText(/上限と候補/).count())throw Error('cross-choice hint')
+                      await t('lead-choice-2').click()
+                      await panel.getByText(/候補は何個ありますか/).first().waitFor()
                       await save(panel,'hint')
                     }
                     await t('lead-choice-'+correct).click()
@@ -120,7 +132,7 @@ jobs:
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: r034-e-ja-028-${{ github.sha }}
+          name: r034-h-ja-028-${{ github.sha }}
           path: screens/*.png
           retention-days: 7
           if-no-files-found: error

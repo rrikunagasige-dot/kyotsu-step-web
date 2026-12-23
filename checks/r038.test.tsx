@@ -11,7 +11,7 @@ import {createLearningSession,answerLearningBlank} from '../src/domain/learning'
 import {workbookBlank,correction,splitAnswer,recordSign,scorePractice} from '../src/data/mathPractice/countingStepsV7'
 import {writeFileSync,mkdirSync} from 'node:fs'
 const get=useAppStore.getState
-beforeAll(()=>{mkdirSync('../r038-23-captures',{recursive:true});Element.prototype.scrollIntoView=()=>{};mkdirSync('../r038-23-other',{recursive:true})})
+beforeAll(()=>{mkdirSync('../r038-24-captures',{recursive:true});Element.prototype.scrollIntoView=()=>{};mkdirSync('../r038-24-other',{recursive:true})})
 afterEach(()=>{cleanup(); sessionStorage.clear()})
 const catalog=getQuestionCatalog([],'ja').filter(q=>isBuiltInCountingQuestionId(q.questionId))
 const qFor=(n:number)=>catalog.find(q=>q.questionId===(n<10?'math-a-counting-review-0':'math-a-counting-0')+n)!
@@ -71,7 +71,7 @@ for(const n of [16,12]){
    if(n===16 && seq<6)expect(eq.includes('500\\le11k\\le1000')).toBe(false)
    if(n===12 && seq<7)expect(eq.includes('n(A\\cup B)=n(A)+n(B)-n(A\\cap B)')).toBe(false)
    expect(paper.querySelectorAll('[data-testid="lead-toggle"],.reading-inline-blank').length).toBe(1)
-   writeFileSync('../r038-23-other/'+n+'-'+seq+'-'+errors+'.html',paper.outerHTML)
+   writeFileSync('../r038-24-other/'+n+'-'+seq+'-'+errors+'.html',paper.outerHTML)
   }
   for(let j=0;j<(n===16?4:2);j++){
    const bid=session().activeBlankId!
@@ -250,10 +250,19 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
      const has=(math:string)=>eq.includes(math)
      expect(has('2\\times7=14')).toBe(step>=2)
      expect(has('dk\\le N')).toBe(step>=3)
-     expect(has('dk\\div d\\le N\\div d')).toBe(step>=4)
-     expect(has('k\\le\\dfrac{N}{d}')).toBe(step>=4)
-     expect(has('M(d)=\\left\\lfloor\\dfrac{N}{d}\\right\\rfloor')).toBe(step>=4)
-     expect(has('M(2)=\\left\\lfloor\\dfrac{100}{2}\\right\\rfloor')).toBe(step>=5)
+     expect(has('dk\\div d\\le N\\div d')).toBe(step>=5)
+     expect(has('k\\le\\dfrac{N}{d}')).toBe(step>=5)
+     expect(has('k\\le 15\\div4=3.75')).toBe(step>=5)
+     expect(has('4\\times3=12,\\quad 4\\times4=16')).toBe(step>=6)
+     expect(has('q\\le\\dfrac{N}{d}<q+1')).toBe(step>=8)
+     expect(has('M(d)=q')).toBe(step>=9)
+     expect(has('M(d)=\\left\\lfloor\\dfrac{N}{d}\\right\\rfloor')).toBe(step>=10)
+     expect(has('M(2)=\\left\\lfloor\\dfrac{100}{2}\\right\\rfloor')).toBe(step>=11)
+     const body=Array.from(paper.querySelectorAll('annotation'),x=>x.textContent).join('').replace(/\s/g,'')
+     if(step<9)expect(body).not.toContain('\\lfloor')
+     if(step<10)expect(body).not.toMatch(/M\(d\)=(?:\\left)?\\lfloor(?:\\d?frac\{N\}\{d\}|N\/d|N\\divd)/)
+     if(step>=9)expect(premiseNode.textContent).toContain('正の番号は一つも')
+     if(step===11)expect(premiseNode.textContent).not.toContain('50')
      if(step>=3)expect(premiseNode.textContent).toContain('7番目です')
     }
     if(n===12 && sub===1)expect(eq).toContain('9k\\le100')
@@ -304,7 +313,7 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
     if(n===13 && sub===0 && [3,4].includes(step))expect(eq).toContain('8k\\le100,\\quad k\\le100/8')
     if(n===16 && sub===1 && step===6)expect(eq).toContain('500\\le33m')
     if(n===16 && sub===1 && [7,8].includes(step))expect(eq).toContain('500\\le33m\\le1000')
-    writeFileSync('../r038-23-captures/'+n+'-'+sub+'-'+step+'-'+tag+'.html',paper.outerHTML)
+    writeFileSync('../r038-24-captures/'+n+'-'+sub+'-'+step+'-'+tag+'.html',paper.outerHTML)
    }
    click(lead?'lead-toggle':'blank-'+id)
    check('open')
@@ -326,11 +335,17 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
   expect(session().answers[id].resolved).toBe(true)
   if(find('counting-model')){
    expect(v.container.querySelectorAll('.katex-error').length).toBe(0)
+   if(n===12 && sub===0) {
+    const done=find('counting-model').textContent!
+    expect(done).toContain('最後の番号')
+    expect(done).toContain('正の番号は一つも')
+    expect(done).toContain('3.75')
+   }
    if(!session().completedAt)click('counting-next-subproblem')
    sub++;step=0
   }
  }
- expect([total,sub]).toEqual([[20,4],[22,6],[10,3],[9,3],[20,2],[8,2],[13,2],[12,2],[21,2],[18,2],[22,1],[9,1],[9,2],[22,4],[6,2],[8,2],[47,3],[6,1],[15,4],[9,2],[4,1],[5,1],[17,3],[9,1],[14,5],[6,2],[8,2],[5,2],[10,2],[16,2],[13,2],[15,4],[3,1],[10,2],[16,2],[4,1],[3,1],[2,1],[4,1],[8,2],[4,1],[4,1],[8,2],[7,2],[4,1],[5,1],[4,1],[6,1],[13,3],[5,2],[7,3],[10,2],[11,6],[4,2],[7,3],[4,1],[7,2],[12,5],[6,2],[9,3],[16,6],[18,4],[7,2],[7,2],[12,4],[12,2],[6,2],[4,1],[7,2],[7,2],[5,1],[6,1],[4,1],[4,1],[6,1],[6,1],[5,1]][n<10?69+n:n-12])
+ expect([total,sub]).toEqual([[26,4],[22,6],[10,3],[9,3],[20,2],[8,2],[13,2],[12,2],[21,2],[18,2],[22,1],[9,1],[9,2],[22,4],[6,2],[8,2],[47,3],[6,1],[15,4],[9,2],[4,1],[5,1],[17,3],[9,1],[14,5],[6,2],[8,2],[5,2],[10,2],[16,2],[13,2],[15,4],[3,1],[10,2],[16,2],[4,1],[3,1],[2,1],[4,1],[8,2],[4,1],[4,1],[8,2],[7,2],[4,1],[5,1],[4,1],[6,1],[13,3],[5,2],[7,3],[10,2],[11,6],[4,2],[7,3],[4,1],[7,2],[12,5],[6,2],[9,3],[16,6],[18,4],[7,2],[7,2],[12,4],[12,2],[6,2],[4,1],[7,2],[7,2],[5,1],[6,1],[4,1],[4,1],[6,1],[6,1],[5,1]][n<10?69+n:n-12])
  expect(get().learningAttempts.length).toBe(1)
  expect(session().completedAt).toBeTruthy()
 },60000)
@@ -437,4 +452,23 @@ it('R038-23 counts zero coins as a case in the first retry hint for 35',()=>{
  expect(step.options).toEqual(['$0$','$1$','$2$'])
  expect(step.correct).toBe(1)
  expect(step.replies[2]).toBe('50円硬貨を1枚から $Y(z)$ 枚まで使う場合は、すでに $Y(z)$ 通りあります。ほかに数えるのは、50円硬貨を使わない場合だけです。')
+})
+
+it('R038-24 asks for the integer bound and the number of terms before revealing the rule',()=>{
+ const steps=correction('12-two-count')!.leads
+ expect(steps.map(s=>s.options[s.correct])).toEqual(
+  ['$7$','$\\le$','$d$','$N$','$3$','$3$','$<$','$q$','$\\div$','$2$'])
+ for(const step of steps.slice(3,9)){
+  expect(step.question.split('□')).toHaveLength(2)
+  expect(new Set(step.options).size).toBe(3)
+  for(let i=0;i<3;i++)if(i!==step.correct){
+   expect(step.replies![i]).toBeTruthy()
+   expect(step.more![i]).toBeTruthy()
+  }
+ }
+ for(let N=1;N<=100;N++)for(let d=1;d<=110;d++){
+  let count=0
+  for(let k=1;k*d<=N;k++)count++
+  if(count!==Math.floor(N/d)||count*d>N||(count+1)*d<=N)throw Error('bound '+N+' '+d)
+ }
 })

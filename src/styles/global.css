@@ -1944,6 +1944,29 @@ html:has(.counting-result), body:has(.counting-result) { min-width: 0; }
 .counting-result .math-practice-inline-math--explicit { padding-inline: .18em; }
 .counting-result-value { white-space: nowrap; }
 
+/* Keep the fraction on one line, allowing breaks between KaTeX bases. */
+.counting-wrap-history .result-row { grid-template-columns: auto minmax(0, 1fr); }
+.counting-wrap-history .result-row h3 { white-space: pre-line; }
+.counting-wrap-history .result-row h3 .math-practice-inline-math--explicit {
+  display: inline;
+  overflow: visible;
+  white-space: normal;
+  vertical-align: baseline;
+}
+.counting-wrap-history .result-row h3 .katex,
+.counting-wrap-history .result-row h3 .katex-html { white-space: normal; }
+.counting-wrap-history .result-row h3 .katex-html > .base { white-space: nowrap; }
+@media (max-width: 360px) {
+  .counting-wrap-history .result-row {
+    display: flex;
+    flex-direction: column;
+    padding-inline: .5rem;
+    gap: .2rem;
+  }
+  .counting-wrap-history .result-row > div { width: 100%; min-width: 0; }
+}
+
+
 /* Counting revision 5. Preserve the writer's breaks in linked equations. */
 .counting-workbook :is(.reading-paragraph, .workbook-filled, .math-practice-choice-content, .counting-model details, .reading-choice-hint) {
   white-space: pre-line;
@@ -2048,13 +2071,13 @@ html:has(.counting-result), body:has(.counting-result) { min-width: 0; }
   line-height: 1.9;
   white-space: pre-line;
 }
-.counting-workbook[data-counting-edition="6"] .counting-inline {
+.counting-workbook:is([data-counting-edition="6"],[data-counting-edition="7"]) .counting-inline {
   vertical-align: baseline;
   padding: 0;
   font-size: 1em;
   overflow: visible;
 }
-.counting-workbook[data-counting-edition="6"] .counting-inline .katex { font-size: 1.03em; }
+.counting-workbook:is([data-counting-edition="6"],[data-counting-edition="7"]) .counting-inline .katex { font-size: 1.03em; }
 .counting-workbook[data-counting-edition="6"] :is(.reading-inline-choice-panel, .workbook-filled) {
   background: transparent;
   border: 0;
@@ -2069,13 +2092,13 @@ html:has(.counting-result), body:has(.counting-result) { min-width: 0; }
   border-width: 1px;
 }
 .counting-workbook[data-counting-edition="6"] .reading-paragraph { margin: 0; }
-.counting-workbook[data-counting-edition="6"] :is(.workbook-line, .workbook-equation) {
+.counting-workbook:is([data-counting-edition="6"],[data-counting-edition="7"]) :is(.workbook-line, .workbook-equation) {
   display: block;
   min-width: 0;
   line-height: 1.9;
 }
 .counting-workbook[data-counting-edition="6"] .workbook-equation { padding-block: .22rem; }
-.counting-workbook[data-counting-edition="6"] [aria-live="polite"]:empty { display: none; }
+.counting-workbook:is([data-counting-edition="6"],[data-counting-edition="7"]) [aria-live="polite"]:empty { display: none; }
 .counting-workbook[data-counting-edition="6"] .reading-choice-option { min-height: 44px; }
 .counting-workbook[data-counting-edition="6"] .counting-model { margin: 0; padding: 0; border: none; }
 .counting-numbered {
@@ -2088,12 +2111,26 @@ html:has(.counting-result), body:has(.counting-result) { min-width: 0; }
 }
 .counting-numbered > :is(.counting-equalities, .divisor-chain) { grid-area: 1 / 1; margin-block: 0; }
 .counting-formula-no { grid-area: 1 / 2; font-size: .9em; font-weight: normal; color: inherit; }
-.counting-workbook[data-counting-edition="6"] .counting-sentence {
+.counting-workbook:is([data-counting-edition="6"],[data-counting-edition="7"]) .counting-sentence {
   line-break: strict;
   text-wrap: pretty;
 }
 .counting-workbook[data-counting-edition="6"] .math-practice-choice-content {
   font-weight: 400;
+}
+
+/* Revision 7 keeps the published navigation and answer panels. */
+.counting-workbook[data-counting-edition="7"] [data-testid="counting-premise"] {
+  margin-block: 0;
+  font-variant-numeric: lining-nums;
+}
+.counting-workbook[data-counting-edition="7"] .reading-inline-choice-panel {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .counting-workbook[data-counting-edition="7"] .reading-inline-choice-panel {
+    padding-inline: .5rem;
+  }
 }
 
 /* Japanese counting practice shares the ordinary exercise number strip.

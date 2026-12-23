@@ -34,6 +34,8 @@ export function LearningSessionPage() {
   const session = useAppStore((state) => state.learningSessions[sessionId])
   const customQuestions = useAppStore((state) => state.customQuestions)
   const startLearning = useAppStore((state) => state.startLearning)
+  const saveCountingCheckpoint = useAppStore(state => state.saveCountingCheckpoint)
+  const recordCountingSign = useAppStore(state => state.recordCountingSign)
   const answerLearning = useAppStore((state) => state.answerLearning)
   const advanceCountingSubproblem = useAppStore((state) => state.advanceCountingSubproblem)
   const activateLearning = useAppStore((state) => state.activateLearning)
@@ -180,7 +182,8 @@ export function LearningSessionPage() {
   const displayed = session.completedAt && reading?.id === sessionId
     ? { ...session, countingSubproblemIndex: reading.index } : session
   const counting = countingPracticeProgress(displayed)
-  const countingPaper = !!counting && isJapaneseCountingV6(session)
+  // Preserve the alternate layout only when reopening a revision 6 session.
+  const countingPaper = !!counting && session.questionRevision === 6 && isJapaneseCountingV6(session)
   const countingReview = countingReviewNumber(question.questionId) !== null
   const stem = counting && !countingReview ? [question.stem[0], question.stem[counting.index + 1]] : question.stem
 
@@ -374,7 +377,7 @@ export function LearningSessionPage() {
                 </div>}
               </nav>
             )}
-            {(!counting || isJapaneseCountingV6(session)) && <h2 className="solution-heading">{text('問題', '题目')}</h2>}
+            {(!counting || countingPaper) && <h2 className="solution-heading">{text('問題', '题目')}</h2>}
             {counting && session.completedAt && counting.index > 0 &&
               <button type="button" className="math-practice-dependency-link" onClick={() => setReading({ id: sessionId, index: counting.index - 1 })}>
                 {text('前の小問を読み返す', '回看上一小题')}
@@ -386,7 +389,7 @@ export function LearningSessionPage() {
             </article>
           </section>
           <section data-testid="standard-guide">
-            {(!counting || isJapaneseCountingV6(session)) && <h2 className="solution-heading">{text('考えながら解く', '边思考边解答')}</h2>}
+            {(!counting || countingPaper) && <h2 className="solution-heading">{text('考えながら解く', '边思考边解答')}</h2>}
             {usesTextbookLikeMathDesign
               ? (
                 <>
@@ -394,6 +397,8 @@ export function LearningSessionPage() {
                     key={counting ? `${session.sessionId}:${restartCount}` : session.sessionId}
                     question={question}
                     session={displayed}
+                    onCountingCheckpoint={saveCountingCheckpoint}
+                    onCountingSign={(choice, step) => recordCountingSign(sessionId, choice, step)}
                     onSelect={(blankId, optionId) => answerLearning(sessionId, blankId, [optionId])}
                     onAdvanceSubproblem={() => session.completedAt && counting
                       ? setReading({ id: sessionId, index: counting.index + 1 })

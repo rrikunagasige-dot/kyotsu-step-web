@@ -8,6 +8,7 @@ import { LearningSetupPage } from '../pages/LearningSetupPage'
 import { LearningSessionPage } from '../pages/LearningSessionPage'
 import { LearningResultPage } from '../pages/LearningResultPage'
 import { TextbookUnitPage } from '../pages/TextbookUnitPage'
+import { CountingExcerpt } from '../review/CountingExcerpt'
 import { ReviewTextbookPage } from '../review/ReviewTextbookPage'
 import { SimulationSetupPage } from '../pages/SimulationSetupPage'
 import { SimulationSessionPage } from '../pages/SimulationSessionPage'
@@ -24,6 +25,7 @@ export default function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route path="/" element={<Navigate to="/problems" replace />} />
+        {import.meta.env.VITE_COUNTING_R038 === 'true' && <Route path="/review/counting-12-4" element={<CountingExcerpt />} />}
         <Route path="/problems" element={<ProblemsPage />} />
         <Route path="/learning/setup" element={<LearningSetupPage />} />
         <Route path="/learning/session/:sessionId" element={<LearningSessionPage />} />

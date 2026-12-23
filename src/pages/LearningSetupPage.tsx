@@ -112,12 +112,21 @@ export function LearningSetupPage() {
   }, [])
 
   useEffect(() => {
+    if (import.meta.env.VITE_COUNTING_R038 === 'true') {
+      const pilot = searchParams.get('countingPilot')
+      const id = pilot?.startsWith('R') ? 'math-a-counting-review-0' + pilot.slice(1) : 'math-a-counting-0' + pilot
+      const item = catalog.find(q => q.revision === 7 && q.questionId === id)
+      if (item && pilot && /^(1[2-9]|[2-7][0-9]|8[01]|R[1-7])$/.test(pilot)) {
+        navigate('/learning/session/' + startLearning(item.questionId, FIXED_PRACTICE_VARIANT), { replace: true })
+        return
+      }
+    }
     if (!requestedBasicMath || !isCountingMathPracticeTopic(requestedTopicParam)) return
     const firstQuestion = mathPracticeQuestionsForTopic(catalog, requestedTopicParam)[0]
     if (!firstQuestion) return
     const sessionId = startLearning(firstQuestion.questionId, FIXED_PRACTICE_VARIANT)
     navigate(`/learning/session/${sessionId}`, { replace: true })
-  }, [catalog, navigate, requestedBasicMath, requestedTopicParam, startLearning])
+  }, [catalog, navigate, requestedBasicMath, requestedTopicParam, searchParams, startLearning])
 
   useEffect(() => {
     if (mode !== 'practice') return

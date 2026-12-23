@@ -366,7 +366,8 @@ export const builtInQuestions = validateQuestionCatalog([
 // Keep the bilingual source catalog in sync. The Japanese practice edition
 // is resolved separately, with historical editions selected by the session.
 export const japanesePracticeQuestions = builtInQuestions.map((question) =>
-  isBuiltInCountingQuestionId(question.questionId) ? countingQuestionAtRevision(question, 6, 'ja') : question,
+  isBuiltInCountingQuestionId(question.questionId) ? countingQuestionAtRevision(question,
+    import.meta.env.VITE_COUNTING_R038 === 'true' ? 7 : 6, 'ja') : question,
 )
 
 export function getBuiltInQuestion(questionId: string) {

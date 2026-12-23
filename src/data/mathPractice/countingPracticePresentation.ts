@@ -462,7 +462,7 @@ export function isBuiltInCountingQuestionId(questionId: string): boolean {
 }
 
 export function isJapaneseCountingV6(session?: Pick<LearningSession, 'questionId' | 'questionRevision'>): boolean {
-  return session?.questionRevision === 6 && isBuiltInCountingQuestionId(session.questionId)
+  return (session?.questionRevision === 6 || session?.questionRevision === 7) && isBuiltInCountingQuestionId(session.questionId)
 }
 
 export function countingPracticeProgress(session: LearningSession) {

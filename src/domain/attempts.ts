@@ -24,6 +24,10 @@ export type LearningSession = {
   startedAt: number
   activeBlankId: string | null
   countingSubproblemIndex?: number
+  // Components of a split answer share one grade. Legacy 12(4) saved only the sign.
+  // The in-progress position is practice UI state, not an extra graded answer.
+  countingCheckpoint?: string
+  countingSign?: { blankId?: string; step?: number; resolved: boolean; errors: number; firstError?: number }
   answers: Record<string, LearningBlankAnswer>
   completedAt?: number
 }

@@ -1,5 +1,6 @@
+import { finishedAnswer, splitAnswer } from '../data/mathPractice/countingStepsV7'
 import { completedPages } from '../data/mathPractice/countingStepsV6'
-import { CountingWorkedAnswer, DivisorSolution } from '../components/learning/MathPracticeReadingFlow'
+import { CountingWorkedAnswer, DivisorResult, DivisorSolution } from '../components/learning/MathPracticeReadingFlow'
 import { MathPracticeInlineText } from '../components/learning/MathPracticeRichText'
 import { isBuiltInCountingQuestionId, isJapaneseCountingV6 } from '../data/mathPractice/countingPracticePresentation'
 import { countingQuestionAtRevision } from '../data/mathPractice/adapter'
@@ -47,7 +48,11 @@ export function LearningResultPage() {
   const blankIds = activeBlankIds(question, session.variant)
   const workedPages = isJapaneseCountingV6(session)
     ? completedPages(question.questionId) : []
-  const promptLabel = (value: string) => workedPages.length
+  const divisors = question.questionId === 'math-a-counting-028' && isJapaneseCountingV6(session) && language === 'ja'
+  const problemNo = Number(question.questionId.slice(-3))
+  const countingV7 = session.questionRevision === 7 && isJapaneseCountingV6(session) && language === 'ja'
+  const wrapHistory = countingV7 && [66, 72, 73].includes(problemNo)
+  const promptLabel = (value: string) => workedPages.length || (divisors && session.questionRevision === 7)
     ? value.replace(/\$[^$\n]+\$/g, formula => formula.replaceAll('□', '\\square '))
     : value
   const countingReview = countingReviewNumber(question.questionId) !== null
@@ -65,17 +70,25 @@ export function LearningResultPage() {
       <header className="page-hero"><p className="eyebrow">LEARNING COMPLETE</p><h1>{text('学習結果', '学习结果')}</h1><p>{question.title}</p></header>
       <div className="score-board"><span data-testid="correct-count"><strong>{correctCount}</strong><small>{text('初回正解', '首次答对')}</small></span><span><strong>{answers.length}</strong><small>{text('回答空欄', '已答填空')}</small></span><span><strong>{Math.round((correctCount / Math.max(1, answers.length)) * 100)}%</strong><small>{text('初回正解率', '首次正确率')}</small></span></div>
       <NumberedSection number="01" title={text('空欄ごとの記録', '每个填空的记录')}>
-        <div className="result-list">{answers.map((answer) => {
+        <div className={wrapHistory ? "result-list counting-wrap-history" : "result-list"}>{answers.map((answer) => {
           const blank = question.learning.blanks[answer.blankId]
           const fallback = text('数式・図の選択肢', '公式或图像选项')
+          // The first selection describes the last field, while the grade covers the whole group.
+          const retriedEarlier = countingV7 && answer.resolved === true && !answer.isFirstCorrect
+            && answer.firstSelectedOptionIds.length === 1 && blank.correctOptionIds.length === 1
+            && answer.firstSelectedOptionIds[0] === blank.correctOptionIds[0]
+            && !!splitAnswer(session, answer.blankId)
           const selected = blank.options.filter((option) => answer.firstSelectedOptionIds.includes(option.id)).map((option) => optionLabel(option.content, fallback)).join('、')
           const correct = blank.options.filter((option) => blank.correctOptionIds.includes(option.id)).map((option) => optionLabel(option.content, fallback)).join('、')
           return <article key={answer.blankId} className={`result-row ${answer.isFirstCorrect ? 'result-row--correct' : 'result-row--wrong'}`}>
             {answer.isFirstCorrect ? <CheckCircle2 aria-hidden="true" /> : <XCircle aria-hidden="true" />}
             <div>
+              {retriedEarlier && <p><strong>途中の空欄で解き直しました。</strong></p>}
               <h3>{display(promptLabel(blank.prompt))}</h3>
-              <p>{text('最初', '首次回答')}：{display(selected)}</p>
-              {!answer.isFirstCorrect && <p><strong>{text('正解', '正确答案')}：{display(correct)}</strong></p>}
+              {retriedEarlier ? <p>最後の空欄は {display(selected)} で初回正解です。</p> : <>
+                <p>{text('最初', '首次回答')}：{display(selected)}</p>
+                {!answer.isFirstCorrect && <p><strong>{text('正解', '正确答案')}：{display(correct)}</strong></p>}
+              </>}
               {countingReview && answer.explanationOpened && <p>{text('ヒントを利用', '使用了提示')}</p>}
             </div>
           </article>
@@ -89,14 +102,14 @@ export function LearningResultPage() {
           ? <div className="content-renderer counting-result-explanation">
             {workedPages.map(({worked,size},i) => <section key={i}>
               {workedPages.length > 1 && <h3>小問 {i + 1}</h3>}
-              <CountingWorkedAnswer work={worked} size={size} />
+              <CountingWorkedAnswer work={session.questionRevision === 7 ? finishedAnswer(worked, problemNo, i) : worked} size={size} />
             </section>)}
           </div>
-          : question.questionId === 'math-a-counting-028' && session.questionRevision === 6 && language === 'ja'
+          : divisors
           ? <div className="content-renderer counting-result-explanation">
             {[0, 1, 2].map(i => <section key={i}>
               <h3>小問 {i + 1}</h3>
-              <DivisorSolution index={i} />
+              {session.questionRevision === 7 ? <DivisorResult index={i} /> : <DivisorSolution index={i} />}
             </section>)}
           </div>
           : counting && question.fullExplanation.some(block => block.type === 'text' && block.text.includes('$'))

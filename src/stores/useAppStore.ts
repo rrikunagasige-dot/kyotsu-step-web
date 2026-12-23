@@ -1,3 +1,4 @@
+import { recordSign, scorePractice } from '../data/mathPractice/countingStepsV7'
 import { countingQuestionAtRevision } from '../data/mathPractice/adapter'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -9,7 +10,7 @@ import { acuteTrigA2A3UnitId } from '../data/textbook/math/geometry/acuteTrigA2A
 import { countingPracticeProgress, isBuiltInCountingQuestionId } from '../data/mathPractice/countingPracticePresentation'
 import { countingReviewNumber } from '../data/mathPractice/countingReviewIdentity'
 import type { LearningAttempt, LearningSession, SimulationAttempt, SimulationSession } from '../domain/attempts'
-import { activateLearningBlank, answerLearningBlank, createLearningSession, recordExplanationOpen, recordExplanationRead, revisitLearningBlank, toLearningAttempt } from '../domain/learning'
+import { activateLearningBlank, createLearningSession, recordExplanationOpen, recordExplanationRead, revisitLearningBlank, toLearningAttempt } from '../domain/learning'
 import type { LearningVariant, Question } from '../domain/questionSchema'
 import { answerTextbookItem, answerTextbookConstruction, answerTextbookConstructionV2, resetTextbookUnitProgress, textbookUnitProgress, type TextbookUnitProgress } from '../domain/textbook'
 import { nestedStorageScope, nestedStoragePrefix, isLegacyNestedStorageKey, type NestedLedger } from '../domain/nestedLesson'
@@ -37,6 +38,8 @@ type AppState = {
   customQuestions: Question[]
   settings: UserSettings
   startLearning: (questionId: string, variant: LearningVariant) => string
+  saveCountingCheckpoint: (session: LearningSession, checkpoint?: string) => void
+  recordCountingSign: (sessionId: string, choice: number, step?: number) => void
   answerLearning: (sessionId: string, blankId: string, selectedOptionIds: string[]) => void
   advanceCountingSubproblem: (sessionId: string) => void
   activateLearning: (sessionId: string, blankId: string) => void
@@ -64,7 +67,7 @@ function makeId(prefix: string) {
 
 function findQuestion(state: Pick<AppState, 'customQuestions' | 'settings'>, questionId: string, revision?: number) {
   if (isBuiltInCountingQuestionId(questionId)) {
-    const language = revision === 6 ? 'ja' : state.settings.language
+    const language = revision === 6 || revision === 7 ? 'ja' : state.settings.language
     const item = language === 'zh'
       ? builtInQuestionsZh.find((candidate) => candidate.questionId === questionId)
       : getBuiltInQuestion(questionId)
@@ -110,7 +113,7 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
     const nextId = current.completedAt ? makeId('learn') : sessionId
     // Distinguish a reset from a reload even when both starts fall in one millisecond.
     const now = Date.now()
-    const startedAt = current.questionRevision === 6 && now === current.startedAt ? now + 1 : now
+    const startedAt = (current.questionRevision === 6 || current.questionRevision === 7) && now === current.startedAt ? now + 1 : now
     const fresh = createLearningSession(question, current.variant, startedAt, nextId)
     const keepDraft = !current.completedAt && Object.keys(current.answers).length > 0
     set({
@@ -119,14 +122,35 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
     })
     return nextId
   },
+  saveCountingCheckpoint: (session, checkpoint) => {
+    if (session.questionRevision !== 7 || session.completedAt != null ||
+        !isBuiltInCountingQuestionId(session.questionId) ||
+        session.countingCheckpoint === checkpoint ||
+        get().learningSessions[session.sessionId] !== session) return
+    set(state => ({
+      learningSessions: {
+        ...state.learningSessions,
+        [session.sessionId]: { ...session, countingCheckpoint: checkpoint },
+      },
+    }))
+  },
+  recordCountingSign: (sessionId, choice, step) => set(state => {
+    const s = state.learningSessions[sessionId]
+    if (!s) return state
+    const next = recordSign(s, choice, step)
+    return next === s ? state : { learningSessions: { ...state.learningSessions, [sessionId]: next } }
+  }),
   answerLearning: (sessionId, blankId, selectedOptionIds) => set((state) => {
     const session = state.learningSessions[sessionId]
     const question = session ? findQuestion(state, session.questionId, session.questionRevision) : undefined
     if (!session || !question) return state
     const counting = countingPracticeProgress(session)
     if (counting && !counting.blankIds.includes(blankId)) return state
-    const updated = answerLearningBlank(session, question, blankId, selectedOptionIds, Date.now())
+    let updated = scorePractice(session, question, blankId, selectedOptionIds, Date.now())
     if (updated === session) return state
+    if (session.countingCheckpoint && updated.answers[blankId]?.resolved) {
+      updated = { ...updated, countingCheckpoint: undefined }
+    }
     const attempt = toLearningAttempt(updated)
     const alreadySaved = state.learningAttempts.some((candidate) => candidate.sessionId === sessionId)
     return {

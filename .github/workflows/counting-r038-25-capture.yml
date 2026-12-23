@@ -25,10 +25,10 @@ jobs:
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^^{tree})" = "17728624e54d6a3667ee08071a27ea71e9bc5e44"
+          test "$(git rev-parse HEAD^^{tree})" = "339a9957aaf2c7133379bd7e62fa46cb62b63325"
           git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/counting-r038-25-capture.yml'
-          test "$(git rev-parse HEAD^^)" = "71087a63dffaacd21263d569f3bf8ec8291c16f4"
-          test "$(git rev-parse HEAD^^^{tree})" = "7109fe7aa034e2a6a44d112c7ab16ac6436f345b"
+          test "$(git rev-parse HEAD^^)" = "0cbe2a23f7bda7553acbd163b08880124c17d689"
+          test "$(git rev-parse HEAD^^^{tree})" = "65c105b65b0d725f052f27173c651a1a2b69723a"
       - uses: pnpm/action-setup@v4
         with:
           version: 11.9.0
@@ -121,6 +121,20 @@ jobs:
                   if(n==='64'&&part===0){
                     const premise=await t('counting-premise').locator('annotation').allTextContents()
                     assert.equal(premise.some(x=>x.includes('P_r\\div r!')),j===6)
+                  }
+                  if(n==='48'&&part===0&&j<2){
+                    const svg=decodeURIComponent(await paper.locator('.counting-stage-figure img').getAttribute('src'))
+                    assert.equal(svg.includes('#96e6c9'),j===1)
+                    assert.equal(svg.match(/fill="white"/g).length,j===0?8:7)
+                  }
+                  if(n==='77'&&part===1&&j>=2){
+                    const caption='番号は、隣り合う玉の間の7か所を示します。'
+                    assert.equal(await paper.locator('figcaption').innerText(),caption)
+                    assert.equal(await paper.locator('.counting-stage-figure img').getAttribute('alt'),caption)
+                  }
+                  if(n==='81'&&part===1&&j>=4){
+                    const text=await t('counting-trail').textContent()
+                    assert(text.includes('出なかった目の丸の数')&&text.includes('丸の総数'))
                   }
                   if(n==='73'&&part===3)assert.equal((await paper.locator('figcaption').innerText()).includes('通れると仮定'),j<6)
                   if(scenes[code]){

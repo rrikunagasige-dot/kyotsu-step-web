@@ -1,0 +1,166 @@
+name: Counting R038-22 Japanese practice visual check
+on:
+  push:
+    branches: [qa/counting-r038-22-visual]
+    paths: ['.github/workflows/counting-r038-22-capture.yml']
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web' && github.ref == 'refs/heads/qa/counting-r038-22-visual'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_COUNTING_PRACTICE: 'true'
+      VITE_COUNTING_STEP_B: 'true'
+      VITE_COUNTING_R038: 'true'
+      VITE_PREVIEW_COMMIT: ${{ github.sha }}
+      VITE_STORAGE_NAMESPACE: counting-r038-22-images
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 4
+      - name: Verify only the review workflow changed
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = '3a57d5516add0d94f692b9165ae6011d665f8bdf'
+          git diff --exit-code 3a57d5516add0d94f692b9165ae6011d665f8bdf HEAD -- . ':!.github/workflows/counting-r038-22-capture.yml'
+          test "$(git rev-parse HEAD^^)" = "1229017bc2b6d14d7b3499e812ead3b1df0d4dd8"
+          test "$(git rev-parse HEAD^^{tree})" = "716b0b33f3772b7567ddf4c7158226cc74b997f7"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify edition 7 and capture eight approved scenes
+        shell: bash
+        run: |
+          set -eu
+          pnpm exec vite preview --host 127.0.0.1 --strictPort --port 4173 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:4173/kyotsu-step-web/
+          node <<'JS'
+          const fs = require('node:fs')
+          const {chromium} = require('@playwright/test')
+          const assert = require('node:assert/strict')
+          const tasks = {"12":[[["12-two-count",0,2],["12-two-count",1,0],["12-two-count",2,1],["12-two-count",3,2],["math-a-counting-012-two-count",-1,0]],[["12-nine-count",0,0],["math-a-counting-012-nine-count",-1,1]],[["12-common-step",0,1],["12-common-step",1,2],["math-a-counting-012-common-step",-1,0],["12-common-count",0,1],["math-a-counting-012-common-count",-1,2]],[["12-derive-1-union-count",0,1],["12-derive-1-union-count",1,2],["12-derive-1-union-count",2,1],["12-derive-1-union-count",3,2],["12-derive-1-union-count",4,0],["12-derive-1-union-count",5,1],["math-a-counting-012-derive-1-union-count",-1,2],["math-a-counting-012-union-count",-1,0]]],"R3":[[["math-a-counting-review-03-reason",-1,2],["math-a-counting-review-03-derive-1-answer",-1,0],["math-a-counting-review-03-answer",-1,0]]],"66":[[["math-a-counting-066-derive-1-heptagon-triangles",-1,2],["math-a-counting-066-heptagon-triangles",-1,1]],[["math-a-counting-066-derive-1-heptagon-quadrilaterals",-1,2],["math-a-counting-066-heptagon-quadrilaterals",-1,2]],[["math-a-counting-066-diagonal-omit",-1,1],["math-a-counting-066-derive-1-diagonal-total",-1,1],["math-a-counting-066-diagonal-total",-1,0]]],"72":[[["math-a-counting-072-derive-1-unequal-two-groups",-1,1],["math-a-counting-072-unequal-two-groups",-1,1]],[["math-a-counting-072-derive-1-unequal-three-groups",-1,2],["math-a-counting-072-unequal-three-groups",-1,2]],[["math-a-counting-072-derive-1-named-six-six",-1,0],["math-a-counting-072-named-six-six",-1,0]],[["math-a-counting-072-unnamed-swap",-1,2],["math-a-counting-072-derive-1-unnamed-six-six",-1,1],["math-a-counting-072-unnamed-six-six",-1,1]],[["math-a-counting-072-eight-two-two-swap",-1,2],["math-a-counting-072-derive-1-eight-two-two-total",-1,1],["math-a-counting-072-eight-two-two-total",-1,0]],[["72-derive-1-four-triples-labels",0,2],["math-a-counting-072-derive-1-four-triples-labels",-1,0],["math-a-counting-072-four-triples-labels",-1,2],["math-a-counting-072-four-triples-total",-1,2]]],"73":[[["73-direction-count",0,0],["math-a-counting-073-direction-count",-1,1],["math-a-counting-073-derive-1-all-paths",-1,1],["math-a-counting-073-all-paths",-1,0]],[["math-a-counting-073-via-r-unit",-1,2],["73-derive-1-via-r-total",0,2],["math-a-counting-073-derive-1-via-r-total",-1,1],["math-a-counting-073-via-r-total",-1,2]],[["math-a-counting-073-through-order",-1,0],["math-a-counting-073-derive-1-via-both-total",-1,0],["73-via-both-total",0,2],["math-a-counting-073-via-both-total",-1,2]],[["73-forbidden-edge-unit",0,1],["math-a-counting-073-forbidden-edge-unit",-1,1],["73-derive-1-avoid-edge-total",0,2],["math-a-counting-073-derive-1-avoid-edge-total",-1,2],["73-avoid-edge-total",0,0],["math-a-counting-073-avoid-edge-total",-1,0]]],"28":[[["math-a-counting-028-exponent-zero",-1,1],["28-derive-1-count-one",0,0],["math-a-counting-028-derive-1-count-one",-1,0],["28-derive-2-count-one",0,2],["28-derive-2-count-one",1,2],["math-a-counting-028-derive-2-count-one",-1,0],["28-count-one",0,1],["math-a-counting-028-count-one",-1,0],["28-derive-1-sum-one",0,2],["math-a-counting-028-derive-1-sum-one",-1,2],["28-sum-one",0,2],["28-sum-one",1,1],["28-sum-one",2,2],["math-a-counting-028-sum-one",-1,1]],[["28-factor-two",0,2],["28-factor-two",1,2],["math-a-counting-028-factor-two",-1,2],["math-a-counting-028-derive-1-count-two",-1,2],["28-count-two",0,2],["28-count-two",1,0],["math-a-counting-028-count-two",-1,2],["math-a-counting-028-derive-1-sum-two",-1,1],["28-sum-two",0,2],["28-sum-two",1,2],["math-a-counting-028-sum-two",-1,1]],[["28-derive-1-factor-three",0,2],["28-derive-1-factor-three",1,2],["math-a-counting-028-derive-1-factor-three",-1,0],["28-factor-three",0,1],["28-factor-three",1,2],["28-factor-three",2,2],["28-factor-three",3,1],["math-a-counting-028-factor-three",-1,2],["28-derive-1-count-three",0,1],["28-derive-1-count-three",1,2],["28-derive-1-count-three",2,0],["28-derive-1-count-three",3,0],["math-a-counting-028-derive-1-count-three",-1,1],["28-count-three",0,2],["math-a-counting-028-count-three",-1,0],["28-derive-1-sum-three",0,1],["28-derive-1-sum-three",1,0],["math-a-counting-028-derive-1-sum-three",-1,0],["28-sum-three",0,0],["28-sum-three",1,2],["28-sum-three",2,1],["math-a-counting-028-sum-three",-1,2]]],"41":[[["41-parity-last",0,2],["41-parity-last",1,0],["math-a-counting-041-parity-last",-1,1],["41-derive-1-three-digit-evens",0,1],["41-derive-1-three-digit-evens",1,1]]]}
+          const origin = 'http://127.0.0.1:4173'
+          const url = origin + '/kyotsu-step-web/#/learning/'
+          const saved=[]
+          async function visit(browser,n,width) {
+            const context=await browser.newContext({viewport:{width,height:900},locale:'ja-JP',serviceWorkers:'block',reducedMotion:'reduce'})
+            try {
+              const page=await context.newPage()
+              page.setDefaultTimeout(15000)
+              await page.route('**/*', route=>new URL(route.request().url()).origin===origin ? route.continue() : route.abort())
+              const t=id=>page.getByTestId(id)
+              const click=async id=>{
+                const button=t(id)
+                await button.waitFor()
+                await button.click({timeout:3500}).catch(async err=>{
+                  if(!/intercepts pointer events|outside of the viewport|not stable/.test(err.message))throw err
+                  await button.evaluate(e=>{if(e.disabled)throw Error('disabled');e.click()})
+                })
+              }
+              const shot=async (num,locator,needs)=>{
+                await locator.waitFor()
+                await page.evaluate(()=>document.fonts.ready)
+                const body=await locator.textContent()
+                for(const hint of needs)assert(body.includes(hint),'screen '+num+' missing '+hint)
+                const box=await locator.boundingBox()
+                assert(box.width>150 && box.height>50)
+                await page.setViewportSize({width,height:Math.max(900,Math.ceil(box.height)+360)})
+                await locator.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+                await page.evaluate(()=>document.fonts.ready)
+                const metrics=await locator.evaluate(el=>{
+                  const b=el.getBoundingClientRect()
+                  const clips=[...el.querySelectorAll('.katex-error,.workbook-line,.workbook-equation,.result-row h3,.reading-choice-option,table,.counting-numbered')].filter(a=>{
+                    const r=a.getBoundingClientRect()
+                    return a.matches('.katex-error')||r.left < -1||r.right>innerWidth+1||a.clientWidth>0&&a.scrollWidth>a.clientWidth+2
+                  })
+                  return [innerWidth,b.left,b.top,b.width,b.height,innerHeight,clips.length]
+                })
+                const [vw,x,y,w,h,vh,bad]=metrics
+                assert(vw===width && x>=-1 && x+w<=vw+1 && y>=-1 && y+h<=vh+1 && !bad,'capture bounds '+num+' '+metrics)
+                const path='screens/'+num+'-'+n+'-'+width+'.png'
+                await locator.screenshot({path,animations:'disabled',timeout:25000})
+                saved.push(path)
+                console.log('screen',path,metrics.join(','))
+                await page.setViewportSize({width,height:900})
+              }
+              await page.goto(url+'setup?countingPilot='+n)
+              const paper=page.locator('[data-testid="math-practice-reading-flow"][data-counting-edition="7"][data-counting-revision="7"]')
+              await paper.waitFor()
+              const sessionUrl=page.url()
+              assert(sessionUrl.includes('/learning/session/'))
+              console.log('question',n,await page.locator('main h1').first().innerText())
+              for(const [part,steps] of tasks[n].entries()){
+                if(part)await click('counting-next-subproblem')
+                for(const [j,[key,idx,correct]] of steps.entries()){
+                  const lead=idx>=0
+                  if(lead)await page.locator('[data-testid="counting-lead"][data-for="'+key+'"][data-step="'+idx+'"]').waitFor()
+                  const choice=i=>lead?'lead-choice-'+i:'option-'+key+'-r038-'+i
+                  const toggle=lead?'lead-toggle':'blank-'+key
+                  await t(toggle).waitFor()
+                  if(!await t(choice(correct)).isVisible())await click(toggle)
+                  await t(choice(correct)).waitFor()
+                  if(n==='12'&&part===3&&j===5){
+                    assert(lead&&correct===1)
+                    await click(choice(2))
+                    await t('lead-first-hint').waitFor()
+                  }
+                  if(n==='R3'&&j===2){await shot('02',paper,['記録の候補は6人です。']);return}
+                  if(n==='41'&&j===4){
+                    await click(choice(0))
+                    await t('lead-first-hint').waitFor()
+                    await shot('08',paper,['1はまだ使っていません','一の位に置いた数字']);return
+                  }
+                  if(n==='28'&&part===2&&j===21){
+                    await shot('06',paper,['D(N)=(a+1)(b+1)(c+1)','D(1176)=(3+1)(1+1)(2+1)=24','S(N)=PQR','S(1176)=15\\times4\\times57','S(1176)=60\\times57'])
+                  }
+                  await click(choice(correct))
+                }
+              }
+              await t('math-practice-complete').waitFor()
+              if(n==='28'){width=320;await page.setViewportSize({width,height:900})}
+              await page.goto(sessionUrl.replace('/learning/session/','/learning/result/'))
+              const rows=page.locator('article.result-row')
+              await rows.first().waitFor()
+              if(n==='12'){
+                const retry=rows.filter({hasText:'途中の空欄で解き直しました。'})
+                assert.equal(await retry.count(),1)
+                await shot('01',retry,['余分に数えた個数','最後の空欄は','5','で初回正解です。'])
+              }else if(n==='28'){
+                const part=page.locator('.counting-result-explanation > section').first()
+                await part.locator('table.workbook-divisors').waitFor()
+                await shot('07',part,['40の正の約数'])
+              }else{
+                const [num,k,tokens]={'66':['03',4,['一つの頂点に集まる辺の本数']],'72':['04',5,['C_6=','{720}','924']],'73':['05',2,['L(7,5)=','{120}','792']]}[n]
+                await shot(num,rows.nth(k),tokens)
+              }
+            }finally{await context.close()}
+          }
+          ;(async()=>{
+            fs.mkdirSync('screens',{recursive:true})
+            const browser=await chromium.launch()
+            try{
+              for(const [n,w] of [['12',390],['R3',320],['66',320],['72',360],['73',320],['28',390],['41',390]])await visit(browser,n,w)
+              assert.equal(new Set(saved).size,8)
+              assert.equal(fs.readdirSync('screens').length,8)
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r038-22-review-${{ github.sha }}
+          path: screens/*.png
+          retention-days: 7
+          if-no-files-found: error

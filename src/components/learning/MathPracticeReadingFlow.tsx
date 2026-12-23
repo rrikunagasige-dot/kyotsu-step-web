@@ -1532,7 +1532,10 @@ function ReadingFlow({ question, session, onCountingCheckpoint, onCountingSign, 
                 </p>
                 {guideKey === '59-prism-flip-coupling' ? <PrismTopView turned={false} />
                   : guideKey === '59-derive-1-prism-total' ? <PrismTopView turned />
-                  : workbook.worked && <StageFigure work={workbook.worked} position={Math.min(position, workbook.size - 1)} />}
+                  : workbook.worked && <StageFigure work={workbook.worked}
+                    position={Math.min(counting.problemNo === 70 && counting.index === 0 ? Math.max(0, position - 2) : position, workbook.size - 1)}
+                    countExcludedRoad={counting.problemNo === 73 && counting.index === 3 && positionInPart < 6}
+                    endpoints={counting.problemNo === 31 && counting.index === 1 ? positionInPart : undefined} />}
               </>
             }
             if (workbook.worked) return <StageFigure work={workbook.worked} position={position} />
@@ -1719,15 +1722,37 @@ function PrismTopView({ turned }: { turned: boolean }) {
   </figure>
 }
 
-export function StageFigure({ work, position }: { work: WorkedExample; position: number }) {
+export function StageFigure({ work, position, endpoints, countExcludedRoad }: {
+  work: WorkedExample
+  position: number
+  endpoints?: number
+  countExcludedRoad?: boolean
+}) {
   if (!work.frames) return null
   for (let i = position; i >= 0; i--) {
     const frame = work.frames[i]
     if (frame === undefined) continue
     if (!frame) break
+    if (endpoints !== undefined && endpoints >= 3) {
+      // Centroids of the triangles reached after three moves on the existing floor.
+      const pairs = [[140, 21], [76, 131], [204, 131]]
+      const singles = [[76, 21], [204, 21], [44, 76], [236, 76], [108, 186], [172, 186]]
+      const showSingles = endpoints >= 4
+      const caption = showSingles ? '丸は同じ向きに、四角は左右交互に曲がった終点です。' : '丸は出発した三角形の各頂点を半周した終点です。'
+      const marks = pairs.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#b64813"/>`).join('')
+        + (showSingles ? singles.map(([x, y]) => `<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="#125574"/>`).join('') : '')
+      const svg = frame.svg.replace('</g></svg>', marks + '</g></svg>')
+      return <figure className="counting-stage-figure" data-stage={i}>
+        <img alt={frame.alt + '。' + caption} src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)} />
+        <figcaption>{caption}</figcaption>
+      </figure>
+    }
+    const caption = countExcludedRoad
+      ? frame.caption.replace('×のある道路1区間は通れません。', '×の区間は本来通れません。今は、あとで除く経路を数えるため、ここも通れると仮定します。')
+      : frame.caption
     return <figure className="counting-stage-figure" data-stage={i}>
-      <img alt={frame.alt} src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(frame.svg)} />
-      <figcaption>{frame.caption}</figcaption>
+      <img alt={countExcludedRoad ? caption : frame.alt} src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(frame.svg)} />
+      <figcaption>{caption}</figcaption>
     </figure>
   }
   return null

@@ -11,7 +11,7 @@ import {createLearningSession,answerLearningBlank} from '../src/domain/learning'
 import {workbookBlank,correction,splitAnswer,recordSign,scorePractice} from '../src/data/mathPractice/countingStepsV7'
 import {writeFileSync,mkdirSync} from 'node:fs'
 const get=useAppStore.getState
-beforeAll(()=>{mkdirSync('../r038-24-captures',{recursive:true});Element.prototype.scrollIntoView=()=>{};mkdirSync('../r038-24-other',{recursive:true})})
+beforeAll(()=>{mkdirSync('../r038-25-captures',{recursive:true});Element.prototype.scrollIntoView=()=>{};mkdirSync('../r038-25-other',{recursive:true})})
 afterEach(()=>{cleanup(); sessionStorage.clear()})
 const catalog=getQuestionCatalog([],'ja').filter(q=>isBuiltInCountingQuestionId(q.questionId))
 const qFor=(n:number)=>catalog.find(q=>q.questionId===(n<10?'math-a-counting-review-0':'math-a-counting-0')+n)!
@@ -66,12 +66,12 @@ for(const n of [16,12]){
    expect(!!find('counting-model')).toBe(false)
    expect(!!find('counting-premise'),'premise '+seq).toBe(true)
    const eq=Array.from(find('counting-premise').querySelectorAll('annotation'),x=>x.textContent)
-   if(n===16 && [6,7,8].includes(seq))expect(eq.filter(x=>x==='500\\le11k\\le1000')).toHaveLength(1)
+   if(n===16 && [6,7,8,9].includes(seq))expect(eq.filter(x=>x==='500\\le11k\\le1000')).toHaveLength(1)
    if(n===12 && [7,8].includes(seq))expect(eq.filter(x=>x==='n(A\\cup B)=n(A)+n(B)-n(A\\cap B)')).toHaveLength(1)
    if(n===16 && seq<6)expect(eq.includes('500\\le11k\\le1000')).toBe(false)
    if(n===12 && seq<7)expect(eq.includes('n(A\\cup B)=n(A)+n(B)-n(A\\cap B)')).toBe(false)
    expect(paper.querySelectorAll('[data-testid="lead-toggle"],.reading-inline-blank').length).toBe(1)
-   writeFileSync('../r038-24-other/'+n+'-'+seq+'-'+errors+'.html',paper.outerHTML)
+   writeFileSync('../r038-25-other/'+n+'-'+seq+'-'+errors+'.html',paper.outerHTML)
   }
   for(let j=0;j<(n===16?4:2);j++){
    const bid=session().activeBlankId!
@@ -103,7 +103,7 @@ for(const n of [16,12]){
     }
    }
   }
-  expect(seq).toBe(n===12?8:10)
+  expect(seq).toBe(n===12?8:11)
   expect(!!find('counting-model')).toBe(true)
   expect(v.container.querySelectorAll('.katex-error').length).toBe(0)
   expect(get().learningAttempts.length).toBe(n===12?1:0)
@@ -227,12 +227,25 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
     expect(!!find('counting-model')).toBe(false)
     expect(paper.querySelectorAll('[data-testid="lead-toggle"],.reading-inline-blank').length).toBe(1)
     const eq=Array.from(find('counting-premise').querySelectorAll('annotation'),x=>x.textContent)
+    if(n===73 && sub===3) {
+     expect(paper.querySelector('figcaption')?.textContent?.includes('通れると仮定')).toBe(step<=6)
+    }
+    if(n===64 && sub===0 && step<=6) {
+     expect(eq.some(x=>x?.includes('P_r\\div r!'))).toBe(false)
+    }
+    if(n===64 && sub===0 && step===7)expect(eq).toContain('{}_n\\mathrm C_r={}_n\\mathrm P_r\\div r!')
+    if(n===28 && sub===0 && step<=3)expect(paper.textContent).not.toContain('すべて使っても3個')
+    if(n===31 && sub===1 && (step===4 || step===5)){
+     const svg=decodeURIComponent(paper.querySelector('figure img')!.getAttribute('src')!)
+     expect(svg.match(/#b64813/g)).toHaveLength(3)
+     expect(svg.match(/#125574/g)??[]).toHaveLength(step===5?6:0)
+    }
     if(!lead && tag==='open' && (key==='46-lex-row'||key==='41-multiple-three-groups')){
      st.options.forEach((opt,i)=>expect(find(option(i)).getAttribute('aria-label')).toBe(opt.replaceAll('$','')))
     }
     expect(!!find('prism-before')).toBe(n===59 && step===3)
     expect(!!find('prism-after')).toBe(n===59 && step===4)
-    if(n===46 && sub===0 && step===10)expect(Array.from(paper.querySelectorAll('annotation'),x=>x.textContent)).toContain('BAFCE')
+    if(n===46 && sub===0 && step===13)expect(Array.from(paper.querySelectorAll('annotation'),x=>x.textContent)).toContain('BAFCE')
     if(n===36 && sub===4 && step===3)expect(eq.some(x=>x?.includes('n(n-1)(n-2)'))).toBe(true)
     if(n===35 && sub===0 && step===1)expect(eq.join('')).not.toContain('10z=25')
     if(n===35 && sub===0 && step===4)expect(eq.some(x=>x?.includes('10z\\le25'))).toBe(true)
@@ -272,7 +285,7 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
      expect(eq).toContain('n(A)=50')
      expect(eq).toContain('n(B)=11')
     }
-    if(n===16 && step>=9) {
+    if(n===16 && step>=(sub===0?10:11)) {
      expect(eq).toContain(sub===0?'500\\le11k\\le1000':'500\\le33m\\le1000')
      expect(eq).toContain(sub===0?'11\\times91=1001':'33\\times31=1023')
     }
@@ -303,7 +316,7 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
      expect(find(option(i)).querySelector('span')?.textContent).toBe('ABC'[i])
      expect(find(option(i)).getAttribute('aria-label')).toContain('選択肢'+'ABC'[i])
     }
-    if(n===16 && sub===0 && step===8) {
+    if(n===16 && sub===0 && step===9) {
      const trail=paper.querySelector('[data-testid="counting-trail"]')
      expect(trail?.textContent).toContain('501')
      expect(trail?.textContent).toContain('46')
@@ -313,8 +326,8 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
     if(n===13 && sub===0 && step===3)expect(eq).toContain('x\\le100')
     if(n===13 && sub===0 && [3,4].includes(step))expect(eq).toContain('8k\\le100,\\quad k\\le100/8')
     if(n===16 && sub===1 && step===6)expect(eq).toContain('500\\le33m')
-    if(n===16 && sub===1 && [7,8].includes(step))expect(eq).toContain('500\\le33m\\le1000')
-    writeFileSync('../r038-24-captures/'+n+'-'+sub+'-'+step+'-'+tag+'.html',paper.outerHTML)
+    if(n===16 && sub===1 && [7,8,9,10].includes(step))expect(eq).toContain('500\\le33m\\le1000')
+    writeFileSync('../r038-25-captures/'+n+'-'+sub+'-'+step+'-'+tag+'.html',paper.outerHTML)
    }
    click(lead?'lead-toggle':'blank-'+id)
    check('open')
@@ -346,7 +359,7 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
    sub++;step=0
   }
  }
- expect([total,sub]).toEqual([[26,4],[22,6],[10,3],[9,3],[20,2],[8,2],[13,2],[12,2],[21,2],[18,2],[22,1],[9,1],[9,2],[22,4],[6,2],[8,2],[47,3],[6,1],[15,4],[9,2],[4,1],[5,1],[17,3],[9,1],[14,5],[6,2],[8,2],[5,2],[10,2],[16,2],[13,2],[15,4],[3,1],[10,2],[16,2],[4,1],[3,1],[2,1],[4,1],[8,2],[4,1],[4,1],[8,2],[7,2],[4,1],[5,1],[4,1],[6,1],[13,3],[5,2],[7,3],[10,2],[11,6],[4,2],[7,3],[4,1],[7,2],[12,5],[6,2],[9,3],[16,6],[18,4],[7,2],[7,2],[12,4],[12,2],[6,2],[4,1],[7,2],[7,2],[5,1],[6,1],[4,1],[4,1],[6,1],[6,1],[5,1]][n<10?69+n:n-12])
+ expect([total,sub]).toEqual([[26,4],[22,6],[10,3],[9,3],[23,2],[8,2],[13,2],[12,2],[21,2],[18,2],[22,1],[9,1],[9,2],[24,4],[6,2],[8,2],[48,3],[6,1],[16,4],[11,2],[4,1],[9,1],[21,3],[10,1],[18,5],[6,2],[11,2],[5,2],[11,2],[16,2],[15,2],[19,4],[3,1],[13,2],[22,2],[4,1],[3,1],[3,1],[7,1],[8,2],[4,1],[6,1],[9,2],[7,2],[4,1],[6,1],[5,1],[6,1],[14,3],[5,2],[7,3],[10,2],[18,6],[4,2],[7,3],[4,1],[11,2],[12,5],[9,2],[9,3],[21,6],[22,4],[7,2],[7,2],[12,4],[18,2],[11,2],[4,1],[7,2],[11,2],[5,1],[6,1],[4,1],[4,1],[8,1],[8,1],[5,1]][n<10?69+n:n-12])
  expect(get().learningAttempts.length).toBe(1)
  expect(session().completedAt).toBeTruthy()
 },60000)
@@ -449,7 +462,7 @@ it('R038-23 isolates all split fields from added questions with the same suffix'
 })
 
 it('R038-23 counts zero coins as a case in the first retry hint for 35',()=>{
- const step=correction('35-derive-1-payment-combinations')!.leads[1]
+ const step=correction('35-derive-1-payment-combinations')!.leads[2]
  expect(step.options).toEqual(['$0$','$1$','$2$'])
  expect(step.correct).toBe(1)
  expect(step.replies[2]).toBe('50円硬貨を1枚から $Y(z)$ 枚まで使う場合は、すでに $Y(z)$ 通りあります。ほかに数えるのは、50円硬貨を使わない場合だけです。')

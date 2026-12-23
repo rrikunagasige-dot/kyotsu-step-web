@@ -254,6 +254,7 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
      expect(has('k\\le\\dfrac{N}{d}')).toBe(step>=5)
      expect(has('k\\le 15\\div4=3.75')).toBe(step>=5)
      expect(has('4\\times3=12,\\quad 4\\times4=16')).toBe(step>=6)
+     expect(paper.textContent?.includes('次の整数が入らないことと合わせると、')).toBe(step>=8)
      expect(has('q\\le\\dfrac{N}{d}<q+1')).toBe(step>=8)
      expect(has('M(d)=q')).toBe(step>=9)
      expect(has('M(d)=\\left\\lfloor\\dfrac{N}{d}\\right\\rfloor')).toBe(step>=10)

@@ -11,7 +11,7 @@ import {createLearningSession,answerLearningBlank} from '../src/domain/learning'
 import {workbookBlank,correction,splitAnswer,recordSign,scorePractice} from '../src/data/mathPractice/countingStepsV7'
 import {writeFileSync,mkdirSync} from 'node:fs'
 const get=useAppStore.getState
-beforeAll(()=>{mkdirSync('../r038-22-captures',{recursive:true});Element.prototype.scrollIntoView=()=>{};mkdirSync('../r038-22-other',{recursive:true})})
+beforeAll(()=>{mkdirSync('../r038-23-captures',{recursive:true});Element.prototype.scrollIntoView=()=>{};mkdirSync('../r038-23-other',{recursive:true})})
 afterEach(()=>{cleanup(); sessionStorage.clear()})
 const catalog=getQuestionCatalog([],'ja').filter(q=>isBuiltInCountingQuestionId(q.questionId))
 const qFor=(n:number)=>catalog.find(q=>q.questionId===(n<10?'math-a-counting-review-0':'math-a-counting-0')+n)!
@@ -71,7 +71,7 @@ for(const n of [16,12]){
    if(n===16 && seq<6)expect(eq.includes('500\\le11k\\le1000')).toBe(false)
    if(n===12 && seq<7)expect(eq.includes('n(A\\cup B)=n(A)+n(B)-n(A\\cap B)')).toBe(false)
    expect(paper.querySelectorAll('[data-testid="lead-toggle"],.reading-inline-blank').length).toBe(1)
-   writeFileSync('../r038-22-other/'+n+'-'+seq+'-'+errors+'.html',paper.outerHTML)
+   writeFileSync('../r038-23-other/'+n+'-'+seq+'-'+errors+'.html',paper.outerHTML)
   }
   for(let j=0;j<(n===16?4:2);j++){
    const bid=session().activeBlankId!
@@ -304,7 +304,7 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
     if(n===13 && sub===0 && [3,4].includes(step))expect(eq).toContain('8k\\le100,\\quad k\\le100/8')
     if(n===16 && sub===1 && step===6)expect(eq).toContain('500\\le33m')
     if(n===16 && sub===1 && [7,8].includes(step))expect(eq).toContain('500\\le33m\\le1000')
-    writeFileSync('../r038-22-captures/'+n+'-'+sub+'-'+step+'-'+tag+'.html',paper.outerHTML)
+    writeFileSync('../r038-23-captures/'+n+'-'+sub+'-'+step+'-'+tag+'.html',paper.outerHTML)
    }
    click(lead?'lead-toggle':'blank-'+id)
    check('open')
@@ -399,4 +399,42 @@ it('distinguishes an earlier retry from a wrong last field after saving and reop
    cleanup()
   }
  }
+})
+
+it('R038-23 isolates all split fields from added questions with the same suffix',()=>{
+ let count=0
+ for(const q of catalog){
+  const s=createLearningSession(q,'detailed',1,'isolation')
+  for(const id of q.learning.variants.detailed){
+   const part=splitAnswer(s,id)
+   if(!part)continue
+   count++
+   const field=id.slice(q.questionId.length)
+   const number=Number(q.questionId.split('-').pop())
+   const questionId='physics-'+String(number).padStart(3,'0')
+   const blankId=questionId+field
+   const blank={...q.learning.blanks[id],id:blankId}
+   const variant=[blankId]
+   const other={...q,questionId,subject:'physics' as const,learning:{...q.learning,
+    solutionFlow:[{id:'step',type:'blank' as const,blankId}],finalBlankId:blankId,blanks:{[blankId]:blank},
+    variants:{standard:variant,detailed:variant,selfCheck:variant}}}
+   const start=createLearningSession(other,'detailed',1,'other')
+   expect(start.activeBlankId).toBe(blankId)
+   expect(splitAnswer(start,blankId),blankId).toBeUndefined()
+   const correct=blank.correctOptionIds
+   const updated=scorePractice(start,other,blankId,correct,2)
+   expect(updated).toEqual(answerLearningBlank(start,other,blankId,correct,2))
+   expect(updated.completedAt).toBe(2)
+   const active={...s,activeBlankId:id}
+   expect(scorePractice(active,q,id,correct,2)).toBe(active)
+  }
+ }
+ expect(count).toBe(65)
+})
+
+it('R038-23 counts zero coins as a case in the first retry hint for 35',()=>{
+ const step=correction('35-derive-1-payment-combinations')!.leads[1]
+ expect(step.options).toEqual(['$0$','$1$','$2$'])
+ expect(step.correct).toBe(1)
+ expect(step.replies[2]).toBe('50円硬貨を1枚から $Y(z)$ 枚まで使う場合は、すでに $Y(z)$ 通りあります。ほかに数えるのは、50円硬貨を使わない場合だけです。')
 })

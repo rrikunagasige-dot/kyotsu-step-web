@@ -2,6 +2,7 @@ import type { LearningSession } from '../../domain/attempts'
 import type { Question } from '../../domain/questionSchema'
 import { answerLearningBlank } from '../../domain/learning'
 // Revision 7 keeps the completed worked examples and blank IDs from edition 6.
+import { isBuiltInCountingQuestionId } from './countingPracticePresentation'
 import { countingKey } from './countingSteps'
 import { countingReviewNumber } from './countingReviewIdentity'
 import * as previous from './countingStepsV6'
@@ -7552,7 +7553,7 @@ const revised: Record<string, Revision> = {
         "replies": [
           "50円を使わない場合も1通りあります。",
           "",
-          "下限の0を一度だけ加えます。"
+          "50円硬貨を1枚から $Y(z)$ 枚まで使う場合は、すでに $Y(z)$ 通りあります。ほかに数えるのは、50円硬貨を使わない場合だけです。"
         ],
         "more": [
           "上限から下限0を引き、両端を含めます。",
@@ -17080,7 +17081,7 @@ const components: Record<string, number> = {
 }
 
 export function splitAnswer(s: LearningSession, id: string | null) {
-  if (s.questionRevision !== 7 || !id?.startsWith(s.questionId + '-')) return
+  if (s.questionRevision !== 7 || !isBuiltInCountingQuestionId(s.questionId) || !id?.startsWith(s.questionId + '-')) return
   const key = countingKey(countingReviewNumber(s.questionId) ?? Number(s.questionId.slice(-3))) + '-' + id.slice(s.questionId.length + 1)
   const size = components[key]
   if (!size) return

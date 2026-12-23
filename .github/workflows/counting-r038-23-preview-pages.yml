@@ -1,0 +1,242 @@
+name: Verify and publish isolated counting R038-23 preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/counting-r038-23-preview-pages.yml']
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+env:
+  SITE: https://rrikunagasige-dot.github.io/kyotsu-step-web/
+  SOURCE: 0436561220c0b0d51081ecacbe8a2156b2c99e57
+  PREVIEW_KEY: kyotsu-step-r038-23-review-0436561220
+  PREVIEW_PATH: review/counting-r038-23-0436561220/
+  BASE_RELEASE: 51db421e0c934bc4c0508b4f83ee7b91d83f0fb3a0ddb60163a1f36b3bec4b30
+  BASE_INDEX: 38a9b69f2bbfefd01d5d7927e3415e38123bcf2f493cff4520f297a5db5d893f
+jobs:
+  prepare:
+    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web' && github.ref == 'refs/heads/main' && github.event.before == '1dfafffda4511321d49ace7e77ce72c980efb3fd'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: current
+          ref: d90535b08740c156734625fa1025cde1149db2f9
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: review
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Confirm both source trees
+        run: |
+          set -eu
+          test "$(git -C current rev-parse 'HEAD^{tree}')" = '1683871b3ddfa8d111306f5fb2b451a123b09651'
+          test "$(git -C review rev-parse HEAD)" = "$SOURCE"
+          test "$(git -C review rev-parse 'HEAD^{tree}')" = 'c5823c6de26aa81230eb3247025047a6f2a4ef7f'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+          package_json_file: current/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Rebuild unchanged edition 5
+        working-directory: current
+        env:
+          VITE_COUNTING_PRACTICE: 'true'
+          VITE_COUNTING_STEP_B: 'true'
+          VITE_STORAGE_NAMESPACE: kyotsu-step-gate3-math-20261023
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+      - name: Build edition 7 with isolated progress
+        working-directory: review
+        env:
+          VITE_BASE_PATH: /kyotsu-step-web/review/counting-r038-23-0436561220/
+          VITE_STORAGE_NAMESPACE: ${{ env.PREVIEW_KEY }}
+          VITE_PREVIEW_COMMIT: ${{ env.SOURCE }}
+          VITE_COUNTING_PRACTICE: 'true'
+          VITE_COUNTING_STEP_B: 'true'
+          VITE_COUNTING_R038: 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+      - name: Preserve old release and verify all 258 production files
+        run: |
+          set -eu
+          curl -fsS --retry 3 "${SITE}release.json?r038=$GITHUB_SHA" -o old.json
+          echo "$BASE_RELEASE  old.json" | sha256sum -c -
+          python3 - <<'PY'
+          import json, hashlib, pathlib, shutil, os
+          env = os.environ
+          def require(test):
+              if not test:
+                  raise ValueError('Release invariant violated')
+          def inventory(root):
+              require(not any(f.is_symlink() for f in root.rglob('*')))
+              return {f.relative_to(root).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest() for f in root.rglob('*') if f.is_file()}
+          def digest(d):
+              return hashlib.sha256(json.dumps(d,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+          old = json.loads(pathlib.Path('old.json').read_bytes())
+          require(old['source_sha']==old['sourceSHA']=='d90535b08740c156734625fa1025cde1149db2f9')
+          require(old['storageKey']=='kyotsu-step-gate3-math-20261023')
+          base = pathlib.Path('current/dist')
+          prior = inventory(base)
+          require(len(prior)==258 and digest(prior)==old['countingPracticeRevision']['assetManifestSHA256']=='8f9ff3efdb9d42ca420ba759ee748d0be4f0f8e37179841c8f3e971a4984f00f')
+          require(prior['index.html']==env['BASE_INDEX'] and 'release.json' not in prior)
+          shutil.copyfile('old.json',base/'release.json')
+          dest = base/env['PREVIEW_PATH']
+          shutil.copytree('review/dist',dest)
+          new = inventory(dest)
+          require('release.json' not in new and '/kyotsu-step-web/'+env['PREVIEW_PATH']+'assets/' in (dest/'index.html').read_text())
+          require(any(env['PREVIEW_KEY'].encode() in f.read_bytes() for f in dest.glob('assets/*.js')))
+          info = dict(source_sha=env['SOURCE'],sourceSHA=env['SOURCE'],workflowSHA=env['GITHUB_SHA'],work='W-MATH-A-COUNTING-PRACTICE-R038',proposal='R038-23',revision=7,topics=9,questions=77,subquestions=166,stages=747,decisions=475,scopeSHA256='22ee09ed4fec41cece0d36ff9ec01f088b803b209699faf2628e737ffc46e3b6',storageKey=env['PREVIEW_KEY'],indexSHA256=new['index.html'],assetManifestSHA256=digest(new),assetCount=len(new),previousSource=old['source_sha'])
+          (dest/'release.json').write_text(json.dumps(info,indent=2)+'\n')
+          result = inventory(base)
+          require(result['release.json']==env['BASE_RELEASE'] and all(result[f]==h for f,h in prior.items()))
+          require(len(result)==len(prior)+len(new)+2)
+          print('Original 258 assets and manifest preserved',info)
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: current/dist
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Recheck the current release
+        run: |
+          set -eu
+          curl -fsS --retry 3 "${SITE}release.json?check=$GITHUB_RUN_ID" -o old.json
+          curl -fsS --retry 3 "${SITE}?check=$GITHUB_RUN_ID" -o old.html
+          echo "$BASE_RELEASE  old.json" | sha256sum -c -
+          echo "$BASE_INDEX  old.html" | sha256sum -c -
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  verify:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Test both editions and play all review routes at two widths
+        run: |
+          set -eu
+          export PREVIEW_URL="${SITE}${PREVIEW_PATH}"
+          mkdir proof
+          curl -fsS --retry 3 "${SITE}release.json?after=$GITHUB_RUN_ID" -o old.json
+          curl -fsS --retry 3 "${SITE}?after=$GITHUB_RUN_ID" -o old.html
+          echo "$BASE_RELEASE  old.json" | sha256sum -c -
+          echo "$BASE_INDEX  old.html" | sha256sum -c -
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 4 "${PREVIEW_URL}release.json?after=$GITHUB_RUN_ID" -o proof/release.json
+          node <<'JS'
+          const {chromium} = require('@playwright/test')
+          const assert = require('node:assert/strict')
+          const fs = require('node:fs')
+          const root = process.env.PREVIEW_URL
+          const routes = [{"route":"/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-foundation","titles":["12｜2と9の倍数","13｜8と12の倍数","14｜クイズの正解者","15｜領域の要素数を復元する","16｜両端を含む区間の倍数","17｜二教科の合格者","18｜購読率から世帯数を求める","19｜共通部分の最大・最小"]},{"route":"/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-research","titles":["20｜3種類の倍数","21｜三つの都市への旅行"]},{"route":"/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-sum-product","titles":["22｜文字カードから取り出した3文字を1列にする","23｜表か裏が3回出たら終わる","24｜区別できるさいころと目の和","25｜さいころの和と積","26｜行きと帰りに使う鉄道","27｜異なる種類から一つずつ選ぶ","28｜正の約数の個数と総和","29｜2桁の数と各位の積","30｜3個のさいころの出方","31｜正四面体の転がし方と到達位置","32｜同じ種類の果物を取り分ける","33｜Aからたどる三つの輪","34｜硬貨で作れる異なる金額","35｜250円になる硬貨の枚数"]},{"route":"/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-permutations","titles":["36｜順列と階乗","37｜数字・文字を一列に並べる","38｜役職を決める・番号付きの席に座る","39｜5人乗りの車の座席","40｜0〜5で作る6桁の整数","41｜3桁の偶数と3の倍数","42｜4300・5000との大小と末尾","43｜まとまり・両端・隙間","44｜男女が交互に並ぶ","45｜文字の両端と間隔","46｜辞書式の順序で順位を求める"]},{"route":"/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-circular-repeated","titles":["47｜六角形を6色に塗り分ける","48｜8人が輪を作る","49｜同じ数字を繰り返して3桁を作る","50｜5人のじゃんけん","51｜○と×で作る記号列","52｜7人を部屋A・Bに入れる","53｜6要素の集合の部分集合","54｜二人の先生の席","55｜大人と子どもの輪","56｜8人から5人を選び、輪に並べる","57｜7色の玉を首飾りにする","58｜立方体の6面を異なる色で塗る","59｜正三角柱を回すと変わる面の順序","60｜0を含む数字を重ねて自然数を作る","61｜指定された要素を含む部分集合","62｜名前の付いた部屋と、名前のない組","63｜発展｜名前付きの3組をすべて使う"]},{"route":"/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-combinations","titles":["64｜組合せの式と選ぶ数","65｜選ぶ物と選ぶ位置","66｜正七角形の頂点から図形を選ぶ","67｜二方向の平行線で平行四辺形を作る","68｜同じ文字を含む列","69｜条件に合う4人を選ぶ","70｜八角形と辺を共有する三角形","71｜奇数・偶数の3個の組","72｜部屋名と人数で組を区別する","73｜格子の最短経路と×印の区間","74｜同じ文字と相対的な順序","75｜大小関係を満たす4桁の自然数","76｜文字の組合せと順列を別々に数える","77｜発展｜裏返しても変わらない首飾り"]},{"route":"/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-repeated-combinations","titles":["78｜りんごを配る","79｜無記名投票で得票数を数える","80｜非負整数解と正整数解","81｜さいころの目が増える順番"]},{"route":"/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-review","titles":["問題1","問題2","問題3","問題4","問題5","問題7"]},{"route":"/learning/setup?mode=practice&subject=math-1a&exercise=basic&topic=counting-review-optional","titles":["問題6"]}]
+          const key = process.env.PREVIEW_KEY
+          const old = 'kyotsu-step-gate3-math-20261023'
+          ;(async()=>{
+            const browser = await chromium.launch({headless:true})
+            try {
+              for(const width of [390,1280]) {
+                const ctx = await browser.newContext({viewport:{width,height:900},locale:'ja-JP',reducedMotion:'reduce',serviceWorkers:'block',isMobile:width===390,hasTouch:width===390})
+                const page = await ctx.newPage()
+                page.setDefaultTimeout(13000)
+                const test = id=>page.getByTestId(id)
+                const paper = page.locator('[data-testid="math-practice-reading-flow"][data-counting-edition="7"][data-counting-revision="7"]')
+                const rec = await ctx.request.get(root+'release.json?run='+process.env.GITHUB_RUN_ID)
+                assert.equal(rec.status(),200)
+                const ver = await rec.json()
+                assert.equal(ver.source_sha,process.env.SOURCE)
+                assert.equal(ver.storageKey,key)
+                const seen = []
+                const open = async route=>{
+                  await page.goto(root+'#'+route,{waitUntil:'domcontentloaded'})
+                  await paper.waitFor()
+                  assert(page.url().startsWith(root+'#/learning/session/'))
+                }
+                const checkKeys = async()=>{
+                  const ok=await page.evaluate(([k,o])=>!!localStorage.getItem(k)&&!Object.keys(localStorage).some(x=>x.startsWith(o)),[key,old])
+                  assert(ok,'isolated store')
+                }
+                await open(routes[0].route)
+                const choose = async i=>{
+                  const opt=test('lead-choice-'+i)
+                  if(!await opt.isVisible()) await test('lead-toggle').click()
+                  await opt.click()
+                }
+                await choose(0)
+                await test('lead-first-hint').waitFor()
+                const hint=await test('lead-first-hint').innerText()
+                assert(hint.trim())
+                await checkKeys()
+                await page.reload()
+                await test('lead-first-hint').waitFor()
+                assert.equal(await test('lead-first-hint').innerText(),hint)
+                await choose(2)
+                const second=page.locator('[data-testid="counting-lead"][data-for="12-two-count"][data-step="1"]')
+                await second.waitFor()
+                await page.reload()
+                await second.waitFor()
+                await checkKeys()
+                await page.screenshot({path:'proof/'+width+'-retry.png',animations:'disabled'})
+                for(const [i,group] of routes.entries()){
+                  if(i) {
+                    await page.goto('about:blank')
+                    await open(group.route)
+                  }
+                  for(const [j,title] of group.titles.entries()){
+                    if(j) {
+                      const item=test('math-topic-question-'+(j+1))
+                      if(!await item.isVisible()) await test('math-topic-question-nav').locator('button[aria-expanded]').click()
+                      await item.click()
+                    }
+                    await paper.waitFor()
+                    await page.getByRole('heading',{name:title,exact:true}).first().waitFor()
+                    seen.push(title)
+                  }
+                  await checkKeys()
+                  console.log(width,group.route,seen.length)
+                }
+                assert.equal(new Set(seen).size,77)
+                fs.writeFileSync('proof/'+width+'.json',JSON.stringify({width,root,source_sha:ver.source_sha,store:key,wrongHint:hint,reloadedWrong:true,corrected:true,resumed:true,isolated:true,seen},null,2))
+                await ctx.close()
+              }
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: counting-r038-23-live
+          path: proof/
+          retention-days: 10

@@ -17928,7 +17928,7 @@ const revised: Record<string, Revision> = {
       },
       {
         "context": "出た回数だけその目の区画に丸を置きます。",
-        "question": "一度も出なかった目には何個置きますか。\n$\\text{丸の個数}=$□",
+        "question": "一度も出なかった目には何個置きますか。\n$\\text{出なかった目の丸の数}=$□",
         "options": [
           "$0$",
           "$1$",
@@ -17948,7 +17948,7 @@ const revised: Record<string, Revision> = {
         ]
       },
       {
-        "question": "3回投げたときの丸の総数はいくつですか。\n$\\text{丸の数}=$□",
+        "question": "3回投げたときの丸の総数はいくつですか。\n$\\text{丸の総数}=$□",
         "context": "1から6まで順に、区画の丸の数だけその目を書けば元の並びに戻ります。出た回数と小さい順の並びが一対一に対応します。",
         "options": [
           "$6$",
@@ -19096,6 +19096,18 @@ export function correction(key: string) {
 
 export function workbookBlank(key: string, language: 'ja' | 'zh') {
   return (language === 'ja' && correction(key)) || previous.workbookBlank(key, language)
+}
+
+// Keep the earlier editions' shared figures unchanged.
+export function necklaceGaps(work: previous.WorkedExample) {
+  if (!work.frames) return work
+  const frames = { ...work.frames }
+  const caption = '番号は、隣り合う玉の間の7か所を示します。'
+  for (const [index, frame] of Object.entries(frames)) {
+    if (frame?.caption !== '番号は白と青の間の隙間を示します。') continue
+    frames[index] = { caption, alt: caption, svg: frame.svg.replace(frame.caption, caption) }
+  }
+  return { ...work, frames }
 }
 
 export function workbookSource(source: MathPracticeSourceQuestion) {

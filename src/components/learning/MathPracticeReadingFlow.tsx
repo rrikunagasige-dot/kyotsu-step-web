@@ -697,8 +697,11 @@ function ReadingFlow({ question, session, onCountingCheckpoint, onCountingSign, 
 
   const revised = counting && session.questionRevision >= 2
   const book = v6 ? sixth : latest
-  const workbook: ReturnType<typeof workbookPage> = counting && (v6 || session.questionRevision === 5)
+  const originalPage: ReturnType<typeof workbookPage> = counting && (v6 || session.questionRevision === 5)
     ? book.workbookPage(counting.problemNo, counting.index, language) : undefined
+  const workbook = session.questionRevision === 7 && language === 'ja' && counting?.problemNo === 77 &&
+    counting.index === 1 && originalPage?.worked
+    ? { ...originalPage, worked: pilot.necklaceGaps(originalPage.worked) } : originalPage
   const current = !!counting && (v6 || [3,4,5].includes(session.questionRevision))
   const { countingKey, countingExpression, countingUnit, countingCopy, countingSolution, countingReading, countingLead, countingFeedback } =
     session.questionRevision >= 4 ? book : historic
@@ -1534,6 +1537,7 @@ function ReadingFlow({ question, session, onCountingCheckpoint, onCountingSign, 
                   : guideKey === '59-derive-1-prism-total' ? <PrismTopView turned />
                   : workbook.worked && <StageFigure work={workbook.worked}
                     position={Math.min(counting.problemNo === 70 && counting.index === 0 ? Math.max(0, position - 2) : position, workbook.size - 1)}
+                    neutralRing={counting.problemNo === 48 && counting.index === 0 && positionInPart === 0}
                     countExcludedRoad={counting.problemNo === 73 && counting.index === 3 && positionInPart < 6}
                     endpoints={counting.problemNo === 31 && counting.index === 1 ? positionInPart : undefined} />}
               </>
@@ -1722,11 +1726,12 @@ function PrismTopView({ turned }: { turned: boolean }) {
   </figure>
 }
 
-export function StageFigure({ work, position, endpoints, countExcludedRoad }: {
+export function StageFigure({ work, position, endpoints, countExcludedRoad, neutralRing }: {
   work: WorkedExample
   position: number
   endpoints?: number
   countExcludedRoad?: boolean
+  neutralRing?: boolean
 }) {
   if (!work.frames) return null
   for (let i = position; i >= 0; i--) {
@@ -1747,11 +1752,12 @@ export function StageFigure({ work, position, endpoints, countExcludedRoad }: {
         <figcaption>{caption}</figcaption>
       </figure>
     }
+    const drawing = neutralRing ? frame.svg.replace('fill="#96e6c9"', 'fill="white"') : frame.svg
     const caption = countExcludedRoad
       ? frame.caption.replace('×のある道路1区間は通れません。', '×の区間は本来通れません。今は、あとで除く経路を数えるため、ここも通れると仮定します。')
       : frame.caption
     return <figure className="counting-stage-figure" data-stage={i}>
-      <img alt={countExcludedRoad ? caption : frame.alt} src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(frame.svg)} />
+      <img alt={countExcludedRoad ? caption : frame.alt} src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(drawing)} />
       <figcaption>{caption}</figcaption>
     </figure>
   }

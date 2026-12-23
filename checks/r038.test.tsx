@@ -227,6 +227,23 @@ for (const n of [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,
     expect(!!find('counting-model')).toBe(false)
     expect(paper.querySelectorAll('[data-testid="lead-toggle"],.reading-inline-blank').length).toBe(1)
     const eq=Array.from(find('counting-premise').querySelectorAll('annotation'),x=>x.textContent)
+    if(n===48 && sub===0 && step<=2) {
+     const svg=decodeURIComponent(paper.querySelector('.counting-stage-figure img')!.getAttribute('src')!)
+     expect(svg.match(/fill="white"/g)).toHaveLength(step===1 ? 8 : 7)
+     expect(svg.includes('#96e6c9')).toBe(step===2)
+    }
+    if(n===77 && sub===1 && step>=3) {
+     const caption='番号は、隣り合う玉の間の7か所を示します。'
+     const img=paper.querySelector('.counting-stage-figure img')!
+     expect(img.getAttribute('alt')).toBe(caption)
+     expect(decodeURIComponent(img.getAttribute('src')!)).toContain(caption)
+     expect(paper.querySelector('.counting-stage-figure figcaption')?.textContent).toBe(caption)
+    }
+    if(n===81 && sub===1 && step>=5) {
+     const trail=find('counting-trail').textContent
+     expect(trail).toContain('出なかった目の丸の数')
+     expect(trail).toContain('丸の総数')
+    }
     if(n===73 && sub===3) {
      expect(paper.querySelector('figcaption')?.textContent?.includes('通れると仮定')).toBe(step<=6)
     }

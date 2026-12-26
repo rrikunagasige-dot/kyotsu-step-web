@@ -11,7 +11,7 @@ env:
   SITE: https://rrikunagasige-dot.github.io/kyotsu-step-web/
 jobs:
   prepare:
-    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web' && github.ref == 'refs/heads/main' && github.event.before == 'be8cc847d6ac2f524486438b6f22a25eac5c691b'
+    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web' && github.ref == 'refs/heads/main' && github.event.before == '9282da5e64ee1e3b08e705a808142655d26e4e21'
     runs-on: ubuntu-24.04
     timeout-minutes: 22
     permissions:
@@ -55,7 +55,7 @@ jobs:
           check_release review/counting-r038-24b-e4cab05ebc/ a6bed3824aff17095f6af28fa01ba24c804ab05c36fd77db24b2ff49ffc95691
           check_release review/counting-r038-25-fb39e20bf0/ 77993febe0dc338fcaf68a4cfe8a8d8adb908a9d8f7c52f426eb91fbf1c1622e
           curl --retry 3 -fsS "${SITE}review/social-practice/?old=$GITHUB_RUN_ID" -o previous-social.html
-          echo "b1dad05b1b92823bc21e8de08c97f4a43f39d7c7eb25c6f0afc5846fcbae121b  previous-social.html" | sha256sum -c -
+          echo "3e8c0ccc9cd7ae01e31cacfb491c65b474628f401532ba0a7ec24f35eed8ec36  previous-social.html" | sha256sum -c -
       - uses: actions/deploy-pages@v4
         id: deployment
       - name: Verify the new and previous entry points

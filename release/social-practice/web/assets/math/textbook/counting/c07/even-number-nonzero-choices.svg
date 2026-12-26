@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="358" height="133" viewBox="0 0 358 133" font-family="system-ui, sans-serif">
+<rect width="358" height="133" rx="12" fill="#f8fbfa"/>
+<rect x="12" y="9" width="103" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="63.5" y="32" text-anchor="middle" fill="#213743" font-size="19">百の位</text>
+<rect x="12" y="43" width="103" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="63.5" y="70" text-anchor="middle" fill="#213743" font-size="20">3通り</text>
+<rect x="12" y="82" width="103" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="63.5" y="109" text-anchor="middle" fill="#213743" font-size="20">3通り</text>
+<rect x="115" y="9" width="128" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="179.0" y="32" text-anchor="middle" fill="#213743" font-size="19">十の位</text>
+<rect x="115" y="43" width="128" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="179.0" y="70" text-anchor="middle" fill="#213743" font-size="20">3通り・0可</text>
+<rect x="115" y="82" width="128" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="179.0" y="109" text-anchor="middle" fill="#213743" font-size="20">3通り・0可</text>
+<rect x="243" y="9" width="103" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="294.5" y="32" text-anchor="middle" fill="#213743" font-size="19">一の位</text>
+<rect x="243" y="43" width="103" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="294.5" y="70" text-anchor="middle" fill="#213743" font-size="20">2</text>
+<rect x="243" y="82" width="103" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="294.5" y="109" text-anchor="middle" fill="#213743" font-size="20">4</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="144" viewBox="0 0 392 144" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="144" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<circle cx="99.00" cy="36.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="131.00" cy="36.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="163.00" cy="36.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="195.00" cy="36.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="227.00" cy="36.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="259.00" cy="36.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="291.00" cy="36.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<rect x="33" y="75" width="106" height="47" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="86.0" y="105.5" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">x</text>
+<rect x="143" y="75" width="106" height="47" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="253" y="75" width="106" height="47" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="306.0" y="105.5" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">z</text>
+</svg>

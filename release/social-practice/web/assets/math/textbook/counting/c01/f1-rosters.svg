@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="166" viewBox="0 0 600 166" role="img" aria-labelledby="title desc">
+<title id="title">読書会と工作会の名簿</title>
+<desc id="desc">読書会はA、B、C、D、E、F、G。工作会はE、F、G、H、I、J。</desc>
+<g font-family="Meiryo, Yu Gothic, sans-serif">
+<rect x="16" y="12" width="275" height="142" rx="9" fill="#f8fafc" stroke="#244e71" stroke-width="2"/>
+<text x="153" y="53" text-anchor="middle" font-size="23" fill="#244e71" font-weight="700">読書会 R</text>
+<text x="48" y="104" text-anchor="middle" font-size="25" fill="#19253b">A</text>
+<text x="83" y="104" text-anchor="middle" font-size="25" fill="#19253b">B</text>
+<text x="118" y="104" text-anchor="middle" font-size="25" fill="#19253b">C</text>
+<text x="153" y="104" text-anchor="middle" font-size="25" fill="#19253b">D</text>
+<text x="188" y="104" text-anchor="middle" font-size="25" fill="#19253b">E</text>
+<text x="223" y="104" text-anchor="middle" font-size="25" fill="#19253b">F</text>
+<text x="258" y="104" text-anchor="middle" font-size="25" fill="#19253b">G</text>
+<rect x="309" y="12" width="275" height="142" rx="9" fill="#f8fafc" stroke="#244e71" stroke-width="2"/>
+<text x="446" y="53" text-anchor="middle" font-size="23" fill="#244e71" font-weight="700">工作会 W</text>
+<text x="341" y="104" text-anchor="middle" font-size="25" fill="#19253b">E</text>
+<text x="376" y="104" text-anchor="middle" font-size="25" fill="#19253b">F</text>
+<text x="411" y="104" text-anchor="middle" font-size="25" fill="#19253b">G</text>
+<text x="446" y="104" text-anchor="middle" font-size="25" fill="#19253b">H</text>
+<text x="481" y="104" text-anchor="middle" font-size="25" fill="#19253b">I</text>
+<text x="516" y="104" text-anchor="middle" font-size="25" fill="#19253b">J</text>
+</g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="117" viewBox="0 0 420 117" font-family="system-ui, sans-serif">
+<rect width="420" height="117" rx="11" fill="#f8faf9"/>
+<rect x="25" y="34" width="104" height="52" rx="6" fill="#f8ebe6" stroke="#176459" stroke-width="2"/>
+<circle cx="52" cy="60" r="20" fill="#f6d9d3" stroke="#6a8287" stroke-width="2"/>
+<text x="52" y="66" text-anchor="middle" font-size="17" fill="#243741">赤</text>
+<circle cx="102" cy="60" r="20" fill="#f6d9d3" stroke="#6a8287" stroke-width="2"/>
+<text x="102" y="66" text-anchor="middle" font-size="17" fill="#243741">赤</text>
+<circle cx="152" cy="60" r="20" fill="#d7eaf5" stroke="#6a8287" stroke-width="2"/>
+<text x="152" y="66" text-anchor="middle" font-size="17" fill="#243741">青</text>
+<circle cx="202" cy="60" r="20" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="202" y="66" text-anchor="middle" font-size="17" fill="#243741">白</text>
+<circle cx="252" cy="60" r="20" fill="#d7eaf5" stroke="#6a8287" stroke-width="2"/>
+<text x="252" y="66" text-anchor="middle" font-size="17" fill="#243741">青</text>
+<circle cx="302" cy="60" r="20" fill="#d7eaf5" stroke="#6a8287" stroke-width="2"/>
+<text x="302" y="66" text-anchor="middle" font-size="17" fill="#243741">青</text>
+<circle cx="352" cy="60" r="20" fill="white" stroke="#6a8287" stroke-width="2"/>
+<text x="352" y="66" text-anchor="middle" font-size="17" fill="#243741">白</text>
+</svg>

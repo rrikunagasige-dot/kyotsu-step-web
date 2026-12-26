@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="380" viewBox="0 0 360 380" font-family="system-ui, sans-serif">
+<rect width="360" height="380" rx="12" fill="#f8fbfa"/>
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="8" height="8" fill="#dff1ea"/><path d="M0 0V8" stroke="#5e9f93" stroke-width="2"/></pattern></defs>
+<defs><clipPath id="a-0"><circle cx="143" cy="91" r="62" fill="white" stroke="none" stroke-width="1.8"/></clipPath><mask id="no-a-0" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="178"><rect y="0" width="360" height="178" fill="white"/><circle cx="143" cy="91" r="62" fill="black" stroke="none" stroke-width="1.8"/></mask><mask id="no-union-0" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="178"><rect y="0" width="360" height="178" fill="white"/><circle cx="143" cy="91" r="62" fill="black" stroke="none" stroke-width="1.8"/><circle cx="229" cy="91" r="62" fill="black" stroke="none" stroke-width="1.8"/></mask><mask id="no-both-0" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="178"><rect y="0" width="360" height="178" fill="white"/><g clip-path="url(#a-0)"><circle cx="229" cy="91" r="62" fill="black" stroke="none" stroke-width="1.8"/></g></mask></defs>
+<rect x="16" y="16" width="328" height="145" rx="5" fill="white" stroke="none" stroke-width="1.4"/>
+<g mask="url(#no-both-0)"><rect x="16" y="16" width="328" height="145" rx="5" fill="url(#hatch)" stroke="none" stroke-width="1.4"/></g>
+<rect x="16" y="16" width="328" height="145" rx="5" fill="none" stroke="#718894" stroke-width="1.4"/>
+<circle cx="143" cy="91" r="62" fill="none" stroke="#213743" stroke-width="1.8"/>
+<circle cx="229" cy="91" r="62" fill="none" stroke="#213743" stroke-width="1.8"/>
+<text x="120" y="90" text-anchor="middle" fill="#213743" font-size="21">A</text>
+<text x="252" y="90" text-anchor="middle" fill="#213743" font-size="21">B</text>
+<text x="186" y="110" text-anchor="middle" fill="#213743" font-size="19">7人</text>
+<text x="32" y="146" text-anchor="start" fill="#213743" font-size="18">全体30人</text>
+<text x="180" y="181" text-anchor="middle" fill="#213743" font-size="19">両方に入る人以外</text>
+<defs><clipPath id="a-189"><circle cx="143" cy="280" r="62" fill="white" stroke="none" stroke-width="1.8"/></clipPath><mask id="no-a-189" maskUnits="userSpaceOnUse" x="0" y="189" width="360" height="178"><rect y="189" width="360" height="178" fill="white"/><circle cx="143" cy="280" r="62" fill="black" stroke="none" stroke-width="1.8"/></mask><mask id="no-union-189" maskUnits="userSpaceOnUse" x="0" y="189" width="360" height="178"><rect y="189" width="360" height="178" fill="white"/><circle cx="143" cy="280" r="62" fill="black" stroke="none" stroke-width="1.8"/><circle cx="229" cy="280" r="62" fill="black" stroke="none" stroke-width="1.8"/></mask><mask id="no-both-189" maskUnits="userSpaceOnUse" x="0" y="189" width="360" height="178"><rect y="189" width="360" height="178" fill="white"/><g clip-path="url(#a-189)"><circle cx="229" cy="280" r="62" fill="black" stroke="none" stroke-width="1.8"/></g></mask></defs>
+<rect x="16" y="205" width="328" height="145" rx="5" fill="white" stroke="none" stroke-width="1.4"/>
+<g mask="url(#no-union-189)"><rect x="16" y="205" width="328" height="145" rx="5" fill="url(#hatch)" stroke="none" stroke-width="1.4"/></g>
+<rect x="16" y="205" width="328" height="145" rx="5" fill="none" stroke="#718894" stroke-width="1.4"/>
+<circle cx="143" cy="280" r="62" fill="none" stroke="#213743" stroke-width="1.8"/>
+<circle cx="229" cy="280" r="62" fill="none" stroke="#213743" stroke-width="1.8"/>
+<text x="120" y="279" text-anchor="middle" fill="#213743" font-size="21">A</text>
+<text x="252" y="279" text-anchor="middle" fill="#213743" font-size="21">B</text>
+<text x="186" y="299" text-anchor="middle" fill="#213743" font-size="19">7人</text>
+<text x="32" y="335" text-anchor="start" fill="#213743" font-size="18">全体30人</text>
+<text x="180" y="370" text-anchor="middle" fill="#213743" font-size="19">どちらにも入らない人</text>
+</svg>

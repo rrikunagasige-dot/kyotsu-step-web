@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="145" viewBox="0 0 360 145" font-family="system-ui, sans-serif">
+<rect width="360" height="145" rx="12" fill="#f8fbfa"/>
+<text x="180" y="29" text-anchor="middle" fill="#213743" font-size="21">配置の例</text>
+<rect x="14" y="56" width="59" height="44" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<rect x="80" y="45" width="200" height="66" rx="5" fill="#dff1ea" stroke="#176459" stroke-width="2"/>
+<rect x="88" y="56" width="58" height="44" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<rect x="150" y="56" width="58" height="44" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<rect x="212" y="56" width="58" height="44" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<rect x="287" y="56" width="59" height="44" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="43" y="84" text-anchor="middle" fill="#213743" font-size="21">大人</text>
+<text x="117" y="84" text-anchor="middle" fill="#213743" font-size="21">子</text>
+<text x="179" y="84" text-anchor="middle" fill="#213743" font-size="21">子</text>
+<text x="241" y="84" text-anchor="middle" fill="#213743" font-size="21">子</text>
+<text x="317" y="84" text-anchor="middle" fill="#213743" font-size="21">大人</text>
+<text x="180" y="133" text-anchor="middle" fill="#213743" font-size="19">子どものまとまり</text>
+</svg>

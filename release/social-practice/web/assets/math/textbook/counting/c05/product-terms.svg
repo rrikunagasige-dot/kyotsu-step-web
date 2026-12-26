@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="139" viewBox="0 0 392 139" font-family="system-ui, sans-serif">
+<rect width="392" height="139" fill="#f8fbfa" rx="12"/>
+<text x="64.0" y="39" text-anchor="middle" fill="#506470" font-size="18">左＼右</text>
+<text x="152.0" y="39" text-anchor="middle" fill="#506470" font-size="18">x</text>
+<text x="240.0" y="39" text-anchor="middle" fill="#506470" font-size="18">y</text>
+<text x="328.0" y="39" text-anchor="middle" fill="#506470" font-size="18">z</text>
+<rect x="20" y="53" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="64.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">a</text>
+<rect x="108" y="53" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="152.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">ax</text>
+<rect x="196" y="53" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="240.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">ay</text>
+<rect x="284" y="53" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="328.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">az</text>
+<rect x="20" y="89" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="64.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">b</text>
+<rect x="108" y="89" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="152.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">bx</text>
+<rect x="196" y="89" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="240.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">by</text>
+<rect x="284" y="89" width="88" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="328.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">bz</text></svg>

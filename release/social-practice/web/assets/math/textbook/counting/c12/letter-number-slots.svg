@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="109" viewBox="0 0 392 109" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="109" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="196" y="31" fill="#4d646f" text-anchor="middle" font-size="18" font-weight="500">仮の番号を付けた一例</text>
+<rect x="46" y="47" width="57" height="43" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="74.5" y="75.5" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">A₁</text>
+<rect x="107" y="47" width="57" height="43" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="135.5" y="75.5" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">A₂</text>
+<rect x="168" y="47" width="57" height="43" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="196.5" y="75.5" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">B₁</text>
+<rect x="229" y="47" width="57" height="43" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="257.5" y="75.5" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">B₂</text>
+<rect x="290" y="47" width="57" height="43" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="318.5" y="75.5" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">B₃</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="357" height="172" viewBox="0 0 357 172" font-family="system-ui, sans-serif">
+<rect width="357" height="172" rx="12" fill="#f8fbfa"/>
+<rect x="12" y="9" width="113" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="68.5" y="32" text-anchor="middle" fill="#213743" font-size="19">100円の枚数</text>
+<rect x="12" y="43" width="113" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="68.5" y="70" text-anchor="middle" fill="#213743" font-size="20">0枚</text>
+<rect x="12" y="82" width="113" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="68.5" y="109" text-anchor="middle" fill="#213743" font-size="20">1枚</text>
+<rect x="12" y="121" width="113" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="68.5" y="148" text-anchor="middle" fill="#213743" font-size="20">2枚</text>
+<rect x="125" y="9" width="110" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="180.0" y="32" text-anchor="middle" fill="#213743" font-size="19">残りの金額</text>
+<rect x="125" y="43" width="110" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="180.0" y="70" text-anchor="middle" fill="#213743" font-size="20">200円</text>
+<rect x="125" y="82" width="110" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="180.0" y="109" text-anchor="middle" fill="#213743" font-size="20">100円</text>
+<rect x="125" y="121" width="110" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="180.0" y="148" text-anchor="middle" fill="#213743" font-size="20">0円</text>
+<rect x="235" y="9" width="110" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="290.0" y="32" text-anchor="middle" fill="#213743" font-size="19">支払い方</text>
+<rect x="235" y="43" width="110" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="290.0" y="70" text-anchor="middle" fill="#213743" font-size="20">5通り</text>
+<rect x="235" y="82" width="110" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="290.0" y="109" text-anchor="middle" fill="#213743" font-size="20">3通り</text>
+<rect x="235" y="121" width="110" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="290.0" y="148" text-anchor="middle" fill="#213743" font-size="20">1通り</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="286" viewBox="0 0 600 286" role="img" aria-labelledby="title desc">
+<title id="title">二つの輪に入る人</title>
+<desc id="desc">全体は12人。読書会だけにA〜D、両方にE〜G、工作会だけにH〜J。外側は空欄。</desc>
+<g font-family="Meiryo, Yu Gothic, sans-serif">
+<rect x="16" y="15" width="568" height="255" fill="#fff"/>
+<rect x="16" y="15" width="568" height="255" fill="none" stroke="#96a7b7" stroke-width="2"/>
+<circle cx="240" cy="168" r="91" fill="none" stroke="#244e71" stroke-width="2"/>
+<circle cx="360" cy="168" r="91" fill="none" stroke="#244e71" stroke-width="2"/>
+<text x="30" y="52" text-anchor="start" font-size="21" fill="#19253b">クラス 12人</text>
+<text x="220" y="52" text-anchor="middle" font-size="21" fill="#244e71" font-weight="700">読書会 R</text>
+<text x="414" y="52" text-anchor="middle" font-size="21" fill="#244e71" font-weight="700">工作会 W</text>
+<text x="195" y="178" text-anchor="middle" font-size="22" fill="#19253b" font-weight="700">A〜D</text>
+<text x="300" y="178" text-anchor="middle" font-size="22" fill="#19253b" font-weight="700">E〜G</text>
+<text x="405" y="178" text-anchor="middle" font-size="22" fill="#19253b" font-weight="700">H〜J</text>
+</g>
+</svg>

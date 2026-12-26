@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="104" viewBox="0 0 392 104" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="104" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="196" y="29" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">大人と子どもが交互に並ぶ</text>
+<rect x="57" y="44" width="43" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="104" y="44" width="43" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="151" y="44" width="43" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="198" y="44" width="43" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="245" y="44" width="43" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="292" y="44" width="43" height="40" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+</svg>

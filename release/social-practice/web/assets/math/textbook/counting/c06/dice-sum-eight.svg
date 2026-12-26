@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="359" height="289" viewBox="0 0 359 289" font-family="system-ui, sans-serif">
+<rect width="359" height="289" rx="12" fill="#f8fbfa"/>
+<rect x="12" y="9" width="71" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="47.5" y="32" text-anchor="middle" fill="#213743" font-size="19">大の目</text>
+<rect x="12" y="43" width="71" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="47.5" y="70" text-anchor="middle" fill="#213743" font-size="20">1</text>
+<rect x="12" y="82" width="71" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="47.5" y="109" text-anchor="middle" fill="#213743" font-size="20">2</text>
+<rect x="12" y="121" width="71" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="47.5" y="148" text-anchor="middle" fill="#213743" font-size="20">3</text>
+<rect x="12" y="160" width="71" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="47.5" y="187" text-anchor="middle" fill="#213743" font-size="20">4</text>
+<rect x="12" y="199" width="71" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="47.5" y="226" text-anchor="middle" fill="#213743" font-size="20">5</text>
+<rect x="12" y="238" width="71" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="47.5" y="265" text-anchor="middle" fill="#213743" font-size="20">6</text>
+<rect x="83" y="9" width="180" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="173.0" y="32" text-anchor="middle" fill="#213743" font-size="19">中と小に必要な和</text>
+<rect x="83" y="43" width="180" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="173.0" y="70" text-anchor="middle" fill="#213743" font-size="20">7</text>
+<rect x="83" y="82" width="180" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="173.0" y="109" text-anchor="middle" fill="#213743" font-size="20">6</text>
+<rect x="83" y="121" width="180" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="173.0" y="148" text-anchor="middle" fill="#213743" font-size="20">5</text>
+<rect x="83" y="160" width="180" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="173.0" y="187" text-anchor="middle" fill="#213743" font-size="20">4</text>
+<rect x="83" y="199" width="180" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="173.0" y="226" text-anchor="middle" fill="#213743" font-size="20">3</text>
+<rect x="83" y="238" width="180" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="173.0" y="265" text-anchor="middle" fill="#213743" font-size="20">2</text>
+<rect x="263" y="9" width="84" height="34" rx="5" fill="#dff1ea" stroke="#718894" stroke-width="1.4"/>
+<text x="305.0" y="32" text-anchor="middle" fill="#213743" font-size="19">組の数</text>
+<rect x="263" y="43" width="84" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="305.0" y="70" text-anchor="middle" fill="#213743" font-size="20">6</text>
+<rect x="263" y="82" width="84" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="305.0" y="109" text-anchor="middle" fill="#213743" font-size="20">5</text>
+<rect x="263" y="121" width="84" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="305.0" y="148" text-anchor="middle" fill="#213743" font-size="20">4</text>
+<rect x="263" y="160" width="84" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="305.0" y="187" text-anchor="middle" fill="#213743" font-size="20">3</text>
+<rect x="263" y="199" width="84" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="305.0" y="226" text-anchor="middle" fill="#213743" font-size="20">2</text>
+<rect x="263" y="238" width="84" height="39" rx="5" fill="white" stroke="#718894" stroke-width="1.4"/>
+<text x="305.0" y="265" text-anchor="middle" fill="#213743" font-size="20">1</text>
+</svg>

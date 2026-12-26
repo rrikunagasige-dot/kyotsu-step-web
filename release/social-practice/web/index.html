@@ -1,116 +1,45 @@
 <!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"><title>Tabito ｜ 社会演習</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#163936;font:15px system-ui,sans-serif}
-header{background:#103e3b;color:white}main,header div,footer section{max-width:920px;margin:auto;padding:16px}
-header div,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-strong{letter-spacing:.09em}small{font-size:12px}select,button{font:inherit;min-height:46px;border:1px solid #bcd1ca;border-radius:10px;background:white;color:inherit;padding:7px 12px;cursor:pointer;min-width:0}
-button:disabled{opacity:.42}button:active{transform:scale(.97)}select{width:100%;text-overflow:ellipsis}
-nav select:first-child{flex:2}nav select:last-child{flex:1}#jump{margin:9px 0}#section{margin-top:9px}
-progress{width:100%;height:6px;accent-color:#09806b}h1{font-size:17px}article{background:white;border-radius:14px;overflow:hidden;border:1px solid #dae6df}
-.paper{overflow:auto}img{display:block;width:100%;height:auto}.zoom img{min-width:880px}
-summary{cursor:pointer;padding:14px;background:#e4efea;font-weight:bold}
-#answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:7px;margin:9px 0}
-#answers.long{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
-#answers button{font-size:18px;font-weight:600;padding:4px;overflow-wrap:anywhere}
-#answers .picked,#next{background:#116b5b;color:white;border-color:#116b5b}
-footer{position:sticky;bottom:0;background:#f2f5f3ee;backdrop-filter:blur(9px);border-top:1px solid #dae6df}
-footer section{padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-#next{flex:1}#result{font-weight:bold}#result.bad{color:#ad3819}a{color:#176356}aside{padding:16px 0;color:#506764;font-size:13px}
-@media(max-width:550px){main{padding:10px}header div{padding:12px}select{font-size:14px;padding:5px}footer section{padding:8px 10px}#answers{grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}#answers.long{grid-template-columns:repeat(3,1fr)}#answers.long button{font-size:14px}}
-</style>
-<header><div><strong>Tabito　社会演習</strong><small id="stats"></small></div></header>
-<main>
-<nav><select id="book" aria-label="教材"><option value="0">公共、政治・経済</option><option value="1">地理｜問題と解説</option></select>
-<select id="mode" aria-label="表示"><option value="all">すべて</option><option value="graded">採点あり</option><option value="new">未回答</option><option value="wrong">復習</option></select></nav>
-<nav><select id="section" aria-label="出題形式"><option value="">全形式</option><option value="実力">実力チェック</option><option value="チャレンジ">チャレンジ</option><option value="一問">一問一答</option><option value="tf">○ × のみ</option></select></nav>
-<select id="jump" aria-label="問題一覧"></select><progress id="bar"></progress>
-<div class="row"><h1 id="title"></h1><button id="zoom">拡大</button></div>
-<article><details id="refs"><summary>共通資料・前の設問を表示</summary><div class="paper" id="context"></div></details><div class="paper" id="question"></div></article>
-<aside>PDFページ順 ・ このブラウザに自動保存</aside>
-</main>
-<footer><section><div class="row"><span id="result" role="status"></span><small id="pos"></small></div>
-<div id="answers"></div>
-<div class="row"><button id="prev">前へ</button><button id="retry">解き直す</button><button id="next">次の問題へ　→</button></div></section></footer>
-<script>
-const $=id=>document.getElementById(id), data=JSON.parse(localStorage['kyotsu-step-web:review/social-practice:v1']||'{"answers":{},"book":"0"}'), historyMap=data.answers
-let pending=[],all,list=[],index=0,busy=false
-window.addEventListener('pageshow',()=>{if(!all){$('mode').value='all';$('section').value=''}})
-function save(){localStorage['kyotsu-step-web:review/social-practice:v1']=JSON.stringify(data)}
-function filter(resume){
- data.book=$('book').value
- const mode=$('mode').value,section=$('section').value
- $('section').hidden=data.book!=='0'
- list=all.filter(q=>q.b==data.book&&(section==='tf'?q.choices[0]==='○':q.kind.startsWith(section))&&(mode==='all'||mode==='graded'&&q.graded||mode==='new'&&!historyMap[q.id]||mode==='wrong'&&historyMap[q.id]?.ok===false))
- $('jump').replaceChildren(...list.map((q,i)=>new Option('P.'+q.n+'　'+q.kind+'　'+(q.graded?'':'［記録のみ］'),i)))
- show(resume?Math.max(0,list.findIndex(q=>q.id===data.last)):0)
-}
-function paper(id,images){
- $(id).replaceChildren(...images.map(src=>{let im=new Image;im.alt=id==='context'?'共通資料':'問題画像';im.src=src;return im}))
-}
-function show(i){
- pending=[];index=i
- const q=list[i]
- $('jump').selectedIndex=i
- $('refs').open=false
- $('refs').hidden=!q?.refs.length
- $('context').replaceChildren()
- $('title').textContent=q?'P.'+q.n+'　'+q.kind:'該当する問題はありません'
- paper('question',q?.images||[])
- if(q)data.last=q.id
- save();controls();scrollTo(0,0)
-}
-function controls(){
- const q=list[index],a=historyMap[q?.id],pool=all.filter(t=>t.b==data.book)
- const answered=pool.filter(t=>historyMap[t.id])
- const correct=answered.filter(t=>historyMap[t.id].ok===true).length
- $('stats').textContent=answered.length+' / '+pool.length+' 回答　'+correct+' 正解'
- $('bar').value=answered.length/pool.length
- $('pos').textContent=q?(index+1)+' / '+list.length:''
- $('result').className=a?.ok===false?'bad':''
- $('result').textContent=!q?'':a?(a.ok===null?'記録しました（採点保留）':a.ok?'正解':'不正解'):(q.pick===2?'2つ選択　'+pending.length+' / 2':'選択肢をタップ')+(q.graded?'':'（記録のみ）')
- if(q?.steps){
-  const values=a?.value||pending
-  $('result').textContent=(a?(a.ok?'正解':'不正解'):'（'+(pending.length+1)+'）を選択')+'　'+values.map(v=>String.fromCharCode(9311+Number(v))).join(' → ')
- }
- $('answers').className=q?.choices.some(v=>v.length>2)?'long':''
- $('answers').replaceChildren(...(q?.choices||[]).slice(0,q?.steps&&!a?q.steps[pending.length]:undefined).map(value=>{
- const b=document.createElement('button')
- b.textContent=/^[1-9]$/.test(value)?String.fromCharCode(9311+Number(value)):value;b.className=(q.pick===2||q.steps&&a?(a?.value||pending).includes(value):a?.value===value)?'picked':''
- b.disabled=!!a||busy||!!q.unique&&pending.includes(value);b.onclick=()=>answer(q,value);return b
- }))
- $('prev').disabled=!index||busy;$('next').disabled=index>=list.length-1||busy;$('retry').disabled=(!a&&!pending.length)||busy
-}
-async function answer(q,value){
- if(busy||historyMap[q.id])return
- if(q.steps){
-  pending.push(value)
-  if(pending.length<q.steps.length){controls();return}
-  value=pending;pending=[]
- }
- if(q.pick===2){
-  pending=pending.includes(value)?pending.filter(v=>v!==value):[...pending,value]
-  if(pending.length<2){controls();return}
-  value=pending;pending=[]
- }
- busy=true;controls()
- try{
- const selected=q.pick===2?[...value].sort():value
- const input=new TextEncoder().encode(q.id+'|'+JSON.stringify(selected))
- const digest=await crypto.subtle.digest('SHA-256',input)
- const tag=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
- historyMap[q.id]={value,ok:q.checks.includes(tag)};save();busy=false;controls()
- }catch{busy=false;controls();$('result').textContent='採点できません。HTTPS または localhost で開いてください'}
-}
-$('refs').ontoggle=()=>{if($('refs').open)paper('context',list[index].refs)}
-$('zoom').onclick=()=>{$('zoom').textContent=document.querySelector('article').classList.toggle('zoom')?'縮小':'拡大'}
-$('next').onclick=()=>show(index+1)
-$('prev').onclick=()=>show(index-1)
-$('retry').onclick=()=>{pending=[];delete historyMap[list[index].id];save();controls()}
-$('jump').onchange=e=>show(+e.target.value)
-$('section').onchange=()=>filter(false)
-$('book').onchange=()=>{$('mode').value='all';$('section').value='';filter(false)}
-$('mode').onchange=()=>filter(false)
-fetch('./catalog.json').then(r=>r.json()).then(j=>{all=j;$('book').value=data.book;filter(true)})
-</script></html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f7f2" />
+    <meta name="description" content="共通 STEP 数学・物理刷题 Web App" />
+    <title>共通 STEP</title>
+    <script>
+      window.__kyotsuBootError = function (message) {
+        var root = document.getElementById('root')
+        if (!root) return
+        root.innerHTML =
+          '<main style="max-width:760px;margin:64px auto;padding:24px;font-family:system-ui,sans-serif;color:#26251f">' +
+          '<p style="font-size:12px;letter-spacing:.14em">BOOT DIAGNOSTIC</p>' +
+          '<h1 style="font-size:24px;margin:8px 0 16px">App の起動に失敗しました</h1>' +
+          '<pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:16px;border-radius:12px;border:1px solid #d9d6ca">' +
+          String(message).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c] }) +
+          '</pre>' +
+          '<p>このエラー文をそのまま送ってください。学習記録を削除する必要はありません。</p>' +
+          '</main>'
+      }
+      window.addEventListener('error', function (event) {
+        window.__kyotsuBootError(event.message || 'Unknown script error')
+      })
+      window.addEventListener('unhandledrejection', function (event) {
+        var reason = event.reason
+        window.__kyotsuBootError(reason && reason.stack ? reason.stack : String(reason))
+      })
+    </script>
+    <script type="module" crossorigin src="/kyotsu-step-web/review/social-practice/assets/index-DmW0u5r1.js"></script>
+    <link rel="modulepreload" crossorigin href="/kyotsu-step-web/review/social-practice/assets/react-core-EjQVioS3.js">
+    <link rel="modulepreload" crossorigin href="/kyotsu-step-web/review/social-practice/assets/math-renderer-Dq1YkVZD.js">
+    <link rel="stylesheet" crossorigin href="/kyotsu-step-web/review/social-practice/assets/math-renderer-nhBJi2ka.css">
+    <link rel="stylesheet" crossorigin href="/kyotsu-step-web/review/social-practice/assets/index-Fob5Ezf8.css">
+  </head>
+  <body>
+    <div id="root">
+      <main style="max-width:760px;margin:64px auto;padding:24px;font-family:system-ui,sans-serif;color:#26251f">
+        <p style="font-size:12px;letter-spacing:.14em">共通 STEP</p>
+        <p>App を読み込んでいます…</p>
+      </main>
+    </div>
+  </body>
+</html>

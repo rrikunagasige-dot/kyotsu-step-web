@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="286" viewBox="0 0 600 286" role="img" aria-labelledby="title desc">
+<title id="title">どちらの倍数でもない領域</title>
+<desc id="desc">二つの輪の外側を強調している。領域の個数は空欄。</desc>
+<g font-family="Meiryo, Yu Gothic, sans-serif">
+<rect x="16" y="15" width="568" height="255" fill="#fff"/>
+<path d="M 16 15 H 584 V 270 H 16 Z M 300 99.58217 A 91 91 0 1 1 300 236.41783 A 91 91 0 1 1 300 99.58217 Z" fill-rule="evenodd" fill="#e7f3ef" stroke="#146a59" stroke-width="4"/>
+<rect x="16" y="15" width="568" height="255" fill="none" stroke="#146a59" stroke-width="2"/>
+<circle cx="240" cy="168" r="91" fill="none" stroke="#244e71" stroke-width="2"/>
+<circle cx="360" cy="168" r="91" fill="none" stroke="#244e71" stroke-width="2"/>
+<text x="30" y="52" text-anchor="start" font-size="21" fill="#19253b">全体 1〜24</text>
+<text x="220" y="52" text-anchor="middle" font-size="21" fill="#244e71" font-weight="700">2の倍数</text>
+<text x="414" y="52" text-anchor="middle" font-size="21" fill="#244e71" font-weight="700">3の倍数</text>
+</g>
+</svg>

@@ -62,8 +62,10 @@ def run():
             raise ValueError('Social build did not match reviewed file list')
         for name, digest in extra.items():
             safe(name)
-            if Path(name).suffix.lower() not in {'.png','.jpg','.webp','.jpeg','.html','.css','.js','.json','.svg','.woff2','.ico'}:
+            if Path(name).suffix.lower() not in {'.png','.jpg','.webp','.jpeg','.html','.css','.js','.json','.svg','.woff2','.ico','.ttf','.woff','.mjs','.txt','.whl','.py','.wasm','.zip'}:
                 raise ValueError('Unexpected file: '+name)
+            if Path(name).suffix.lower() in {'.whl','.zip','.py','.wasm','.txt'} and base.get(name)!=digest:
+                raise ValueError('Unexpected runtime asset: '+name)
             expected[SECTION+'/'+name] = digest
         shutil.copytree(args.addition,out/SECTION,symlinks=True)
     if catalog(out) != expected:

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="282" viewBox="0 0 420 282" font-family="system-ui, sans-serif">
+<rect width="420" height="282" fill="#f8fbfa" rx="12"/>
+<path d="M88 145L118 78" fill="none" stroke="#8398a1" stroke-width="2.5"/>
+<path d="M88 145L118 205" fill="none" stroke="#8398a1" stroke-width="2.5"/>
+<path d="M173 205L214 185" fill="none" stroke="#8398a1" stroke-width="2.5"/>
+<path d="M173 205L214 239" fill="none" stroke="#8398a1" stroke-width="2.5"/>
+<rect x="32" y="130" width="56" height="30" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="60" y="152" text-anchor="middle" fill="#213743" font-size="20">開始</text>
+<rect x="117" y="63" width="56" height="30" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="145" y="85" text-anchor="middle" fill="#213743" font-size="20">A</text>
+<rect x="117" y="190" width="56" height="30" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="145" y="212" text-anchor="middle" fill="#213743" font-size="20">B</text>
+<rect x="213" y="170" width="56" height="30" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="241" y="192" text-anchor="middle" fill="#213743" font-size="20">BA</text>
+<rect x="213" y="224" width="56" height="30" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="241" y="246" text-anchor="middle" fill="#213743" font-size="20">BB</text></svg>

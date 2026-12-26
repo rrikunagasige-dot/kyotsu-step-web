@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="283" viewBox="0 0 340 283" font-family="system-ui, sans-serif">
+<rect width="340" height="283" fill="#f8fbfa" rx="12"/>
+<text x="70.0" y="39" text-anchor="middle" fill="#506470" font-size="18">大</text>
+<text x="170.0" y="39" text-anchor="middle" fill="#506470" font-size="18">中</text>
+<text x="270.0" y="39" text-anchor="middle" fill="#506470" font-size="18">小</text>
+<rect x="20" y="53" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="70.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">1</text>
+<rect x="120" y="53" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="170.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">1</text>
+<rect x="220" y="53" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="270.0" y="78.0" text-anchor="middle" fill="#213743" font-size="21">3</text>
+<rect x="20" y="89" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="70.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">1</text>
+<rect x="120" y="89" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="170.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">2</text>
+<rect x="220" y="89" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="270.0" y="114.0" text-anchor="middle" fill="#213743" font-size="21">2</text>
+<rect x="20" y="125" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="70.0" y="150.0" text-anchor="middle" fill="#213743" font-size="21">1</text>
+<rect x="120" y="125" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="170.0" y="150.0" text-anchor="middle" fill="#213743" font-size="21">3</text>
+<rect x="220" y="125" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="270.0" y="150.0" text-anchor="middle" fill="#213743" font-size="21">1</text>
+<rect x="20" y="161" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="70.0" y="186.0" text-anchor="middle" fill="#213743" font-size="21">2</text>
+<rect x="120" y="161" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="170.0" y="186.0" text-anchor="middle" fill="#213743" font-size="21">1</text>
+<rect x="220" y="161" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="270.0" y="186.0" text-anchor="middle" fill="#213743" font-size="21">2</text>
+<rect x="20" y="197" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="70.0" y="222.0" text-anchor="middle" fill="#213743" font-size="21">2</text>
+<rect x="120" y="197" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="170.0" y="222.0" text-anchor="middle" fill="#213743" font-size="21">2</text>
+<rect x="220" y="197" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="270.0" y="222.0" text-anchor="middle" fill="#213743" font-size="21">1</text>
+<rect x="20" y="233" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="70.0" y="258.0" text-anchor="middle" fill="#213743" font-size="21">3</text>
+<rect x="120" y="233" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="170.0" y="258.0" text-anchor="middle" fill="#213743" font-size="21">1</text>
+<rect x="220" y="233" width="100" height="36" rx="4" fill="#fff" stroke="#8398a1" stroke-width="1.4"/>
+<text x="270.0" y="258.0" text-anchor="middle" fill="#213743" font-size="21">1</text></svg>

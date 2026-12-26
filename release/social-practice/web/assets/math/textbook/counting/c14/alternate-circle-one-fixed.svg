@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="228" viewBox="0 0 392 228" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="228" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<circle cx="191.00" cy="114.00" r="78" fill="none" stroke="#7a919a" stroke-width="1.5"/>
+<circle cx="191.00" cy="36.00" r="20" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<text x="191.0" y="42.0" fill="#176355" text-anchor="middle" font-size="17" font-weight="500">大</text>
+<circle cx="258.55" cy="75.00" r="20" fill="white" stroke="#7a919a" stroke-width="2"/>
+<circle cx="258.55" cy="153.00" r="20" fill="white" stroke="#7a919a" stroke-width="2"/>
+<circle cx="191.00" cy="192.00" r="20" fill="white" stroke="#7a919a" stroke-width="2"/>
+<circle cx="123.45" cy="153.00" r="20" fill="white" stroke="#7a919a" stroke-width="2"/>
+<circle cx="123.45" cy="75.00" r="20" fill="white" stroke="#7a919a" stroke-width="2"/>
+<path d="M276 54 A100 100 0 0 1 290 104" fill="none" stroke="#235a7a" stroke-width="2.5" stroke-linecap="round"/>
+<polygon points="285.00,100.00 294.00,100.00 289.00,109.00" fill="#235a7a" stroke="#235a7a" stroke-width="1" stroke-linejoin="round"/>
+<text x="221" y="30" fill="#176355" text-anchor="start" font-size="15" font-weight="500">固定</text>
+</svg>

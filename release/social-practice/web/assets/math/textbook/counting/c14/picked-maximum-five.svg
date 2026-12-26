@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="102" viewBox="0 0 392 102" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="102" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="196" y="31" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">最も大きい数を固定する</text>
+<rect x="118" y="46" width="49" height="39" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="171" y="46" width="49" height="39" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<rect x="224" y="46" width="49" height="39" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="248.5" y="72.5" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">5</text>
+</svg>

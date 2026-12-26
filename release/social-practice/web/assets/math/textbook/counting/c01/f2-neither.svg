@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="286" viewBox="0 0 600 286" role="img" aria-labelledby="title desc">
+<title id="title">どちらにも申し込まなかった人</title>
+<desc id="desc">二つの輪の外側にKとLがいる。</desc>
+<g font-family="Meiryo, Yu Gothic, sans-serif">
+<rect x="16" y="15" width="568" height="255" fill="#fff"/>
+<rect x="16" y="15" width="568" height="255" fill="none" stroke="#96a7b7" stroke-width="2"/>
+<circle cx="240" cy="168" r="91" fill="none" stroke="#244e71" stroke-width="2"/>
+<circle cx="360" cy="168" r="91" fill="none" stroke="#244e71" stroke-width="2"/>
+<text x="30" y="52" text-anchor="start" font-size="21" fill="#19253b">クラス 12人</text>
+<text x="220" y="52" text-anchor="middle" font-size="21" fill="#244e71" font-weight="700">読書会 R</text>
+<text x="414" y="52" text-anchor="middle" font-size="21" fill="#244e71" font-weight="700">工作会 W</text>
+<text x="195" y="178" text-anchor="middle" font-size="27" fill="#19253b" font-weight="700">4人</text>
+<text x="300" y="178" text-anchor="middle" font-size="27" fill="#19253b" font-weight="700">3人</text>
+<text x="405" y="178" text-anchor="middle" font-size="27" fill="#19253b" font-weight="700">3人</text>
+<text x="523" y="219" text-anchor="middle" font-size="24" fill="#19253b" font-weight="700">K・L</text>
+</g>
+</svg>

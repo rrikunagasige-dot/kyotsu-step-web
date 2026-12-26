@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="169" viewBox="0 0 392 169" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="169" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="92" y="25" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">P</text>
+<rect x="44" y="33" width="95" height="42" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="92" y="61" fill="#233845" text-anchor="middle" font-size="20" font-weight="500">A・B</text>
+<text x="196" y="25" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">Q</text>
+<rect x="148" y="33" width="95" height="42" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="196" y="61" fill="#233845" text-anchor="middle" font-size="20" font-weight="500">C・D</text>
+<text x="300" y="25" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">R</text>
+<rect x="252" y="33" width="95" height="42" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="300" y="61" fill="#233845" text-anchor="middle" font-size="20" font-weight="500">E・F</text>
+<text x="92" y="95" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">P</text>
+<rect x="44" y="103" width="95" height="42" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="92" y="131" fill="#233845" text-anchor="middle" font-size="20" font-weight="500">C・D</text>
+<text x="196" y="95" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">Q</text>
+<rect x="148" y="103" width="95" height="42" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="196" y="131" fill="#233845" text-anchor="middle" font-size="20" font-weight="500">A・B</text>
+<text x="300" y="95" fill="#4d646f" text-anchor="middle" font-size="17" font-weight="500">R</text>
+<rect x="252" y="103" width="95" height="42" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="300" y="131" fill="#233845" text-anchor="middle" font-size="20" font-weight="500">E・F</text>
+</svg>

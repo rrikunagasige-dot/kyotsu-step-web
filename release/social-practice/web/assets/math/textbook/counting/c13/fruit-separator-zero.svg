@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="178" viewBox="0 0 392 178" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="178" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="21" y="41" fill="#4d646f" text-anchor="start" font-size="16" font-weight="500">中央が0個</text>
+<circle cx="143.00" cy="35.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="177.00" cy="35.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<line x1="211.00" y1="22.00" x2="211.00" y2="48.00" stroke="#235a7a" stroke-width="3" stroke-linecap="round"/>
+<line x1="245.00" y1="22.00" x2="245.00" y2="48.00" stroke="#235a7a" stroke-width="3" stroke-linecap="round"/>
+<circle cx="279.00" cy="35.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="313.00" cy="35.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="347.00" cy="35.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<text x="21" y="90" fill="#4d646f" text-anchor="start" font-size="16" font-weight="500">左端が0個</text>
+<line x1="143.00" y1="71.00" x2="143.00" y2="97.00" stroke="#235a7a" stroke-width="3" stroke-linecap="round"/>
+<circle cx="177.00" cy="84.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="211.00" cy="84.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<line x1="245.00" y1="71.00" x2="245.00" y2="97.00" stroke="#235a7a" stroke-width="3" stroke-linecap="round"/>
+<circle cx="279.00" cy="84.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="313.00" cy="84.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="347.00" cy="84.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<text x="21" y="139" fill="#4d646f" text-anchor="start" font-size="16" font-weight="500">右端が0個</text>
+<circle cx="143.00" cy="133.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="177.00" cy="133.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<line x1="211.00" y1="120.00" x2="211.00" y2="146.00" stroke="#235a7a" stroke-width="3" stroke-linecap="round"/>
+<circle cx="245.00" cy="133.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="279.00" cy="133.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<circle cx="313.00" cy="133.00" r="8" fill="#e4f2ee" stroke="#176355" stroke-width="2"/>
+<line x1="347.00" y1="120.00" x2="347.00" y2="146.00" stroke="#235a7a" stroke-width="3" stroke-linecap="round"/>
+</svg>

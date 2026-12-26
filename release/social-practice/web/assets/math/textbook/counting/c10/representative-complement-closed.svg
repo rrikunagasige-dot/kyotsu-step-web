@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="150" viewBox="0 0 392 150" font-family="system-ui, sans-serif">
+<rect x="0" y="0" width="392" height="150" rx="12" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="26" y="31" fill="#4d646f" text-anchor="start" font-size="17" font-weight="500">名簿</text>
+<rect x="94" y="11" width="43" height="36" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="115.5" y="36.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">A</text>
+<rect x="141" y="11" width="43" height="36" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="162.5" y="36.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">B</text>
+<rect x="188" y="11" width="43" height="36" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="209.5" y="36.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">C</text>
+<rect x="235" y="11" width="43" height="36" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="256.5" y="36.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">D</text>
+<rect x="282" y="11" width="43" height="36" rx="6" fill="white" stroke="#7a919a" stroke-width="1.5"/>
+<text x="303.5" y="36.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">E</text>
+<text x="95" y="77" fill="#4d646f" text-anchor="middle" font-size="18" font-weight="500">選んだ人</text>
+<text x="287" y="77" fill="#4d646f" text-anchor="middle" font-size="18" font-weight="500">残る人</text>
+<rect x="43" y="91" width="50" height="42" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="68.0" y="119.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">A</text>
+<rect x="97" y="91" width="50" height="42" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="122.0" y="119.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">B</text>
+<rect x="220" y="91" width="42" height="42" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="241.0" y="119.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">C</text>
+<rect x="266" y="91" width="42" height="42" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="287.0" y="119.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">D</text>
+<rect x="312" y="91" width="42" height="42" rx="6" fill="#e4f2ee" stroke="#7a919a" stroke-width="1.5"/>
+<text x="333.0" y="119.0" fill="#233845" text-anchor="middle" font-size="21" font-weight="500">E</text>
+<text x="183" y="117" fill="#176355" text-anchor="middle" font-size="25" font-weight="500">↔</text>
+</svg>

@@ -11,7 +11,7 @@ env:
   SITE: https://rrikunagasige-dot.github.io/kyotsu-step-web/
 jobs:
   prepare:
-    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web' && github.ref == 'refs/heads/main' && github.event.before == '850c2073be9e536989baf52a249ad87386a6af3a'
+    if: github.repository == 'rrikunagasige-dot/kyotsu-step-web' && github.ref == 'refs/heads/main' && github.event.before == 'a271de6bb351d0e58b7a3b8a926b3f415632c7c3'
     runs-on: ubuntu-24.04
     timeout-minutes: 22
     permissions:

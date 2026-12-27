@@ -34,23 +34,14 @@
     <link rel="stylesheet" crossorigin href="/kyotsu-step-web/review/social-practice/assets/math-renderer-nhBJi2ka.css">
     <link rel="stylesheet" crossorigin href="/kyotsu-step-web/review/social-practice/assets/index-Fob5Ezf8.css">
     <style id="social-practice-layout">
-      .social-session img[src$="92b80349c679ce8280a55c64.jpg"] {
-        aspect-ratio:495/305; object-fit:cover; object-position:top left;
-      }
-      .social-session img[src$="b9ae3b3c94e1977666ab2cff.jpg"] {
-        aspect-ratio:462/1114; object-fit:cover; object-position:top left; width:462px;
-      }
-      .social-session img[src$="05d54e01df5df8cff6af740f.jpg"] {
-        aspect-ratio:367/426; object-fit:cover; object-position:top left; width:367px;
-      }
-
-      /* Only the photograph area is needed. The controls and captions are HTML. */
-      .social-session img[src$="df3450a6570e2861642d7c79.jpg"] {
-        aspect-ratio:589/304; object-fit:cover; object-position:center 49.5%;
-      }
-      .social-session img[src$="c26082ad4bf3fb9cc2138db6.jpg"] {
-        clip-path: polygon(0 0,100% 0,100% 50%,46% 50%,46% 100%,0 100%);
-      }
+      .social-session .social-figure {margin:1rem 0; border:1px solid #dce6eb; border-radius:12px; background:white}
+      .social-session .social-figure small {position:sticky;left:0;display:flex;align-items:center;justify-content:space-between;gap:.5rem;color:#325968;background:#f3f8fa;font-size:.78rem;line-height:1.5;padding:.55rem .7rem;text-align:left}
+      .social-session .social-figure small::after {content:"拡大";font-weight:600;white-space:nowrap;color:#086e79}
+      .social-session .social-figure:has(button[aria-pressed="true"]) small::after {content:"縮小"}
+      .social-session .social-figure button {padding:.5rem;box-sizing:border-box}
+      .social-session .social-figure button[aria-pressed="false"] img {height:auto;max-width:100%}
+      .social-session .social-figure button:focus-visible {outline:3px solid #086e79;outline-offset:-3px}
+      .social-session .social-figure button[aria-pressed="true"] img {min-width:max(720px,115vw);max-width:max(1450px,125vw);height:auto}
       .social-session .soc-table:not(:has(+ .social-compact)) td {line-height:1.65;}
 
       .social-session .final-choice-list.social-compact {
@@ -105,6 +96,17 @@
           if (brand?.textContent === '数学・物理') brand.textContent = '社会科'
           const session = root.querySelector('[data-social-id]')
           if (!session) return
+          for (const box of session.querySelectorAll('.social-figure')) {
+            const label = box.querySelector('small')
+            const file = box.querySelector('img')?.getAttribute('src')?.split('/').pop()
+            if (!label || !file) continue
+            let caption
+            if (/^source-\d+-\d+\.webp$/.test(file)) caption = '原資料（写真・地図など）'
+            else if (file.startsWith('line-')) caption = '原図の線と濃淡から再作図'
+            else if (/^(graph-|geography-|g170-|g150-|g153-|g180-|g171-|meridian-rain-|cities-121-|fertilizer-|emissions-|disaster-share-)/.test(file)) caption = '再作図（原図の目盛り・位置から復元）'
+            else if (file.endsWith('.svg')) caption = '再作図'
+            if (caption && label.textContent !== caption) label.textContent = caption
+          }
           for (const table of session.querySelectorAll('.soc-table')) {
             const buttons = getButtons(table)
             if (!buttons.length) continue

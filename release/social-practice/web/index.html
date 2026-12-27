@@ -34,6 +34,15 @@
     <link rel="stylesheet" crossorigin href="/kyotsu-step-web/review/social-practice/assets/math-renderer-nhBJi2ka.css">
     <link rel="stylesheet" crossorigin href="/kyotsu-step-web/review/social-practice/assets/index-Fob5Ezf8.css">
     <style id="social-practice-layout">
+      /* Only the photograph area is needed. The controls and captions are HTML. */
+      .social-session img[src$="df3450a6570e2861642d7c79.jpg"] {
+        clip-path: inset(17.5% 7.5% 17.8% 6.8%);
+      }
+      .social-session img[src$="c26082ad4bf3fb9cc2138db6.jpg"] {
+        clip-path: polygon(0 0,100% 0,100% 50%,46% 50%,46% 100%,0 100%);
+      }
+      .social-session .soc-table:not(:has(+ .social-compact)) td {line-height:1.65;}
+
       .social-session .final-choice-list.social-compact {
         display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem;
       }

@@ -1,6 +1,7 @@
 {
  "assets/App-27FNXhYx.css": "a943a1b1491fc919e68da50994490af7038b259e2cf2777cd833af36bfde5be7",
  "assets/App-APMNltcY.js": "9ca1c240686fb8f1f5e0daec93a617f066260330210d67b71f3c3fa61bd4af95",
+ "assets/App-GHNOkEzx.js": "d685986882465a8ac51b6b9d92439164265ae285948a675c5b60c6756a5d1bc0",
  "assets/ErrorBoundary-Deg6drzd.js": "7a1146e7279630c15b473b4f6cc6bbf0e1c4d01d75dba077a5795b354d4b81b2",
  "assets/KaTeX_AMS-Regular-BQhdFMY1.woff2": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
  "assets/KaTeX_AMS-Regular-DMm9YOAa.woff": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251",
@@ -63,6 +64,7 @@
  "assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa",
  "assets/icons-BhORBqy-.js": "f82f709d9cf78ab308a80983531e4b08ee94b34eb459dde3fdf52c0fc0b1a31f",
  "assets/index-3GLy5gow.js": "46ae7527fc3ce5418ed4ecc38edae42a3f4fb604bb9f4733ca15f7f163474b85",
+ "assets/index-Bck5a_mE.js": "eaa274e7534614577d9070e638134607edceac8559f38586036309bebf572a42",
  "assets/index-Fob5Ezf8.css": "99791bbf9f379dc186cd5b702bcff14d21e57e2349ef9b9585caa1d43d69edcd",
  "assets/math-renderer-Dogfg-qF.js": "d16538be77cdc276adb0b4169c8587284e567011e398cd657e36d2fee61c3bc3",
  "assets/math-renderer-nhBJi2ka.css": "90d1f65bec7f4a9f74be481b1ce646261dd6bbfca2342bf8b86e1439ee676b9f",
@@ -245,7 +247,7 @@
  "assets/schema-CEJ8TiLg.js": "e6552db02ffd6d3ab8a14e12afae6e13a89a3735f063797e93a73d95c3305773",
  "assets/state-j2tZhb90.js": "aed40a92f74739c93671cf83eebd02f26c258dac9b928332023a09966e46c4b2",
  "assets/useAppStore-WoWBa3DJ.js": "2c661b96b2dede02340c2066ec7e3763eaec81fa83b3167969a977655783887a",
- "index.html": "a1758fba7be3b3d10765d4d7da8327f4340360e8cad9a07273f049287296e300",
+ "index.html": "2d9d65cabdc0cc727303d1094f7691aac3b4cf76ce5add1c5f026b7b006dc6b5",
  "social/002ed49bcf26e883d5546831.jpg": "002ed49bcf26e883d554683126664628c1454c0b2514a914f6a24f3f0ce337c7",
  "social/0083324a7933d48a2028f5e2.jpg": "0083324a7933d48a2028f5e273662bb88eb41398b8eb341edf7e39e216e53f86",
  "social/009b7b352651bce911ff7f0b.jpg": "009b7b352651bce911ff7f0b525ab814663bbc3719b895cd0f7866632e10ae70",
@@ -671,7 +673,7 @@
  "social/cdb43d72fa3e667dae68685b.jpg": "cdb43d72fa3e667dae68685bb0abe7240f0b4549960a51f1e3a3d14a2f0c330a",
  "social/ce2aeb3b63b07ecb553c6730.jpg": "ce2aeb3b63b07ecb553c67309e423f8376118c435c101d00805e9fb5f8881654",
  "social/cf63e3dd2aa3bdab7934858d.jpg": "cf63e3dd2aa3bdab7934858d0e52c091e014900b7b4a577d92ba9443a3f61ce9",
- "social/complete.json": "f72b6a119e342fcc2cdd2bc86ce7cd276054a789a461f795605c62c2993c226a",
+ "social/complete.json": "75d40768290d9030f8c4deefcb3e49a20a348f4e6784f0f74dcc4da880ece80d",
  "social/d01565a3934cd688525732d5.jpg": "d01565a3934cd688525732d54bdc966dee93062b917371a67d1a77011d5c34cc",
  "social/d0d7e145738250888b21f62d.jpg": "d0d7e145738250888b21f62d08d8cb9ef0c063ba53920c0eeba0953b00de7724",
  "social/d150bedb570fdbaf0b085318.jpg": "d150bedb570fdbaf0b08531822f4331b53618712ff1889d8c9fd08ab4118d648",
@@ -761,5 +763,9 @@
  "social/feee142be58eb03cbf6f0cb2.jpg": "feee142be58eb03cbf6f0cb239cea2945ea8a26254404a45f46521f5f3d61c61",
  "social/ff6a0b468574468e3c65bae1.jpg": "ff6a0b468574468e3c65bae1beb735b2b6085517a7ebc0da2e7ed9da54274477",
  "social/ffb49e46b4927fbf2cb08445.jpg": "ffb49e46b4927fbf2cb08445aa033ee1b968e9d245ad0228ab6b826470107c20",
- "social/fffee47ca25e9c0e9ee209b5.jpg": "fffee47ca25e9c0e9ee209b543315375cf9abbc688bb1a0384b6ef05903648df"
+ "social/fffee47ca25e9c0e9ee209b5.jpg": "fffee47ca25e9c0e9ee209b543315375cf9abbc688bb1a0384b6ef05903648df",
+ "social/redrawn/bank-196.svg": "3ab6c2ab197741834f7588e8a8260142c20e886065ef8c99656362113e3a63ea",
+ "social/redrawn/council-258.svg": "0c6d643ff7fac21e6dd04a507fb6dfd859840abb0f8fd86c3497c04ea0d813dc",
+ "social/redrawn/lorenz-227.svg": "ecd3c5fbca628a878a6b266d90cefafb65f9ec6840158b32c85f715a0bbb1f23",
+ "social/redrawn/market-198.svg": "e95bd35e9185d0e4dca4e4f2b8aeef25fabd765f6f1d60b47f5c67e4a8bc6d8e"
 }

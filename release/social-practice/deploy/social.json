@@ -673,7 +673,7 @@
  "social/cdb43d72fa3e667dae68685b.jpg": "cdb43d72fa3e667dae68685bb0abe7240f0b4549960a51f1e3a3d14a2f0c330a",
  "social/ce2aeb3b63b07ecb553c6730.jpg": "ce2aeb3b63b07ecb553c67309e423f8376118c435c101d00805e9fb5f8881654",
  "social/cf63e3dd2aa3bdab7934858d.jpg": "cf63e3dd2aa3bdab7934858d0e52c091e014900b7b4a577d92ba9443a3f61ce9",
- "social/complete.json": "75d40768290d9030f8c4deefcb3e49a20a348f4e6784f0f74dcc4da880ece80d",
+ "social/complete.json": "9e1ff498d5ba11b6d7d1d26125b0a3fb0ef052b9df14c64ecab5405d49232484",
  "social/d01565a3934cd688525732d5.jpg": "d01565a3934cd688525732d54bdc966dee93062b917371a67d1a77011d5c34cc",
  "social/d0d7e145738250888b21f62d.jpg": "d0d7e145738250888b21f62d08d8cb9ef0c063ba53920c0eeba0953b00de7724",
  "social/d150bedb570fdbaf0b085318.jpg": "d150bedb570fdbaf0b08531822f4331b53618712ff1889d8c9fd08ab4118d648",
@@ -765,7 +765,16 @@
  "social/ffb49e46b4927fbf2cb08445.jpg": "ffb49e46b4927fbf2cb08445aa033ee1b968e9d245ad0228ab6b826470107c20",
  "social/fffee47ca25e9c0e9ee209b5.jpg": "fffee47ca25e9c0e9ee209b543315375cf9abbc688bb1a0384b6ef05903648df",
  "social/redrawn/bank-196.svg": "3ab6c2ab197741834f7588e8a8260142c20e886065ef8c99656362113e3a63ea",
+ "social/redrawn/climate-60.svg": "37e06761acb24a0052210a96480a384100ede2984eea7d927ed1dc44638a74fd",
+ "social/redrawn/climate-68.svg": "09be530d90a0ed323bce3b3e00a6369e8634adfe133ce41cd3b1d623058100a6",
+ "social/redrawn/climate-72.svg": "ec831dcb706ffe3d173f4926ea37128200563d43d18f99f0d64298758ad694b8",
+ "social/redrawn/climate-74.svg": "c2194f2a4c79cc3bf97d8718f989f965b18d9118e9859210828dbf31ca47bfa2",
  "social/redrawn/council-258.svg": "0c6d643ff7fac21e6dd04a507fb6dfd859840abb0f8fd86c3497c04ea0d813dc",
+ "social/redrawn/freight-149.svg": "6aa91400c08abaf99b943eeb1a5d87b501f158905d7c8f8370d48b3d379b84a3",
  "social/redrawn/lorenz-227.svg": "ecd3c5fbca628a878a6b266d90cefafb65f9ec6840158b32c85f715a0bbb1f23",
- "social/redrawn/market-198.svg": "e95bd35e9185d0e4dca4e4f2b8aeef25fabd765f6f1d60b47f5c67e4a8bc6d8e"
+ "social/redrawn/market-198.svg": "e95bd35e9185d0e4dca4e4f2b8aeef25fabd765f6f1d60b47f5c67e4a8bc6d8e",
+ "social/redrawn/power-284.svg": "bebdd50b0e7d44fb088fd9b1c94215008cc3cb2065e0ccfc988ac55c0e30ebb5",
+ "social/redrawn/prices-224.svg": "37f1144bba9bcb5db37e286afe506056f4cfa252b25c1183c09ce13cd290bcfc",
+ "social/redrawn/temp-21.svg": "1e16526dca7958f026fdfd17f27f77bb1de8c8a265370962728da5b73fac8f3f",
+ "social/redrawn/terrain-165.svg": "f140eb12d6d8e442dd924d857d231cd552a2de4ea22c25d0d9ba648bda8598d0"
 }

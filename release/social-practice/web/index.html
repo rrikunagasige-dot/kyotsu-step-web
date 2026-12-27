@@ -101,8 +101,10 @@
             const file = box.querySelector('img')?.getAttribute('src')?.split('/').pop()
             if (!label || !file) continue
             let caption
-            if (/^source-\d+-\d+\.webp$/.test(file)) caption = '原資料（写真・地図など）'
-            else if (file.startsWith('line-')) caption = '原図の線と濃淡から再作図'
+            if (/^scene-[0-9]+[.]webp$/.test(file)) caption = '学習用の再現画像（AI生成）'
+            else if (file.startsWith('ind-map-')) caption = '再作図（地図・模式図）'
+            else if (file.startsWith('ind-chart-')) caption = '再作図（グラフ）'
+            else if (file.startsWith('ind-')) caption = '再作図（図解）'
             else if (/^(graph-|geography-|g170-|g150-|g153-|g180-|g171-|meridian-rain-|cities-121-|fertilizer-|emissions-|disaster-share-)/.test(file)) caption = '再作図（原図の目盛り・位置から復元）'
             else if (file.endsWith('.svg')) caption = '再作図'
             if (caption && label.textContent !== caption) label.textContent = caption

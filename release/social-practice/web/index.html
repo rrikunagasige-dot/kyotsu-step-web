@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f8f7f2" />
-    <meta name="description" content="共通 STEP 数学・物理刷题 Web App" />
-    <title>共通 STEP</title>
+    <meta name="description" content="共通 STEP 地理・公共・政治経済の選択式練習" />
+    <title>共通 STEP｜社会科</title>
     <script>
       window.__kyotsuBootError = function (message) {
         var root = document.getElementById('root')
@@ -33,6 +33,86 @@
     <link rel="modulepreload" crossorigin href="/kyotsu-step-web/review/social-practice/assets/math-renderer-Dogfg-qF.js">
     <link rel="stylesheet" crossorigin href="/kyotsu-step-web/review/social-practice/assets/math-renderer-nhBJi2ka.css">
     <link rel="stylesheet" crossorigin href="/kyotsu-step-web/review/social-practice/assets/index-Fob5Ezf8.css">
+    <style id="social-practice-layout">
+      .social-session .final-choice-list.social-compact {
+        display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem;
+      }
+      .social-session .social-compact:has(> :nth-child(3)):not(:has(> :nth-child(4))),
+      .social-session .social-compact:has(> :nth-child(6)):not(:has(> :nth-child(7))) {
+        grid-template-columns:repeat(3,minmax(0,1fr));
+      }
+      .social-session .social-compact:not(:has(> :nth-child(3))) {grid-template-columns:repeat(2,minmax(0,1fr))}
+      .social-session .social-compact .final-choice {min-height:48px; border-radius:10px}
+      .social-session .social-compact .content-renderer p {margin:0;line-height:1.25}
+      .social-session .soc-table:has(+ .social-compact) :is(th,td) {
+        min-width:3.4em; padding:.44rem .35rem; height:44px; line-height:1.45;
+      }
+      .social-session .soc-table:has(+ .social-compact) th:first-child {
+        min-width:2.7rem; width:2.7rem; color:var(--sc-blue); z-index:1;
+      }
+      .social-session .soc-table:has(+ .social-compact) tbody th {font-size:1.15rem}
+      .social-session .soc-table:has(+ .social-compact) caption {padding:.4rem 0 .6rem}
+      .social-session .soc-table:has(+ .social-compact) caption::after {
+        content:"行をタップして解答"; font-size:.78rem; margin-left:.8rem; font-weight:500; color:var(--sc-blue);
+      }
+      .social-session:has(.soc-explanation) .soc-table:has(+ .social-compact) caption::after {content:""}
+      .social-session .soc-table:has(+ .social-compact) tr[data-picked="yes"] > * {background:#e0f4ef;color:#105948;font-weight:700}
+      .social-session .soc-table:has(+ .social-compact) tr[data-picked="wrong"] > * {background:#fff0ea;color:#923121;font-weight:700}
+      .social-session .soc-table:has(+ .social-compact:not(:has(:disabled))) tbody tr {cursor:pointer}
+      @media(hover:hover){
+        .social-session .soc-table:has(+ .social-compact:not(:has(:disabled))) tbody tr:hover > * {background:#dceef7}
+      }
+      @media(min-width:640px){
+        .social-session .final-choice-list.social-compact:has(> :nth-child(5)){grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}
+      }
+      .social-session .question-paper .content-renderer p {line-height:1.8;line-break:strict;overflow-wrap:anywhere}
+      .social-session :is(.soc-table,.social-figure,.final-choice-list) {scroll-margin-block:90px 145px}
+      .social-session .sc-head {scroll-margin-top:80px}
+      .social-session .question-paper u {text-underline-offset:.21em;text-decoration-thickness:1px}
+    </style>
+    <script>
+      // Keep the existing practice controls as the only grading and storage path.
+      window.addEventListener('DOMContentLoaded', () => {
+        const root = document.getElementById('root')
+        const getButtons = table => {
+          const group = table.nextElementSibling
+          if (!group?.matches('.final-choice-list.social-compact')) return []
+          return Array.from(group.querySelectorAll('button.final-choice'))
+        }
+        function syncPractice() {
+          const title = '共通 STEP｜社会科'
+          if (document.title.includes('数学・物理')) document.title = title
+          const brand = root.querySelector('.top-header .brand small')
+          if (brand?.textContent === '数学・物理') brand.textContent = '社会科'
+          const session = root.querySelector('[data-social-id]')
+          if (!session) return
+          for (const table of session.querySelectorAll('.soc-table')) {
+            const buttons = getButtons(table)
+            if (!buttons.length) continue
+            const rows = table.querySelectorAll('tbody tr')
+            if (buttons.length !== rows.length) continue
+            const headers = Array.from(table.querySelectorAll('thead th'), el => el.textContent)
+            rows.forEach((row,i) => {
+              const btn = buttons[i]
+              const label = Array.from(row.cells,(cell,j) => (headers[j] || '') + ' ' + cell.textContent).join('、')
+              if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label',label)
+              if (btn.getAttribute('aria-pressed') !== 'true') delete row.dataset.picked
+              else row.dataset.picked = btn.classList.contains('final-choice--wrong') ? 'wrong' : 'yes'
+            })
+          }
+        }
+        root.addEventListener('click', event => {
+          const row = event.target.closest('[data-social-id] .soc-table tbody tr')
+          if (!row || window.getSelection()?.toString() || event.target.closest('button,a')) return
+          const buttons = getButtons(row.closest('.soc-table'))
+          if (buttons.length !== row.parentElement.rows.length) return
+          const button = buttons[row.sectionRowIndex]
+          if (button && !button.disabled) button.click()
+        })
+        new MutationObserver(syncPractice).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})
+        syncPractice()
+      })
+    </script>
   </head>
   <body>
     <div id="root">
